@@ -1,0 +1,161 @@
+// Lock screen + Dynamic Island for a running capture session.
+//   compact   leading: antenna in the link colour · trailing: receptions
+//   minimal   antenna in the link colour
+//   expanded  receptions / nodes / hex cells, last node with its SNR, link, broker, queue
+//   lock      the same as expanded, as a banner
+// When the app stops updating (killed, or the phone ran out of power for it), the system
+// marks the activity stale after two minutes and this says so instead of showing old
+// numbers as live.
+import ActivityKit
+import SwiftUI
+import WidgetKit
+
+@main
+struct HexHoundWidgetBundle: WidgetBundle {
+    var body: some Widget {
+        CaptureLiveActivity()
+    }
+}
+
+private func tr(_ key: String, _ args: CVarArg...) -> String {
+    let f = Bundle.main.localizedString(forKey: key, value: nil, table: nil)
+    if args.isEmpty { return f }
+    return withVaList(args) { NSString(format: f, locale: Locale.current, arguments: $0) as String }
+}
+
+private func snrColor(_ s: Double?) -> Color {
+    let (r, g, b) = SnrScale.rgb(s)
+    return Color(red: r, green: g, blue: b)
+}
+
+private let green = Color(red: 0.180, green: 0.800, blue: 0.443)
+private let red = Color(red: 0.906, green: 0.298, blue: 0.235)
+private let amber = Color(red: 0.902, green: 0.635, blue: 0.235)
+
+struct CaptureLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: CaptureActivityAttributes.self) { ctx in
+            LockScreenView(attrs: ctx.attributes, state: ctx.state, stale: ctx.isStale)
+                .padding(14)
+                .activityBackgroundTint(Color(red: 0.059, green: 0.067, blue: 0.082).opacity(0.92))
+                .activitySystemActionForegroundColor(green)
+        } dynamicIsland: { ctx in
+            let s = ctx.state
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label {
+                        Text("\(s.receptions)").font(.title3.weight(.bold).monospacedDigit())
+                    } icon: {
+                        Image(systemName: "antenna.radiowaves.left.and.right").foregroundStyle(s.linkUp ? green : red)
+                    }
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(tr("la.nodes.fmt", s.nodes)).font(.caption.monospacedDigit())
+                        Text(tr("la.hex.fmt", s.hexCells)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    Text(ctx.attributes.companionName).font(.caption.weight(.semibold)).lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(spacing: 6) {
+                        LastHeardLine(state: s)
+                        StatusRow(state: s, stale: ctx.isStale)
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: "antenna.radiowaves.left.and.right")
+                    .foregroundStyle(s.linkUp ? (s.paused ? amber : green) : red)
+            } compactTrailing: {
+                Text("\(s.receptions)")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(snrColor(s.lastSnr))
+            } minimal: {
+                Image(systemName: "antenna.radiowaves.left.and.right")
+                    .foregroundStyle(s.linkUp ? green : red)
+            }
+            .keylineTint(green)
+        }
+    }
+}
+
+private struct LockScreenView: View {
+    let attrs: CaptureActivityAttributes
+    let state: CaptureActivityAttributes.ContentState
+    let stale: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(systemName: "antenna.radiowaves.left.and.right").foregroundStyle(state.linkUp ? green : red)
+                Text("HexHound").font(.headline)
+                Text("· " + attrs.companionName).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                Spacer()
+                Text(attrs.startedAt, style: .timer).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            }
+            HStack(spacing: 0) {
+                stat(state.receptions, tr("la.receptions"))
+                stat(state.nodes, tr("la.nodes"))
+                stat(state.hexCells, tr("la.hexCells"))
+                stat(state.pending, tr("la.pending"))
+            }
+            LastHeardLine(state: state)
+            StatusRow(state: state, stale: stale)
+        }
+        .foregroundStyle(.white)
+    }
+
+    private func stat(_ n: Int, _ label: String) -> some View {
+        VStack(spacing: 1) {
+            Text("\(n)").font(.title3.weight(.bold).monospacedDigit())
+            Text(label).font(.caption2).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct LastHeardLine: View {
+    let state: CaptureActivityAttributes.ContentState
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle().fill(snrColor(state.lastSnr)).frame(width: 8, height: 8)
+            Text(state.lastNode ?? tr("la.nothingYet")).font(.caption.monospaced()).lineLimit(1).truncationMode(.middle)
+            Spacer()
+            if let s = state.lastSnr {
+                Text(String(format: "%.1f dB", s)).font(.caption.monospacedDigit()).foregroundStyle(snrColor(s))
+            }
+            if let at = state.lastHeardAt {
+                Text(at, style: .relative).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+private struct StatusRow: View {
+    let state: CaptureActivityAttributes.ContentState
+    let stale: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if stale {
+                pill(tr("la.stale"), amber)
+            } else {
+                pill(state.linkUp ? tr("la.linkUp") : tr("la.linkDown"), state.linkUp ? green : red)
+                pill(state.brokerUp ? tr("la.uploading") : tr("la.notUploading"), state.brokerUp ? green : red)
+                if state.paused { pill(tr("la.paused"), amber) }
+                if !state.gpsOk { pill(tr("la.noGps"), amber) }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func pill(_ t: String, _ c: Color) -> some View {
+        Text(t)
+            .font(.caption2.weight(.semibold))
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(c.opacity(0.2), in: Capsule())
+            .foregroundStyle(c)
+    }
+}

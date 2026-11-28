@@ -1,0 +1,369 @@
+// Connect / disconnect, the per-second monitor tick, timer catch-up and the RF sampler
+// (app.js connectAll, disconnectAll, monitorTick, catchUp, startRfSampler).
+import HexHoundKit
+import Foundation
+import UIKit
+
+extension AppModel {
+    static let backgroundTipKey = "hexhound.bgtip.seen"
+    static let rfTimeoutMs = 2000.0
+
+    // MARK: Connect button
+
+    func connectButtonTapped() {
+        if connected {
+            dbg("Disconnect pressed: capture stopped", .st)
+            Task { await disconnectAll() }
+            return
+        }
+        // One-time note before the first Connect (the Android battery tip's slot): what
+        // keeps capture going with the screen off on iOS, and how to end it.
+        if !store.bool(Self.backgroundTipKey) { showBackgroundTip = true; return }
+        presentPicker()
+    }
+
+    func backgroundTipAcknowledged() {
+        store.setBool(Self.backgroundTipKey, true)
+        showBackgroundTip = false
+        presentPicker()
+    }
+
+    func presentPicker() {
+        ble.startScan()
+        showDevicePicker = true
+    }
+
+    func pickerCancelled() {
+        ble.stopScan()
+        showDevicePicker = false
+    }
+
+    func pickCompanion(_ id: UUID) {
+        showDevicePicker = false
+        ble.stopScan()
+        Task { await connectAll(id) }
+    }
+
+    /// Home's "Stop" (the Android "Stop & close"; iOS apps never quit themselves, so it
+    /// stops capture and leaves the app open). Queued receptions stay and go out on the
+    /// next connect.
+    func stopCapture() async {
+        dbg("Stop pressed", .st)
+        await disconnectAll()
+    }
+
+    // MARK: connectAll
+
+    private func step(_ text: String, _ kind: ProgressStep.Kind = .done) -> Int {
+        let id = (progress.last?.id ?? 0) + 1
+        progress.append(ProgressStep(id: id, text: text, kind: kind))
+        return id
+    }
+
+    private func setStep(_ id: Int, _ text: String, _ kind: ProgressStep.Kind) {
+        if let i = progress.firstIndex(where: { $0.id == id }) { progress[i].text = text; progress[i].kind = kind }
+    }
+
+    func connectAll(_ id: UUID) async {
+        connecting = true
+        progress = []
+        companionInfo = tr("set.notConnected")
+        hashInfo = ""
+        statusLine = ""
+        let s1 = step(tr("step.connecting"), .pending)
+        do {
+            transport = ble
+            frameListeners = [
+                ble.addFrameListener { [weak self] b in self?.processFrame(b) },
+                ble.addFrameListener { [weak self] b in self?.onMsgWaitingFrame(b) },
+                ble.addFrameListener { [weak self] b in self?.onRegionsFrame(b) }, // no-op unless a request is in flight
+                ble.addFrameListener { [weak self] _ in self?.catchUp() },
+            ]
+            ble.onStatus { [weak self] s in
+                guard let self else { return }
+                self.bleEpoch += 1
+                self.dbg("BLE: " + s.rawValue)
+                if self.connected { self.statusLine = s == .connected ? tr("status.capturing") : tr("status.bleReconnecting") }
+                if s == .connected { self.linkCurrentCompanion() } // a link that dropped mid-sign retries here
+            }
+            try await ble.connect(to: id)
+            setStep(s1, tr("step.connected"), .done)
+            resetNerd()
+
+            let s2 = step(tr("step.readingId"), .pending)
+            let info = try await SelfInfo.requestSelfInfo(ble)
+            companionPubkey = info.pubkey.lowercased()
+            companionName = info.name
+            setStep(s2, tr("step.companion.fmt", info.name.isEmpty ? tr("step.unnamed") : info.name), .done)
+            companionInfo = (info.name.isEmpty ? "" : info.name + " · ") + String(companionPubkey.prefix(20)) + "…"
+            dbg("SELF_INFO → " + (info.name.isEmpty ? "(unnamed)" : info.name) + " " + companionPubkey)
+            account?.newConnection()
+            await maybeReplayPendingRestore()
+
+            // 2-byte path hashes: 1-byte mode gives collision-prone ids the capture rule
+            // refuses, so a companion in that mode would contribute nothing. `supported`
+            // resets BEFORE the query so a stale true can never carry over.
+            regions.supported = false
+            do {
+                let di = try await SelfInfo.requestDeviceInfo(ble)
+                if di.pathHashMode == nil || di.pathHashMode == 0 {
+                    try await SelfInfo.setPathHashMode(ble, mode: 1)
+                    hashInfo = tr("hash.set")
+                    dbg("path-hash mode was " + js(di.pathHashMode) + " → set to 1 (2-byte)")
+                } else {
+                    hashInfo = tr("hash.mode.fmt", di.pathHashMode! + 1)
+                    dbg("path-hash mode already \(di.pathHashMode!) (\(di.pathHashMode! + 1)-byte)")
+                }
+                fwVer = di.fwVer
+                pathHashMode = (di.pathHashMode == nil || di.pathHashMode == 0) ? 1 : di.pathHashMode
+                regions.supported = di.fwVer >= Uplink.regionDiscoveryMinFw
+                ping.maxChannels = di.maxChannels
+            } catch {
+                dbg("hash-mode check skipped: \(error)")
+            }
+            applyConfigToSettings()
+            noteRegionInert()
+
+            gps.start { [weak self] fix in
+                guard let self else { return }
+                self.liveMap.setPosition(lat: fix.lat, lon: fix.lon)
+                self.motion = Motion.update(self.motion, fix, nowMs())
+                self.setPaused(self.motion!.paused)
+                self.catchUp()
+            }
+
+            let s3 = step(tr("step.corescope"), .pending)
+            _ = await retryConfig()
+            let uploading = await startPublisher()
+            if uploading { setStep(s3, tr("step.corescopeOk"), .done) }
+            else { setStep(s3, config == nil ? tr("step.noBroker") : tr("step.brokerDown"), .error) }
+            // Never claim an uplink we do not have.
+            _ = uploading ? step(tr("step.allOk")) : step(tr("step.buffering"), .error)
+
+            connected = true
+            connecting = false
+            UIApplication.shared.isIdleTimerDisabled = true // screen stays on while capturing
+            lastFireAt = 0 // discover sweep on the first tick
+            startTick()
+            startRfSampler()
+            renderUplinkChip()
+            statusLine = tr("status.capturingAs.fmt", info.name.isEmpty ? String(companionPubkey.prefix(12)) : info.name)
+            tab = .home
+            liveActivity.start(companionName: companionName, state: activityState())
+            linkCurrentCompanion() // last, after setup's own commands were answered
+        } catch {
+            _ = step(tr("step.failed.fmt", error.localizedDescription), .error)
+            dbg("connect failed: \(error.localizedDescription)", .no)
+            statusLine = tr("status.connectFailed.fmt", error.localizedDescription)
+            await disconnectAll(keepProgress: true)
+        }
+        connecting = false
+        await refreshCounters()
+    }
+
+    // MARK: disconnectAll
+
+    func disconnectAll(keepProgress: Bool = false) async {
+        connected = false
+        msg.wait = MsgWait() // the count was this connection's; the MeshCore app takes over
+        msg.channels = []
+        msg.channelsTried = false
+        renderMsgChip()
+        motion = nil
+        paused = false
+        pauseChip = false
+        tickTask?.cancel(); tickTask = nil
+        liveActivity.end()
+        linkDownAt = nil; linkQuiet = false // a link the user closed is not a link that dropped
+        renderLinkChip(nowMs())
+        stopRfSampler()
+        // Outstanding requests die with the transport: a tag from this session must never
+        // match one from the next.
+        regions.outstanding.removeAll()
+        nameAsks.outstanding.removeAll()
+        ping.setupTried = false; ping.ready = false; ping.running = false; ping.window = nil
+        ping.maxChannels = nil; ping.status = ""; ping.companionDefault = nil
+        ping.heard.removeAll()
+        regions.queue.removeAll()
+        // A contact left zero-hop stays covered by the persisted restore record, replayed
+        // on the next connect — never restored over a transport that is gone.
+        discStatus = ""
+        UIApplication.shared.isIdleTimerDisabled = false
+        if let p = publisher { p.end(); publisher = nil }
+        brokerState = .offline
+        renderBroker()
+        gps.stop()
+        for t in frameListeners { ble.removeFrameListener(t) }
+        frameListeners = []
+        if transport != nil { await ble.disconnect(); transport = nil }
+        companionInfo = tr("set.notConnected")
+        hashInfo = ""
+        if !keepProgress { progress = []; statusLine = tr("status.disconnected") }
+        pingNowVisible = false
+    }
+
+    // MARK: Monitor tick (1 s)
+
+    func startTick() {
+        tickTask?.cancel()
+        tickTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                await sleepMs(1000)
+                if Task.isCancelled { return }
+                await self?.monitorTick()
+            }
+        }
+    }
+
+    func bleLinkUp() -> Bool { transport?.isUp ?? false }
+
+    /// Says once that the radio work stopped, and once that it resumed.
+    func noteLinkState(_ linkUp: Bool) {
+        guard let edge = Monitor.linkTransition(prevQuiet: linkQuiet, linkUp: linkUp) else { return }
+        linkQuiet = !linkUp
+        linkDownAt = linkUp ? nil : nowMs()
+        if edge == .down { dbg("companion link down — discover, RF sampling and region asks held until it is back", .no) }
+        else { dbg("companion link back — discover, RF sampling and region asks resumed", .ok) }
+    }
+
+    func monitorTick() async {
+        let now = nowMs()
+        lastTickAt = now
+        let linkUp = bleLinkUp()
+        noteLinkState(linkUp)
+        let dec = Monitor.discoverDecision(now: now, lastHeardAt: lastHeardAt, lastFireAt: lastFireAt, paused: paused, linkUp: linkUp)
+        // Not while signing: the sweep answers RESP_CODE_OK, which the sign exchange
+        // cannot tell from its own.
+        if dec.fire && !signing {
+            fireDiscover(now)
+            renderDiscoverStatus(Monitor.discoverDecision(now: now, lastHeardAt: lastHeardAt, lastFireAt: lastFireAt, paused: paused, linkUp: linkUp))
+        } else {
+            renderDiscoverStatus(dec)
+        }
+        renderLinkChip(now)
+        if linkUp {
+            regionTick(now)
+            pingTick(now)
+            msgTick()
+            // A publisher that never came up (broker unreachable at connect) is retried
+            // once a minute, so the session heals without the user reconnecting.
+            if config != nil && publisher == nil && (lastConfigTryAt == nil || now - lastConfigTryAt! >= 60000) {
+                lastConfigTryAt = now
+                Task { _ = await self.startPublisher() }
+            }
+        }
+        renderUplinkChip()
+        snrPeakPct = Monitor.decayPeak(snrPeakPct, snrBarPct, dtMs: 1000)
+        rxTimes = Monitor.pruneTimestamps(rxTimes, now: now)
+        await renderStatusStrip()
+        renderLastHeard()
+        liveActivity.update(activityState())
+    }
+
+    /// Runs overdue timed jobs from an incoming frame or fix (src/catchup.js). On iOS the
+    /// timers keep running in the background, so this rarely fires; it stays as the
+    /// safety net for the case iOS throttles the app anyway.
+    func catchUp() {
+        guard connected else { return }
+        let now = nowMs()
+        let plan = CatchUp.plan(now: now, lastTickAt: lastTickAt, lastDrainAt: lastDrainAt, rfDueAt: rfDueAt,
+                                publisherDown: publisher != nil && !(publisher!.connected()), lastKickAt: lastKickAt)
+        if plan.tick { Task { await monitorTick() } }
+        if plan.rf { rfTask?.cancel(); rfTask = nil; Task { await rfTick(rfGen) } }
+        if plan.reconnect, let p = publisher {
+            lastKickAt = now
+            if p.reconnect() { dbg("reopening the CoreScope link from a reception", .st) }
+        }
+        if plan.drain {
+            lastDrainAt = now
+            Task { await self.drainAndRefresh() }
+        }
+    }
+
+    /// What the lock screen / Dynamic Island shows (Shared/CaptureActivity.swift).
+    func activityState() -> CaptureActivityAttributes.ContentState {
+        CaptureActivityAttributes.ContentState(
+            receptions: rxTotal, nodes: nodeKeys.count, hexCells: hexCells.count, pending: pendingCount,
+            lastSnr: lastHeard?.snr, lastNode: lastHeard.map { nodeLabel($0.key) },
+            lastHeardAt: lastHeard.map { Date(timeIntervalSince1970: $0.at / 1000) },
+            linkUp: bleLinkUp(), brokerUp: publisher?.connected() ?? false, paused: paused, gpsOk: currentFix() != nil)
+    }
+
+    // MARK: Pause (idle gate)
+
+    func setPaused(_ p: Bool) {
+        if p == paused { return }
+        paused = p
+        pauseChip = p
+        dbg(p ? "stationary — capture/upload paused" : "moving again — capture/upload resumed", p ? .no : .ok)
+        if !p, rfTask != nil, let delay = RfStats.resumeDelay(dueAt: rfDueAt, now: nowMs()) {
+            scheduleRf(delay: delay)
+        }
+    }
+
+    // MARK: RF sampler — three local BLE stats queries, nothing on the air
+
+    func startRfSampler() {
+        guard ConfigLoader.featureEnabled(config, .rfSampler), transport != nil else { return }
+        // Generation guard: a tick that is mid-await when a disconnect/reconnect happens
+        // must not reschedule itself into the new session.
+        rfGen += 1
+        scheduleRf()
+    }
+
+    func scheduleRf(delay: Millis? = nil) {
+        let d = delay ?? RfStats.nextSampleDelay(paused: motion?.paused ?? false)
+        let gen = rfGen
+        rfDueAt = nowMs() + d
+        rfTask?.cancel()
+        rfTask = Task { @MainActor [weak self] in
+            await sleepMs(d)
+            if Task.isCancelled { return }
+            await self?.rfTick(gen)
+        }
+    }
+
+    func stopRfSampler() {
+        rfGen += 1
+        rfTask?.cancel(); rfTask = nil
+        rfDueAt = nil
+    }
+
+    private func askStats(_ sub: UInt8) async -> RfStat? {
+        await Exchange.reply(transport, RfStats.buildStatsRequest(sub), timeoutMs: Self.rfTimeoutMs) { b in
+            guard let s = RfStats.parseStats(b), s.subType == sub else { return nil }
+            return s
+        }
+    }
+
+    func rfTick(_ gen: Int) async {
+        rfDueAt = nil // running now; catch-up must not start a second one
+        guard transport != nil, !companionPubkey.isEmpty, gen == rfGen else { return }
+        if !bleLinkUp() || signing { scheduleRf(); return }
+        let fix = currentFix()
+        let p = motion?.paused ?? false
+        if let fix, RfStats.rfSampleDue(now: nowMs(), last: rfLastAt, fix: fix, paused: p) {
+            rfLastAt = RfLast(at: nowMs(), lat: fix.lat, lon: fix.lon)
+            var core: RfCore?, radio: RfRadio?, packets: RfPackets?
+            if case .core(let c)? = await askStats(RfStats.statsCore) { core = c }
+            if case .radio(let r)? = await askStats(RfStats.statsRadio) { radio = r }
+            if case .packets(let p)? = await askStats(RfStats.statsPackets) { packets = p }
+            if let sample = RfStats.mergeSample(core: core, radio: radio, packets: packets, fix: fix, atISO: isoString(nowMs()), stationary: p) {
+                enqueue(sample)
+                lastRfSample = sample
+                nerdNoteRf(sample)
+                renderRfSampler()
+                dbg("rf sample noise=" + (sample["noise_floor"]?.jsString ?? "?") + "dBm rx_air=" + (sample["rx_air_secs"]?.jsString ?? "?") + "s", .st)
+            } else {
+                dbg("rf sample incomplete — discarded", .no)
+            }
+        }
+        if gen != rfGen { return } // superseded during the awaits above
+        scheduleRf()
+    }
+
+    func renderRfSampler() {
+        guard let s = lastRfSample else { return }
+        rfSamplerInfo = tr("rf.info.fmt", s["noise_floor"]?.jsString ?? "?", s["rx_air_secs"]?.jsString ?? "?")
+    }
+}

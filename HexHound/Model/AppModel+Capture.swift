@@ -1,0 +1,215 @@
+// The capture path and the Home monitor (app.js processFrame, noteHeard, renderers).
+//
+// DATA-INTEGRITY INVARIANT (AGENTS.md, do not weaken): only what the companion heard
+// itself and directly is recorded — MeshPacket.deriveHeardKey decides, nothing here
+// second-guesses it.
+import HexHoundKit
+import Foundation
+
+extension AppModel {
+    // MARK: Queue
+
+    /// Stamps a record with the companion connected now (Drain.stampRecord), so a backlog
+    /// is only ever published while the companion that captured it is connected.
+    func enqueue(_ rec: JSONObject) {
+        do { try queue.add(Drain.stampRecord(rec, pubkey: companionPubkey, name: companionName)) }
+        catch { dbg("queue failed: \(error)", .no) }
+    }
+
+    // MARK: processFrame
+
+    func processFrame(_ bytes: Bytes) {
+        guard case .rxLog(let snr, let rssi, let raw)? = Frames.parse(bytes) else { return }
+        let rawHex = Hex.encode(raw)
+        let sig = " snr=" + js(snr) + " rssi=\(rssi)"
+        if verbose { dbg("0x88 raw=" + rawHex + sig, .st) }
+        let pkt = MeshPacket.parse(raw)
+        let now = nowMs()
+        if msgNotify, let p = pkt, p.payloadType == MeshPacket.payloadTypeGrpTxt || p.payloadType == MeshPacket.payloadTypeGrpData {
+            noteChannelRx(raw, now)
+        }
+        if ping.window != nil, let p = pkt, p.payloadType == MeshPacket.payloadTypeGrpTxt, !p.hops.isEmpty {
+            notePingEcho(raw: raw, snr: snr, rssi: rssi)
+        }
+        // An advert's Ed25519 signature is the only proof its pubkey belongs to a node
+        // that exists. With verifyAdverts on, a failed check drops the identity and the
+        // reception falls through to the non-attributed path, where the measurement is
+        // still recorded.
+        let claimed = MeshPacket.deriveHeardKey("rx", pkt)
+        let hk = AdvertVerify.heardKeyAfterVerify(claimed, pkt, enabled: ConfigLoader.featureEnabled(config, .verifyAdverts))
+        nerdNoteFrame(raw: raw, rawHex: rawHex, pkt: pkt, snr: snr, rssi: rssi, hk: hk)
+        if let c = claimed, hk == nil { dbg("advert " + String(c.heardKey.prefix(8)) + "… failed its signature check, identity dropped", .no) }
+
+        guard let hk else {
+            let lastHop = pkt?.hops.last
+            let logged = ConfigLoader.featureEnabled(config, .fullRfLog)
+            let suffix = logged ? ", logged" : ", skipped"
+            if let lh = lastHop, let p = pkt, !MeshPacket.isFloodRoute(p.routeType) { _ = lh; dbg("direct route — transmitter not in path" + suffix, .st) }
+            else if let lh = lastHop, lh.count == 2 { dbg("1-byte path-hash (" + lh + ") — seen" + suffix, .st) }
+            else if verbose { dbg("not attributable (tx / no advert)" + suffix + sig, .no) }
+            // fullRfLog: not coverage, so counters, meter, heard list, beeper and map do
+            // not move. The idle gate DOES apply: a parked phone queues no RF-log rows.
+            guard logged else { return }
+            let rfFix = currentFix()
+            var rfCapture = false
+            if let f = rfFix {
+                let d = Motion.captureDecision(motion, f, nowMs())
+                motion = d.motion
+                setPaused(d.motion.paused)
+                rfCapture = d.capture
+            }
+            guard let rec = Capture.buildRfLogRecord(hk: nil, fullRfLog: logged, rawHex: rawHex, snr: snr, rssi: rssi,
+                                                     fix: rfFix, captureAllowed: rfCapture, nowISO: isoString(nowMs())) else { return }
+            rfLogged += 1
+            enqueue(rec)
+            renderCounters()
+            return
+        }
+
+        // Organic traffic (not our own discover reply) means an active area: back off.
+        if Monitor.isOrganicHeard(hk) { lastHeardAt = nowMs() }
+
+        // Region-discovery / name candidates (see app.js for the full reasoning):
+        //  - a 0-hop repeater advert carries the full pubkey a request must address;
+        //  - a discover reply from a repeater carries a prefix, resolved first;
+        //  - a FLOOD path[last] is a one-hop neighbour that retransmitted, resolved first.
+        let asks = asksOn(config)
+        if asks, hk.src == .advert, pkt?.advertType == MeshPacket.advTypeRepeater, pkt?.advertTs != nil {
+            noteRepeaterHeard(hk.heardKey, snr: snr, rssi: rssi)
+        }
+        if asks, hk.src == .discover, pkt?.discoverType == MeshPacket.advTypeRepeater {
+            let key = hk.heardKey
+            Task {
+                let pk = await names.resolvePubkey(key)
+                if !pk.isEmpty { noteRepeaterHeard(pk, snr: snr, rssi: rssi) }
+            }
+        }
+        if asks, hk.src == .rxlog {
+            let key = hk.heardKey
+            Task {
+                let pk = await names.resolvePubkey(key)
+                pathResolve[key] = !pk.isEmpty
+                if !pk.isEmpty { noteRepeaterHeard(pk, snr: snr, rssi: rssi) }
+            }
+        }
+
+        noteHeard(hk.heardKey, hk.heardKeyLen, snr: snr, rssi: rssi, src: hk.src) // listed even without a fix
+        ping.heard[hk.heardKey.lowercased()] = nowMs()
+        rxTotal += 1
+        rxTimes.append(nowMs())
+        Recent.addNodeKey(&nodeKeys, hk.heardKey)
+        lastHeard = (hk.heardKey, snr, nowMs())
+        noteSnr(snr)
+        renderCounters()
+        renderLastHeard()
+
+        guard let fix = currentFix() else {
+            let stale = gps.latest() != nil
+            if stale { bgSpell?.skipped += 1 }
+            dbg("heard " + hk.heardKey + " (" + hk.src.rawValue + ")" + sig
+                + (stale ? " — GPS fix too old while in the background, not queued" : " — no GPS, not queued"), .no)
+            return
+        }
+        // Wake-on-packet: a reception advances the idle gate too.
+        let dec = Motion.captureDecision(motion, fix, nowMs())
+        motion = dec.motion
+        setPaused(dec.motion.paused)
+        if !dec.capture { dbg("heard " + hk.heardKey + " (" + hk.src.rawValue + ")" + sig + " — stationary, not queued", .no); return }
+        dbg("heard " + hk.heardKey + " (\(hk.heardKeyLen)B, " + hk.src.rawValue + ")" + sig, .ok)
+        hexCells.insert(HexGrid.hexCellAt(lat: fix.lat, lon: fix.lon, res: Self.hexCountRes))
+        renderCounters()
+        enqueue(Capture.buildReceptionRecord(rawHex: rawHex, snr: snr, rssi: rssi, fix: fix, nowISO: isoString(nowMs())))
+        bgSpell?.saved += 1
+        if soundEnabled { beeper.beep() }
+        liveMap.addPoint(lat: fix.lat, lon: fix.lon, snr: snr)
+        Task { await refreshCounters() }
+    }
+
+    // MARK: Recently heard
+
+    func noteHeard(_ key: String, _ keylen: Int, snr: Double?, rssi: Int?, src: HeardSource) {
+        recent = Recent.upsertHeard(recent, Reception(key: key, keylen: keylen, snr: snr, rssi: rssi, src: src, now: nowMs()), max: Self.recentMax)
+        guard var e = recent.first else { return }
+        // Resolve the name once per node, keyed on the canonical (longest) key; the
+        // result is written back by sameNode so a key promotion mid-flight still lands.
+        if e.name == nil && !e.requested {
+            e.requested = true
+            recent[0] = e
+            let canon = e.key
+            Task {
+                let nm = await names.resolveName(canon)
+                if let i = recent.firstIndex(where: { Recent.sameNode($0.key, canon) }) { recent[i].name = nm }
+            }
+        }
+    }
+
+    func renderRecent() { /* SwiftUI renders `recent` directly */ }
+
+    func nodeLabel(_ key: String) -> String {
+        if let e = recent.first(where: { Recent.sameNode($0.key, key) }), let n = e.name, !n.isEmpty { return n }
+        return key
+    }
+
+    // MARK: Home renderers
+
+    func renderCounters() {
+        cNodes = nodeKeys.count
+        cHex = hexCells.count
+        cRx = rxTotal
+        fullRfLogInfo = ConfigLoader.featureEnabled(config, .fullRfLog)
+        cRfLog = rfLogged
+    }
+
+    func agoText(_ at: Millis?, _ now: Millis) -> String {
+        guard let at else { return "—" }
+        let s = max(0, Int(((now - at) / 1000).rounded()))
+        return s < 60 ? tr("ago.s.fmt", s) : tr("ago.m.fmt", s / 60)
+    }
+
+    func refreshCounters() async {
+        renderCounters()
+        await renderStatusStrip()
+    }
+
+    func renderStatusStrip() async {
+        let now = nowMs()
+        if let f = currentFix() { gpsText = "✓ \(Int(f.accM.rounded())) m" } else { gpsText = tr("strip.noFix") }
+        if gps.preciseDenied { gpsText += " " + tr("strip.preciseOff") }
+        pendingCount = (try? queue.count()) ?? pendingCount
+        renderAccount()
+        rateText = "\(rxTimes.count) pkt/min"
+        uploadDot = publisher == nil ? .idle : brokerState == .connect ? .ok : brokerState == .reconnect ? .reconnecting : .down
+        uploadText = lastUploadAt != nil ? tr("strip.upload.fmt", agoText(lastUploadAt, now)) : tr("strip.upload.none")
+    }
+
+    func renderLastHeard() {
+        guard let lh = lastHeard else { lastHeardLine = nil; return }
+        lastHeardLine = nodeLabel(lh.key) + " — " + agoText(lh.at, nowMs())
+    }
+
+    func noteSnr(_ snr: Double?) {
+        snrBarPct = Monitor.snrToPct(snr)
+        if snrBarPct > snrPeakPct { snrPeakPct = snrBarPct }
+        snrValue = snr
+    }
+
+    func renderDiscoverStatus(_ dec: Monitor.DiscoverDecision) {
+        if dec.state == .linkDown { discStatus = tr("disc.linkDown"); return }
+        if !connected || dec.state == .paused { discStatus = ""; return }
+        if dec.state == .backoff { discStatus = tr("disc.backoff"); return }
+        discStatus = dec.secs > 0 ? tr("disc.next.fmt", dec.secs) : tr("disc.active")
+    }
+
+    /// "%d s" under a minute, else whole minutes (monitor.js linkDownWarning's rule).
+    func durText(_ secs: Double) -> String {
+        let s = Int(secs.rounded())
+        return s < 60 ? tr("dur.s.fmt", s) : tr("dur.min.fmt", s / 60)
+    }
+
+    func renderLinkChip(_ now: Millis) {
+        // Monitor.linkDownWarning is the English original (golden-tested); the banner is
+        // the same rule, localized.
+        guard let down = linkDownAt else { linkChip = ""; return }
+        linkChip = tr("chip.linkDown.fmt", durText(max(0, (now - down) / 1000)))
+    }
+}

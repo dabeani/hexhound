@@ -1,0 +1,65 @@
+# HexHound
+
+MeshCore radio coverage mapping for iPhone and iPad. HexHound connects over Bluetooth to a
+MeshCore companion radio, records which nodes that radio hears **directly**, with SNR, RSSI and
+the device's GPS position, and publishes the receptions over MQTT to a CoreScope ingestor, where
+they become a hex coverage map.
+
+- Native SwiftUI, iOS 16+, iPhone and iPad. No third-party dependencies.
+- Needs only an **MQTT broker** (`mqtts://`, `mqtt://`, `wss://`, `ws://`; certificate checks can be
+  switched off for self-signed brokers) and optionally a **CoreScope** instance, both entered in
+  Settings.
+- Capture continues with the screen off (Bluetooth + location background modes); a Live Activity
+  shows the session on the lock screen and in the Dynamic Island.
+- Offline-first: receptions are buffered in SQLite and published when the broker is reachable.
+- English, German, Dutch, Slovak, Hungarian and Czech.
+- A Nerd tab with link and radio statistics, charts, the packet mix and decoded raw packets.
+
+## What is recorded
+
+Only what the companion heard itself and directly: a 0-hop advert's full public key, or the last
+forwarder of a FLOOD route (2-byte or longer path hash). Upstream hops are discarded. The MQTT
+payloads (`meshcore/client/<companion key>/packets|rf|regions|names|uplink`) follow the format
+CoreScope's ingestor reads; changing them is a breaking change.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `HexHound/` | the app: SwiftUI views, the app model (wiring, timers), CoreBluetooth, CoreLocation, MapKit |
+| `HexHoundWidgets/` | the Live Activity (lock screen + Dynamic Island) |
+| `Shared/` | types compiled into both targets |
+| `HexHoundKit/` | Swift package with everything that needs no device: packet parsing, capture rules, scheduling, crypto, MQTT client, queue, CoreScope account; tested with `swift test` |
+| `l10n/` | translations: `strings.py` is the source, `build.py` writes the String Catalogs |
+| `icon/` | `make-icon.swift` renders the app icon |
+| `scripts/testflight-upload.mjs` | archive, sign and upload to App Store Connect |
+| `docs/` | privacy policy, TestFlight setup |
+
+## Build
+
+Requirements: Xcode 16+, [XcodeGen](https://github.com/yonaskolb/XcodeGen), Python 3, Node 20+.
+
+```
+xcodegen generate          # writes HexHound.xcodeproj from project.yml
+open HexHound.xcodeproj    # run on a device: Bluetooth does not work in the simulator
+npm test                   # node tests + swift test (HexHoundKit)
+```
+
+Signing uses the team in `project.yml` (`DEVELOPMENT_TEAM`); change it to your own to build.
+
+After editing a translation in `l10n/strings.py`, run `npm run l10n`. The script fails when a key
+used in Swift is missing or a translation drops a format specifier.
+
+## Release (TestFlight)
+
+```
+npm run testflight
+```
+
+Archives Release, signs for App Store Connect and uploads; the build number is the UTC time
+(`YYMMDDHHmm`). Uses the Apple account signed in to Xcode, or an App Store Connect API key
+(`ASC_KEY_PATH`, `ASC_KEY_ID`, `ASC_ISSUER_ID`). Setup and review texts: [docs/testflight.md](docs/testflight.md).
+
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE) and [NOTICE](NOTICE).

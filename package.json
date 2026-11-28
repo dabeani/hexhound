@@ -1,0 +1,16 @@
+{
+  "name": "hexhound",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "description": "HexHound: MeshCore radio coverage mapping for iPhone and iPad",
+  "scripts": {
+    "test": "node --test && cd HexHoundKit && swift test",
+    "project": "xcodegen generate",
+    "l10n": "python3 l10n/build.py",
+    "icon": "swift icon/make-icon.swift HexHound/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+    "ipa": "node scripts/testflight-upload.mjs --export",
+    "testflight": "node scripts/testflight-upload.mjs"
+  }
+}

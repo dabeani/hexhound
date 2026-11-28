@@ -1,0 +1,119 @@
+// Phone GPS, CoreLocation edition of src/gps-native.js. The Android app runs a
+// foreground service so fixes keep coming with the screen off; on iOS the same comes
+// from UIBackgroundModes `location` with allowsBackgroundLocationUpdates, started while
+// the app is in front (the Connect tap). iOS shows the blue location pill meanwhile,
+// which is the user's reminder that capture is running — the counterpart of the
+// Android notification.
+//
+// "When In Use" is enough for this: updates started in the foreground continue in the
+// background. The app never asks for "Always".
+@preconcurrency import CoreLocation
+import HexHoundKit
+import Foundation
+
+@MainActor
+final class LocationService: NSObject, ObservableObject {
+    @Published private(set) var authorization: CLAuthorizationStatus = .notDetermined
+    @Published private(set) var lastFix: Fix?
+    /// The full CoreLocation reading (speed, course, altitude) for the Nerd tab.
+    @Published private(set) var lastLocation: CLLocation?
+    private(set) var fixCount = 0
+
+    private let manager = CLLocationManager()
+    private var onFix: ((Fix) -> Void)?
+    var onError: ((String) -> Void)?
+    private var running = false
+    /// iOS 17+: keeps background delivery alive across app-state changes even under
+    /// the stricter session rules (CLBackgroundActivitySession). Typed Any so the
+    /// property itself compiles on iOS 16.
+    private var backgroundSession: Any?
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = kCLDistanceFilterNone
+        manager.activityType = .otherNavigation
+        manager.pausesLocationUpdatesAutomatically = false // a parked probe must keep its fix
+        authorization = manager.authorizationStatus
+    }
+
+    func start(_ onFix: @escaping (Fix) -> Void) {
+        self.onFix = onFix
+        running = true
+        switch manager.authorizationStatus {
+        case .notDetermined:
+            manager.requestWhenInUseAuthorization() // begin() follows in the delegate
+        case .denied, .restricted:
+            onError?("location access is off — allow it in Settings › HexHound › Location (While Using the App)")
+        default:
+            begin()
+        }
+    }
+
+    private func begin() {
+        guard running else { return }
+        manager.allowsBackgroundLocationUpdates = true
+        manager.showsBackgroundLocationIndicator = true
+        if #available(iOS 17.0, *), backgroundSession == nil {
+            backgroundSession = CLBackgroundActivitySession()
+        }
+        manager.startUpdatingLocation()
+    }
+
+    func stop() {
+        running = false
+        manager.stopUpdatingLocation()
+        manager.allowsBackgroundLocationUpdates = false
+        if #available(iOS 17.0, *) {
+            (backgroundSession as? CLBackgroundActivitySession)?.invalidate()
+        }
+        backgroundSession = nil
+        onFix = nil
+    }
+
+    func latest() -> Fix? { lastFix }
+
+    /// Reduced accuracy ("Precise: Off") places a fix kilometres off: unusable for a hex
+    /// map. Reported so the user can fix it, as the web app reports a bad fix by its acc_m.
+    var preciseDenied: Bool { manager.accuracyAuthorization == .reducedAccuracy }
+}
+
+extension LocationService: CLLocationManagerDelegate {
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let status = manager.authorizationStatus
+        MainActor.assumeIsolated {
+            authorization = status
+            switch status {
+            case .authorizedWhenInUse, .authorizedAlways: begin()
+            case .denied, .restricted:
+                if running { onError?("location access is off — allow it in Settings › HexHound › Location (While Using the App)") }
+            default: break
+            }
+        }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let loc = locations.last, loc.horizontalAccuracy >= 0 else { return }
+        nonisolated(unsafe) let loc2 = loc
+        let lat = loc.coordinate.latitude, lon = loc.coordinate.longitude, acc = loc.horizontalAccuracy
+        MainActor.assumeIsolated {
+            // `at` is when the fix ARRIVED (Date.now() in gps-native.js), which is what
+            // usableFix's staleness rule measures.
+            let f = Fix(lat: lat, lon: lon, accM: acc, at: nowMs())
+            lastFix = f
+            lastLocation = loc2
+            fixCount += 1
+            onFix?(f)
+        }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        let msg = (error as? CLError)?.code == .denied ? "location access denied" : error.localizedDescription
+        MainActor.assumeIsolated {
+            // kCLErrorLocationUnknown is transient: CoreLocation keeps trying.
+            if (error as? CLError)?.code == .locationUnknown { return }
+            onError?(msg)
+        }
+    }
+}

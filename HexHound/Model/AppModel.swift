@@ -1,0 +1,342 @@
+// The app's wiring and on-screen state — the Swift counterpart of src/app.js.
+// Pipeline: companion BLE 0x88 frame → parse raw packet → direct-heard filter → tag with
+// phone GPS → SQLite queue → MQTT publish to CoreScope's ingestor. The companion's own
+// pubkey (SELF_INFO) is the identity / clientId / topic; the user never types it.
+//
+// All decisions live in HexHoundKit (tested there and against the JS); this class is the
+// wiring, the timers and what the screens show. It runs on the main actor, like the one
+// JS event loop it replaces, so frame listeners, GPS callbacks and timers never race.
+//
+// Split by area, as app.js is by section:
+//   AppModel.swift            state, startup, log, settings toggles
+//   AppModel+Connect.swift    connect/disconnect, monitor tick, catch-up, RF sampler
+//   AppModel+Capture.swift    processFrame, heard list, counters
+//   AppModel+Regions.swift    discover sweep, region discovery, names, contact path
+//   AppModel+Ping.swift       uplink ping, message-waiting notice
+//   AppModel+Upload.swift     settings, publisher, drain, push, account, log share
+import HexHoundKit
+import SwiftUI
+import UIKit
+
+enum Tab: Hashable { case home, map, nerd, settings }
+
+struct LogLine: Identifiable, Equatable {
+    let id: Int
+    let text: String
+    let level: LogLevel
+}
+
+struct ProgressStep: Identifiable, Equatable {
+    enum Kind { case pending, done, error }
+    let id: Int
+    var text: String
+    var kind: Kind
+}
+
+enum UploadDot { case idle, ok, reconnecting, down }
+
+@MainActor
+final class AppModel: ObservableObject {
+    static let logLineCap = 2000
+    static let recentMax = 20
+    static let regionsAnswersMax = 200
+    static let hexCountRes = 10 // ~90 m cells for the distinct-hex session counter
+    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+    let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+
+    // MARK: Services
+    let ble = BLETransport()
+    let gps = LocationService()
+    let store = AppStore()
+    let http: HTTPClient = URLSessionHTTPClient()
+    let liveMap = LiveMap()
+    let beeper = Beeper()
+    let liveActivity = LiveActivityController()
+    var queue: RecordQueue!
+    lazy var names = NameResolver(http: http, config: { [weak self] in self?.config })
+
+    // MARK: Screen state
+    @Published var tab: Tab = .settings
+    @Published var connected = false
+    @Published var connecting = false
+    @Published var progress: [ProgressStep] = []
+    @Published var statusLine = ""
+    @Published var companionInfo = tr("set.notConnected")
+    @Published var hashInfo = ""
+    @Published var cNodes = 0
+    @Published var cHex = 0
+    @Published var cRx = 0
+    @Published var cRfLog = 0
+    @Published var gpsText = tr("strip.noFix")
+    @Published var pendingCount = 0
+    @Published var uploadDot: UploadDot = .idle
+    @Published var uploadText = tr("strip.upload.none")
+    @Published var rateText = "0 pkt/min"
+    @Published var discStatus = ""
+    @Published var lastHeardLine: String?
+    @Published var snrBarPct = 0.0
+    @Published var snrPeakPct = 0.0
+    @Published var snrValue: Double?
+    @Published var pauseChip = false
+    @Published var uplinkChip: String?
+    @Published var bgChip: String?
+    @Published var msgChip: String?
+    @Published var linkChip = ""
+    @Published var recent: [HeardEntry] = []
+    @Published var regionRows: [RegionsRow] = []
+    @Published var brokerStatus = tr("set.notConnected")
+    @Published var accountModel: AccountViewModel?
+    @Published var acctMsg = ""
+    @Published var loginBusy = false
+    // Connection settings (broker + CoreScope), saved values and the form being edited
+    @Published var settings = ConnectionSettings()
+    @Published var settingsDraft = ConnectionSettings()
+    @Published var settingsMsg = ""
+    @Published var settingsMsgIsError = false
+    // Settings / diagnostics
+    @Published var soundEnabled = false { didSet { store.setBool("hexhound.sound", soundEnabled) } }
+    @Published var msgNotify = false { didSet { store.setBool("hexhound.msgNotify", msgNotify); renderMsgChip() } }
+    @Published var msgSound = false { didSet { store.setBool("hexhound.msgSound", msgSound) } }
+    @Published var verbose = false
+    @Published var fullRfLogInfo = false
+    @Published var rfSamplerInfo: String?
+    @Published var regionsInfo: String?
+    @Published var pingNowVisible = false
+    @Published private(set) var logLines: [LogLine] = []
+    @Published var showDevicePicker = false
+    @Published var showBackgroundTip = false
+    @Published var mapFollow = true
+    @Published var nerd = NerdStats()
+
+    // MARK: Session state (app.js `state`)
+    var config: Config?
+    var transport: BLETransport? // non-nil while a companion session exists
+    var publisher: Publisher?
+    var companionPubkey = ""
+    var companionName = ""
+    var motion: Motion.State?
+    var paused = false
+    var rxTotal = 0
+    var rfLogged = 0
+    var nodeKeys: [String] = []
+    var hexCells = Set<String>()
+    var rxTimes: [Millis] = []
+    var lastUploadAt: Millis?
+    var brokerState: PublisherState = .offline
+    var fwVer: Int?
+    var pathHashMode: Int?
+    var uplink: Uplink.UplinkStateName = .noConfig
+    var lastUplinkLogged: Uplink.UplinkStateName?
+    var lastRegionInertLogged: String?
+    var lastConfigTryAt: Millis?
+    var pubFailures: [Int64: Int] = [:]
+    var staleReported = Set<Int>()
+    var lastHeard: (key: String, snr: Double?, at: Millis)?
+    var lastHeardAt: Millis?
+    var lastFireAt: Millis = 0
+    var tickTask: Task<Void, Never>?
+    var drainTask: Task<Void, Never>?
+    var rfTask: Task<Void, Never>?
+    var rfGen = 0
+    var rfLastAt: RfLast?
+    var rfDueAt: Millis?
+    var rfListener: ListenerToken?
+    var rfPending: [UInt8: (RfStat?) -> Void] = [:]
+    var lastRfSample: JSONObject?
+    var bgSpell: Background.Spell?
+    var lastTickAt: Millis?
+    var lastDrainAt: Millis?
+    var lastKickAt: Millis?
+    var linkQuiet = false
+    var linkDownAt: Millis?
+    var inBackground = false
+    var frameListeners: [ListenerToken] = []
+    var signing = false
+    var lastDrainHeld = false
+    var holdLogged = false
+    var waitingLogged = 0
+    var bleEpoch = 0
+    var account: Account?
+    var pathResolve: [String: Bool] = [:]
+    var msg = MsgState()
+    var regions = RegionsState()
+    let replyWaiters = ReplyWaiters()
+    var nameAsks = NamesState()
+    var ping = PingState()
+    lazy var drainSerial = DrainSerializer { [unowned self] in try await self.drainPass() }
+    private var logSeq = 0
+
+    struct MsgState {
+        var wait = MsgWait()
+        var ownTags: [String] = []
+        var channels: [MsgChannel] = []
+        var channelsTried = false
+    }
+
+    struct RegionsState {
+        var supported = false
+        var queue: [String] = []
+        var targets: [String: TargetRec] = [:]
+        var answered = Set<String>()
+        var outstanding: [UInt32: Outstanding] = [:]
+        var lastSignal: [String: (snr: Double?, rssi: Int?)] = [:]
+        var lastSentAt: Millis?
+        var busy = false
+        var overrideRaw: Bytes?
+        var heard = 0, queued = 0, asks = 0, replies = 0, flooded = 0, refused = 0, unmatched = 0, dropped = 0
+        var capped = 0, bonus = 0
+        var sigAnswered = RegionSched.newSignalRange()
+        var sigSilent = RegionSched.newSignalRange()
+        var answers: [RegionAnswer] = []
+    }
+
+    struct NamesState {
+        var checked = Set<String>()
+        var wanted = Set<String>()
+        var named: [String: String] = [:]
+        var outstanding: [UInt32: Outstanding] = [:]
+        var asks = 0, replies = 0, flooded = 0, refused = 0, dropped = 0
+    }
+
+    struct PingWindow {
+        let tag: String
+        let at: String
+        let fix: Fix?
+        var echoes: [JSONValue] = []
+        var hash: String?
+        let channel: String
+        let scope: String
+    }
+
+    struct PingState {
+        var maxChannels: Int?
+        var setupTried = false
+        var ready = false
+        var running = false
+        var status = ""
+        var idx: Int?
+        var key: Bytes?
+        var hashByte: UInt8?
+        var prefs: [String] = []
+        var companionDefault: String?
+        var heard: [String: Millis] = [:]
+        var serverRegions: [JSONValue] = []
+        var regionsAt: Millis = 0
+        var regionsFetching = false
+        var scopeKeys: [String: Bytes] = [:]
+        var window: PingWindow?
+        var last: PingLast?
+        var sentTimes: [Millis] = []
+        var cells: [String: Millis] = [:]
+        var sent = 0, echoed = 0, failed = 0
+    }
+
+    // MARK: Startup (DOMContentLoaded)
+
+    init() {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        do {
+            queue = try RecordQueue(path: dir.appendingPathComponent("queue.sqlite").path)
+        } catch {
+            // Never expected; an in-memory queue keeps capture working for this run.
+            queue = try? RecordQueue(path: ":memory:")
+        }
+        ping.cells = loadPingCells()
+        ble.log = { [weak self] m, l in self?.dbg(m, l) }
+        gps.onError = { [weak self] m in self?.dbg("GPS: " + m, .no) }
+        liveMap.onFollowChange = { [weak self] f in self?.mapFollow = f }
+        liveActivity.log = { [weak self] m in self?.dbg(m, .st) }
+        soundEnabled = store.bool("hexhound.sound")
+        msgNotify = store.bool("hexhound.msgNotify")
+        msgSound = store.bool("hexhound.msgSound")
+    }
+
+    func start() async {
+        dbg("HexHound v\(version) (\(build)) started on iOS \(UIDevice.current.systemVersion)", .st)
+        settings = ConnectionSettings.load(store)
+        settingsDraft = settings
+        applySettings()
+        if config == nil {
+            statusLine = tr("set.statusNoBroker")
+        } else {
+            dbg("broker " + (config!.mqttUrl) + (config!.mqttVerifyTLS ? "" : " (TLS certificate not verified)")
+                + ", CoreScope " + (config!.corescopeUrl.isEmpty ? "(none)" : config!.corescopeUrl), .st)
+            Task { await initAccount() }
+        }
+        renderUplinkChip()
+        renderRecent()
+        renderCounters()
+        await renderStatusStrip()
+        renderBroker()
+        startDrainLoop()
+        tab = connected ? .home : .settings
+        NetworkMonitor.shared.onOnline = { [weak self] in self?.onOnline() }
+        NetworkMonitor.shared.start()
+    }
+
+    // MARK: Debug log (app.js dbg)
+
+    func dbg(_ msg: String, _ level: LogLevel = .st) {
+        logSeq += 1
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm:ss"
+        logLines.insert(LogLine(id: logSeq, text: "[" + f.string(from: Date()) + "] " + msg, level: level), at: 0)
+        if logLines.count > Self.logLineCap { logLines.removeLast(logLines.count - Self.logLineCap) }
+    }
+
+    func clearLog() { logLines = [] }
+
+    // MARK: Scene phase (visibilitychange)
+
+    func scenePhaseChanged(_ phase: ScenePhase) {
+        switch phase {
+        case .background:
+            if inBackground { return }
+            inBackground = true
+            dbg(connected ? "app in the background (screen off or another app), capture goes on" : "app in the background", .st)
+            bgSpell = connected ? Background.startSpell(nowMs()) : nil
+        case .active:
+            guard inBackground else { return }
+            inBackground = false
+            dbg("app on screen again", .st)
+            if let s = Background.endSpell(bgSpell, now: nowMs()) {
+                dbg("background \(Int((s.ms / 1000).rounded()))s: \(s.saved) saved, \(s.skipped) not saved (GPS fix too old)", s.skipped > 0 ? .no : .st)
+                if s.skipped > 0 { bgChip = tr("chip.bg.fmt", durText(s.ms / 1000), s.saved, s.skipped) }
+            }
+            bgSpell = nil
+            Task { await renderStatusStrip() }
+        default: break
+        }
+    }
+
+    /// A fix may stamp a reception only while fresh when the app is in the background
+    /// (src/background.js). With background location the fixes keep coming, so this
+    /// only bites when iOS stopped delivering them.
+    func currentFix() -> Fix? { Background.usableFix(gps.latest(), now: nowMs(), hidden: inBackground) }
+
+    // MARK: Settings toggles
+
+    func setSound(_ on: Bool) {
+        soundEnabled = on
+        if on { beeper.beep() }
+    }
+
+    func setMsgSound(_ on: Bool) {
+        msgSound = on
+        if on { beeper.chime() }
+    }
+
+    func dismissMsgChip() {
+        msg.wait.clearCount()
+        renderMsgChip()
+    }
+
+    // MARK: Helpers
+
+    func short(_ k: String) -> String { String(k.prefix(12)) + "…" }
+
+    /// JS `String(number)` / `'' + number` for log lines (null prints "null").
+    func js(_ d: Double?) -> String { d.map { JSONValue.formatNumber($0) } ?? "null" }
+    func js(_ i: Int?) -> String { i.map(String.init) ?? "null" }
+}

@@ -1,0 +1,130 @@
+# XcodeGen spec for HexHound (README.md). The .xcodeproj is generated from this file and
+# not committed:  xcodegen generate
+#
+# Versions: MARKETING_VERSION is HexHound's version. CURRENT_PROJECT_VERSION is only the local default: every TestFlight upload
+# sets it to the UTC time YYMMDDHHmm (scripts/testflight-upload.mjs), so it always rises.
+name: HexHound
+options:
+  bundleIdPrefix: eu.on8ar
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  xcodeVersion: "16.0"
+packages:
+  HexHoundKit:
+    path: HexHoundKit
+settings:
+  base:
+    DEVELOPMENT_TEAM: YU2Z29VEKY
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  HexHound:
+    type: application
+    platform: iOS
+    sources:
+      - path: HexHound
+        excludes:
+          - "Resources/Info.plist"
+      - path: Shared
+    dependencies:
+      - package: HexHoundKit
+      - target: HexHoundWidgets
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: eu.on8ar.hexhound
+        PRODUCT_NAME: HexHound
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_FILE: HexHound/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    info:
+      path: HexHound/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: HexHound
+        # The languages the app is translated into (l10n/strings.py); iOS shows them
+        # under Settings › HexHound › Language.
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, de, nl, sk, hu, cs]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIRequiredDeviceCapabilities: [arm64, bluetooth-le]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIUserInterfaceStyle: Dark
+        # Capture keeps running with the screen off or another app in front: Bluetooth
+        # frames from the companion and GPS fixes keep the app awake, the same job the
+        # Android foreground service does.
+        UIBackgroundModes: [bluetooth-central, location]
+        # Lock screen + Dynamic Island while capturing (HexHoundWidgets).
+        NSSupportsLiveActivities: true
+        NSBluetoothAlwaysUsageDescription: HexHound connects over Bluetooth to your MeshCore companion radio to record which nodes it hears.
+        NSLocationWhenInUseUsageDescription: HexHound tags each reception with your position so CoreScope can map radio coverage. Capture continues in the background while you drive.
+        NSLocationAlwaysAndWhenInUseUsageDescription: HexHound tags each reception with your position so CoreScope can map radio coverage, also with the screen off while you drive.
+        # The broker and CoreScope are self-hosted and entered by the user, often with a
+        # self-signed certificate ("Verify TLS certificate" off) or a LAN address, so ATS
+        # cannot be scoped to known domains.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+  HexHoundWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.2"
+    sources:
+      - path: HexHoundWidgets
+        excludes:
+          - "Info.plist"
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: eu.on8ar.hexhound.widgets
+        PRODUCT_NAME: HexHoundWidgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_FILE: HexHoundWidgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+    info:
+      path: HexHoundWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: HexHound
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, de, nl, sk, hu, cs]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+schemes:
+  HexHound:
+    build:
+      targets:
+        HexHound: all
+    run:
+      config: Debug
+    archive:
+      config: Release

@@ -1,0 +1,12 @@
+HexHound
+Copyright (C) 2026 Bernhard Marker
+
+This program is free software: you can redistribute it and/or modify it under the terms of
+the GNU General Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. See LICENSE.
+
+HexHoundKit is a Swift port, modified and extended, of the protocol and capture logic of
+CoreDrive RX (https://github.com/efiten/coredrive-rx), licensed GPL-3.0-or-later. Code comments
+that name a `*.js` file, and the reference vectors in
+HexHoundKit/Tests/HexHoundKitTests/Fixtures/golden.json, refer to that implementation.
+Ported and modified in November 2026.

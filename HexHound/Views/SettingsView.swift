@@ -1,0 +1,269 @@
+// Settings (index.html #view-settings): connect the companion, the MQTT broker and the
+// CoreScope instance (the app's only two outside dependencies), the features, the
+// CoreScope account, capture options and diagnostics.
+import HexHoundKit
+import SwiftUI
+
+struct SettingsView: View {
+    @EnvironmentObject var model: AppModel
+    @State private var email = ""
+    @State private var password = ""
+    @State private var confirmSave = false
+    @State private var shareURL: URL?
+    @FocusState private var focused: Bool
+
+    private var dirty: Bool { model.settingsDraft != model.settings }
+    /// mqtt:// or ws:// on a port that is normally TLS (8883, 8084, 443): almost always a
+    /// missing "s", and the connection would fail without saying why.
+    private var tlsPortHint: String? {
+        let u = model.settingsDraft.mqttUrl.trimmingCharacters(in: .whitespaces)
+        guard let c = URLComponents(string: u), let scheme = c.scheme?.lowercased(), let port = c.port else { return nil }
+        if scheme == "mqtt" && port == 8883 { return tr("set.tlsPortHint.fmt", "mqtts://") }
+        if scheme == "ws" && (port == 8084 || port == 443) { return tr("set.tlsPortHint.fmt", "wss://") }
+        return nil
+    }
+
+    private var usesTLS: Bool {
+        switch MQTTTransportKind.forURL(model.settingsDraft.mqttUrl) {
+        case .tcp(let tls)?: return tls
+        case .webSocket?: return model.settingsDraft.mqttUrl.lowercased().hasPrefix("wss")
+        case nil: return true
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                companionSection
+                brokerSection
+                corescopeSection
+                featuresSection
+                if dirty || !model.settingsMsg.isEmpty { saveSection }
+                uploadSection
+                if let a = model.accountModel { accountSection(a) }
+                captureSection
+                diagnosticsSection
+                aboutSection
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle(tr("tab.settings"))
+            .confirmationDialog(tr("set.applyTitle"), isPresented: $confirmSave, titleVisibility: .visible) {
+                Button(tr("set.applyButton"), role: .destructive) { Task { await model.saveSettings() } }
+            } message: {
+                Text(tr("set.applyMsg"))
+            }
+            .sheet(item: $shareURL) { url in ShareSheet(items: [LogShareItem(url: url)]) }
+        }
+    }
+
+    // MARK: Sections
+
+    private var companionSection: some View {
+        Section {
+            Button {
+                model.connectButtonTapped()
+            } label: {
+                HStack {
+                    if model.connecting { ProgressView().padding(.trailing, 4) }
+                    Text(model.connected ? tr("set.disconnect") : tr("set.connect"))
+                        .font(.body.weight(.semibold))
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .disabled(model.connecting)
+            .tint(model.connected ? .red : Theme.green)
+            ForEach(model.progress) { s in
+                Text(s.text)
+                    .font(.footnote)
+                    .foregroundStyle(s.kind == .error ? Theme.red : s.kind == .pending ? Theme.muted : .primary)
+            }
+            if !model.statusLine.isEmpty { Text(model.statusLine).font(.footnote).foregroundStyle(Theme.muted) }
+            LabeledContent(tr("set.companion"), value: model.companionInfo).font(.footnote)
+            if !model.hashInfo.isEmpty { Text(model.hashInfo).font(.footnote).foregroundStyle(Theme.muted) }
+        } header: {
+            Text(tr("set.companion"))
+        }
+    }
+
+    private var brokerSection: some View {
+        Section {
+            TextField("mqtts://broker.example.org:8883", text: $model.settingsDraft.mqttUrl)
+                .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                .focused($focused)
+            TextField(tr("set.username"), text: $model.settingsDraft.mqttUsername)
+                .textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
+            SecureField(tr("set.password"), text: $model.settingsDraft.mqttPassword)
+                .textContentType(.password)
+            // Never disabled: a greyed-out switch with no reason read as broken. A URL without
+            // TLS gets a note instead (footer below).
+            Toggle(tr("set.verifyTLS"), isOn: $model.settingsDraft.mqttVerifyTLS)
+            LabeledContent(tr("set.status"), value: model.brokerStatus).font(.footnote)
+        } header: {
+            Text(tr("set.broker"))
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                if let hint = tlsPortHint {
+                    Text(hint).foregroundStyle(Theme.amber)
+                } else if !usesTLS {
+                    Text(tr("set.noTlsNote")).foregroundStyle(Theme.amber)
+                }
+                if usesTLS && !model.settingsDraft.mqttVerifyTLS {
+                    Text(tr("set.tlsOffWarning")).foregroundStyle(Theme.amber)
+                }
+                Text(tr("set.brokerFooter"))
+            }
+        }
+    }
+
+    private var corescopeSection: some View {
+        Section {
+            TextField("https://corescope.example.org", text: $model.settingsDraft.corescopeUrl)
+                .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+        } header: {
+            Text(tr("set.corescope"))
+        } footer: {
+            Text(tr("set.corescopeFooter"))
+        }
+    }
+
+    private var featuresSection: some View {
+        Section {
+            Toggle(tr("feat.fullRfLog"), isOn: $model.settingsDraft.fullRfLog)
+            Toggle(tr("feat.rfSampler"), isOn: $model.settingsDraft.rfSampler)
+            Toggle(tr("feat.regionDiscovery"), isOn: $model.settingsDraft.regionDiscovery)
+            Toggle(tr("feat.nodeNames"), isOn: $model.settingsDraft.nodeNames)
+            Toggle(tr("feat.verifyAdverts"), isOn: $model.settingsDraft.verifyAdverts)
+            Toggle(tr("feat.uplinkPing"), isOn: $model.settingsDraft.uplinkPing)
+            if model.settingsDraft.uplinkPing {
+                TextField(tr("feat.pingChannel"), text: $model.settingsDraft.uplinkChannel)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField(tr("feat.scopePlaceholder"), text: $model.settingsDraft.uplinkScope)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+            }
+        } header: {
+            Text(tr("set.features"))
+        } footer: {
+            Text(tr("feat.footer"))
+        }
+    }
+
+    private var saveSection: some View {
+        Section {
+            if dirty {
+                Button(tr("set.save")) {
+                    focused = false
+                    if model.connected { confirmSave = true } else { Task { await model.saveSettings() } }
+                }
+                .font(.body.weight(.semibold))
+                Button(tr("set.discard"), role: .destructive) { model.discardSettingsDraft() }
+            }
+            if !model.settingsMsg.isEmpty {
+                Text(model.settingsMsg).font(.footnote).foregroundStyle(model.settingsMsgIsError ? Theme.red : Theme.green)
+            }
+        }
+    }
+
+    private var uploadSection: some View {
+        Section(tr("set.uploads")) {
+            LabeledContent(tr("set.pending"), value: "\(model.pendingCount)")
+            Button(tr("set.push")) { Task { await model.pushNow() } }
+        }
+    }
+
+    private func accountSection(_ a: AccountViewModel) -> some View {
+        Section(tr("set.account")) {
+            if a.mode == .out {
+                TextField(tr("set.email"), text: $email)
+                    .textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+                SecureField(tr("set.password"), text: $password)
+                    .textContentType(.password)
+                    .onSubmit(login)
+                Button(tr("set.login"), action: login).disabled(model.loginBusy || email.isEmpty || password.isEmpty)
+            } else {
+                Text(a.who).font(.footnote)
+                if a.rows.isEmpty { Text(tr("set.noLinked")).font(.footnote).foregroundStyle(Theme.muted) }
+                ForEach(a.rows, id: \.short) { r in
+                    LabeledContent(r.label, value: r.short).font(.footnote)
+                }
+                Button(tr("set.logout"), role: .destructive) { model.logout() }
+            }
+            if !a.linkText.isEmpty { Text(a.linkText).font(.footnote).foregroundStyle(Theme.muted) }
+            if a.showRetry { Button(tr("set.retry")) { model.linkCurrentCompanion(force: true) } }
+            if !a.holdText.isEmpty { Text(a.holdText).font(.footnote).foregroundStyle(Theme.amber) }
+            if !model.acctMsg.isEmpty { Text(model.acctMsg).font(.footnote).foregroundStyle(Theme.red) }
+        }
+    }
+
+    private func login() {
+        Task {
+            // The password is sent once and not kept anywhere, not even in the field.
+            if await model.login(email: email, password: password) { password = "" }
+        }
+    }
+
+    private var captureSection: some View {
+        Section(tr("set.capture")) {
+            Toggle(tr("set.sound"), isOn: Binding(get: { model.soundEnabled }, set: { model.setSound($0) }))
+            Toggle(tr("set.msgNotify"), isOn: $model.msgNotify)
+            Toggle(tr("set.msgSound"), isOn: Binding(get: { model.msgSound }, set: { model.setMsgSound($0) }))
+                .disabled(!model.msgNotify)
+        }
+    }
+
+    private var diagnosticsSection: some View {
+        Section(tr("set.diagnostics")) {
+            if model.fullRfLogInfo { Text(tr("set.fullRfLogOn")).font(.footnote).foregroundStyle(Theme.muted) }
+            if let rf = model.rfSamplerInfo, !rf.isEmpty { Text(rf).font(.footnote).foregroundStyle(Theme.muted) }
+            if let r = model.regionsInfo { Text(r).font(.footnote).foregroundStyle(Theme.muted) }
+            Toggle(tr("set.verbose"), isOn: $model.verbose)
+            NavigationLink(tr("set.debugLog.fmt", model.logLines.count)) { LogView() }
+            Button(tr("set.shareLog")) {
+                shareURL = try? writeShareFile(model.buildShareText())
+            }
+            if model.pingNowVisible { Button(tr("set.pingNow")) { model.pingNow() } }
+        }
+    }
+
+    private var aboutSection: some View {
+        Section(tr("set.about")) {
+            LabeledContent(tr("set.version"), value: model.version + " (" + model.build + ")")
+            Link(tr("set.privacy"), destination: URL(string: "https://github.com/dabeani/hexhound/blob/main/docs/privacy-policy.md")!)
+            Link(tr("set.source"), destination: URL(string: "https://github.com/dabeani/hexhound")!)
+        }
+    }
+}
+
+extension URL: @retroactive Identifiable {
+    public var id: String { absoluteString }
+}
+
+struct LogView: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        List(model.logLines) { l in
+            Text(l.text)
+                .font(.caption.monospaced())
+                .foregroundStyle(color(l.level))
+                .textSelection(.enabled)
+                .listRowBackground(Theme.bg)
+        }
+        .listStyle(.plain)
+        .safeAreaInset(edge: .top) {
+            Text(tr("log.note")).font(.caption2).foregroundStyle(Theme.muted).padding(.horizontal).padding(.vertical, 4)
+        }
+        .navigationTitle(tr("log.title"))
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { Button(tr("log.clear"), role: .destructive) { model.clearLog() } }
+        }
+    }
+
+    private func color(_ l: LogLevel) -> Color {
+        switch l {
+        case .ok: return Theme.green
+        case .no: return Theme.red
+        case .tx: return Theme.amber
+        case .st: return Theme.muted
+        }
+    }
+}

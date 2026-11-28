@@ -1,0 +1,170 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound"
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound se přes Bluetooth připojuje k vašemu rádiu MeshCore companion, aby zaznamenal, které uzly slyší."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound verbindet sich per Bluetooth mit deinem MeshCore-Companion-Funkgerät, um aufzuzeichnen, welche Nodes es hört."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound connects over Bluetooth to your MeshCore companion radio to record which nodes it hears."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A HexHound Bluetooth-on csatlakozik a MeshCore companion rádiódhoz, hogy rögzítse, mely csomópontokat hallja."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound maakt via Bluetooth verbinding met je MeshCore-companionradio om vast te leggen welke nodes hij hoort."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound sa cez Bluetooth pripája k vášmu rádiu MeshCore companion, aby zaznamenal, ktoré uzly počuje."
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound ke každému příjmu přidá vaši polohu, aby CoreScope mohl zmapovat rádiové pokrytí, i při vypnuté obrazovce během jízdy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound versieht jeden Empfang mit deiner Position, damit CoreScope die Funkabdeckung kartieren kann, auch bei ausgeschaltetem Bildschirm während der Fahrt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound tags each reception with your position so CoreScope can map radio coverage, also with the screen off while you drive."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A HexHound minden vételhez hozzárendeli a pozíciódat, hogy a CoreScope feltérképezhesse a rádiós lefedettséget, vezetés közben kikapcsolt képernyővel is."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound koppelt je positie aan elke ontvangst zodat CoreScope de radiodekking in kaart kan brengen, ook met het scherm uit tijdens het rijden."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound ku každému príjmu pridá vašu polohu, aby CoreScope mohol zmapovať rádiové pokrytie, aj pri vypnutej obrazovke počas jazdy."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound ke každému příjmu přidá vaši polohu, aby CoreScope mohl zmapovat rádiové pokrytí. Během jízdy záznam pokračuje na pozadí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound versieht jeden Empfang mit deiner Position, damit CoreScope die Funkabdeckung kartieren kann. Die Erfassung läuft während der Fahrt im Hintergrund weiter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound tags each reception with your position so CoreScope can map radio coverage. Capture continues in the background while you drive."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A HexHound minden vételhez hozzárendeli a pozíciódat, hogy a CoreScope feltérképezhesse a rádiós lefedettséget. Vezetés közben a rögzítés a háttérben is folytatódik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound koppelt je positie aan elke ontvangst zodat CoreScope de radiodekking in kaart kan brengen. Het vastleggen gaat tijdens het rijden op de achtergrond door."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound ku každému príjmu pridá vašu polohu, aby CoreScope mohol zmapovať rádiové pokrytie. Počas jazdy zaznamenávanie pokračuje na pozadí."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
