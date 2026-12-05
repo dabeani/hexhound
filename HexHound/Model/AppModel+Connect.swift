@@ -87,6 +87,11 @@ extension AppModel {
                 self.dbg("BLE: " + s.rawValue)
                 if self.connected { self.statusLine = s == .connected ? tr("status.capturing") : tr("status.bleReconnecting") }
                 if s == .connected { self.linkCurrentCompanion() } // a link that dropped mid-sign retries here
+                // Default: the moment the Bluetooth link drops, the session ends, so GPS never
+                // runs without a connected companion.
+                if s == .reconnecting, self.connected, self.linkLossStopMin == 0 {
+                    Task { await self.stopForLostCompanion() }
+                }
             }
             try await ble.connect(to: id)
             setStep(s1, tr("step.connected"), .done)
@@ -200,15 +205,18 @@ extension AppModel {
         pingNowVisible = false
     }
 
-    /// Ends a session whose companion has been gone for linkLossStopMin minutes. Background
+    /// Ends a session whose companion is gone: at once by default, or after linkLossStopMin
+    /// minutes when the user chose to ride out drops. Background
     /// modes exist to keep capturing WITH a companion; a session that only waits for one
     /// would keep GPS (and the blue location indicator) running for hours with nothing to
     /// record. Buffered receptions stay queued; Connect resumes in a tap.
     func stopForLostCompanion() async {
+        guard connected else { return } // the BLE callback and the tick can both get here
         let min = linkLossStopMin
-        dbg("companion gone for \(min) min — capture stopped so the app does not run in the background without a companion", .no)
+        dbg(min == 0 ? "companion disconnected — capture stopped, GPS off (no companion, no background activity)"
+                     : "companion gone for \(min) min — capture stopped so the app does not run in the background without a companion", .no)
         await disconnectAll(keepProgress: true)
-        let text = tr("autoStop.fmt", min)
+        let text = min == 0 ? tr("autoStop.immediate") : tr("autoStop.fmt", min)
         statusLine = text
         infoChip = text
         Notifier.post(text, id: "hexhound.autostop")
@@ -290,7 +298,7 @@ extension AppModel {
         noteLinkState(linkUp)
         // No companion, no background activity: a session whose companion stays gone ends
         // itself, so GPS stops and iOS can suspend the app (see stopForLostCompanion).
-        if connected, linkLossStopMin > 0, let down = linkDownAt, now - down >= Double(linkLossStopMin) * 60000 {
+        if connected, linkLossStopMin >= 0, let down = linkDownAt, now - down >= Double(linkLossStopMin) * 60000 {
             await stopForLostCompanion()
             return
         }

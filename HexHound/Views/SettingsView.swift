@@ -208,8 +208,9 @@ struct SettingsView: View {
             Toggle(tr("set.msgSound"), isOn: Binding(get: { model.msgSound }, set: { model.setMsgSound($0) }))
                 .disabled(!model.msgNotify)
             Picker(tr("set.linkLoss"), selection: $model.linkLossStopMin) {
+                Text(tr("set.linkLoss.immediately")).tag(0)
                 ForEach([2, 5, 10, 30], id: \.self) { Text(tr("set.linkLoss.min.fmt", $0)).tag($0) }
-                Text(tr("set.linkLoss.never")).tag(0)
+                Text(tr("set.linkLoss.never")).tag(-1)
             }
         } header: {
             Text(tr("set.capture"))

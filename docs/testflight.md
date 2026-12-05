@@ -49,10 +49,9 @@ empty statistics.
 
 - Background modes: `bluetooth-central` keeps the radio link while capturing; `location` keeps
   GPS fixes coming with the screen off, because each reception is tagged with its position. Both
-  run only between Connect and Stop, and iOS shows the location indicator meanwhile. GPS follows
-  the Bluetooth link: it turns off one minute after the radio is lost, and if the radio stays gone
-  for 10 minutes (adjustable) the session ends by itself, so the app does not run in the background
-  without a connected radio. Location is requested "While Using
+  run only while the radio is connected, and iOS shows the location indicator meanwhile. When the
+  Bluetooth link to the radio drops, the session ends at once (default; a grace time can be chosen
+  in Settings) and GPS stops, so the app does not run in the background without a connected radio. Location is requested "While Using
   the App" only; Bluetooth permission is asked on the first Connect, not at launch.
 - App Transport Security: the broker and CoreScope are self-hosted servers the user types in,
   often on a LAN address or with a self-signed certificate, so they cannot be listed as exception

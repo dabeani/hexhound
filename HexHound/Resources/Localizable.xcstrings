@@ -247,6 +247,47 @@
         }
       }
     },
+    "autoStop.immediate": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam zastaven: companion se odpojil, GPS je vypnutá. Uložené příjmy zůstávají. Až bude zpět, klepněte na Připojit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfassung gestoppt: Der Companion wurde getrennt, GPS ist aus. Gepufferte Empfänge bleiben erhalten. Tippe auf Verbinden, wenn er wieder da ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture stopped: the companion disconnected, GPS is off. Buffered receptions are kept. Tap Connect when it is back."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rögzítés leállítva: a companion lecsatlakozott, a GPS ki van kapcsolva. A pufferelt vételek megmaradnak. Ha újra elérhető, koppints a Csatlakozásra."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vastleggen gestopt: de companion is losgekoppeld, de GPS staat uit. Gebufferde ontvangsten blijven bewaard. Tik op Verbinden zodra hij terug is."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznamenávanie zastavené: companion sa odpojil, GPS je vypnutá. Uložené príjmy zostávajú. Keď bude späť, ťuknite na Pripojiť."
+          }
+        }
+      }
+    },
     "ble.defaultName": {
       "extractionState": "manual",
       "localizations": {
@@ -8980,6 +9021,47 @@
         }
       }
     },
+    "set.linkLoss.immediately": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "okamžitě"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sofort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "immediately"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "azonnal"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "direct"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "okamžite"
+          }
+        }
+      }
+    },
     "set.linkLoss.min.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -9068,37 +9150,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound běží na pozadí jen s připojeným companionem. Pokud se spojení Bluetooth přeruší, GPS se po minutě vypne; pokud companion zůstane pryč tak dlouho, relace skončí a iOS může aplikaci uspat. Uložené příjmy zůstanou."
+            "value": "HexHound běží na pozadí jen s připojeným companionem. Při volbě „okamžitě“ relace skončí hned, jak se spojení Bluetooth přeruší: GPS vypnutá, nic neběží. Při zvoleném čase se krátké výpadky překlenou (GPS se vypne po minutě) a relace skončí, pokud companion zůstane pryč tak dlouho. Uložené příjmy zůstávají vždy."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound läuft nur mit verbundenem Companion im Hintergrund. Bricht die Bluetooth-Verbindung ab, geht GPS nach einer Minute aus; bleibt der Companion so lange weg, endet die Sitzung und iOS kann die App ruhen lassen. Gepufferte Empfänge bleiben erhalten."
+            "value": "HexHound läuft nur mit verbundenem Companion im Hintergrund. Mit „sofort“ endet die Sitzung, sobald die Bluetooth-Verbindung abbricht: GPS aus, nichts läuft mehr. Mit einer Zeit werden kurze Abbrüche überbrückt (GPS geht nach einer Minute aus), und die Sitzung endet, wenn der Companion so lange weg bleibt. Gepufferte Empfänge bleiben immer erhalten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound runs in the background only for a connected companion. If the Bluetooth link drops, GPS turns off after one minute; if the companion stays gone for this long, the session ends and iOS can suspend the app. Buffered receptions are kept."
+            "value": "HexHound runs in the background only with a connected companion. With “immediately” the session ends the moment the Bluetooth link drops: GPS off, nothing left running. With a time, brief drops ride through (GPS turns off after one minute) and the session ends when the companion stays gone that long. Buffered receptions are always kept."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A HexHound csak csatlakoztatott companionnal fut a háttérben. Ha a Bluetooth-kapcsolat megszakad, a GPS egy perc után kikapcsol; ha a companion ennyi ideig nem elérhető, a munkamenet véget ér, és az iOS felfüggesztheti az alkalmazást. A pufferelt vételek megmaradnak."
+            "value": "A HexHound csak csatlakoztatott companionnal fut a háttérben. Az „azonnal” beállítással a munkamenet a Bluetooth-kapcsolat megszakadásakor véget ér: a GPS kikapcsol, semmi sem fut tovább. Időtartam megadásakor a rövid kiesések áthidalódnak (a GPS egy perc után kikapcsol), és a munkamenet akkor ér véget, ha a companion ennyi ideig nem elérhető. A pufferelt vételek mindig megmaradnak."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound draait alleen op de achtergrond met een verbonden companion. Valt de Bluetoothverbinding weg, dan gaat de GPS na een minuut uit; blijft de companion zo lang weg, dan stopt de sessie en kan iOS de app pauzeren. Gebufferde ontvangsten blijven bewaard."
+            "value": "HexHound draait alleen op de achtergrond met een verbonden companion. Met ‘direct’ stopt de sessie zodra de Bluetoothverbinding wegvalt: GPS uit, er draait niets meer. Met een tijd worden korte onderbrekingen overbrugd (de GPS gaat na een minuut uit) en stopt de sessie als de companion zo lang weg blijft. Gebufferde ontvangsten blijven altijd bewaard."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound beží na pozadí iba s pripojeným companionom. Ak sa spojenie Bluetooth preruší, GPS sa po minúte vypne; ak companion zostane preč tak dlho, relácia skončí a iOS môže aplikáciu uspať. Uložené príjmy zostanú."
+            "value": "HexHound beží na pozadí iba s pripojeným companionom. Pri voľbe „okamžite“ relácia skončí hneď, ako sa spojenie Bluetooth preruší: GPS vypnutá, nič nebeží. Pri zvolenom čase sa krátke výpadky preklenú (GPS sa vypne po minúte) a relácia skončí, ak companion zostane preč tak dlho. Uložené príjmy zostávajú vždy."
           }
         }
       }
@@ -11364,37 +11446,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound zaznamenává i při vypnuté obrazovce nebo když je v popředí jiná aplikace. iOS mezitím zobrazuje modrý indikátor polohy.\n\nPovolte Bluetooth a polohu „Při používání aplikace“ se zapnutou přesnou polohou. Relaci ukončíte klepnutím na Zastavit na obrazovce Domů; pokud je companion 10 minut pryč, skončí sama."
+            "value": "HexHound zaznamenává i při vypnuté obrazovce nebo když je v popředí jiná aplikace. iOS mezitím zobrazuje modrý indikátor polohy.\n\nPovolte Bluetooth a polohu „Při používání aplikace“ se zapnutou přesnou polohou. Relaci ukončíte klepnutím na Zastavit na obrazovce Domů; pokud se companion odpojí, skončí sama a GPS se vypne."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound erfasst weiter, auch wenn der Bildschirm aus ist oder eine andere App im Vordergrund läuft. iOS zeigt dabei eine blaue Standortanzeige.\n\nErlaube Bluetooth und den Standort „Beim Verwenden der App“ mit aktivierter genauer Position. Tippe im Tab Start auf Stoppen, um eine Sitzung zu beenden; ist der Companion 10 Minuten weg, endet sie von selbst."
+            "value": "HexHound erfasst weiter, auch wenn der Bildschirm aus ist oder eine andere App im Vordergrund läuft. iOS zeigt dabei eine blaue Standortanzeige.\n\nErlaube Bluetooth und den Standort „Beim Verwenden der App“ mit aktivierter genauer Position. Tippe im Tab Start auf Stoppen, um eine Sitzung zu beenden; trennt sich der Companion, endet sie von selbst und GPS geht aus."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound keeps capturing while the screen is off or another app is in front. iOS shows a blue location indicator meanwhile.\n\nAllow Bluetooth, and Location “While Using the App” with Precise Location on. Tap Stop on Home to end a session; if the companion is gone for 10 minutes, the session ends by itself."
+            "value": "HexHound keeps capturing while the screen is off or another app is in front. iOS shows a blue location indicator meanwhile.\n\nAllow Bluetooth, and Location “While Using the App” with Precise Location on. Tap Stop on Home to end a session; if the companion disconnects, the session ends by itself and GPS turns off."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A HexHound akkor is rögzít, ha a képernyő ki van kapcsolva, vagy másik alkalmazás van előtérben. Az iOS ilyenkor kék helyjelzőt mutat.\n\nEngedélyezd a Bluetooth-t és a helyhozzáférést „Az app használata közben” beállítással, bekapcsolt pontos hellyel. A munkamenetet a Kezdőlapon a Leállítás gombbal fejezheted be; ha a companion 10 percig nem elérhető, magától leáll."
+            "value": "A HexHound akkor is rögzít, ha a képernyő ki van kapcsolva, vagy másik alkalmazás van előtérben. Az iOS ilyenkor kék helyjelzőt mutat.\n\nEngedélyezd a Bluetooth-t és a helyhozzáférést „Az app használata közben” beállítással, bekapcsolt pontos hellyel. A munkamenetet a Kezdőlapon a Leállítás gombbal fejezheted be; ha a companion lecsatlakozik, magától leáll, és a GPS kikapcsol."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound blijft vastleggen als het scherm uit is of een andere app op de voorgrond staat. iOS toont dan een blauwe locatie-indicator.\n\nSta Bluetooth toe, en locatie ‘Bij gebruik van app’ met nauwkeurige locatie aan. Tik in het tabblad Start op Stoppen om een sessie te beëindigen; is de companion 10 minuten weg, dan stopt de sessie vanzelf."
+            "value": "HexHound blijft vastleggen als het scherm uit is of een andere app op de voorgrond staat. iOS toont dan een blauwe locatie-indicator.\n\nSta Bluetooth toe, en locatie ‘Bij gebruik van app’ met nauwkeurige locatie aan. Tik in het tabblad Start op Stoppen om een sessie te beëindigen; valt de companion weg, dan stopt de sessie vanzelf en gaat de GPS uit."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound zaznamenáva aj pri vypnutej obrazovke alebo keď je v popredí iná aplikácia. iOS medzitým zobrazuje modrý indikátor polohy.\n\nPovoľte Bluetooth a polohu „Pri používaní aplikácie“ so zapnutou presnou polohou. Reláciu ukončíte ťuknutím na Zastaviť na obrazovke Domov; ak je companion 10 minút preč, skončí sama."
+            "value": "HexHound zaznamenáva aj pri vypnutej obrazovke alebo keď je v popredí iná aplikácia. iOS medzitým zobrazuje modrý indikátor polohy.\n\nPovoľte Bluetooth a polohu „Pri používaní aplikácie“ so zapnutou presnou polohou. Reláciu ukončíte ťuknutím na Zastaviť na obrazovke Domov; ak sa companion odpojí, skončí sama a GPS sa vypne."
           }
         }
       }
