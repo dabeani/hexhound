@@ -126,13 +126,7 @@ extension AppModel {
             applyConfigToSettings()
             noteRegionInert()
 
-            gps.start { [weak self] fix in
-                guard let self else { return }
-                self.liveMap.setPosition(lat: fix.lat, lon: fix.lon)
-                self.motion = Motion.update(self.motion, fix, nowMs())
-                self.setPaused(self.motion!.paused)
-                self.catchUp()
-            }
+            startGPS()
 
             let s3 = step(tr("step.corescope"), .pending)
             _ = await retryConfig()
@@ -195,6 +189,8 @@ extension AppModel {
         brokerState = .offline
         renderBroker()
         gps.stop()
+        gpsPausedForLink = false
+        gpsResumeAsked = false
         for t in frameListeners { ble.removeFrameListener(t) }
         frameListeners = []
         if transport != nil { await ble.disconnect(); transport = nil }
@@ -216,6 +212,51 @@ extension AppModel {
         statusLine = text
         infoChip = text
         Notifier.post(text, id: "hexhound.autostop")
+    }
+
+    // MARK: GPS follows the companion link
+
+    /// How long GPS keeps running after the Bluetooth link drops: long enough for the brief
+    /// glitches a car produces all the time, short enough that the location indicator never
+    /// shows for long without a companion.
+    static let gpsGraceMs: Millis = 60_000
+
+    func startGPS() {
+        gpsPausedForLink = false
+        gps.start { [weak self] fix in
+            guard let self else { return }
+            self.liveMap.setPosition(lat: fix.lat, lon: fix.lon)
+            self.motion = Motion.update(self.motion, fix, nowMs())
+            self.setPaused(self.motion!.paused)
+            self.catchUp()
+        }
+        dbg("GPS on", .st)
+    }
+
+    /// Called every tick while connected: GPS off once the link has been down for the grace
+    /// period, back on when the link returns.
+    func gpsFollowLink(_ linkUp: Bool, _ now: Millis) {
+        if !linkUp, !gpsPausedForLink, gps.isRunning, let down = linkDownAt, now - down >= Self.gpsGraceMs {
+            gps.stop()
+            gpsPausedForLink = true
+            dbg("GPS off — companion link down for \(Int(Self.gpsGraceMs / 1000)) s; Bluetooth keeps waiting for it", .no)
+            return
+        }
+        if linkUp, gpsPausedForLink {
+            if inBackground && !gps.canStartInBackground {
+                // iOS refuses to start location from the background with "While Using";
+                // ask once per return, and start the moment the app is opened.
+                if !gpsResumeAsked {
+                    gpsResumeAsked = true
+                    dbg("companion back while in the background — GPS waits until the app is opened (location is \"While Using\")", .no)
+                    Notifier.post(tr("gpsResume.notify"), id: "hexhound.gpsresume")
+                    infoChip = tr("gpsResume.notify")
+                }
+                return
+            }
+            gpsResumeAsked = false
+            startGPS()
+        }
     }
 
     // MARK: Monitor tick (1 s)
@@ -253,6 +294,7 @@ extension AppModel {
             await stopForLostCompanion()
             return
         }
+        if connected { gpsFollowLink(linkUp, now) }
         let dec = Monitor.discoverDecision(now: now, lastHeardAt: lastHeardAt, lastFireAt: lastFireAt, paused: paused, linkUp: linkUp)
         // Not while signing: the sweep answers RESP_CODE_OK, which the sign exchange
         // cannot tell from its own.

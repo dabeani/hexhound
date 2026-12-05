@@ -23,6 +23,8 @@ final class LocationService: NSObject, ObservableObject {
     private var onFix: ((Fix) -> Void)?
     var onError: ((String) -> Void)?
     private var running = false
+    /// Whether location updates are on right now (Nerd tab, log).
+    @Published private(set) var isRunning = false
     /// iOS 17+: keeps background delivery alive across app-state changes even under
     /// the stricter session rules (CLBackgroundActivitySession). Typed Any so the
     /// property itself compiles on iOS 16.
@@ -59,10 +61,12 @@ final class LocationService: NSObject, ObservableObject {
             backgroundSession = CLBackgroundActivitySession()
         }
         manager.startUpdatingLocation()
+        isRunning = true
     }
 
     func stop() {
         running = false
+        isRunning = false
         manager.stopUpdatingLocation()
         manager.allowsBackgroundLocationUpdates = false
         if #available(iOS 17.0, *) {
@@ -73,6 +77,11 @@ final class LocationService: NSObject, ObservableObject {
     }
 
     func latest() -> Fix? { lastFix }
+
+    /// "While Using the App" lets an app START location updates only in the foreground; with
+    /// "Always" it may also start them from the background (when the companion comes back
+    /// while the phone is in a pocket).
+    var canStartInBackground: Bool { manager.authorizationStatus == .authorizedAlways }
 
     /// Reduced accuracy ("Precise: Off") places a fix kilometres off: unusable for a hex
     /// map. Reported so the user can fix it, as the web app reports a bad fix by its acc_m.

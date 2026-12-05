@@ -195,6 +195,7 @@ struct NerdView: View {
 
     private var gpsCard: some View {
         Card(title: tr("nerd.gps")) {
+            Row(tr("nerd.gpsState"), gps.isRunning ? tr("common.on") : tr("common.off"))
             if let l = gps.lastLocation {
                 Grid2 {
                     Row(tr("nerd.position"), String(format: "%.6f, %.6f", l.coordinate.latitude, l.coordinate.longitude))

@@ -1805,6 +1805,47 @@
         }
       }
     },
+    "gpsResume.notify": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš companion je zpět. Otevřete HexHound, aby GPS pokračovala: iOS dovolí aplikaci spustit polohu, jen když je otevřená."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Companion ist wieder da. Öffne HexHound, damit GPS weiterläuft: iOS lässt die App den Standort nur im geöffneten Zustand starten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your companion is back. Open HexHound so GPS can continue: iOS lets the app start location only while it is open."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A companion újra elérhető. Nyisd meg a HexHoundot, hogy a GPS folytatódjon: az iOS csak megnyitott állapotban engedi a helymeghatározás indítását."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je companion is terug. Open HexHound zodat de GPS verder kan: iOS laat de app locatie alleen starten als ze open is."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš companion je späť. Otvorte HexHound, aby GPS pokračovala: iOS dovolí aplikácii spustiť polohu, len keď je otvorená."
+          }
+        }
+      }
+    },
     "hash.mode.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -5368,6 +5409,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "GPS a pohyb"
+          }
+        }
+      }
+    },
+    "nerd.gpsState": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizace polohy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standortaktualisierung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location updates"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helyfrissítés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locatie-updates"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizácia polohy"
           }
         }
       }
@@ -8986,37 +9068,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound běží na pozadí jen s připojeným companionem. Pokud companion zůstane pryč (vypnutý, mimo dosah), záznam se po této době zastaví, GPS se vypne a iOS může aplikaci uspat; uložené příjmy zůstanou."
+            "value": "HexHound běží na pozadí jen s připojeným companionem. Pokud se spojení Bluetooth přeruší, GPS se po minutě vypne; pokud companion zůstane pryč tak dlouho, relace skončí a iOS může aplikaci uspat. Uložené příjmy zůstanou."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound läuft nur mit verbundenem Companion im Hintergrund. Bleibt der Companion weg (ausgeschaltet, außer Reichweite), stoppt die Erfassung nach dieser Zeit, GPS geht aus und iOS kann die App ruhen lassen; gepufferte Empfänge bleiben erhalten."
+            "value": "HexHound läuft nur mit verbundenem Companion im Hintergrund. Bricht die Bluetooth-Verbindung ab, geht GPS nach einer Minute aus; bleibt der Companion so lange weg, endet die Sitzung und iOS kann die App ruhen lassen. Gepufferte Empfänge bleiben erhalten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound runs in the background only for a connected companion. If the companion stays gone (switched off, out of range), capture stops after this time, GPS turns off and iOS can suspend the app; buffered receptions are kept."
+            "value": "HexHound runs in the background only for a connected companion. If the Bluetooth link drops, GPS turns off after one minute; if the companion stays gone for this long, the session ends and iOS can suspend the app. Buffered receptions are kept."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A HexHound csak csatlakoztatott companionnal fut a háttérben. Ha a companion elérhetetlen marad (kikapcsolva, hatótávon kívül), a rögzítés ennyi idő után leáll, a GPS kikapcsol, és az iOS felfüggesztheti az alkalmazást; a pufferelt vételek megmaradnak."
+            "value": "A HexHound csak csatlakoztatott companionnal fut a háttérben. Ha a Bluetooth-kapcsolat megszakad, a GPS egy perc után kikapcsol; ha a companion ennyi ideig nem elérhető, a munkamenet véget ér, és az iOS felfüggesztheti az alkalmazást. A pufferelt vételek megmaradnak."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound draait alleen op de achtergrond met een verbonden companion. Blijft de companion weg (uitgezet, buiten bereik), dan stopt het vastleggen na deze tijd, gaat de GPS uit en kan iOS de app pauzeren; gebufferde ontvangsten blijven bewaard."
+            "value": "HexHound draait alleen op de achtergrond met een verbonden companion. Valt de Bluetoothverbinding weg, dan gaat de GPS na een minuut uit; blijft de companion zo lang weg, dan stopt de sessie en kan iOS de app pauzeren. Gebufferde ontvangsten blijven bewaard."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound beží na pozadí iba s pripojeným companionom. Ak companion zostane preč (vypnutý, mimo dosahu), zaznamenávanie sa po tomto čase zastaví, GPS sa vypne a iOS môže aplikáciu uspať; uložené príjmy zostanú."
+            "value": "HexHound beží na pozadí iba s pripojeným companionom. Ak sa spojenie Bluetooth preruší, GPS sa po minúte vypne; ak companion zostane preč tak dlho, relácia skončí a iOS môže aplikáciu uspať. Uložené príjmy zostanú."
           }
         }
       }

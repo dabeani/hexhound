@@ -153,6 +153,8 @@ final class AppModel: ObservableObject {
     var lastKickAt: Millis?
     var linkQuiet = false
     var linkDownAt: Millis?
+    var gpsPausedForLink = false
+    var gpsResumeAsked = false
     var inBackground = false
     var frameListeners: [ListenerToken] = []
     var signing = false
@@ -305,6 +307,7 @@ final class AppModel: ObservableObject {
             guard inBackground else { return }
             inBackground = false
             dbg("app on screen again", .st)
+            if connected { gpsFollowLink(bleLinkUp(), nowMs()) }
             if let s = Background.endSpell(bgSpell, now: nowMs()) {
                 dbg("background \(Int((s.ms / 1000).rounded()))s: \(s.saved) saved, \(s.skipped) not saved (GPS fix too old)", s.skipped > 0 ? .no : .st)
                 if s.skipped > 0 { bgChip = tr("chip.bg.fmt", durText(s.ms / 1000), s.saved, s.skipped) }
