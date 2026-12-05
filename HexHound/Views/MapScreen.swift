@@ -1,8 +1,19 @@
-// Map: live coverage of this session (index.html #view-map), with the follow-GPS button.
+// Map: this session's live hexes over the coverage CoreScope already knows, with the
+// follow-GPS button, the coverage layer menu, its status and a detail sheet per cell.
+import HexHoundKit
 import SwiftUI
 
 struct MapScreen: View {
     @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        MapContent(model: model, coverage: model.coverage)
+    }
+}
+
+private struct MapContent: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var coverage: CoverageLayer
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -11,16 +22,98 @@ struct MapScreen: View {
                 Button { model.liveMap.followNow() } label: {
                     Image(systemName: model.mapFollow ? "location.fill" : "location")
                         .font(.title3)
+                        .frame(width: 22, height: 22)
                         .padding(10)
                         .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel(tr("map.follow"))
-                Text(tr("map.live"))
-                    .font(.caption2)
-                    .padding(6)
-                    .background(.ultraThinMaterial, in: Capsule())
+                layerMenu
             }
             .padding()
+        }
+        .overlay(alignment: .bottom) { statusBar.padding(.bottom, 12) }
+        .sheet(item: Binding(get: { coverage.selected.map(SelectedCell.init) }, set: { coverage.selected = $0?.cell })) { s in
+            CellSheet(cell: s.cell, days: coverage.days)
+                .presentationDetents([.medium, .large])
+        }
+        .onAppear { coverage.scheduleLoad(delayMs: 0) }
+    }
+
+    private var layerMenu: some View {
+        Menu {
+            Picker(tr("cov.title"), selection: $coverage.source) {
+                Text(tr("cov.off")).tag(CoverageLayer.Source.off)
+                Text(tr("cov.all")).tag(CoverageLayer.Source.all)
+                Text(tr("cov.mine")).tag(CoverageLayer.Source.mine)
+            }
+            Picker(tr("cov.period"), selection: $coverage.days) {
+                Text(tr("cov.days1")).tag(1)
+                Text(tr("cov.days7")).tag(7)
+                Text(tr("cov.days30")).tag(30)
+            }
+            Toggle(tr("cov.gaps"), isOn: $coverage.gaps)
+        } label: {
+            Image(systemName: coverage.loading ? "arrow.triangle.2.circlepath" : "square.3.layers.3d")
+                .font(.title3)
+                .frame(width: 22, height: 22)
+                .padding(10)
+                .background(.ultraThinMaterial, in: Circle())
+        }
+        .accessibilityLabel(tr("cov.title"))
+    }
+
+    private var statusBar: some View {
+        VStack(spacing: 4) {
+            if !coverage.status.isEmpty {
+                Text(coverage.status)
+                    .foregroundStyle(coverage.statusIsError ? Theme.amber : .primary)
+            }
+            Text(coverage.source == .off ? tr("map.live") : tr("cov.legend.fmt", coverage.days))
+                .foregroundStyle(.secondary)
+        }
+        .font(.caption2)
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .padding(.horizontal)
+    }
+}
+
+private struct SelectedCell: Identifiable {
+    let cell: CoverageCell
+    var id: String { cell.cell }
+}
+
+/// What CoreScope knows about one cell.
+private struct CellSheet: View {
+    let cell: CoverageCell
+    let days: Int
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    LabeledContent(tr("cell.receptions"), value: "\(cell.count)")
+                    LabeledContent(tr("cell.bestSnr"), value: cell.hasSig ? String(format: "%.2f dB", cell.bestSnr ?? 0) : tr("cell.noSig"))
+                    LabeledContent(tr("cell.id"), value: cell.cell).font(.caption.monospaced())
+                } footer: {
+                    Text(tr("cov.legend.fmt", days))
+                }
+                Section(tr("cell.nodes")) {
+                    ForEach(Array(cell.nodes.enumerated()), id: \.offset) { _, n in
+                        HStack {
+                            Circle().fill(Theme.snr(n.snr)).frame(width: 8, height: 8)
+                            Text(n.label).lineLimit(1).truncationMode(.middle)
+                            Spacer()
+                            Text(n.snr.map { String(format: "%.2f dB", $0) } ?? tr("cell.noSig")).font(.caption.monospacedDigit()).foregroundStyle(Theme.snr(n.snr))
+                            Text("×\(n.count)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        }
+                    }
+                    if cell.nodesTruncated { Text(tr("cell.more")).font(.footnote).foregroundStyle(Theme.muted) }
+                }
+            }
+            .navigationTitle(tr("cell.title"))
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }

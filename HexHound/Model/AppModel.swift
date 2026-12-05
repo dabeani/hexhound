@@ -50,6 +50,10 @@ final class AppModel: ObservableObject {
     let store = AppStore()
     let http: HTTPClient = URLSessionHTTPClient()
     let liveMap = LiveMap()
+    /// Known coverage from CoreScope under the live hexes (Map tab).
+    lazy var coverage = CoverageLayer(map: liveMap, store: store, http: http,
+                                      base: { [weak self] in self?.config?.corescopeUrl ?? "" },
+                                      companion: { [weak self] in self?.store.getItem("hexhound.lastCompanion") })
     let beeper = Beeper()
     let liveActivity = LiveActivityController()
     var queue: RecordQueue!
@@ -284,6 +288,10 @@ final class AppModel: ObservableObject {
         renderBroker()
         startDrainLoop()
         tab = connected ? .home : .settings
+        #if DEBUG
+        // Screenshots/simulator checks: `-startTab map` opens that tab (never in release builds).
+        if let t = UserDefaults.standard.string(forKey: "startTab") { tab = ["home": .home, "map": .map, "nerd": .nerd][t] ?? tab }
+        #endif
         NetworkMonitor.shared.onOnline = { [weak self] in self?.onOnline() }
         NetworkMonitor.shared.start()
     }
