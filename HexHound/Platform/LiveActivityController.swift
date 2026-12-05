@@ -25,6 +25,16 @@ final class LiveActivityController {
         return false
     }
 
+    /// Ends Live Activities left by a run that was killed (swiped away, crashed): at launch no
+    /// session is running yet, so any activity on the lock screen is stale by definition.
+    func endLeftovers() {
+        guard #available(iOS 16.2, *) else { return }
+        let left = Activity<CaptureActivityAttributes>.activities
+        guard !left.isEmpty else { return }
+        log?("live activity: ended \(left.count) left over from a previous run")
+        for a in left { let box = ActivityBox(a); Task { await box.a.end(nil, dismissalPolicy: .immediate) } }
+    }
+
     func start(companionName: String, state: CaptureActivityAttributes.ContentState) {
         guard #available(iOS 16.2, *) else { return }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { log?("live activity: disabled in Settings › HexHound"); return }

@@ -263,6 +263,7 @@ final class AppModel: ObservableObject {
 
     func start() async {
         dbg("HexHound v\(version) (\(build)) started on iOS \(UIDevice.current.systemVersion)", .st)
+        liveActivity.endLeftovers()
         settings = ConnectionSettings.load(store)
         settingsDraft = settings
         applySettings()
