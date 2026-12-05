@@ -25,10 +25,10 @@ final class LocationService: NSObject, ObservableObject {
     private var running = false
     /// Whether location updates are on right now (Nerd tab, log).
     @Published private(set) var isRunning = false
-    /// iOS 17+: keeps background delivery alive across app-state changes even under
-    /// the stricter session rules (CLBackgroundActivitySession). Typed Any so the
-    /// property itself compiles on iOS 16.
-    private var backgroundSession: Any?
+    // No CLBackgroundActivitySession: CLLocationManager updates started in the foreground with
+    // allowsBackgroundLocationUpdates keep running in the background on their own. A session
+    // would add nothing, and iOS keeps one alive across app termination, which left the
+    // location indicator on with no capture running (clearLeftovers removes such leftovers).
 
     override init() {
         super.init()
@@ -78,9 +78,6 @@ final class LocationService: NSObject, ObservableObject {
         guard running else { return }
         manager.allowsBackgroundLocationUpdates = true
         manager.showsBackgroundLocationIndicator = true
-        if #available(iOS 17.0, *), backgroundSession == nil {
-            backgroundSession = CLBackgroundActivitySession()
-        }
         manager.startUpdatingLocation()
         isRunning = true
     }
@@ -90,10 +87,6 @@ final class LocationService: NSObject, ObservableObject {
         isRunning = false
         manager.stopUpdatingLocation()
         manager.allowsBackgroundLocationUpdates = false
-        if #available(iOS 17.0, *) {
-            (backgroundSession as? CLBackgroundActivitySession)?.invalidate()
-        }
-        backgroundSession = nil
         onFix = nil
     }
 
