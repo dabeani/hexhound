@@ -151,6 +151,9 @@ struct HomeView: View {
         if let u = model.uplinkChip {
             Chip(text: u, fg: Color(red: 1, green: 0.541, blue: 0.502), bg: Color(red: 0.227, green: 0.078, blue: 0.078))
         }
+        if let i = model.infoChip {
+            Chip(text: i, fg: Theme.amber, bg: Color(red: 0.227, green: 0.18, blue: 0.063)) { model.infoChip = nil }
+        }
         if let b = model.bgChip {
             Chip(text: b, fg: Theme.amber, bg: Color(red: 0.227, green: 0.18, blue: 0.063)) { model.bgChip = nil }
         }

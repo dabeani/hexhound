@@ -97,6 +97,10 @@ final class AppModel: ObservableObject {
     @Published var soundEnabled = false { didSet { store.setBool("hexhound.sound", soundEnabled) } }
     @Published var msgNotify = false { didSet { store.setBool("hexhound.msgNotify", msgNotify); renderMsgChip() } }
     @Published var msgSound = false { didSet { store.setBool("hexhound.msgSound", msgSound) } }
+    /// Minutes the companion may be gone before capture stops by itself (0 = never).
+    @Published var linkLossStopMin = 10 { didSet { store.setItem("hexhound.linkLossStopMin", String(linkLossStopMin)) } }
+    /// A dismissible notice on Home, e.g. that capture stopped because the companion was gone.
+    @Published var infoChip: String?
     @Published var verbose = false
     @Published var fullRfLogInfo = false
     @Published var rfSamplerInfo: String?
@@ -250,6 +254,7 @@ final class AppModel: ObservableObject {
         soundEnabled = store.bool("hexhound.sound")
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")
+        if let v = store.getItem("hexhound.linkLossStopMin").flatMap(Int.init) { linkLossStopMin = v }
     }
 
     func start() async {

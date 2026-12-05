@@ -83,43 +83,43 @@
         }
       }
     },
-    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+    "NSLocalNetworkUsageDescription": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound ke každému příjmu přidá vaši polohu, aby CoreScope mohl zmapovat rádiové pokrytí, i při vypnuté obrazovce během jízdy."
+            "value": "HexHound se připojuje k zadanému MQTT brokeru a serveru CoreScope, které mohou být i ve vaší místní síti."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound versieht jeden Empfang mit deiner Position, damit CoreScope die Funkabdeckung kartieren kann, auch bei ausgeschaltetem Bildschirm während der Fahrt."
+            "value": "HexHound verbindet sich mit dem eingetragenen MQTT-Broker und CoreScope-Server, die auch in deinem lokalen Netzwerk sein können."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound tags each reception with your position so CoreScope can map radio coverage, also with the screen off while you drive."
+            "value": "HexHound connects to the MQTT broker and CoreScope server you entered, which can be on your local network."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A HexHound minden vételhez hozzárendeli a pozíciódat, hogy a CoreScope feltérképezhesse a rádiós lefedettséget, vezetés közben kikapcsolt képernyővel is."
+            "value": "A HexHound a megadott MQTT brókerhez és CoreScope szerverhez csatlakozik, amelyek a helyi hálózatodon is lehetnek."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound koppelt je positie aan elke ontvangst zodat CoreScope de radiodekking in kaart kan brengen, ook met het scherm uit tijdens het rijden."
+            "value": "HexHound maakt verbinding met de ingestelde MQTT-broker en CoreScope-server, die ook op je lokale netwerk kunnen staan."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound ku každému príjmu pridá vašu polohu, aby CoreScope mohol zmapovať rádiové pokrytie, aj pri vypnutej obrazovke počas jazdy."
+            "value": "HexHound sa pripája k zadanému MQTT brokeru a serveru CoreScope, ktoré môžu byť aj vo vašej lokálnej sieti."
           }
         }
       }

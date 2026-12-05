@@ -55,7 +55,17 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
     /// Asks iOS for the companion link's RSSI (answered in didReadRSSI).
     func readRSSI() { if isUp { peripheral?.readRSSI() } }
 
-    private var central: CBCentralManager!
+    /// Created on first use (the first Connect), not at app launch: creating it is what makes
+    /// iOS ask for Bluetooth permission, and that prompt belongs to the tap that needs it.
+    private var centralStore: CBCentralManager?
+    private var central: CBCentralManager {
+        if let c = centralStore { return c }
+        // queue nil = main queue, so every delegate callback arrives on the main thread
+        // and is handed to the main actor (MainActor.assumeIsolated below).
+        let c = CBCentralManager(delegate: self, queue: nil, options: [CBCentralManagerOptionShowPowerAlertKey: true])
+        centralStore = c
+        return c
+    }
     private var peripheral: CBPeripheral?
     private var writeChar: CBCharacteristic?
     private var notifyChar: CBCharacteristic?
@@ -77,9 +87,6 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
 
     override init() {
         super.init()
-        // queue nil = main queue, so every delegate callback arrives on the main thread
-        // and is handed to the main actor (MainActor.assumeIsolated below).
-        central = CBCentralManager(delegate: self, queue: nil, options: [CBCentralManagerOptionShowPowerAlertKey: true])
     }
 
     // MARK: FrameLink
@@ -154,7 +161,7 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
     }
 
     func stopScan() {
-        if central.isScanning { central.stopScan() }
+        if let c = centralStore, c.isScanning { c.stopScan() }
         scanning = false
     }
 
@@ -197,8 +204,10 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
         default:
             try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
                 poweredOnWaiters.append(c)
+                // 60 s: on the first Connect this wait spans iOS's Bluetooth permission
+                // prompt, and nobody should be rushed through reading it.
                 Task { @MainActor in
-                    await sleepMs(5000)
+                    await sleepMs(60000)
                     if let i = self.poweredOnWaiters.firstIndex(where: { _ in true }) {
                         let w = self.poweredOnWaiters.remove(at: i)
                         w.resume(throwing: BLEError(tr("ble.err.notReady")))
@@ -252,7 +261,7 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
         ready = false
         reconnectTask?.cancel()
         reconnectTask = nil
-        if let p = peripheral { central.cancelPeripheralConnection(p) }
+        if let p = peripheral { centralStore?.cancelPeripheralConnection(p) }
         writeChar = nil
         notifyChar = nil
     }

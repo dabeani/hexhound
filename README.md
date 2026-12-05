@@ -9,8 +9,10 @@ they become a hex coverage map.
 - Needs only an **MQTT broker** (`mqtts://`, `mqtt://`, `wss://`, `ws://`; certificate checks can be
   switched off for self-signed brokers) and optionally a **CoreScope** instance, both entered in
   Settings.
-- Capture continues with the screen off (Bluetooth + location background modes); a Live Activity
-  shows the session on the lock screen and in the Dynamic Island.
+- Capture continues with the screen off (Bluetooth + location background modes) while a companion
+  is connected; if it is gone for 10 minutes (adjustable) the session ends by itself, so the app
+  never runs in the background without one. A Live Activity shows the session on the lock screen
+  and in the Dynamic Island.
 - Offline-first: receptions are buffered in SQLite and published when the broker is reachable.
 - English, German, Dutch, Slovak, Hungarian and Czech.
 - A Nerd tab with link and radio statistics, charts, the packet mix and decoded raw packets.

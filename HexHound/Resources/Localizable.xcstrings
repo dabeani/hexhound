@@ -206,6 +206,47 @@
         }
       }
     },
+    "autoStop.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam zastaven: companion byl pryč %d min. Uložené příjmy zůstávají. Až bude zpět, klepněte na Připojit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfassung gestoppt: Der Companion war %d min weg. Gepufferte Empfänge bleiben erhalten. Tippe auf Verbinden, wenn er wieder da ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture stopped: the companion was gone for %d min. Buffered receptions are kept. Tap Connect when it is back."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rögzítés leállítva: a companion %d percig nem volt elérhető. A pufferelt vételek megmaradnak. Ha újra elérhető, koppints a Csatlakozásra."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vastleggen gestopt: de companion was %d min weg. Gebufferde ontvangsten blijven bewaard. Tik op Verbinden zodra hij terug is."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznamenávanie zastavené: companion bol preč %d min. Uložené príjmy zostávajú. Keď bude späť, ťuknite na Pripojiť."
+          }
+        }
+      }
+    },
     "ble.defaultName": {
       "extractionState": "manual",
       "localizations": {
@@ -8816,6 +8857,170 @@
         }
       }
     },
+    "set.linkLoss": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastavit, když je companion pryč"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen, wenn der Companion weg ist für"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop when the companion is gone for"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leállítás, ha a companion nem elérhető"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen als de companion weg is voor"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastaviť, keď je companion preč"
+          }
+        }
+      }
+    },
+    "set.linkLoss.min.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d perc"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min"
+          }
+        }
+      }
+    },
+    "set.linkLoss.never": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nikdy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "never"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "soha"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nooit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nikdy"
+          }
+        }
+      }
+    },
+    "set.linkLossFooter": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound běží na pozadí jen s připojeným companionem. Pokud companion zůstane pryč (vypnutý, mimo dosah), záznam se po této době zastaví, GPS se vypne a iOS může aplikaci uspat; uložené příjmy zůstanou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound läuft nur mit verbundenem Companion im Hintergrund. Bleibt der Companion weg (ausgeschaltet, außer Reichweite), stoppt die Erfassung nach dieser Zeit, GPS geht aus und iOS kann die App ruhen lassen; gepufferte Empfänge bleiben erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound runs in the background only for a connected companion. If the companion stays gone (switched off, out of range), capture stops after this time, GPS turns off and iOS can suspend the app; buffered receptions are kept."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A HexHound csak csatlakoztatott companionnal fut a háttérben. Ha a companion elérhetetlen marad (kikapcsolva, hatótávon kívül), a rögzítés ennyi idő után leáll, a GPS kikapcsol, és az iOS felfüggesztheti az alkalmazást; a pufferelt vételek megmaradnak."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound draait alleen op de achtergrond met een verbonden companion. Blijft de companion weg (uitgezet, buiten bereik), dan stopt het vastleggen na deze tijd, gaat de GPS uit en kan iOS de app pauzeren; gebufferde ontvangsten blijven bewaard."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound beží na pozadí iba s pripojeným companionom. Ak companion zostane preč (vypnutý, mimo dosahu), zaznamenávanie sa po tomto čase zastaví, GPS sa vypne a iOS môže aplikáciu uspať; uložené príjmy zostanú."
+          }
+        }
+      }
+    },
     "set.login": {
       "extractionState": "manual",
       "localizations": {
@@ -11077,37 +11282,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound zaznamenává i při vypnuté obrazovce nebo když je v popředí jiná aplikace. iOS mezitím zobrazuje modrý indikátor polohy.\n\nPovolte Bluetooth a polohu „Při používání aplikace“ se zapnutou přesnou polohou. Relaci ukončíte klepnutím na Zastavit na obrazovce Domů."
+            "value": "HexHound zaznamenává i při vypnuté obrazovce nebo když je v popředí jiná aplikace. iOS mezitím zobrazuje modrý indikátor polohy.\n\nPovolte Bluetooth a polohu „Při používání aplikace“ se zapnutou přesnou polohou. Relaci ukončíte klepnutím na Zastavit na obrazovce Domů; pokud je companion 10 minut pryč, skončí sama."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound erfasst weiter, auch wenn der Bildschirm aus ist oder eine andere App im Vordergrund läuft. iOS zeigt dabei eine blaue Standortanzeige.\n\nErlaube Bluetooth und den Standort „Beim Verwenden der App“ mit aktivierter genauer Position. Tippe auf Start auf Stoppen, um eine Sitzung zu beenden."
+            "value": "HexHound erfasst weiter, auch wenn der Bildschirm aus ist oder eine andere App im Vordergrund läuft. iOS zeigt dabei eine blaue Standortanzeige.\n\nErlaube Bluetooth und den Standort „Beim Verwenden der App“ mit aktivierter genauer Position. Tippe im Tab Start auf Stoppen, um eine Sitzung zu beenden; ist der Companion 10 Minuten weg, endet sie von selbst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound keeps capturing while the screen is off or another app is in front. iOS shows a blue location indicator meanwhile.\n\nAllow Bluetooth, and Location “While Using the App” with Precise Location on. Tap Stop on Home to end a session."
+            "value": "HexHound keeps capturing while the screen is off or another app is in front. iOS shows a blue location indicator meanwhile.\n\nAllow Bluetooth, and Location “While Using the App” with Precise Location on. Tap Stop on Home to end a session; if the companion is gone for 10 minutes, the session ends by itself."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A HexHound akkor is rögzít, ha a képernyő ki van kapcsolva, vagy másik alkalmazás van előtérben. Az iOS ilyenkor kék helyjelzőt mutat.\n\nEngedélyezd a Bluetooth-t és a helyhozzáférést „Az app használata közben” beállítással, bekapcsolt pontos hellyel. A munkamenetet a Kezdőlapon a Leállítás gombbal fejezheted be."
+            "value": "A HexHound akkor is rögzít, ha a képernyő ki van kapcsolva, vagy másik alkalmazás van előtérben. Az iOS ilyenkor kék helyjelzőt mutat.\n\nEngedélyezd a Bluetooth-t és a helyhozzáférést „Az app használata közben” beállítással, bekapcsolt pontos hellyel. A munkamenetet a Kezdőlapon a Leállítás gombbal fejezheted be; ha a companion 10 percig nem elérhető, magától leáll."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound blijft vastleggen als het scherm uit is of een andere app op de voorgrond staat. iOS toont dan een blauwe locatie-indicator.\n\nSta Bluetooth toe, en locatie ‘Bij gebruik van app’ met nauwkeurige locatie aan. Tik op Start op Stoppen om een sessie te beëindigen."
+            "value": "HexHound blijft vastleggen als het scherm uit is of een andere app op de voorgrond staat. iOS toont dan een blauwe locatie-indicator.\n\nSta Bluetooth toe, en locatie ‘Bij gebruik van app’ met nauwkeurige locatie aan. Tik in het tabblad Start op Stoppen om een sessie te beëindigen; is de companion 10 minuten weg, dan stopt de sessie vanzelf."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "HexHound zaznamenáva aj pri vypnutej obrazovke alebo keď je v popredí iná aplikácia. iOS medzitým zobrazuje modrý indikátor polohy.\n\nPovoľte Bluetooth a polohu „Pri používaní aplikácie“ so zapnutou presnou polohou. Reláciu ukončíte ťuknutím na Zastaviť na obrazovke Domov."
+            "value": "HexHound zaznamenáva aj pri vypnutej obrazovke alebo keď je v popredí iná aplikácia. iOS medzitým zobrazuje modrý indikátor polohy.\n\nPovoľte Bluetooth a polohu „Pri používaní aplikácie“ so zapnutou presnou polohou. Reláciu ukončíte ťuknutím na Zastaviť na obrazovke Domov; ak je companion 10 minút preč, skončí sama."
           }
         }
       }
