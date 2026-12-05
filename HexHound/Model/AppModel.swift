@@ -255,6 +255,9 @@ final class AppModel: ObservableObject {
         gps.onError = { [weak self] m in self?.dbg("GPS: " + m, .no) }
         liveMap.onFollowChange = { [weak self] f in self?.mapFollow = f }
         liveActivity.log = { [weak self] m in self?.dbg(m, .st) }
+        // First thing, also when iOS relaunched the app in the background to resume a session
+        // from a killed run: nothing may hold location while no capture session runs.
+        if gps.clearLeftovers() { dbg("cleared background location left by a previous run (no session is running)", .st) }
         soundEnabled = store.bool("hexhound.sound")
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")

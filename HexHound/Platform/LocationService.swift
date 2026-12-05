@@ -40,6 +40,27 @@ final class LocationService: NSObject, ObservableObject {
         authorization = manager.authorizationStatus
     }
 
+    /// Clears background location left by a run that was killed mid-session. iOS 17+ keeps a
+    /// CLBackgroundActivitySession alive across app termination so the app can resume, and
+    /// with it the location indicator — which then shows with no session and no companion,
+    /// and tapping it opens the app. At launch no capture is running, so nothing may hold
+    /// location: end any such session and any updates iOS resumed for it.
+    /// Returns whether anything had to be cleared (for the log).
+    @discardableResult
+    func clearLeftovers() -> Bool {
+        guard !running else { return false }
+        var cleared = manager.allowsBackgroundLocationUpdates
+        manager.stopUpdatingLocation()
+        manager.allowsBackgroundLocationUpdates = false
+        if #available(iOS 17.0, *) {
+            // A new session object for this app, invalidated at once, ends the app's
+            // background-activity state the system kept from the killed run.
+            CLBackgroundActivitySession().invalidate()
+            cleared = true
+        }
+        return cleared
+    }
+
     func start(_ onFix: @escaping (Fix) -> Void) {
         self.onFix = onFix
         running = true
