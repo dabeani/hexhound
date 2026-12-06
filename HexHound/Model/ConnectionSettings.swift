@@ -28,9 +28,10 @@ struct ConnectionSettings: Equatable {
     // Records LESS than heard when an advert's signature fails, so it is opt-in.
     var verifyAdverts = false
     // Discover on the road (DiscoverTrigger): a zero-hop discover after moving discoverEveryM
-    // metres, at most once per discoverGapS seconds. Transmits, so Off by default. Stored
-    // next to the config keys but not part of the config object.
-    var autoDiscover = false
+    // metres, at most once per discoverGapS seconds. On by default (user 2026-12-06): its
+    // answers are the direct neighbours HexHound exists to map. Stored next to the config
+    // keys but not part of the config object.
+    var autoDiscover = true
     var discoverEveryM = DiscoverPlan.defaultEveryM
     var discoverGapS = DiscoverPlan.defaultGapS
 

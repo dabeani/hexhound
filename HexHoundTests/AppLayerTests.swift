@@ -132,10 +132,10 @@ struct DiagnosticsReportTests {
 @Suite("discover settings")
 @MainActor
 struct DiscoverSettingsTests {
-    @Test func offByDefaultAndRangesChecked() {
+    @Test func onByDefaultAndRangesChecked() {
         var s = ConnectionSettings()
         s.mqttUrl = "mqtts://mq.example:8883"
-        #expect(!s.autoDiscover && s.discoverEveryM == 100 && s.discoverGapS == 60)
+        #expect(s.autoDiscover && s.discoverEveryM == 100 && s.discoverGapS == 60)
         #expect(s.problem() == nil)
         s.discoverGapS = 14
         #expect(s.problem() != nil)
@@ -151,15 +151,18 @@ struct DiscoverSettingsTests {
         d.removePersistentDomain(forName: suite)
         let store = AppStore(defaults: d)
         var s = ConnectionSettings()
-        s.autoDiscover = true; s.discoverEveryM = 750; s.discoverGapS = 20
+        s.autoDiscover = false; s.discoverEveryM = 750; s.discoverGapS = 20   // a user's Off is kept
         s.save(store)
         let back = ConnectionSettings.load(store)
-        #expect(back.autoDiscover && back.discoverEveryM == 750 && back.discoverGapS == 20)
+        #expect(!back.autoDiscover && back.discoverEveryM == 750 && back.discoverGapS == 20)
         #expect(s.asConfigObject()["autoDiscover"] == nil)   // not part of the config contract
         // a stored value out of range loads as the default
         store.setItem(ConnectionSettings.storeKey, #"{"mqttUrl":"x","autoDiscover":true,"discoverEveryM":7,"discoverGapS":2}"#)
         let fixed = ConnectionSettings.load(store)
         #expect(fixed.autoDiscover && fixed.discoverEveryM == 100 && fixed.discoverGapS == 60)
+        // settings saved before Discover existed load as On
+        store.setItem(ConnectionSettings.storeKey, #"{"mqttUrl":"x"}"#)
+        #expect(ConnectionSettings.load(store).autoDiscover)
         d.removePersistentDomain(forName: suite)
     }
 

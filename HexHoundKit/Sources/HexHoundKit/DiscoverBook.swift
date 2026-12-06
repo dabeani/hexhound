@@ -10,7 +10,7 @@
 // someone else's sweep is still a node we heard directly (downlink counts), but its SNR
 // byte is how well the repeater heard THEM, so it is never shown as ours.
 //
-// Sending (DiscoverTrigger, user 2026-12-06): Off by default. When On, one sweep after the
+// Sending (DiscoverTrigger, user 2026-12-06): On by default. One sweep after the
 // phone has moved a set distance (100-5000 m, default 100 m) since the last sweep, never
 // sooner than a set time after it (15-3600 s, default 60 s), and never while parked, without
 // a GPS fix, with capture stopped or the companion link down. A repeater answers at most 4
