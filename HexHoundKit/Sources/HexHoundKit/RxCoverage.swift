@@ -43,6 +43,18 @@ public struct CoverageBBox: Equatable, Sendable {
     public init(minLat: Double, minLon: Double, maxLat: Double, maxLon: Double) {
         self.minLat = minLat; self.minLon = minLon; self.maxLat = maxLat; self.maxLon = maxLon
     }
+
+    /// Grown by `f` of its size on every side (clamped to the map), so small pans and
+    /// GPS-follow re-centring stay inside what was already loaded.
+    public func padded(_ f: Double) -> CoverageBBox {
+        let dLat = (maxLat - minLat) * f, dLon = (maxLon - minLon) * f
+        return CoverageBBox(minLat: max(-ScreenHexGrid.maxLat, minLat - dLat), minLon: max(-180, minLon - dLon),
+                            maxLat: min(ScreenHexGrid.maxLat, maxLat + dLat), maxLon: min(180, maxLon + dLon))
+    }
+
+    public func contains(_ o: CoverageBBox) -> Bool {
+        o.minLat >= minLat && o.maxLat <= maxLat && o.minLon >= minLon && o.maxLon <= maxLon
+    }
 }
 
 public struct CoverageError: Error, CustomStringConvertible, Equatable {

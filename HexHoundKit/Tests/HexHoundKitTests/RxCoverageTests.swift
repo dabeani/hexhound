@@ -57,6 +57,16 @@ struct ScreenHexGridTests {
 struct RxCoverageTests {
     let bbox = CoverageBBox(minLat: 51.0, minLon: 3.6, maxLat: 51.1, maxLon: 3.8)
 
+    @Test func paddedAreaCoversSmallPansAndClamps() {
+        let p = bbox.padded(0.5)
+        #expect(abs(p.minLat - 50.95) < 1e-9 && abs(p.maxLon - 3.9) < 1e-9)
+        #expect(p.contains(bbox))
+        #expect(p.contains(CoverageBBox(minLat: 51.03, minLon: 3.65, maxLat: 51.13, maxLon: 3.85)))   // a small pan
+        #expect(!p.contains(CoverageBBox(minLat: 51.1, minLon: 3.6, maxLat: 51.2, maxLon: 3.8)))      // a full screen away
+        let world = CoverageBBox(minLat: -80, minLon: -170, maxLat: 80, maxLon: 170).padded(1)
+        #expect(world.minLon == -180 && world.maxLat == ScreenHexGrid.maxLat)
+    }
+
     @Test func urlCarriesTheViewAndTheFilters() {
         let u = RxCoverage.url(base: "https://cs.example", bbox: bbox, zoom: 21, days: 99, rx: "AB".padding(toLength: 64, withPad: "ab", startingAt: 0), gaps: true)
         #expect(u.hasPrefix("https://cs.example/api/rx-coverage?bbox=51.00000,3.60000,51.10000,3.80000&z=18&days=30&rx="))

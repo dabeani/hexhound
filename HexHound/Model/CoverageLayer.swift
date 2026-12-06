@@ -1,6 +1,9 @@
 // Loads the coverage CoreScope already knows for the visible map area and hands it to
 // LiveMap. Fetched when the map settles (debounced, so a pan does not fire a request per
-// frame), the request before it cancelled, the last answer kept per view.
+// frame), the request before it cancelled. Each request covers the view plus half a screen
+// on every side; while the view stays inside that (small pans, the map following GPS while
+// driving) nothing is fetched again. Only while the Map tab is on screen and the app is in
+// the foreground — the map follows GPS in the background too, which must not cost data.
 //
 // Choices (kept across launches): whose coverage — everyone's or only this companion's
 // (rx=<key>, the companion connected last) —, how many days back (1/7/30), and whether to
@@ -26,7 +29,9 @@ final class CoverageLayer: ObservableObject {
     private let base: () -> String          // CoreScope origin, "" when none set
     private let companion: () -> String?    // the companion connected last
     private var task: Task<Void, Never>?
-    private var lastKey = ""
+    private var loaded: (filters: String, z: Int, area: CoverageBBox)?
+    /// The Map tab is on screen (MapScreen sets it).
+    var visible = false { didSet { if visible && !oldValue { scheduleLoad(delayMs: 0) } } }
 
     init(map: LiveMap, store: AppStore, http: HTTPClient, base: @escaping () -> String, companion: @escaping () -> String?) {
         self.map = map
@@ -51,7 +56,7 @@ final class CoverageLayer: ObservableObject {
 
     /// Settings changed (e.g. a CoreScope URL saved): load again.
     func reload() {
-        lastKey = ""
+        loaded = nil
         scheduleLoad(delayMs: 0)
     }
 
@@ -65,6 +70,7 @@ final class CoverageLayer: ObservableObject {
     }
 
     private func load() async {
+        guard visible, UIApplication.shared.applicationState == .active else { return }
         let b = base()
         guard source != .off else { map.setServerCoverage(nil); status = ""; return }
         guard !b.isEmpty else {
@@ -78,16 +84,17 @@ final class CoverageLayer: ObservableObject {
             status = tr("cov.mineNeedsCompanion"); statusIsError = true
             return
         }
-        let bbox = map.visibleBBox()
-        let z = map.zoom()
-        let key = RxCoverage.url(base: b, bbox: bbox, zoom: z, days: days, rx: rx, gaps: gaps)
-        if key == lastKey { return }
+        let view = map.visibleBBox()
+        let z = ScreenHexGrid.resForZoom(map.zoom())
+        let filters = "\(b)|\(rx ?? "")|\(days)|\(gaps)"
+        if let l = loaded, l.filters == filters, l.z == z, l.area.contains(view) { return }
+        let area = view.padded(0.5)
         loading = true
         defer { loading = false }
         do {
-            let a = try await RxCoverage.fetch(http: http, base: b, bbox: bbox, zoom: z, days: days, rx: rx, gaps: gaps)
+            let a = try await RxCoverage.fetch(http: http, base: b, bbox: area, zoom: z, days: days, rx: rx, gaps: gaps)
             if Task.isCancelled { return }
-            lastKey = key
+            loaded = (filters, z, area)
             map.setServerCoverage(a)
             statusIsError = false
             status = a.cells.isEmpty ? tr("cov.none") : tr("cov.cells.fmt", a.cells.count) + (a.truncated ? " " + tr("cov.truncated") : "")
@@ -97,6 +104,7 @@ final class CoverageLayer: ObservableObject {
             statusIsError = true
             status = e.kind == .notEnabled ? tr("cov.notEnabled") : tr("cov.error.fmt", e.description)
         } catch {
+            if Task.isCancelled { return }
             statusIsError = true
             status = tr("cov.error.fmt", "\(error)")
         }

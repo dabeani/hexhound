@@ -12,13 +12,21 @@ import MapKit
 import SwiftUI
 import UIKit
 
-func snrColor(_ snr: Double?) -> UIColor {
-    guard let s = snr else { return UIColor(red: 0.584, green: 0.647, blue: 0.651, alpha: 1) }   // #95a5a6
-    if s >= 5 { return UIColor(red: 0.180, green: 0.800, blue: 0.443, alpha: 1) }               // #2ecc71
-    if s >= -3 { return UIColor(red: 0.945, green: 0.769, blue: 0.059, alpha: 1) }              // #f1c40f
-    if s >= -10 { return UIColor(red: 0.902, green: 0.494, blue: 0.133, alpha: 1) }             // #e67e22
-    return UIColor(red: 0.906, green: 0.298, blue: 0.235, alpha: 1)                             // #e74c3c
+/// The SNR colour band: 0 no signal, 1 ≥ 5 dB, 2 ≥ -3, 3 ≥ -10, 4 below.
+func snrBand(_ snr: Double?) -> Int {
+    guard let s = snr else { return 0 }
+    return s >= 5 ? 1 : s >= -3 ? 2 : s >= -10 ? 3 : 4
 }
+
+private let bandColors = [
+    UIColor(red: 0.584, green: 0.647, blue: 0.651, alpha: 1),   // #95a5a6
+    UIColor(red: 0.180, green: 0.800, blue: 0.443, alpha: 1),   // #2ecc71
+    UIColor(red: 0.945, green: 0.769, blue: 0.059, alpha: 1),   // #f1c40f
+    UIColor(red: 0.902, green: 0.494, blue: 0.133, alpha: 1),   // #e67e22
+    UIColor(red: 0.906, green: 0.298, blue: 0.235, alpha: 1),   // #e74c3c
+]
+
+func snrColor(_ snr: Double?) -> UIColor { bandColors[snrBand(snr)] }
 
 /// A live hex of this session.
 final class HexOverlay: MKPolygon {
@@ -26,13 +34,11 @@ final class HexOverlay: MKPolygon {
     var count = 0
 }
 
-/// A hex of known coverage from CoreScope.
-final class ServerHexOverlay: MKPolygon {
-    var cell: CoverageCell?
+/// The CoreScope layer: one overlay per colour band (and one for dead spots) holding all
+/// its hexes, so thousands of cells cost a handful of renderers instead of one each.
+final class ServerBandOverlay: MKMultiPolygon {
+    var band = 0          // snrBand, or -1 for dead spots
 }
-
-/// A hex someone drove through without hearing anything.
-final class GapOverlay: MKPolygon {}
 
 @MainActor
 final class LiveMap: NSObject, MKMapViewDelegate {
@@ -42,6 +48,8 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     private var points: [(lat: Double, lon: Double, snr: Double?)] = []
     private var cells: [String: HexOverlay] = [:]
     private var serverOverlays: [MKOverlay] = []
+    private var serverCells: [String: CoverageCell] = [:]   // by cell id, for taps
+    private var serverRes: Int?
     private var res = 10
     private var centered = false
     private(set) var follow = true
@@ -75,13 +83,11 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         if g.state == .began, follow { follow = false; onFollowChange?(false) }
     }
 
-    /// The CoreScope cell under the finger, if any.
+    /// The CoreScope cell under the finger, if any: the grid says which cell it is.
     @objc private func tapped(_ g: UITapGestureRecognizer) {
-        let pt = MKMapPoint(view.convert(g.location(in: view), toCoordinateFrom: view))
-        for o in serverOverlays {
-            guard let s = o as? ServerHexOverlay, let c = s.cell, let r = view.renderer(for: s) as? MKPolygonRenderer else { continue }
-            if r.path?.contains(r.point(for: pt)) == true { onCellTap?(c); return }
-        }
+        guard let res = serverRes else { return }
+        let c = view.convert(g.location(in: view), toCoordinateFrom: view)
+        if let cell = serverCells[ScreenHexGrid.cellAt(lat: c.latitude, lon: c.longitude, res: res)] { onCellTap?(cell) }
     }
 
     func followNow() {
@@ -160,17 +166,24 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     func setServerCoverage(_ a: CoverageAnswer?) {
         view.removeOverlays(serverOverlays)
         serverOverlays = []
+        serverCells = [:]
+        serverRes = nil
         guard let a else { return }
-        var add: [MKOverlay] = []
-        for g in a.gaps {
-            let coords = g.ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
-            add.append(GapOverlay(coordinates: coords, count: coords.count))
+        func poly(_ ring: [LatLon]) -> MKPolygon {
+            let coords = ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+            return MKPolygon(coordinates: coords, count: coords.count)
         }
+        var bands: [Int: [MKPolygon]] = [:]
+        if !a.gaps.isEmpty { bands[-1] = a.gaps.map { poly($0.ring) } }
         for c in a.cells {
-            let coords = c.ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
-            let o = ServerHexOverlay(coordinates: coords, count: coords.count)
-            o.cell = c
-            add.append(o)
+            bands[snrBand(c.hasSig ? c.bestSnr : nil), default: []].append(poly(c.ring))
+            serverCells[c.cell] = c
+        }
+        serverRes = a.cells.first.flatMap { Int($0.cell.split(separator: ":").first ?? "") }
+        let add: [MKOverlay] = bands.keys.sorted().map { b in
+            let o = ServerBandOverlay(bands[b]!)
+            o.band = b
+            return o
         }
         serverOverlays = add
         // .aboveRoads, inserted under the first live hex so the session stays on top.
@@ -191,20 +204,18 @@ final class LiveMap: NSObject, MKMapViewDelegate {
             r.lineWidth = 1
             return r
         }
-        if let s = overlay as? ServerHexOverlay {
-            let r = MKPolygonRenderer(polygon: s)
-            let c = s.cell
-            r.fillColor = snrColor(c?.hasSig == true ? c?.bestSnr : nil).withAlphaComponent(0.32)
-            r.strokeColor = UIColor.white.withAlphaComponent(0.18)
-            r.lineWidth = 0.5
-            return r
-        }
-        if let g = overlay as? GapOverlay {
-            let r = MKPolygonRenderer(polygon: g)
-            r.fillColor = UIColor.gray.withAlphaComponent(0.18)
-            r.strokeColor = UIColor(red: 0.906, green: 0.298, blue: 0.235, alpha: 0.55)
-            r.lineWidth = 1
-            r.lineDashPattern = [3, 3]
+        if let s = overlay as? ServerBandOverlay {
+            let r = MKMultiPolygonRenderer(multiPolygon: s)
+            if s.band < 0 {   // dead spots
+                r.fillColor = UIColor.gray.withAlphaComponent(0.18)
+                r.strokeColor = UIColor(red: 0.906, green: 0.298, blue: 0.235, alpha: 0.55)
+                r.lineWidth = 1
+                r.lineDashPattern = [3, 3]
+            } else {
+                r.fillColor = bandColors[s.band].withAlphaComponent(0.32)
+                r.strokeColor = UIColor.white.withAlphaComponent(0.18)
+                r.lineWidth = 0.5
+            }
             return r
         }
         return MKOverlayRenderer(overlay: overlay)

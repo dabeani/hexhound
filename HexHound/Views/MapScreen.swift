@@ -14,6 +14,7 @@ struct MapScreen: View {
 private struct MapContent: View {
     @ObservedObject var model: AppModel
     @ObservedObject var coverage: CoverageLayer
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -36,7 +37,9 @@ private struct MapContent: View {
             CellSheet(cell: s.cell, days: coverage.days)
                 .presentationDetents([.medium, .large])
         }
-        .onAppear { coverage.scheduleLoad(delayMs: 0) }
+        .onAppear { coverage.visible = true }
+        .onDisappear { coverage.visible = false }
+        .onChange(of: phase) { p in if p == .active { coverage.scheduleLoad(delayMs: 0) } }
     }
 
     private var layerMenu: some View {
