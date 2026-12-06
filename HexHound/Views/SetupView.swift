@@ -20,6 +20,7 @@ struct SetupView: View {
     @State private var btAuthorized = BLETransport.authorized
     @State private var notif: UNAuthorizationStatus = .notDetermined
     @State private var importAddress = ""
+    @State private var showScanner = false
     @State private var importing = false
     @State private var importMsg: (ok: Bool, text: String)?
     @State private var brokerTested: Bool?   // nil = not tested with these values
@@ -52,7 +53,9 @@ struct SetupView: View {
                 #if DEBUG
                 page = min(max(UserDefaults.standard.integer(forKey: "setupPage"), 0), Self.pages - 1)   // -setupPage N (screenshots)
                 #endif
+                takeSetupLink()
             }
+            .onChange(of: model.setupAddress) { _ in takeSetupLink() }
             .onChange(of: form.mqttUrl) { _ in brokerTested = nil }
             .onChange(of: form.mqttUsername) { _ in brokerTested = nil }
             .onChange(of: form.mqttPassword) { _ in brokerTested = nil }
@@ -74,6 +77,14 @@ struct SetupView: View {
                 bullet("icloud.and.arrow.up", tr("setup.b3"))
                 Text(tr("setup.need")).font(.footnote).foregroundStyle(Theme.muted)
                 next
+                Button {
+                    finish(save: false, connect: false)
+                    model.startDemoDrive()
+                } label: {
+                    Label(tr("setup.demo"), systemImage: "sparkles").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderless)
+                .tint(Theme.blue)
             }
             .padding(24).frame(maxWidth: 640).frame(maxWidth: .infinity)
         }
@@ -114,6 +125,15 @@ struct SetupView: View {
         Form { RadarRows {
             Section {
                 Text(tr("setup.server.title")).font(.title2.bold()).listRowBackground(Color.clear)
+            }
+            Section {
+                Button { showScanner = true } label: {
+                    Label(tr("qr.scan"), systemImage: "qrcode.viewfinder").font(.title3.weight(.bold))
+                }
+                .buttonStyle(RadarButtonStyle())
+                .listRowBackground(Color.clear)
+            } footer: {
+                Text(tr("qr.scanFooter"))
             }
             Section {
                 AddressField(title: tr("setup.import.header"), help: tr("setup.import.footer"), example: "setup.yourmesh.org",
@@ -166,6 +186,15 @@ struct SetupView: View {
         }}
 .radarList()
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    /// A scanned hexhound://setup link: jump to the server step and import it.
+    private func takeSetupLink() {
+        guard let a = model.setupAddress else { return }
+        model.setupAddress = nil
+        importAddress = a
+        withAnimation { page = 2 }
+        Task { await runImport() }
     }
 
     private func runImport() async {

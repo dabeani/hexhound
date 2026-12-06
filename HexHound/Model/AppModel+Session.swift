@@ -102,7 +102,6 @@ extension AppModel {
         if connected { return .already }
         if connecting { return .started }
         guard let id = ble.rememberedCompanion() else {
-            tab = .settings
             presentPicker()
             return .needsCompanion
         }
@@ -118,6 +117,13 @@ extension AppModel {
     }
 
     func handleURL(_ url: URL) {
+        // hexhound://setup?address=… — an operator's QR code scanned with the Camera app.
+        if url.host?.lowercased() == "setup", let a = SetupImport.addressFromQR(url.absoluteString) {
+            dbg("opened via setup link", .st)
+            setupAddress = a
+            showSetup = true
+            return
+        }
         guard let c = CaptureURL.parse(url) else { return }
         dbg("opened via " + url.absoluteString, .st)
         switch c {

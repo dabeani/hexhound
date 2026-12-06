@@ -65,6 +65,7 @@ extension AppModel {
     }
 
     func connectAll(_ id: UUID) async {
+        stopDemoDrive()   // a real drive replaces a running demo
         connecting = true
         infoChip = nil
         Notifier.prepare()

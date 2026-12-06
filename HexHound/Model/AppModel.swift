@@ -120,6 +120,7 @@ final class AppModel: ObservableObject {
     @Published var showDevicePicker = false
     @Published var showBackgroundTip = false
     @Published var mapFollow = true
+    @Published var mapHeadingUp = false { didSet { liveMap.headingUp = mapHeadingUp; store.setBool("hexhound.headingUp", mapHeadingUp) } }
     @Published var nerd = NerdStats()
     // Drive history, queue size, auto-connect, first-launch setup
     @Published var driveSummaries: [DriveSummary] = []
@@ -127,6 +128,8 @@ final class AppModel: ObservableObject {
     @Published var queueBytes = 0
     @Published var autoConnect = false { didSet { store.setBool(Self.autoConnectKey, autoConnect) } }
     @Published var showSetup = false
+    /// A setup address from a scanned hexhound://setup link: the setup opens and imports it.
+    @Published var setupAddress: String?
     // Device card, "Who hears me?", first-ever cells, the drive-end summary
     @Published var device = DeviceStatus()
     @Published var discoverRows: [DiscoverRow] = []
@@ -135,6 +138,10 @@ final class AppModel: ObservableObject {
     /// First-ever cells this drive; nil while CoreScope could not tell (none, off, offline).
     @Published var cFresh: Int?
     @Published var finishedDrive: DriveSummary?
+    /// A demo drive is running (AppModel+Demo): screen only, nothing queued or uploaded.
+    @Published var demoRunning = false
+    var demoTask: Task<Void, Never>?
+    var demoSaved: DemoSnapshot?
 
     // MARK: Session state (app.js `state`)
     var config: Config?
@@ -299,7 +306,9 @@ final class AppModel: ObservableObject {
         // from a killed run: nothing may hold location while no capture session runs.
         if gps.clearLeftovers() { dbg("cleared background location left by a previous run (no session is running)", .st) }
         soundEnabled = store.bool("hexhound.sound")
-        haptics = store.bool("hexhound.haptics")
+        // On unless switched off: the taps are how a driver notices without looking.
+        haptics = store.getItem("hexhound.haptics") == nil ? true : store.bool("hexhound.haptics")
+        mapHeadingUp = store.bool("hexhound.headingUp")
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")
         if let v = store.getItem("hexhound.linkLossStop").flatMap(Int.init) { linkLossStopMin = v }
@@ -328,10 +337,15 @@ final class AppModel: ObservableObject {
         await renderStatusStrip()
         renderBroker()
         startDrainLoop()
-        tab = connected ? .home : .settings
+        tab = .home   // Home's big button says the next step, set up or not
         #if DEBUG
         // Screenshots/simulator checks: `-startTab map` opens that tab (never in release builds).
         if let t = UserDefaults.standard.string(forKey: "startTab") { tab = ["home": .home, "map": .map, "nerd": .nerd][t] ?? tab }
+        // -demoDrive YES: start the demo drive at launch (screenshots).
+        if UserDefaults.standard.bool(forKey: "demoDrive") {
+            startDemoDrive()
+            if let t = UserDefaults.standard.string(forKey: "startTab") { tab = ["home": .home, "map": .map, "nerd": .nerd][t] ?? tab }
+        }
         #endif
         NetworkMonitor.shared.onOnline = { [weak self] in self?.onOnline() }
         NetworkMonitor.shared.start()

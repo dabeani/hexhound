@@ -45,13 +45,16 @@ public enum Recent {
     }
 
     /// The distinct nodes heard this session, prefix-related keys collapsed onto the longest.
-    public static func addNodeKey(_ keys: inout [String], _ key: String) {
+    /// Returns true when the node is new to the list.
+    @discardableResult
+    public static func addNodeKey(_ keys: inout [String], _ key: String) -> Bool {
         let k = key.lowercased()
         for i in keys.indices where sameNode(keys[i], k) {
             if k.count > keys[i].count { keys[i] = k }
-            return
+            return false
         }
         keys.append(k)
+        return true
     }
 
     /// A NEW list with the reception merged in at the front, capped at `max`. Identity and

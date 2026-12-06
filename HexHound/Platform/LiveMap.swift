@@ -38,6 +38,13 @@ final class LiveBandOverlay: MKMultiPolygon {
 /// The route driven this session: a thin line over the hexes.
 final class TrailOverlay: MKPolyline {}
 
+/// A short glow over a hex that just appeared (cyan) or was never covered before (lime,
+/// pulsing). Removed when its animation ends.
+final class FlashOverlay: MKPolygon {
+    var color: UIColor = .white
+    var pulses = 1
+}
+
 /// One live hex: its outline and best SNR so far.
 private struct LiveCell {
     let poly: MKPolygon
@@ -75,6 +82,11 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     private(set) var follow = true
     private let me = MKPointAnnotation()
     private var meAdded = false
+    private var flashRenderers: [ObjectIdentifier: MKPolygonRenderer] = [:]
+    /// Heading-up: while following, the map turns so the direction of travel points up.
+    var headingUp = false { didSet { if !headingUp { turn(to: 0) } else if let h = heading { turn(to: h) } } }
+    private var headingFrom: CLLocationCoordinate2D?
+    private var heading: CLLocationDirection?
     var onFollowChange: ((Bool) -> Void)?
     /// The visible area changed (pan or zoom settled): CoverageLayer loads that view.
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
@@ -151,6 +163,7 @@ final class LiveMap: NSObject, MKMapViewDelegate {
             let c = LiveCell(poly: MKPolygon(coordinates: coords, count: coords.count), best: snr)
             cells[id] = c
             dirtyBands.insert(c.band)
+            if !replaying { flash(coords, color: UIColor(red: 0, green: 0.898, blue: 1, alpha: 1), pulses: 1) }
         }
         scheduleFlush()
     }
@@ -180,11 +193,80 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         }
     }
 
+    private var replaying = false
+
     private func rebuild() {
         view.removeOverlays(Array(liveBands.values))
         liveBands = [:]
         cells = [:]
+        replaying = true
         for p in points { upsert(p.lat, p.lon, p.snr) }
+        replaying = false
+    }
+
+    /// Empties the live layer and the trail (after a demo drive).
+    func clearLive() {
+        points = []
+        rebuild()
+        clearTrail()
+    }
+
+    // MARK: Glow
+
+    /// A first-ever cell (nobody covered it before): three lime pulses over its hex.
+    func pulseFresh(lat: Double, lon: Double) {
+        let id = ScreenHexGrid.cellAt(lat: lat, lon: lon, res: res)
+        guard let ring = ScreenHexGrid.boundary(id) else { return }
+        flash(ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) },
+              color: UIColor(red: 0.651, green: 1, blue: 0.239, alpha: 1), pulses: 3)
+    }
+
+    private func flash(_ coords: [CLLocationCoordinate2D], color: UIColor, pulses: Int) {
+        let o = FlashOverlay(coordinates: coords, count: coords.count)
+        o.color = color
+        o.pulses = pulses
+        view.addOverlay(o, level: .aboveLabels)
+        let frames = 24 * pulses, key = ObjectIdentifier(o)
+        Task { @MainActor [weak self] in
+            for f in 1..<frames {
+                try? await Task.sleep(nanoseconds: 41_666_667)   // 24 frames a second
+                guard let self else { return }
+                // Each pulse: bright, then fading out.
+                let k = Double(f % 24) / 24
+                if let r = self.flashRenderers[key] {
+                    r.alpha = CGFloat(1 - k)
+                    r.lineWidth = CGFloat(2 + 6 * k)
+                    r.setNeedsDisplay()
+                }
+            }
+            self?.view.removeOverlay(o)
+            self?.flashRenderers[key] = nil
+        }
+    }
+
+    // MARK: Heading-up
+
+    private func turn(to h: CLLocationDirection) {
+        let cam = view.camera.copy() as! MKMapCamera
+        cam.heading = h
+        view.setCamera(cam, animated: true)
+    }
+
+    /// The direction of travel from the last point at least 15 m back.
+    private func noteMove(_ c: CLLocationCoordinate2D) {
+        guard let from = headingFrom else { headingFrom = c; return }
+        let a = CLLocation(latitude: from.latitude, longitude: from.longitude)
+        let b = CLLocation(latitude: c.latitude, longitude: c.longitude)
+        guard b.distance(from: a) >= 15 else { return }
+        heading = Self.bearing(from, c)
+        headingFrom = c
+    }
+
+    static func bearing(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> CLLocationDirection {
+        let f1 = a.latitude * .pi / 180, f2 = b.latitude * .pi / 180, dl = (b.longitude - a.longitude) * .pi / 180
+        let y = sin(dl) * cos(f2), x = cos(f1) * sin(f2) - sin(f1) * cos(f2) * cos(dl)
+        let deg = atan2(y, x) * 180 / .pi
+        return deg < 0 ? deg + 360 : deg
     }
 
     // MARK: Trail
@@ -222,11 +304,19 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     func setPosition(lat: Double, lon: Double) {
         me.coordinate = CLLocationCoordinate2D(latitude: lat, longitude: lon)
         if !meAdded { view.addAnnotation(me); meAdded = true }
+        noteMove(me.coordinate)
         if !centered {
             centered = true
             view.setRegion(MKCoordinateRegion(center: me.coordinate, latitudinalMeters: 1500, longitudinalMeters: 1500), animated: false)
         } else if follow {
-            view.setCenter(me.coordinate, animated: true)
+            if headingUp, let h = heading {
+                let cam = view.camera.copy() as! MKMapCamera
+                cam.centerCoordinate = me.coordinate
+                cam.heading = h
+                view.setCamera(cam, animated: true)
+            } else {
+                view.setCenter(me.coordinate, animated: true)
+            }
         }
     }
 
@@ -280,6 +370,14 @@ final class LiveMap: NSObject, MKMapViewDelegate {
             r.fillColor = bandColors[h.band].withAlphaComponent(0.7)
             r.strokeColor = UIColor.black.withAlphaComponent(0.55)
             r.lineWidth = 1
+            return r
+        }
+        if let f = overlay as? FlashOverlay {
+            let r = MKPolygonRenderer(polygon: f)
+            r.fillColor = f.color.withAlphaComponent(0.35)
+            r.strokeColor = f.color
+            r.lineWidth = 2
+            flashRenderers[ObjectIdentifier(f)] = r
             return r
         }
         if let t = overlay as? TrailOverlay {

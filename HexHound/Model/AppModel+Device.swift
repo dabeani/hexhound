@@ -182,10 +182,8 @@ extension AppModel {
         cFresh = fresh.count
         recorder?.setNewCells(fresh.count)
         dbg("first-ever cell #\(fresh.count): nobody covered it in the last \(FreshCells.days) days", .ok)
-        if haptics {
-            hexHaptic.impactOccurred(intensity: 1)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { hexHaptic.impactOccurred(intensity: 1) }
-        }
+        if haptics { freshHaptic.notificationOccurred(.success) }
+        liveMap.pulseFresh(lat: lat, lon: lon)
     }
 
     // MARK: Drive summary

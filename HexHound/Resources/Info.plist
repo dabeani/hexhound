@@ -51,6 +51,8 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>HexHound uses the camera only to scan your mesh operator's setup QR code. No photo is taken or kept.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>HexHound connects over Bluetooth to your MeshCore companion radio to record which nodes it hears.</string>
 	<key>NSLocalNetworkUsageDescription</key>

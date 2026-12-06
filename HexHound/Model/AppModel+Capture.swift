@@ -99,7 +99,7 @@ extension AppModel {
         ping.heard[hk.heardKey.lowercased()] = nowMs()
         rxTotal += 1
         rxTimes.append(nowMs())
-        Recent.addNodeKey(&nodeKeys, hk.heardKey)
+        if Recent.addNodeKey(&nodeKeys, hk.heardKey), haptics { nodeHaptic.impactOccurred() }   // a node new this session
         lastHeard = (hk.heardKey, snr, nowMs())
         noteSnr(snr)
         renderCounters()
@@ -230,3 +230,7 @@ extension AppModel {
 
 /// The tap for a new hex (AppModel.haptics). One generator, so iOS keeps the engine warm.
 @MainActor let hexHaptic = UIImpactFeedbackGenerator(style: .medium)
+/// A light tap for a node heard for the first time this session.
+@MainActor let nodeHaptic = UIImpactFeedbackGenerator(style: .light)
+/// The "success" buzz for a first-ever cell (nobody covered it before).
+@MainActor let freshHaptic = UINotificationFeedbackGenerator()

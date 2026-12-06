@@ -1,0 +1,48 @@
+import HexHoundKit
+import Testing
+
+@Suite("Home cockpit")
+struct CockpitTests {
+    @Test func bigButtonSaysTheNextStep() {
+        #expect(Cockpit.step(configured: false, connected: false, connecting: false) == .setUp)
+        #expect(Cockpit.step(configured: true, connected: false, connecting: false) == .connect)
+        #expect(Cockpit.step(configured: true, connected: false, connecting: true) == .connecting)
+        #expect(Cockpit.step(configured: true, connected: true, connecting: false) == .driving)
+        // A session without a broker still runs (receptions are buffered): stop, not set up.
+        #expect(Cockpit.step(configured: false, connected: true, connecting: false) == .driving)
+    }
+
+    @Test func statusShowsTheWorstProblemFirst() {
+        func s(_ c: Bool = true, link: Bool = true, gps: Bool = true, up: Cockpit.Upload = .ok, parked: Bool = false) -> Cockpit.Status {
+            Cockpit.status(connected: c, linkUp: link, gpsOk: gps, upload: up, parked: parked, pending: 3)
+        }
+        #expect(s(false) == .idle)
+        #expect(s(link: false, gps: false, up: .down) == .linkDown)
+        #expect(s(gps: false, up: .down) == .noGPS)
+        #expect(s(up: .down, parked: true) == .uploadDown(pending: 3))
+        #expect(s(up: .reconnecting) == .reconnecting(pending: 3))
+        #expect(s(parked: true) == .parked)
+        #expect(s() == .allGood(pending: 3))
+        #expect(s(up: .idle) == .allGood(pending: 3))
+        #expect(s(gps: false).isProblem && !s(parked: true).isProblem && !s().isProblem)
+    }
+
+    @Test func aNodeKeepsItsPlaceAndStrongIsCloser() {
+        let a = Cockpit.blip(key: "A1B2C3", snr: 5), b = Cockpit.blip(key: "a1b2c3", snr: -15)
+        #expect(a.angle == b.angle)                 // same node, any case: same bearing
+        #expect(a.radius < b.radius)                // stronger sits closer to the centre
+        #expect(Cockpit.blip(key: "x", snr: 30).radius == 0.18)
+        #expect(abs(Cockpit.blip(key: "x", snr: -40).radius - 0.92) < 1e-9)
+        #expect(Cockpit.blip(key: "x", snr: nil).radius == 0.92)
+        #expect((0..<1).contains(Cockpit.blip(key: "ffee", snr: 0).angle))
+        #expect(Cockpit.blip(key: "aa", snr: 0).angle != Cockpit.blip(key: "bb", snr: 0).angle)
+    }
+
+    @Test func blipsFadeButStayVisible() {
+        #expect(Cockpit.blipAlpha(ageMs: 0) == 1)
+        #expect(Cockpit.blipAlpha(ageMs: 5_000) == 1)
+        #expect(Cockpit.blipAlpha(ageMs: 600_000) == 0.25)
+        let mid = Cockpit.blipAlpha(ageMs: 150_000)
+        #expect(mid > 0.25 && mid < 1)
+    }
+}

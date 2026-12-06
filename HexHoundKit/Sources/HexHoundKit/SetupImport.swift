@@ -18,6 +18,21 @@ public struct ImportedServers: Equatable, Sendable {
 public enum SetupImport {
     /// The config.json URL for what the user typed: "rx.example.org", "https://rx.example.org",
     /// "rx.example.org/beta/" or a full ".../config.json". nil when it is not a usable address.
+    /// The setup address inside a scanned QR code: "hexhound://setup?address=<addr>"
+    /// (or ?u=), or a plain web address / host. nil for anything else (a contact card,
+    /// Wi-Fi code, an mqtt:// URL...).
+    public static func addressFromQR(_ payload: String) -> String? {
+        let p = payload.trimmingCharacters(in: .whitespacesAndNewlines)
+        if p.lowercased().hasPrefix("hexhound://") {
+            guard let c = URLComponents(string: p), c.host?.lowercased() == "setup",
+                  let v = c.queryItems?.first(where: { ["address", "u"].contains($0.name.lowercased()) })?.value,
+                  configURL(v) != nil else { return nil }
+            return v
+        }
+        if p.contains("://"), !p.lowercased().hasPrefix("http://"), !p.lowercased().hasPrefix("https://") { return nil }
+        return configURL(p) != nil ? p : nil
+    }
+
     public static func configURL(_ input: String) -> String? {
         var s = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !s.isEmpty, !s.contains(" ") else { return nil }

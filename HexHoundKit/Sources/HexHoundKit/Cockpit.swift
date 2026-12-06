@@ -1,0 +1,76 @@
+// Home's cockpit: the one big button that always says the next step, the single status
+// line that replaces a stack of warning chips, and where a heard node sits on the radar.
+import Foundation
+
+public enum Cockpit {
+    /// What the big button on Home offers.
+    public enum Step: Equatable, Sendable {
+        case setUp          // no broker yet: open the setup
+        case connect        // ready, no companion connected
+        case connecting     // a connect is running
+        case driving        // a session runs: tap to stop
+    }
+
+    public static func step(configured: Bool, connected: Bool, connecting: Bool) -> Step {
+        if connected { return .driving }
+        if connecting { return .connecting }
+        return configured ? .connect : .setUp
+    }
+
+    /// The one status line: the most important problem, or "all good".
+    public enum Status: Equatable, Sendable {
+        case idle                  // no session
+        case linkDown              // companion link lost during a session
+        case noGPS                 // session but no usable fix
+        case uploadDown(pending: Int)  // broker unreachable (receptions wait)
+        case reconnecting(pending: Int)
+        case parked                // idle gate: standing still, nothing recorded
+        case allGood(pending: Int)
+
+        public var isProblem: Bool {
+            switch self {
+            case .linkDown, .noGPS, .uploadDown: return true
+            default: return false
+            }
+        }
+    }
+
+    public enum Upload: Sendable { case idle, ok, reconnecting, down }
+
+    /// Ordered by what stops capture first: no link > no GPS > no upload > parked.
+    public static func status(connected: Bool, linkUp: Bool, gpsOk: Bool, upload: Upload,
+                              parked: Bool, pending: Int) -> Status {
+        guard connected else { return .idle }
+        if !linkUp { return .linkDown }
+        if !gpsOk { return .noGPS }
+        switch upload {
+        case .down: return .uploadDown(pending: pending)
+        case .reconnecting: return .reconnecting(pending: pending)
+        case .idle, .ok: break
+        }
+        if parked { return .parked }
+        return .allGood(pending: pending)
+    }
+
+    /// Where a node sits on the radar: a stable angle from its key (the same node keeps
+    /// its place), and a radius from its signal — strong close to the centre, faint at
+    /// the rim. Both in 0…1 (angle as a fraction of a turn).
+    public static func blip(key: String, snr: Double?) -> (angle: Double, radius: Double) {
+        // FNV-1a over the lowercased key: stable across runs, unlike Hasher.
+        var h: UInt32 = 2_166_136_261
+        for b in key.lowercased().utf8 { h = (h ^ UInt32(b)) &* 16_777_619 }
+        let angle = Double(h % 3600) / 3600
+        guard let s = snr else { return (angle, 0.92) }
+        // +10 dB or better → 0.18, -20 dB or worse → 0.92, linear between.
+        let t = min(1, max(0, (10 - s) / 30))
+        return (angle, 0.18 + t * 0.74)
+    }
+
+    /// How bright a blip still is, from how long ago it was heard: full for 5 s, then
+    /// fading to a floor of 0.25 at 5 minutes.
+    public static func blipAlpha(ageMs: Millis) -> Double {
+        if ageMs <= 5_000 { return 1 }
+        if ageMs >= 300_000 { return 0.25 }
+        return 1 - 0.75 * Double(ageMs - 5_000) / 295_000
+    }
+}

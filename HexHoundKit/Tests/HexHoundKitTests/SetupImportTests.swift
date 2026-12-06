@@ -47,4 +47,16 @@ struct SetupImportTests {
         let bad = await SetupImport.fetch(http: FakeHTTP(status: 200, body: ""), input: "x y")
         #expect(bad == .failure(.badAddress))
     }
+
+    @Test func qrCodeGivesTheSetupAddress() {
+        #expect(SetupImport.addressFromQR("hexhound://setup?address=setup.example.org") == "setup.example.org")
+        #expect(SetupImport.addressFromQR("hexhound://setup?u=https%3A%2F%2Fsetup.example.org%2Fbeta%2F") == "https://setup.example.org/beta/")
+        #expect(SetupImport.addressFromQR(" https://setup.example.org ") == "https://setup.example.org")
+        #expect(SetupImport.addressFromQR("setup.example.org") == "setup.example.org")
+        #expect(SetupImport.addressFromQR("hexhound://start") == nil)
+        #expect(SetupImport.addressFromQR("hexhound://setup?address=nope") == nil)
+        #expect(SetupImport.addressFromQR("WIFI:S:home;T:WPA;P:x;;") == nil)
+        #expect(SetupImport.addressFromQR("mqtts://broker.example.org:8883") == nil)
+        #expect(SetupImport.addressFromQR("BEGIN:VCARD") == nil)
+    }
 }

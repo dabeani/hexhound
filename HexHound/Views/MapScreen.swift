@@ -28,6 +28,16 @@ private struct MapContent: View {
                         .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel(tr("map.follow"))
+                Button { model.mapHeadingUp.toggle(); model.liveMap.followNow() } label: {
+                    Image(systemName: model.mapHeadingUp ? "location.north.line.fill" : "location.north.line")
+                        .font(.title3)
+                        .frame(width: 22, height: 22)
+                        .padding(10)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .foregroundStyle(model.mapHeadingUp ? Theme.accent : .primary)
+                }
+                .accessibilityLabel(tr("map.headingUp"))
+                .accessibilityValue(model.mapHeadingUp ? tr("map.headingUp.on") : tr("map.headingUp.off"))
                 layerMenu
             }
             .padding()

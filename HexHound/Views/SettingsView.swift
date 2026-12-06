@@ -6,6 +6,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
+    /// Basic shows what a driver needs; Expert adds the tuning and diagnostics.
+    @AppStorage("hexhound.expert") private var expert = false
     @State private var email = ""
     @State private var password = ""
     @State private var confirmSave = false
@@ -41,10 +43,11 @@ struct SettingsView: View {
                 corescopeSection
                 featuresSection
                 if dirty || !model.settingsMsg.isEmpty { saveSection }
-                uploadSection
+                if expert || model.pendingCount > 0 { uploadSection }
                 if let a = model.accountModel { accountSection(a) }
                 captureSection
                 diagnosticsSection
+                expertSection
                 aboutSection
             }}
 .radarList()
@@ -143,13 +146,15 @@ struct SettingsView: View {
 
     private var featuresSection: some View {
         Section {
-            Toggle(tr("feat.fullRfLog"), isOn: $model.settingsDraft.fullRfLog)
-            Toggle(tr("feat.rfSampler"), isOn: $model.settingsDraft.rfSampler)
-            Toggle(tr("feat.regionDiscovery"), isOn: $model.settingsDraft.regionDiscovery)
-            Toggle(tr("feat.nodeNames"), isOn: $model.settingsDraft.nodeNames)
-            Toggle(tr("feat.verifyAdverts"), isOn: $model.settingsDraft.verifyAdverts)
+            if expert {
+                Toggle(tr("feat.fullRfLog"), isOn: $model.settingsDraft.fullRfLog)
+                Toggle(tr("feat.rfSampler"), isOn: $model.settingsDraft.rfSampler)
+                Toggle(tr("feat.regionDiscovery"), isOn: $model.settingsDraft.regionDiscovery)
+                Toggle(tr("feat.nodeNames"), isOn: $model.settingsDraft.nodeNames)
+                Toggle(tr("feat.verifyAdverts"), isOn: $model.settingsDraft.verifyAdverts)
+            }
             Toggle(tr("feat.discover"), isOn: $model.settingsDraft.autoDiscover).id("discover")
-            if model.settingsDraft.autoDiscover {
+            if model.settingsDraft.autoDiscover && expert {
                 numberRow(tr("feat.discoverEvery"), value: $model.settingsDraft.discoverEveryM, unit: "m")
                 numberRow(tr("feat.discoverGap"), value: $model.settingsDraft.discoverGapS, unit: "s")
                 if model.settingsDraft.discoverGapS < DiscoverPlan.warnBelowS {
@@ -159,8 +164,8 @@ struct SettingsView: View {
                 Text(tr("feat.discoverHelp.fmt", DiscoverPlan.minEveryM, DiscoverPlan.maxEveryM, DiscoverPlan.minGapS, DiscoverPlan.maxGapS))
                     .font(.footnote).foregroundStyle(Theme.muted)
             }
-            Toggle(tr("feat.uplinkPing"), isOn: $model.settingsDraft.uplinkPing)
-            if model.settingsDraft.uplinkPing {
+            if expert { Toggle(tr("feat.uplinkPing"), isOn: $model.settingsDraft.uplinkPing) }
+            if expert && model.settingsDraft.uplinkPing {
                 TextField(tr("feat.pingChannel"), text: $model.settingsDraft.uplinkChannel)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                 TextField(tr("feat.scopePlaceholder"), text: $model.settingsDraft.uplinkScope)
@@ -169,7 +174,7 @@ struct SettingsView: View {
         } header: {
             Text(tr("set.features"))
         } footer: {
-            Text(tr("feat.footer"))
+            Text(expert ? tr("feat.footer") : tr("feat.basicFooter"))
         }
     }
 
@@ -258,31 +263,45 @@ struct SettingsView: View {
             Toggle(tr("set.msgNotify"), isOn: $model.msgNotify)
             Toggle(tr("set.msgSound"), isOn: Binding(get: { model.msgSound }, set: { model.setMsgSound($0) }))
                 .disabled(!model.msgNotify)
-            Picker(tr("set.linkLoss"), selection: $model.linkLossStopMin) {
-                Text(tr("set.linkLoss.immediately")).tag(0)
-                ForEach([2, 5, 10, 30], id: \.self) { Text(tr("set.linkLoss.min.fmt", $0)).tag($0) }
-                Text(tr("set.linkLoss.never")).tag(-1)
+            if expert {
+                Picker(tr("set.linkLoss"), selection: $model.linkLossStopMin) {
+                    Text(tr("set.linkLoss.immediately")).tag(0)
+                    ForEach([2, 5, 10, 30], id: \.self) { Text(tr("set.linkLoss.min.fmt", $0)).tag($0) }
+                    Text(tr("set.linkLoss.never")).tag(-1)
+                }
+                BackgroundGPSRow(gps: model.gps)
             }
-            BackgroundGPSRow(gps: model.gps)
         } header: {
             Text(tr("set.capture"))
         } footer: {
-            Text(tr("set.linkLossFooter") + "\n\n" + tr("set.bgGps.footer"))
+            if expert { Text(tr("set.linkLossFooter") + "\n\n" + tr("set.bgGps.footer")) }
+        }
+    }
+
+    private var expertSection: some View {
+        Section {
+            Toggle(isOn: $expert.animation()) {
+                Label(tr("set.expert"), systemImage: "slider.horizontal.below.square.and.square.filled")
+            }
+        } footer: {
+            Text(expert ? tr("set.expert.onFooter") : tr("set.expert.offFooter"))
         }
     }
 
     private var diagnosticsSection: some View {
         Section(tr("set.diagnostics")) {
-            if model.fullRfLogInfo { Text(tr("set.fullRfLogOn")).font(.footnote).foregroundStyle(Theme.muted) }
-            if let rf = model.rfSamplerInfo, !rf.isEmpty { Text(rf).font(.footnote).foregroundStyle(Theme.muted) }
-            if let r = model.regionsInfo { Text(r).font(.footnote).foregroundStyle(Theme.muted) }
-            Toggle(tr("set.verbose"), isOn: $model.verbose)
-            NavigationLink(tr("set.debugLog.fmt", model.logLines.count)) { LogView() }
+            if expert {
+                if model.fullRfLogInfo { Text(tr("set.fullRfLogOn")).font(.footnote).foregroundStyle(Theme.muted) }
+                if let rf = model.rfSamplerInfo, !rf.isEmpty { Text(rf).font(.footnote).foregroundStyle(Theme.muted) }
+                if let r = model.regionsInfo { Text(r).font(.footnote).foregroundStyle(Theme.muted) }
+                Toggle(tr("set.verbose"), isOn: $model.verbose)
+                NavigationLink(tr("set.debugLog.fmt", model.logLines.count)) { LogView() }
+            }
             Button(tr("set.shareLog")) {
                 shareURL = try? writeShareFile(model.buildShareText())
             }
             Text(tr("set.shareLogFooter")).font(.footnote).foregroundStyle(Theme.muted)
-            if model.pingNowVisible { Button(tr("set.pingNow")) { model.pingNow() } }
+            if expert && model.pingNowVisible { Button(tr("set.pingNow")) { model.pingNow() } }
         }
     }
 

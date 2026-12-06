@@ -1,0 +1,44 @@
+// Home's cockpit: the big next-step button and the one status line (Cockpit in the Kit
+// decides; this maps the app's state in and the taps out).
+import Foundation
+import HexHoundKit
+
+extension AppModel {
+    var cockpitStep: Cockpit.Step {
+        Cockpit.step(configured: settings.isConfigured, connected: connected, connecting: connecting)
+    }
+
+    var cockpitStatus: Cockpit.Status {
+        let up: Cockpit.Upload
+        switch uploadDot {
+        case .idle: up = .idle
+        case .ok: up = .ok
+        case .reconnecting: up = .reconnecting
+        case .down: up = .down
+        }
+        return Cockpit.status(connected: connected, linkUp: bleLinkUp(), gpsOk: currentFix() != nil,
+                              upload: up, parked: pauseChip, pending: pendingCount)
+    }
+
+    /// The big button. Stop is confirmed by the view, so it is not handled here.
+    func cockpitTapped() {
+        switch cockpitStep {
+        case .setUp:
+            showSetup = true
+        case .connect:
+            // One tap to drive: straight to the companion used last, once the background
+            // note has been seen; otherwise the usual Connect (note, then picker).
+            if store.bool(Self.backgroundTipKey), let id = ble.rememberedCompanion() {
+                dbg("Start pressed on Home: connecting the companion used last", .st)
+                Task { await connectAll(id) }
+            } else {
+                connectButtonTapped()
+            }
+        case .connecting, .driving:
+            break
+        }
+    }
+
+    /// Whether the big button will connect straight away (Home says which companion).
+    var cockpitKnowsCompanion: Bool { ble.rememberedCompanion() != nil }
+}

@@ -49,18 +49,21 @@ struct Chip: View {
 struct HomeView: View {
     @EnvironmentObject var model: AppModel
     @State private var confirmStop = false
+    @State private var showDetails = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
+                    cockpit
                     countersCard
                     if model.connected {
                         DeviceCard()
                         WhoHearsMeCard()
                     }
                     if let line = model.lastHeardLine { lastHeardCard(line) }
-                    chips
+                    messageChips
+                    if showDetails { detailChips }
                     recentCard
                     if !model.regionRows.isEmpty { regionsCard }
                     NavigationLink { HistoryView() } label: {
@@ -73,17 +76,6 @@ struct HomeView: View {
                         .radarPanel()
                     }
                     .buttonStyle(.plain)
-                    if model.connected {
-                        Button(role: .destructive) { confirmStop = true } label: {
-                            Label(tr("home.stop"), systemImage: "stop.circle").frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(RadarButtonStyle(color: Theme.red))
-                    } else {
-                        Button { model.tab = .settings } label: {
-                            Label(tr("home.connectHint"), systemImage: "antenna.radiowaves.left.and.right").frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(RadarButtonStyle())
-                    }
                 }
                 .padding()
                 .frame(maxWidth: 720) // readable on iPad
@@ -183,7 +175,131 @@ struct HomeView: View {
         }
     }
 
-    @ViewBuilder private var chips: some View {
+    // MARK: Cockpit
+
+    /// The status line, the radar and the one big button that always says the next step.
+    private var cockpit: some View {
+        VStack(spacing: 12) {
+            statusLine
+            RadarScope(active: model.connected || model.demoRunning, blips: model.recent,
+                       centerText: model.demoRunning ? tr("radar.demo")
+                           : model.connected ? (model.pauseChip ? tr("radar.parked") : tr("radar.listening")) : "")
+                .frame(maxHeight: 300)
+                .padding(.horizontal, 8)
+            if model.demoRunning {
+                Button { model.stopDemoDrive() } label: {
+                    Label(tr("demo.stop"), systemImage: "stop.fill").font(.title3.weight(.bold))
+                }
+                .buttonStyle(RadarButtonStyle(color: Theme.blue))
+            } else {
+                bigButton
+                if model.cockpitStep == .connect || model.cockpitStep == .setUp {
+                    Button { model.startDemoDrive() } label: {
+                        Label(tr("demo.try"), systemImage: "sparkles").font(.footnote.weight(.semibold))
+                    }
+                    .buttonStyle(.borderless)
+                    .tint(Theme.blue)
+                }
+            }
+        }
+        .radarPanel()
+    }
+
+    @ViewBuilder private var statusLine: some View {
+        if model.demoRunning {
+            HStack(spacing: 8) {
+                Image(systemName: "sparkles")
+                Text(tr("st.demo")).font(.footnote.weight(.semibold))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(Theme.blue)
+            .padding(.vertical, 8).padding(.horizontal, 10)
+            .background(Theme.blue.opacity(0.08))
+            .overlay(alignment: .leading) { Rectangle().fill(Theme.blue).frame(width: 3) }
+        } else {
+            liveStatusLine
+        }
+    }
+
+    private var liveStatusLine: some View {
+        let st = model.cockpitStatus
+        let (icon, color, text): (String, Color, String) = {
+            switch st {
+            case .idle: return ("moon.zzz", Theme.muted, tr("st.idle"))
+            case .linkDown: return ("antenna.radiowaves.left.and.right.slash", Theme.red, tr("st.linkDown"))
+            case .noGPS: return ("location.slash", Theme.red, tr("st.noGPS"))
+            case .uploadDown(let n): return ("icloud.slash", Theme.red, tr("st.uploadDown.fmt", n))
+            case .reconnecting(let n): return ("arrow.triangle.2.circlepath", Theme.amber, tr("st.reconnecting.fmt", n))
+            case .parked: return ("parkingsign.circle", Theme.amber, tr("st.parked"))
+            case .allGood(let n): return ("checkmark.seal", Theme.ok, n > 0 ? tr("st.allGoodPending.fmt", n) : tr("st.allGood"))
+            }
+        }()
+        let hasDetails = detailCount > 0
+        return Button {
+            if hasDetails { withAnimation(.easeInOut(duration: 0.2)) { showDetails.toggle() } }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: icon).symbolRenderingMode(.hierarchical)
+                Text(text).font(.footnote.weight(.semibold)).multilineTextAlignment(.leading)
+                Spacer(minLength: 4)
+                if hasDetails {
+                    Image(systemName: showDetails ? "chevron.up" : "chevron.down").font(.caption)
+                }
+            }
+            .foregroundStyle(color)
+            .padding(.vertical, 8).padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(color.opacity(0.08))
+            .overlay(alignment: .leading) { Rectangle().fill(color).frame(width: 3) }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(hasDetails ? tr("st.detailsHint") : "")
+    }
+
+    private var bigButton: some View {
+        let step = model.cockpitStep
+        let (icon, title, sub, color): (String, String, String, Color) = {
+            switch step {
+            case .setUp: return ("wand.and.stars", tr("ck.setUp"), tr("ck.setUp.sub"), Theme.accent)
+            case .connect:
+                let sub = model.cockpitKnowsCompanion && !model.companionName.isEmpty
+                    ? tr("ck.connect.known.fmt", model.companionName) : tr("ck.connect.sub")
+                return ("play.fill", tr("ck.connect"), sub, Theme.accent)
+            case .connecting: return ("antenna.radiowaves.left.and.right", tr("ck.connecting"), model.statusLine, Theme.amber)
+            case .driving: return ("stop.fill", tr("ck.stop"), tr("ck.stop.sub"), Theme.red)
+            }
+        }()
+        return Button {
+            nodeHaptic.impactOccurred()
+            if step == .driving { confirmStop = true } else { model.cockpitTapped() }
+        } label: {
+            VStack(spacing: 3) {
+                HStack(spacing: 10) {
+                    if step == .connecting { ProgressView().tint(color) } else { Image(systemName: icon) }
+                    Text(title)
+                }
+                .font(.title3.weight(.bold))
+                if !sub.isEmpty {
+                    Text(sub).font(.caption2).textCase(nil).kerning(0).opacity(0.8).lineLimit(1)
+                }
+            }
+            .padding(.vertical, 4)
+        }
+        .buttonStyle(RadarButtonStyle(color: color))
+        .disabled(step == .connecting)
+    }
+
+    /// How many detail chips the status line hides.
+    private var detailCount: Int {
+        var n = 0
+        if model.pendingCount > 0 && (!model.connected || model.uploadDot != .ok) { n += 1 }
+        if model.pauseChip { n += 1 }
+        if model.uplinkChip != nil { n += 1 }
+        return n
+    }
+
+    /// The details behind the status line: queue, parked, uplink problem.
+    @ViewBuilder private var detailChips: some View {
         // Receptions waiting for upload, while they cannot go out: in a session with
         // CoreScope unreachable, or after the session (they go with the next connect).
         if model.pendingCount > 0 && (!model.connected || model.uploadDot != .ok) {
@@ -196,6 +312,10 @@ struct HomeView: View {
         if let u = model.uplinkChip {
             Chip(text: u, fg: Theme.red)
         }
+    }
+
+    /// Messages that stay visible until dismissed (tap): info, background, direct message.
+    @ViewBuilder private var messageChips: some View {
         if let i = model.infoChip {
             Chip(text: i, fg: Theme.amber) { model.infoChip = nil }
         }
