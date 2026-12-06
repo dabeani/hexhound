@@ -78,8 +78,7 @@ public enum AccountSupport {
     }
 
     public static func errText(_ e: Error) -> String {
-        if let d = e as? CustomStringConvertible { return d.description }
-        return e.localizedDescription
+        String(describing: e)   // every Error is CustomStringConvertible here
     }
 }
 

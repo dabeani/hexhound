@@ -118,7 +118,7 @@ extension LocationService: CLLocationManagerDelegate {
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let loc = locations.last, loc.horizontalAccuracy >= 0 else { return }
-        nonisolated(unsafe) let loc2 = loc
+        let loc2 = loc
         let lat = loc.coordinate.latitude, lon = loc.coordinate.longitude, acc = loc.horizontalAccuracy
         MainActor.assumeIsolated {
             // `at` is when the fix ARRIVED (Date.now() in gps-native.js), which is what

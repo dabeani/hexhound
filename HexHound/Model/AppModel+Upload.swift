@@ -277,12 +277,12 @@ extension AppModel {
     func linkCurrentCompanion(force: Bool = false) {
         guard let a = account, a.enabled, a.loggedIn, connected, !companionPubkey.isEmpty else { return }
         let pk = companionPubkey, nm = companionName
-        Task {
+        Task { [weak self] in
             let outcome = await a.link(pubkey: pk, name: nm, sign: { [weak self] b, p in
                 guard let self else { throw AccountSupport.transientError("app closed") }
                 return try await self.signOnCompanion(b, p)
             }, force: force)
-            if outcome == .linked { await drainAndRefresh() }
+            if outcome == .linked { await self?.drainAndRefresh() }
         }
     }
 
