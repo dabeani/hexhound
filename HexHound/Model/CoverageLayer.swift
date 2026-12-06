@@ -30,8 +30,28 @@ final class CoverageLayer: ObservableObject {
     private let companion: () -> String?    // the companion connected last
     private var task: Task<Void, Never>?
     private var loaded: (filters: String, z: Int, area: CoverageBBox)?
+    private var refreshTask: Task<Void, Never>?
+    /// While the Map stays open the view is fetched again this often, so what was just
+    /// uploaded (and what others drove) shows up without panning.
+    static let refreshMs: Double = 5 * 60_000
+
     /// The Map tab is on screen (MapScreen sets it).
-    var visible = false { didSet { if visible && !oldValue { scheduleLoad(delayMs: 0) } } }
+    var visible = false {
+        didSet {
+            guard visible != oldValue else { return }
+            refreshTask?.cancel()
+            refreshTask = nil
+            guard visible else { return }
+            scheduleLoad(delayMs: 0)
+            refreshTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    await sleepMs(Self.refreshMs)
+                    guard let self, !Task.isCancelled else { return }
+                    self.reload()
+                }
+            }
+        }
+    }
 
     init(map: LiveMap, store: AppStore, http: HTTPClient, base: @escaping () -> String, companion: @escaping () -> String?) {
         self.map = map
@@ -88,6 +108,7 @@ final class CoverageLayer: ObservableObject {
         let z = ScreenHexGrid.resForZoom(map.zoom())
         let filters = "\(b)|\(rx ?? "")|\(days)|\(gaps)"
         if let l = loaded, l.filters == filters, l.z == z, l.area.contains(view) { return }
+        // A refresh keeps the old cells on screen until the new answer is in: no flicker.
         let area = view.padded(0.5)
         loading = true
         defer { loading = false }
@@ -100,7 +121,8 @@ final class CoverageLayer: ObservableObject {
             status = a.cells.isEmpty ? tr("cov.none") : tr("cov.cells.fmt", a.cells.count) + (a.truncated ? " " + tr("cov.truncated") : "")
         } catch let e as CoverageError {
             if Task.isCancelled { return }
-            map.setServerCoverage(nil)
+            // A network hiccup keeps what is on screen; a CoreScope with coverage off clears it.
+            if e.kind == .notEnabled { map.setServerCoverage(nil) }
             statusIsError = true
             status = e.kind == .notEnabled ? tr("cov.notEnabled") : tr("cov.error.fmt", e.description)
         } catch {

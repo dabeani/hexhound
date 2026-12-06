@@ -204,6 +204,7 @@ struct SettingsView: View {
     private var captureSection: some View {
         Section {
             Toggle(tr("set.sound"), isOn: Binding(get: { model.soundEnabled }, set: { model.setSound($0) }))
+            Toggle(tr("set.haptics"), isOn: Binding(get: { model.haptics }, set: { model.haptics = $0; if $0 { hexHaptic.impactOccurred() } }))
             Toggle(tr("set.msgNotify"), isOn: $model.msgNotify)
             Toggle(tr("set.msgSound"), isOn: Binding(get: { model.msgSound }, set: { model.setMsgSound($0) }))
                 .disabled(!model.msgNotify)
@@ -212,10 +213,11 @@ struct SettingsView: View {
                 ForEach([2, 5, 10, 30], id: \.self) { Text(tr("set.linkLoss.min.fmt", $0)).tag($0) }
                 Text(tr("set.linkLoss.never")).tag(-1)
             }
+            BackgroundGPSRow(gps: model.gps)
         } header: {
             Text(tr("set.capture"))
         } footer: {
-            Text(tr("set.linkLossFooter"))
+            Text(tr("set.linkLossFooter") + "\n\n" + tr("set.bgGps.footer"))
         }
     }
 
@@ -236,7 +238,7 @@ struct SettingsView: View {
     private var aboutSection: some View {
         Section(tr("set.about")) {
             LabeledContent(tr("set.version"), value: model.version + " (" + model.build + ")")
-            Link(tr("set.privacy"), destination: URL(string: "https://github.com/dabeani/hexhound/blob/main/docs/privacy-policy.md")!)
+            Link(tr("set.privacy"), destination: URL(string: "https://github.com/dabeani/hexhound/blob/main/privacy-policy.md")!)
             Link(tr("set.source"), destination: URL(string: "https://github.com/dabeani/hexhound")!)
         }
     }
@@ -274,5 +276,23 @@ struct LogView: View {
         case .tx: return Theme.amber
         case .st: return Theme.muted
         }
+    }
+}
+
+/// Optional "Always" location: lets GPS start again from the background when the companion
+/// reconnects. Shows the current permission; the tap asks iOS once, then opens Settings.
+private struct BackgroundGPSRow: View {
+    @ObservedObject var gps: LocationService
+
+    var body: some View {
+        Button {
+            if !gps.requestAlways(), let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+        } label: {
+            LabeledContent(tr("set.bgGps")) {
+                Text(gps.authorization == .authorizedAlways ? tr("set.bgGps.always") : tr("set.bgGps.whileUsing"))
+                    .foregroundStyle(gps.authorization == .authorizedAlways ? Theme.green : Theme.muted)
+            }
+        }
+        .accessibilityHint(tr("set.bgGps.hint"))
     }
 }

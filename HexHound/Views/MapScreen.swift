@@ -78,6 +78,7 @@ private struct MapContent: View {
         .multilineTextAlignment(.center)
         .padding(.horizontal, 10).padding(.vertical, 6)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .combine)
         .padding(.horizontal)
     }
 }

@@ -28,10 +28,17 @@ private let bandColors = [
 
 func snrColor(_ snr: Double?) -> UIColor { bandColors[snrBand(snr)] }
 
-/// A live hex of this session.
-final class HexOverlay: MKPolygon {
+/// The live layer: one overlay per SNR band holding all of this session's hexes in that
+/// band. A reception that adds a hex or raises one to a better band redraws only that band.
+final class LiveBandOverlay: MKMultiPolygon {
+    var band = 0
+}
+
+/// One live hex: its outline and best SNR so far.
+private struct LiveCell {
+    let poly: MKPolygon
     var best: Double?
-    var count = 0
+    var band: Int { snrBand(best) }
 }
 
 /// The CoreScope layer: one overlay per colour band (and one for dead spots) holding all
@@ -46,7 +53,10 @@ final class LiveMap: NSObject, MKMapViewDelegate {
 
     let view = MKMapView()
     private var points: [(lat: Double, lon: Double, snr: Double?)] = []
-    private var cells: [String: HexOverlay] = [:]
+    private var cells: [String: LiveCell] = [:]
+    private var liveBands: [Int: LiveBandOverlay] = [:]
+    private var dirtyBands: Set<Int> = []
+    private var flushQueued = false
     private var serverOverlays: [MKOverlay] = []
     private var serverCells: [String: CoverageCell] = [:]   // by cell id, for taps
     private var serverRes: Int?
@@ -115,30 +125,56 @@ final class LiveMap: NSObject, MKMapViewDelegate {
 
     private func upsert(_ lat: Double, _ lon: Double, _ snr: Double?) {
         let id = ScreenHexGrid.cellAt(lat: lat, lon: lon, res: res)
-        var cell = cells[id]
-        if cell == nil {
+        if var c = cells[id] {
+            guard let s = snr, c.best == nil || s > c.best! else { return }
+            let before = c.band
+            c.best = s
+            cells[id] = c
+            if c.band != before { dirtyBands.formUnion([before, c.band]) }
+        } else {
             guard let ring = ScreenHexGrid.boundary(id) else { return }
             let coords = ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
-            let poly = HexOverlay(coordinates: coords, count: coords.count)
-            cells[id] = poly
-            cell = poly
-            view.addOverlay(poly, level: .aboveRoads)
+            let c = LiveCell(poly: MKPolygon(coordinates: coords, count: coords.count), best: snr)
+            cells[id] = c
+            dirtyBands.insert(c.band)
         }
-        guard let c = cell else { return }
-        c.count += 1
-        if let s = snr, c.best == nil || s > c.best! {
-            c.best = s
-            // MapKit renders an overlay once; re-add it to repaint in its new colour.
-            view.removeOverlay(c)
-            view.addOverlay(c, level: .aboveRoads)
+        scheduleFlush()
+    }
+
+    /// Redraws the changed bands once per run-loop turn (a zoom change replays thousands
+    /// of points; they cost one redraw, not one each).
+    private func scheduleFlush() {
+        guard !flushQueued else { return }
+        flushQueued = true
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated { self?.flush() }
+        }
+    }
+
+    private func flush() {
+        flushQueued = false
+        let dirty = dirtyBands
+        dirtyBands = []
+        for b in dirty {
+            if let old = liveBands.removeValue(forKey: b) { view.removeOverlay(old) }
+            let polys = cells.values.filter { $0.band == b }.map(\.poly)
+            guard !polys.isEmpty else { continue }
+            let o = LiveBandOverlay(polys)
+            o.band = b
+            liveBands[b] = o
+            view.addOverlay(o, level: .aboveRoads)   // on top of the CoreScope layer
         }
     }
 
     private func rebuild() {
-        view.removeOverlays(Array(cells.values))
+        view.removeOverlays(Array(liveBands.values))
+        liveBands = [:]
         cells = [:]
         for p in points { upsert(p.lat, p.lon, p.snr) }
     }
+
+    /// Live hexes and CoreScope cells on screen (for VoiceOver).
+    var summary: (live: Int, server: Int) { (cells.count, serverCells.count) }
 
     /// Live GPS: moves the "you are here" dot and keeps it centred while following.
     func setPosition(lat: Double, lon: Double) {
@@ -187,7 +223,7 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         }
         serverOverlays = add
         // .aboveRoads, inserted under the first live hex so the session stays on top.
-        if let firstLive = view.overlays(in: .aboveRoads).first(where: { $0 is HexOverlay }) {
+        if let firstLive = view.overlays(in: .aboveRoads).first(where: { $0 is LiveBandOverlay }) {
             for o in add { view.insertOverlay(o, below: firstLive) }
         } else {
             view.addOverlays(add, level: .aboveRoads)
@@ -197,9 +233,9 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     // MARK: MKMapViewDelegate
 
     func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
-        if let h = overlay as? HexOverlay {
-            let r = MKPolygonRenderer(polygon: h)
-            r.fillColor = snrColor(h.best).withAlphaComponent(0.7)
+        if let h = overlay as? LiveBandOverlay {
+            let r = MKMultiPolygonRenderer(multiPolygon: h)
+            r.fillColor = bandColors[h.band].withAlphaComponent(0.7)
             r.strokeColor = UIColor.black.withAlphaComponent(0.55)
             r.lineWidth = 1
             return r

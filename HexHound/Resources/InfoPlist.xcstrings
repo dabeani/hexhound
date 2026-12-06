@@ -124,6 +124,47 @@
         }
       }
     },
+    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volitelné. S volbou „Vždy“ může HexHound znovu zapnout GPS na pozadí, když se companion po výpadku znovu připojí. Poloha se používá jen s připojeným companionem."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Mit „Immer“ kann HexHound GPS im Hintergrund wieder einschalten, wenn sich dein Companion nach einem Abbruch neu verbindet. Der Standort wird nur mit verbundenem Companion verwendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. With “Always”, HexHound can turn GPS back on in the background when your companion reconnects after a drop. Location is only used while a companion is connected."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionális. „Mindig” beállítással a HexHound a háttérben is visszakapcsolhatja a GPS-t, ha a companion egy kiesés után újracsatlakozik. A helyadatot csak csatlakoztatott companionnal használja."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optioneel. Met ‘Altijd’ kan HexHound de GPS op de achtergrond weer aanzetten als je companion na een onderbreking opnieuw verbindt. Locatie wordt alleen gebruikt met een verbonden companion."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voliteľné. S voľbou „Vždy“ môže HexHound znova zapnúť GPS na pozadí, keď sa companion po výpadku opäť pripojí. Poloha sa používa len s pripojeným companionom."
+          }
+        }
+      }
+    },
     "NSLocationWhenInUseUsageDescription": {
       "extractionState": "manual",
       "localizations": {

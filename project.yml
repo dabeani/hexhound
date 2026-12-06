@@ -85,6 +85,7 @@ targets:
         NSSupportsLiveActivities: true
         NSBluetoothAlwaysUsageDescription: HexHound connects over Bluetooth to your MeshCore companion radio to record which nodes it hears.
         NSLocationWhenInUseUsageDescription: HexHound tags each reception with your position so CoreScope can map radio coverage. Capture continues in the background while you drive.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Optional. With "Always", HexHound can turn GPS back on in the background when your companion reconnects after a drop. Location is only used while a companion is connected.
         # A broker on the local network (mqtt://192.168.x.x) needs this, or iOS blocks the connection.
         NSLocalNetworkUsageDescription: HexHound connects to the MQTT broker and CoreScope server you entered, which can be on your local network.
         # The broker and CoreScope are self-hosted and entered by the user, often with a

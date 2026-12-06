@@ -88,23 +88,33 @@ struct HomeView: View {
                 stat(model.cRx, tr("home.receptions"))
                 if model.fullRfLogInfo { stat(model.cRfLog, tr("home.rfLog")) }
             }
-            HStack(spacing: 6) {
-                Text(model.gpsText)
-                Text("·")
-                Text(tr("strip.pending.fmt", model.pendingCount))
-                Text("·")
-                HStack(spacing: 4) {
-                    Circle().fill(dotColor).frame(width: 8, height: 8)
-                    Text(model.uploadText)
+            // One line when it fits, stacked at large text sizes instead of shrunk unreadable.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    Text(model.gpsText); Text("·")
+                    Text(tr("strip.pending.fmt", model.pendingCount)); Text("·")
+                    uploadState; Text("·")
+                    Text(model.rateText)
                 }
-                Text("·")
-                Text(model.rateText)
+                .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(model.gpsText)
+                    Text(tr("strip.pending.fmt", model.pendingCount))
+                    uploadState
+                    Text(model.rateText)
+                }
             }
             .font(.caption.monospacedDigit())
             .foregroundStyle(Theme.muted)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .accessibilityElement(children: .combine)
             if !model.discStatus.isEmpty { Text(model.discStatus).font(.caption).foregroundStyle(Theme.muted) }
+        }
+    }
+
+    private var uploadState: some View {
+        HStack(spacing: 4) {
+            Circle().fill(dotColor).frame(width: 8, height: 8).accessibilityHidden(true)
+            Text(model.uploadText)
         }
     }
 
@@ -138,6 +148,7 @@ struct HomeView: View {
             }
             .frame(height: 12)
             .animation(.easeOut(duration: 0.25), value: model.snrBarPct)
+            .accessibilityHidden(true)   // the dB value below says the same
             if let s = model.snrValue {
                 Text(String(format: "%.1f dB", s)).font(.caption.monospacedDigit()).foregroundStyle(Theme.snr(s))
             }
@@ -145,6 +156,12 @@ struct HomeView: View {
     }
 
     @ViewBuilder private var chips: some View {
+        // Receptions waiting for upload, while they cannot go out: in a session with
+        // CoreScope unreachable, or after the session (they go with the next connect).
+        if model.pendingCount > 0 && (!model.connected || model.uploadDot != .ok) {
+            Chip(text: model.connected ? tr("chip.queued.fmt", model.pendingCount) : tr("chip.queuedNext.fmt", model.pendingCount),
+                 fg: Theme.blue, bg: Color(red: 0.063, green: 0.157, blue: 0.227))
+        }
         if model.pauseChip {
             Chip(text: tr("chip.paused"), fg: Theme.amber, bg: Color(red: 0.227, green: 0.18, blue: 0.063))
         }

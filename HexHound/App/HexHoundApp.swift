@@ -33,8 +33,38 @@ enum Theme {
 
 struct RootView: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.horizontalSizeClass) private var hSize
 
     var body: some View {
+        Group {
+            // iPad (and large iPhones in landscape): a sidebar instead of a stretched tab bar.
+            if hSize == .regular { SidebarRoot() } else { tabs }
+        }
+        // Red banner on every screen while the companion link is down.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !model.linkChip.isEmpty {
+                Text(model.linkChip)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.red)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10)
+                    .background(Color(red: 0.227, green: 0.078, blue: 0.078))
+                    .accessibilityAddTraits(.isStaticText)
+                    .padding(.bottom, hSize == .regular ? 0 : 50)
+            }
+        }
+        .sheet(isPresented: $model.showDevicePicker, onDismiss: { model.ble.stopScan() }) {
+            DevicePickerView(ble: model.ble)
+        }
+        .alert(tr("tip.title"), isPresented: $model.showBackgroundTip) {
+            Button(tr("tip.ok")) { model.backgroundTipAcknowledged() }
+            Button(tr("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(tr("tip.msg"))
+        }
+    }
+
+    private var tabs: some View {
         TabView(selection: $model.tab) {
             HomeView()
                 .tabItem { Label(tr("tab.home"), systemImage: "house") }
@@ -49,27 +79,37 @@ struct RootView: View {
                 .tabItem { Label(tr("tab.settings"), systemImage: "gearshape") }
                 .tag(Tab.settings)
         }
-        // Red banner on every tab while the companion link is down.
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !model.linkChip.isEmpty {
-                Text(model.linkChip)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.red)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(10)
-                    .background(Color(red: 0.227, green: 0.078, blue: 0.078))
-                    .accessibilityAddTraits(.isStaticText)
-                    .padding(.bottom, 50)
+    }
+}
+
+/// The iPad layout: the four screens in a sidebar, with the session at a glance under them.
+private struct SidebarRoot: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        NavigationSplitView {
+            List(selection: Binding<Tab?>(get: { model.tab }, set: { if let t = $0 { model.tab = t } })) {
+                Label(tr("tab.home"), systemImage: "house").tag(Tab.home)
+                Label(tr("tab.map"), systemImage: "map").tag(Tab.map)
+                Label(tr("tab.nerd"), systemImage: "waveform.path.ecg").tag(Tab.nerd)
+                Label(tr("tab.settings"), systemImage: "gearshape").tag(Tab.settings)
+                Section {
+                    LabeledContent(tr("set.companion"), value: model.companionInfo)
+                    LabeledContent(tr("home.receptions"), value: "\(model.cRx)")
+                    LabeledContent(tr("home.hexCells"), value: "\(model.cHex)")
+                    LabeledContent(tr("la.pending"), value: "\(model.pendingCount)")
+                }
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
             }
-        }
-        .sheet(isPresented: $model.showDevicePicker, onDismiss: { model.ble.stopScan() }) {
-            DevicePickerView(ble: model.ble)
-        }
-        .alert(tr("tip.title"), isPresented: $model.showBackgroundTip) {
-            Button(tr("tip.ok")) { model.backgroundTipAcknowledged() }
-            Button(tr("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(tr("tip.msg"))
+            .navigationTitle("HexHound")
+        } detail: {
+            switch model.tab {
+            case .home: HomeView()
+            case .map: MapScreen()
+            case .nerd: NerdView(ble: model.ble, gps: model.gps)
+            case .settings: SettingsView()
+            }
         }
     }
 }

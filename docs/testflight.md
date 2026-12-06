@@ -5,7 +5,7 @@
 1. **Apps › + › New App**: platform iOS, name **HexHound**, primary language English (U.S.),
    bundle ID **eu.on8ar.hexhound**, SKU `hexhound`, user access Full.
 2. **App Privacy**: privacy policy URL
-   `https://github.com/dabeani/hexhound/blob/main/docs/privacy-policy.md`
+   `https://github.com/dabeani/hexhound/blob/main/privacy-policy.md`
    (fill in the contact address in that file first). Data types, all *not* used for tracking:
    Precise Location (app functionality, not linked to identity), Email Address (app functionality,
    linked — only with the optional CoreScope login), Device ID (the companion radio's key), Other

@@ -1354,6 +1354,88 @@
         }
       }
     },
+    "chip.queued.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeká na odeslání: %d — odešle se automaticky, jakmile bude CoreScope opět dostupný."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warten auf Upload: %d — wird automatisch gesendet, sobald CoreScope wieder erreichbaar ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for upload: %d — sent automatically once CoreScope is reachable again."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feltöltésre vár: %d — automatikusan elküldi, amint a CoreScope újra elérhető."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachten op upload: %d — wordt vanzelf verstuurd zodra CoreScope weer bereikbaar is."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čaká na odoslanie: %d — odošle sa automaticky, keď bude CoreScope opäť dostupný."
+          }
+        }
+      }
+    },
+    "chip.queuedNext.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeká na odeslání: %d — zůstávají v telefonu a odešlou se při dalším připojení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warten auf Upload: %d — bleiben auf dem Telefon und werden beim nächsten Verbinden gesendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for upload: %d — kept on the phone and sent with the next Connect."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feltöltésre vár: %d — a telefonon marad, és a következő csatlakozáskor elküldi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachten op upload: %d — blijven op de telefoon en gaan mee bij de volgende verbinding."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čaká na odoslanie: %d — zostávajú v telefóne a odošlú sa pri ďalšom pripojení."
+          }
+        }
+      }
+    },
     "chip.uplink.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -4220,6 +4302,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "čaká"
+          }
+        }
+      }
+    },
+    "la.queued.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ve frontě: %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wartend: %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "queued: %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sorban: %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wachtrij: %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v rade: %d"
           }
         }
       }
@@ -9267,6 +9390,211 @@
         }
       }
     },
+    "set.bgGps": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obnovit GPS na pozadí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS im Hintergrund fortsetzen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS resume in the background"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS folytatása a háttérben"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS op de achtergrond hervatten"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obnoviť GPS na pozadí"
+          }
+        }
+      }
+    },
+    "set.bgGps.always": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vždy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindig"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altijd"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vždy"
+          }
+        }
+      }
+    },
+    "set.bgGps.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volitelné: s polohou „Vždy“ se GPS sama znovu zapne, když se companion připojí, zatímco je HexHound na pozadí. Při „Při používání“ čeká, než aplikaci otevřete. Poloha se používá jen s připojeným companionem."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: Mit Standort „Immer“ schaltet sich GPS von selbst wieder ein, wenn der Companion sich verbindet, während HexHound im Hintergrund ist. Mit „Beim Verwenden“ wartet es, bis du die App öffnest. Der Standort wird nur mit verbundenem Companion verwendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: with location “Always”, GPS turns back on by itself when the companion reconnects while HexHound is in the background. With “While Using” it waits until you open the app. Location is only used while a companion is connected."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionális: „Mindig” helyhozzáféréssel a GPS magától visszakapcsol, ha a companion újracsatlakozik, miközben a HexHound a háttérben van. „Használat közben” beállítással megvárja, amíg megnyitod az alkalmazást. A helyadatot csak csatlakoztatott companionnal használja."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optioneel: met locatie ‘Altijd’ gaat de GPS vanzelf weer aan als de companion opnieuw verbindt terwijl HexHound op de achtergrond staat. Met ‘Bij gebruik’ wacht hij tot je de app opent. Locatie wordt alleen gebruikt met een verbonden companion."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voliteľné: s polohou „Vždy“ sa GPS sama znova zapne, keď sa companion pripojí, kým je HexHound na pozadí. Pri „Pri používaní“ čaká, kým aplikáciu otvoríte. Poloha sa používa len s pripojeným companionom."
+          }
+        }
+      }
+    },
+    "set.bgGps.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Požádá iOS o přístup k poloze „Vždy“ nebo otevře Nastavení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragt iOS nach Standortzugriff „Immer“ oder öffnet die Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asks iOS for location access “Always”, or opens Settings"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Mindig” helyhozzáférést kér az iOS-től, vagy megnyitja a Beállításokat"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vraagt iOS om locatietoegang ‘Altijd’ of opent Instellingen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Požiada iOS o prístup k polohe „Vždy“ alebo otvorí Nastavenia"
+          }
+        }
+      }
+    },
+    "set.bgGps.whileUsing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Při používání"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Verwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While Using"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Használat közben"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bij gebruik"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pri používaní"
+          }
+        }
+      }
+    },
     "set.broker": {
       "extractionState": "manual",
       "localizations": {
@@ -9960,6 +10288,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Úplné RF logovanie: zap."
+          }
+        }
+      }
+    },
+    "set.haptics": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrovat při každé nové hex buňce"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrieren bei jeder neuen Hex-Zelle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrate on every new hex cell"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezgés minden új hex cellánál"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trillen bij elke nieuwe hexcel"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrovať pri každej novej hex bunke"
           }
         }
       }

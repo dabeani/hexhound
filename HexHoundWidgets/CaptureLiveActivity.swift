@@ -53,6 +53,9 @@ struct CaptureLiveActivity: Widget {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(tr("la.nodes.fmt", s.nodes)).font(.caption.monospacedDigit())
                         Text(tr("la.hex.fmt", s.hexCells)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        if s.pending > 0 && !s.brokerUp {
+                            Text(tr("la.queued.fmt", s.pending)).font(.caption2.monospacedDigit()).foregroundStyle(amber)
+                        }
                     }
                 }
                 DynamicIslandExpandedRegion(.center) {
@@ -98,7 +101,8 @@ private struct LockScreenView: View {
                 stat(state.receptions, tr("la.receptions"))
                 stat(state.nodes, tr("la.nodes"))
                 stat(state.hexCells, tr("la.hexCells"))
-                stat(state.pending, tr("la.pending"))
+                // Amber while receptions pile up with no upload running.
+                stat(state.pending, tr("la.pending"), state.pending > 0 && !state.brokerUp ? amber : nil)
             }
             LastHeardLine(state: state)
             StatusRow(state: state, stale: stale)
@@ -106,9 +110,9 @@ private struct LockScreenView: View {
         .foregroundStyle(.white)
     }
 
-    private func stat(_ n: Int, _ label: String) -> some View {
+    private func stat(_ n: Int, _ label: String, _ tint: Color? = nil) -> some View {
         VStack(spacing: 1) {
-            Text("\(n)").font(.title3.weight(.bold).monospacedDigit())
+            Text("\(n)").font(.title3.weight(.bold).monospacedDigit()).foregroundStyle(tint ?? .white)
             Text(label).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)

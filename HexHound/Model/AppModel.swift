@@ -99,6 +99,8 @@ final class AppModel: ObservableObject {
     @Published var settingsMsgIsError = false
     // Settings / diagnostics
     @Published var soundEnabled = false { didSet { store.setBool("hexhound.sound", soundEnabled) } }
+    /// A short tap on the phone for every new hex cell (not every reception).
+    @Published var haptics = false { didSet { store.setBool("hexhound.haptics", haptics) } }
     @Published var msgNotify = false { didSet { store.setBool("hexhound.msgNotify", msgNotify); renderMsgChip() } }
     @Published var msgSound = false { didSet { store.setBool("hexhound.msgSound", msgSound) } }
     /// Minutes the companion may be gone before capture stops by itself: 0 = immediately
@@ -263,6 +265,7 @@ final class AppModel: ObservableObject {
         // from a killed run: nothing may hold location while no capture session runs.
         if gps.clearLeftovers() { dbg("cleared background location left by a previous run (no session is running)", .st) }
         soundEnabled = store.bool("hexhound.sound")
+        haptics = store.bool("hexhound.haptics")
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")
         if let v = store.getItem("hexhound.linkLossStop").flatMap(Int.init) { linkLossStopMin = v }

@@ -5,8 +5,10 @@
 // which is the user's reminder that capture is running — the counterpart of the
 // Android notification.
 //
-// "When In Use" is enough for this: updates started in the foreground continue in the
-// background. The app never asks for "Always".
+// "When In Use" is enough for capture: updates started in the foreground continue in the
+// background. "Always" is optional (Settings › Capture): with it, GPS can start again from
+// the background when the companion comes back after a drop, instead of waiting until the
+// app is opened. The app only asks when the user taps that row.
 @preconcurrency import CoreLocation
 import HexHoundKit
 import Foundation
@@ -96,6 +98,22 @@ final class LocationService: NSObject, ObservableObject {
     /// "Always" it may also start them from the background (when the companion comes back
     /// while the phone is in a pocket).
     var canStartInBackground: Bool { manager.authorizationStatus == .authorizedAlways }
+
+    private static let alwaysAskedKey = "hexhound.alwaysAsked"
+
+    /// iOS shows the "Change to Always Allow" prompt once per install; after that only the
+    /// Settings app can change it.
+    var alwaysPromptUsed: Bool { UserDefaults.standard.bool(forKey: Self.alwaysAskedKey) }
+
+    /// Asks for "Always" (from "While Using"). Returns false when iOS will not show a prompt
+    /// any more, so the caller opens the Settings app instead.
+    func requestAlways() -> Bool {
+        let st = manager.authorizationStatus
+        guard st == .authorizedWhenInUse || st == .notDetermined, !alwaysPromptUsed else { return false }
+        UserDefaults.standard.set(true, forKey: Self.alwaysAskedKey)
+        manager.requestAlwaysAuthorization()
+        return true
+    }
 
     /// Reduced accuracy ("Precise: Off") places a fix kilometres off: unusable for a hex
     /// map. Reported so the user can fix it, as the web app reports a bad fix by its acc_m.

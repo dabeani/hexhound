@@ -5,6 +5,7 @@
 // second-guesses it.
 import HexHoundKit
 import Foundation
+import UIKit
 
 extension AppModel {
     // MARK: Queue
@@ -116,7 +117,8 @@ extension AppModel {
         setPaused(dec.motion.paused)
         if !dec.capture { dbg("heard " + hk.heardKey + " (" + hk.src.rawValue + ")" + sig + " — stationary, not queued", .no); return }
         dbg("heard " + hk.heardKey + " (\(hk.heardKeyLen)B, " + hk.src.rawValue + ")" + sig, .ok)
-        hexCells.insert(HexGrid.hexCellAt(lat: fix.lat, lon: fix.lon, res: Self.hexCountRes))
+        let newHex = hexCells.insert(HexGrid.hexCellAt(lat: fix.lat, lon: fix.lon, res: Self.hexCountRes)).inserted
+        if newHex && haptics { hexHaptic.impactOccurred() }
         renderCounters()
         enqueue(Capture.buildReceptionRecord(rawHex: rawHex, snr: snr, rssi: rssi, fix: fix, nowISO: isoString(nowMs())))
         bgSpell?.saved += 1
@@ -213,3 +215,6 @@ extension AppModel {
         linkChip = tr("chip.linkDown.fmt", durText(max(0, (now - down) / 1000)))
     }
 }
+
+/// The tap for a new hex (AppModel.haptics). One generator, so iOS keeps the engine warm.
+@MainActor let hexHaptic = UIImpactFeedbackGenerator(style: .medium)
