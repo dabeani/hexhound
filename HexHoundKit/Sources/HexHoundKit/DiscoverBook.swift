@@ -11,7 +11,7 @@
 // byte is how well the repeater heard THEM, so it is never shown as ours.
 //
 // Sending (DiscoverTrigger, user 2026-12-06): Off by default. When On, one sweep after the
-// phone has moved a set distance (100-5000 m, default 500 m) since the last sweep, never
+// phone has moved a set distance (100-5000 m, default 100 m) since the last sweep, never
 // sooner than a set time after it (15-3600 s, default 60 s), and never while parked, without
 // a GPS fix, with capture stopped or the companion link down. A repeater answers at most 4
 // discover requests per 2 minutes, counted over everyone around it (discover_limiter(4, 120)),
@@ -129,7 +129,7 @@ public struct DiscoverBook: Equatable, Sendable {
 }
 
 public enum DiscoverPlan {
-    public static let defaultEveryM = 500, minEveryM = 100, maxEveryM = 5000
+    public static let defaultEveryM = 100, minEveryM = 100, maxEveryM = 5000
     public static let defaultGapS = 60, minGapS = 15, maxGapS = 3600
     /// Below this Settings warns: answers go missing (4 answers per 2 min per repeater).
     public static let warnBelowS = 60

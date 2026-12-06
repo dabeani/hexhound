@@ -135,7 +135,7 @@ struct DiscoverSettingsTests {
     @Test func offByDefaultAndRangesChecked() {
         var s = ConnectionSettings()
         s.mqttUrl = "mqtts://mq.example:8883"
-        #expect(!s.autoDiscover && s.discoverEveryM == 500 && s.discoverGapS == 60)
+        #expect(!s.autoDiscover && s.discoverEveryM == 100 && s.discoverGapS == 60)
         #expect(s.problem() == nil)
         s.discoverGapS = 14
         #expect(s.problem() != nil)
@@ -159,7 +159,7 @@ struct DiscoverSettingsTests {
         // a stored value out of range loads as the default
         store.setItem(ConnectionSettings.storeKey, #"{"mqttUrl":"x","autoDiscover":true,"discoverEveryM":7,"discoverGapS":2}"#)
         let fixed = ConnectionSettings.load(store)
-        #expect(fixed.autoDiscover && fixed.discoverEveryM == 500 && fixed.discoverGapS == 60)
+        #expect(fixed.autoDiscover && fixed.discoverEveryM == 100 && fixed.discoverGapS == 60)
         d.removePersistentDomain(forName: suite)
     }
 

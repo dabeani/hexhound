@@ -67,7 +67,7 @@ struct DiscoverBookTests {
     @Test func settingsRanges() {
         #expect(!DiscoverPlan.everyMValid(99) && DiscoverPlan.everyMValid(100) && DiscoverPlan.everyMValid(5000) && !DiscoverPlan.everyMValid(5001))
         #expect(!DiscoverPlan.gapSValid(14) && DiscoverPlan.gapSValid(15) && DiscoverPlan.gapSValid(3600) && !DiscoverPlan.gapSValid(3601))
-        #expect(DiscoverPlan.defaultEveryM == 500 && DiscoverPlan.defaultGapS == 60 && DiscoverPlan.warnBelowS == 60)
+        #expect(DiscoverPlan.defaultEveryM == 100 && DiscoverPlan.defaultGapS == 60 && DiscoverPlan.warnBelowS == 60)
     }
 
     @Test func oneSweepPerDistanceStep() {
