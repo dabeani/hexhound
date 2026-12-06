@@ -127,6 +127,14 @@ final class AppModel: ObservableObject {
     @Published var queueBytes = 0
     @Published var autoConnect = false { didSet { store.setBool(Self.autoConnectKey, autoConnect) } }
     @Published var showSetup = false
+    // Device card, "Who hears me?", first-ever cells, the drive-end summary
+    @Published var device = DeviceStatus()
+    @Published var discoverRows: [DiscoverRow] = []
+    @Published var discoverSummary = ""   // last sweep: age, answers, recorded, total sent
+    @Published var discoverWaitS = 0
+    /// First-ever cells this drive; nil while CoreScope could not tell (none, off, offline).
+    @Published var cFresh: Int?
+    @Published var finishedDrive: DriveSummary?
 
     // MARK: Session state (app.js `state`)
     var config: Config?
@@ -189,6 +197,17 @@ final class AppModel: ObservableObject {
     var lastSessionSaveAt: Millis = 0
     var lastWidgetReloadAt: Millis = 0
     var didStart = false
+    var lastHealthAt: Millis = 0
+    var lastRssiAt: Millis = 0
+    var batteryAlarm = BatteryAlarm()
+    var linkAlarm = LinkAlarm()
+    var discover = DiscoverBook()
+    var discoverTrigger = DiscoverTrigger()
+    var fresh = FreshCells()
+    var freshOff = false
+    var freshLoading = false
+    var freshRetryAt: Millis = 0
+    var pendingDriveSummary: DriveSummary?
     weak var carPlay: CarPlaySceneDelegate?
     lazy var sessionStore = SessionStore(dir: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("sessions", isDirectory: true))
@@ -324,6 +343,7 @@ final class AppModel: ObservableObject {
         else { maybeAutoConnect() }
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "showSetup") { showSetup = true }   // -showSetup YES (screenshots)
+        if UserDefaults.standard.bool(forKey: "demoDevice") { loadDeviceDemo() }  // -demoDevice YES (simulator, no companion)
         #endif
     }
 
@@ -349,6 +369,7 @@ final class AppModel: ObservableObject {
             dbg(connected ? "app in the background (screen off or another app), capture goes on" : "app in the background", .st)
             bgSpell = connected ? Background.startSpell(nowMs()) : nil
         case .active:
+            showPendingDriveSummary()
             guard inBackground else { return }
             inBackground = false
             dbg("app on screen again", .st)

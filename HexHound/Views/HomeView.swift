@@ -47,6 +47,10 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: 12) {
                     countersCard
+                    if model.connected {
+                        DeviceCard()
+                        WhoHearsMeCard()
+                    }
                     if let line = model.lastHeardLine { lastHeardCard(line) }
                     chips
                     recentCard
@@ -98,6 +102,7 @@ struct HomeView: View {
                 stat(model.cNodes, tr("home.nodes"))
                 stat(model.cHex, tr("home.hexCells"))
                 stat(model.cRx, tr("home.receptions"))
+                if let f = model.cFresh { stat(f, tr("home.fresh")) }
                 if model.fullRfLogInfo { stat(model.cRfLog, tr("home.rfLog")) }
             }
             // One line when it fits, stacked at large text sizes instead of shrunk unreadable.
@@ -119,7 +124,6 @@ struct HomeView: View {
             .font(.caption.monospacedDigit())
             .foregroundStyle(Theme.muted)
             .accessibilityElement(children: .combine)
-            if !model.discStatus.isEmpty { Text(model.discStatus).font(.caption).foregroundStyle(Theme.muted) }
         }
     }
 

@@ -80,3 +80,16 @@ struct DriveSessionTests {
         #expect(st.list().map(\.id) == ["s4"] && st.load("s3") == nil)
     }
 }
+
+@Suite("drive summary compatibility")
+struct DriveSummaryCompatTests {
+    @Test func oldSummariesDecodeWithoutNewCells() throws {
+        let old = #"{"id":"a","companion":"c","startedAt":0,"endedAt":60000,"receptions":3,"nodes":2,"hexCells":1,"distanceM":500}"#
+        let s = try JSONDecoder().decode(DriveSummary.self, from: Data(old.utf8))
+        #expect(s.newCells == nil && s.receptions == 3)
+        var r = SessionRecorder(companion: "c", now: 0)
+        r.setNewCells(4)
+        let back = try JSONDecoder().decode(DriveSummary.self, from: JSONEncoder().encode(r.finish(now: 1).summary))
+        #expect(back.newCells == 4)
+    }
+}

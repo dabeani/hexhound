@@ -364,7 +364,9 @@ extension AppModel {
             uplink: currentUplink().rawValue, pending: pendingCount, lineCount: lines.count, lineCap: Self.logLineCap,
             pathResolve: Uplink.LogPathResolve(attempted: pathResolve.count, resolved: pathResolve.values.filter { $0 }.count),
             asks: asks, names: nm, ping: Uplink.LogPing(status: ping.status, sent: ping.sent, echoed: ping.echoed, failed: ping.failed))
-        let header = Uplink.buildLogHeader(info, title: "HexHound debug log")
-        return header + (lines.isEmpty ? "(empty log)" : lines.joined(separator: "\n"))
+        let header = Uplink.buildLogHeader(info, title: "HexHound diagnostics")
+        let text = header + diagnosticsBlock() + "--- log, newest first ---\n" + (lines.isEmpty ? "(empty log)" : lines.joined(separator: "\n"))
+        // Last, over everything: no password or token may leave the phone in a report.
+        return Diagnostics.redact(text, secrets: diagnosticsSecrets())
     }
 }

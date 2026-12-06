@@ -105,3 +105,70 @@ struct LiveMapTests {
         #expect(m.summary.server == 0 && overlays(m, ServerBandOverlay.self).isEmpty)
     }
 }
+
+@Suite("live activity state")
+struct ActivityStateTests {
+    /// A Live Activity started by the previous build carries no battery: it must still decode.
+    @Test func decodesWithoutBattery() throws {
+        let old = #"{"receptions":1,"nodes":1,"hexCells":1,"pending":0,"linkUp":true,"brokerUp":true,"paused":false,"gpsOk":true}"#
+        let s = try JSONDecoder().decode(CaptureActivityAttributes.ContentState.self, from: Data(old.utf8))
+        #expect(s.battery == nil && s.receptions == 1)
+    }
+}
+
+@Suite("diagnostics report")
+@MainActor
+struct DiagnosticsReportTests {
+    @Test func reportCarriesTheDeviceBlockAndNoPassword() {
+        let m = AppModel.shared
+        m.settings.mqttPassword = "s3cret-pass"
+        m.dbg("broker mqtts://user:s3cret-pass@mq.example:8883")
+        let r = m.buildShareText()
+        #expect(r.contains("--- phone, companion, session ---"))
+        #expect(!r.contains("s3cret-pass") && r.contains("mqtts://•••@mq.example:8883"))
+    }
+}
+
+@Suite("discover settings")
+@MainActor
+struct DiscoverSettingsTests {
+    @Test func offByDefaultAndRangesChecked() {
+        var s = ConnectionSettings()
+        s.mqttUrl = "mqtts://mq.example:8883"
+        #expect(!s.autoDiscover && s.discoverEveryM == 500 && s.discoverGapS == 60)
+        #expect(s.problem() == nil)
+        s.discoverGapS = 14
+        #expect(s.problem() != nil)
+        s.discoverGapS = 15
+        #expect(s.problem() == nil)
+        s.discoverEveryM = 99
+        #expect(s.problem() != nil)
+    }
+
+    @Test func savedAndLoadedOutsideTheConfig() throws {
+        let suite = "hexhound.test.discover"
+        let d = try #require(UserDefaults(suiteName: suite))
+        d.removePersistentDomain(forName: suite)
+        let store = AppStore(defaults: d)
+        var s = ConnectionSettings()
+        s.autoDiscover = true; s.discoverEveryM = 750; s.discoverGapS = 20
+        s.save(store)
+        let back = ConnectionSettings.load(store)
+        #expect(back.autoDiscover && back.discoverEveryM == 750 && back.discoverGapS == 20)
+        #expect(s.asConfigObject()["autoDiscover"] == nil)   // not part of the config contract
+        // a stored value out of range loads as the default
+        store.setItem(ConnectionSettings.storeKey, #"{"mqttUrl":"x","autoDiscover":true,"discoverEveryM":7,"discoverGapS":2}"#)
+        let fixed = ConnectionSettings.load(store)
+        #expect(fixed.autoDiscover && fixed.discoverEveryM == 500 && fixed.discoverGapS == 60)
+        d.removePersistentDomain(forName: suite)
+    }
+
+    @Test func offSendsNothingAndSaysSo() {
+        let m = AppModel.shared
+        m.settings.autoDiscover = false
+        let before = m.discover.sent
+        m.discoverTick(nowMs(), linkUp: true)
+        #expect(m.discover.sent == before)
+        #expect(m.discStatus == tr("disc.off"))
+    }
+}

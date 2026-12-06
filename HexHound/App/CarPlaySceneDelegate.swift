@@ -44,6 +44,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             (tr("home.nodes"), "\(m.cNodes)"),
             (tr("la.pending"), "\(m.pendingCount)"),
             (tr("cp.link"), m.connected ? (m.bleLinkUp() ? tr("la.linkUp") : tr("la.linkDown")) : "—"),
+            (tr("dev.battery"), m.connected ? (m.device.battery.map { $0.external ? tr("dev.external") : "\($0.percent) %" } ?? "—") : "—"),
             (tr("cp.upload"), m.uploadDot == .ok ? tr("la.uploading") : tr("la.notUploading")),
         ]
         let key = rows.map { $0.0 + "=" + $0.1 } + [m.connected ? "1" : "0"]

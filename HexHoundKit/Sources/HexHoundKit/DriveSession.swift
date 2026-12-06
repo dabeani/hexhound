@@ -32,6 +32,9 @@ public struct DriveSummary: Codable, Equatable, Identifiable, Sendable {
     public var nodes: Int
     public var hexCells: Int
     public var distanceM: Double
+    /// Cells first covered on this drive (FreshCells); nil when CoreScope could not tell
+    /// (none set, coverage off, offline) and in drives recorded before this existed.
+    public var newCells: Int? = nil
     public var durationS: Double { max(0, (endedAt - startedAt) / 1000) }
 }
 
@@ -85,6 +88,8 @@ public struct SessionRecorder: Sendable {
         session.summary.hexCells = hexes.count
         if session.heard.count < Self.maxReceptions { session.heard.append(SessionReception(lat: lat, lon: lon, snr: snr, t: t)) }
     }
+
+    public mutating func setNewCells(_ n: Int?) { session.summary.newCells = n }
 
     public mutating func finish(now: Double) -> DriveSession {
         session.summary.endedAt = max(session.summary.endedAt, now)

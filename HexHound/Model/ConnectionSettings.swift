@@ -27,6 +27,12 @@ struct ConnectionSettings: Equatable {
     var uplinkScope = ""
     // Records LESS than heard when an advert's signature fails, so it is opt-in.
     var verifyAdverts = false
+    // Discover on the road (DiscoverTrigger): a zero-hop discover after moving discoverEveryM
+    // metres, at most once per discoverGapS seconds. Transmits, so Off by default. Stored
+    // next to the config keys but not part of the config object.
+    var autoDiscover = false
+    var discoverEveryM = DiscoverPlan.defaultEveryM
+    var discoverGapS = DiscoverPlan.defaultGapS
 
     static let storeKey = "hexhound.settings"
     static let passwordKey = "hexhound.mqttPassword"
@@ -53,6 +59,12 @@ struct ConnectionSettings: Equatable {
         }
         let cs = corescopeUrl.trimmingCharacters(in: .whitespaces)
         if !cs.isEmpty && ConfigLoader.originOf(cs).isEmpty { return tr("set.err.badCorescope") }
+        if !DiscoverPlan.everyMValid(discoverEveryM) {
+            return tr("set.err.discoverM.fmt", DiscoverPlan.minEveryM, DiscoverPlan.maxEveryM)
+        }
+        if !DiscoverPlan.gapSValid(discoverGapS) {
+            return tr("set.err.discoverS.fmt", DiscoverPlan.minGapS, DiscoverPlan.maxGapS)
+        }
         return nil
     }
 
@@ -74,6 +86,10 @@ struct ConnectionSettings: Equatable {
         s.uplinkChannel = str("uplinkChannel", s.uplinkChannel)
         s.uplinkScope = str("uplinkScope", s.uplinkScope)
         s.verifyAdverts = bool("verifyAdverts", s.verifyAdverts)
+        s.autoDiscover = bool("autoDiscover", s.autoDiscover)
+        // A stored value out of range (hand-edited, older build) falls back to the default.
+        if let m = o["discoverEveryM"]?.int, DiscoverPlan.everyMValid(m) { s.discoverEveryM = m }
+        if let g = o["discoverGapS"]?.int, DiscoverPlan.gapSValid(g) { s.discoverGapS = g }
         s.mqttPassword = store.getItem(passwordKey) ?? ""
         return s
     }
@@ -82,6 +98,9 @@ struct ConnectionSettings: Equatable {
     func save(_ store: AppStore) {
         var o = asConfigObject()
         o["mqttPassword"] = nil // Keychain only
+        o["autoDiscover"] = .bool(autoDiscover)
+        o["discoverEveryM"] = .number(Double(discoverEveryM))
+        o["discoverGapS"] = .number(Double(discoverGapS))
         store.setItem(Self.storeKey, JSONValue.object(o).stringify())
         if mqttPassword.isEmpty { store.removeItem(Self.passwordKey) } else { store.setItem(Self.passwordKey, mqttPassword) }
     }

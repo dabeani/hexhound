@@ -38,6 +38,8 @@ public struct RfLast: Equatable, Sendable {
 
 public enum RfStats {
     public static let cmdGetStats: UInt8 = 56
+    /// CMD_GET_STATS exists from companion firmware v8.
+    public static let minFw = 8
     public static let respCodeStats: UInt8 = 24
     public static let statsCore: UInt8 = 0
     public static let statsRadio: UInt8 = 1

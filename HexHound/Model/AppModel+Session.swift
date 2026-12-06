@@ -17,6 +17,7 @@ extension AppModel {
         recorder = SessionRecorder(companion: companionName.isEmpty ? String(companionPubkey.prefix(12)) : companionName, now: nowMs())
         lastSessionSaveAt = nowMs()
         liveMap.clearTrail()
+        resetDeviceState()
     }
 
     func sessionFix(_ fix: Fix) {
@@ -40,10 +41,12 @@ extension AppModel {
     func endSession() {
         guard var r = recorder else { return }
         recorder = nil
+        r.setNewCells(fresh.active ? fresh.count : nil)
         let s = r.finish(now: nowMs())
         if r.worthKeeping {
             sessionStore.save(s)
             dbg("drive saved: \(s.summary.receptions) receptions, \(s.summary.hexCells) hex cells, \(Int(s.summary.distanceM)) m", .ok)
+            presentDriveSummary(s.summary)
         } else {
             sessionStore.discardCurrent()
         }

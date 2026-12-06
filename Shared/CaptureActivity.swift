@@ -17,6 +17,9 @@ struct CaptureActivityAttributes: ActivityAttributes {
         var brokerUp: Bool
         var paused: Bool
         var gpsOk: Bool
+        /// Companion battery %, nil when unknown or on external power. Optional, so a
+        /// state written by an older build still decodes.
+        var battery: Int?
     }
 
     var companionName: String

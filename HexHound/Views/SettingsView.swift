@@ -34,6 +34,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             Form {
                 companionSection
                 brokerSection
@@ -45,6 +46,15 @@ struct SettingsView: View {
                 captureSection
                 diagnosticsSection
                 aboutSection
+            }
+            #if DEBUG
+            // -demoTab discover (simulator screenshots): open at the Discover rows.
+            .onAppear {
+                if UserDefaults.standard.string(forKey: "demoTab") == "discover" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("discover", anchor: .top) }
+                }
+            }
+            #endif
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(tr("tab.settings"))
@@ -138,6 +148,17 @@ struct SettingsView: View {
             Toggle(tr("feat.regionDiscovery"), isOn: $model.settingsDraft.regionDiscovery)
             Toggle(tr("feat.nodeNames"), isOn: $model.settingsDraft.nodeNames)
             Toggle(tr("feat.verifyAdverts"), isOn: $model.settingsDraft.verifyAdverts)
+            Toggle(tr("feat.discover"), isOn: $model.settingsDraft.autoDiscover).id("discover")
+            if model.settingsDraft.autoDiscover {
+                numberRow(tr("feat.discoverEvery"), value: $model.settingsDraft.discoverEveryM, unit: "m")
+                numberRow(tr("feat.discoverGap"), value: $model.settingsDraft.discoverGapS, unit: "s")
+                if model.settingsDraft.discoverGapS < DiscoverPlan.warnBelowS {
+                    Label(tr("feat.discoverWarn"), systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote).foregroundStyle(Theme.amber)
+                }
+                Text(tr("feat.discoverHelp.fmt", DiscoverPlan.minEveryM, DiscoverPlan.maxEveryM, DiscoverPlan.minGapS, DiscoverPlan.maxGapS))
+                    .font(.footnote).foregroundStyle(Theme.muted)
+            }
             Toggle(tr("feat.uplinkPing"), isOn: $model.settingsDraft.uplinkPing)
             if model.settingsDraft.uplinkPing {
                 TextField(tr("feat.pingChannel"), text: $model.settingsDraft.uplinkChannel)
@@ -149,6 +170,19 @@ struct SettingsView: View {
             Text(tr("set.features"))
         } footer: {
             Text(tr("feat.footer"))
+        }
+    }
+
+    /// A free whole-number field (Discover distance and shortest time); the range is
+    /// checked on Save (ConnectionSettings.problem names it).
+    private func numberRow(_ title: String, value: Binding<Int>, unit: String) -> some View {
+        LabeledContent(title) {
+            HStack(spacing: 4) {
+                TextField(title, value: value, format: .number.grouping(.never))
+                    .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(maxWidth: 90)
+                    .focused($focused)
+                Text(unit).foregroundStyle(Theme.muted)
+            }
         }
     }
 
@@ -247,6 +281,7 @@ struct SettingsView: View {
             Button(tr("set.shareLog")) {
                 shareURL = try? writeShareFile(model.buildShareText())
             }
+            Text(tr("set.shareLogFooter")).font(.footnote).foregroundStyle(Theme.muted)
             if model.pingNowVisible { Button(tr("set.pingNow")) { model.pingNow() } }
         }
     }

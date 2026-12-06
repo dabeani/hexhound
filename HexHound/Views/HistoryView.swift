@@ -50,6 +50,9 @@ private struct DriveRow: View {
             Text([d.companion, DriveFormat.duration(d.durationS), DriveFormat.distance(d.distanceM)].filter { !$0.isEmpty }.joined(separator: " · "))
                 .font(.footnote).foregroundStyle(Theme.muted)
             Text(tr("hist.counts.fmt", d.receptions, d.hexCells, d.nodes)).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+            if let n = d.newCells, n > 0 {
+                Text(tr("sum.new.fmt", n)).font(.caption.weight(.semibold)).foregroundStyle(Theme.green)
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -80,6 +83,7 @@ struct DriveDetailView: View {
                 LabeledContent(tr("home.receptions"), value: "\(summary.receptions)")
                 LabeledContent(tr("home.hexCells"), value: "\(summary.hexCells)")
                 LabeledContent(tr("home.nodes"), value: "\(summary.nodes)")
+                if let n = summary.newCells { LabeledContent(tr("home.fresh"), value: "\(n)") }
                 if !summary.companion.isEmpty { LabeledContent(tr("set.companion"), value: summary.companion) }
             }
             Section(tr("hist.export")) {

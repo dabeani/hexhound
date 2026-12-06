@@ -206,6 +206,88 @@
         }
       }
     },
+    "alert.battery.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baterie companionu je slabá: %d %%. Brzy nabijte, jinak se zaznamenávání zastaví."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion-Akku schwach: %d %%. Bald laden, sonst stoppt die Erfassung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion battery low: %d %%. Charge it soon or capture stops."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A companion akkuja lemerülőben: %d %%. Töltsd fel, különben leáll a rögzítés."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion-batterij bijna leeg: %d %%. Laad snel op, anders stopt het vastleggen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batéria companionu je slabá: %d %%. Čoskoro nabite, inak sa zaznamenávanie zastaví."
+          }
+        }
+      }
+    },
+    "alert.linkDown": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion je už minutu mimo dosah Bluetooth. Nic se nepřijímá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Companion ist seit einer Minute nicht per Bluetooth erreichbar. Es wird nichts empfangen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The companion has been out of Bluetooth reach for a minute. Nothing is being received."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A companion egy perce nem érhető el Bluetooth-on. Nem érkezik semmi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De companion is al een minuut niet bereikbaar via Bluetooth. Er wordt niets ontvangen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion je už minútu mimo dosahu Bluetooth. Nič sa neprijíma."
+          }
+        }
+      }
+    },
     "autoStop.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -2625,84 +2707,1150 @@
         }
       }
     },
-    "disc.active": {
+    "dev.battery": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover aktivní"
+            "value": "Baterie"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover aktiv"
+            "value": "Akku"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover active"
+            "value": "Battery"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover aktív"
+            "value": "Akkumulátor"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover actief"
+            "value": "Batterij"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover aktívny"
+            "value": "Batéria"
           }
         }
       }
     },
-    "disc.backoff": {
+    "dev.batteryCharge": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Backoff (provoz aktivní)"
+            "value": "brzy nabít"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Backoff (Verkehr aktiv)"
+            "value": "bald laden"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Backoff (traffic active)"
+            "value": "charge soon"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Backoff (forgalom aktív)"
+            "value": "hamarosan töltsd"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Backoff (verkeer actief)"
+            "value": "binnenkort opladen"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Backoff (prevádzka aktívna)"
+            "value": "čoskoro nabiť"
+          }
+        }
+      }
+    },
+    "dev.capture": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznamenávání"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfassung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rögzítés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vastleggen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznamenávanie"
+          }
+        }
+      }
+    },
+    "dev.ch.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rušný"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "belebt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "busy"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "forgalmas"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "druk"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rušný"
+          }
+        }
+      }
+    },
+    "dev.ch.noisy": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zarušený"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gestört"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noisy"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zajos"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "storing"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zarušený"
+          }
+        }
+      }
+    },
+    "dev.ch.noisyHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slabé uzly zaniknou"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "schwache Nodes gehen unter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "weak nodes get lost"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a gyenge csomópontok elvesznek"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zwakke nodes gaan verloren"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slabé uzly zaniknú"
+          }
+        }
+      }
+    },
+    "dev.ch.quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "klidný"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ruhig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quiet"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "csendes"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rustig"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tichý"
+          }
+        }
+      }
+    },
+    "dev.channel": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádiový kanál"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funkkanal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio channel"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádiócsatorna"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radiokanaal"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádiový kanál"
+          }
+        }
+      }
+    },
+    "dev.drops.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "výpadky: %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrüche: %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dropped: %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "megszakadás: %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "onderbrekingen: %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "výpadky: %d"
+          }
+        }
+      }
+    },
+    "dev.external": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "externí napájení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "externe Stromversorgung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "external power"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "külső táp"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "externe voeding"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "externé napájanie"
+          }
+        }
+      }
+    },
+    "dev.firmware": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmware"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmware"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmware"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmware"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmware"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmvér"
+          }
+        }
+      }
+    },
+    "dev.fwUpdate.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aktualizujte na v%d+ pro zapnuté funkce"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update auf v%d+ für die eingeschalteten Funktionen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "update to v%d+ for the features you turned on"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "frissíts v%d+ verzióra a bekapcsolt funkciókhoz"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "update naar v%d+ voor de ingeschakelde functies"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aktualizujte na v%d+ pre zapnuté funkcie"
+          }
+        }
+      }
+    },
+    "dev.hash.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d-bajtový hash cesty"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d-Byte-Pfad-Hash"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d-byte path hash"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d bájtos útvonal-hash"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d-byte pad-hash"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d-bajtový hash cesty"
+          }
+        }
+      }
+    },
+    "dev.hash1": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1-bajtový hash: přeposlané pakety nelze přiřadit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1-Byte-Pfad-Hash: weitergeleitete Pakete sind nicht zuordenbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1-byte path hash: forwarded packets cannot be attributed"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 bájtos hash: a továbbított csomagok nem azonosíthatók"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1-byte pad-hash: doorgestuurde pakketten zijn niet toe te wijzen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1-bajtový hash: preposlané pakety nemožno priradiť"
+          }
+        }
+      }
+    },
+    "dev.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevře kartu Nerd se všemi hodnotami"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet den Nerd-Tab mit allen Rohwerten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the Nerd tab with all raw values"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megnyitja a Nerd lapot az összes nyers értékkel"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opent het Nerd-tabblad met alle ruwe waarden"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvorí kartu Nerd so všetkými hodnotami"
+          }
+        }
+      }
+    },
+    "dev.link": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth"
+          }
+        }
+      }
+    },
+    "dev.link.connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "připojeno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "verbunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connected"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "csatlakozva"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "verbonden"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pripojené"
+          }
+        }
+      }
+    },
+    "dev.link.down": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "odpojeno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "getrennt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disconnected"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "megszakadt"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "verbroken"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "odpojené"
+          }
+        }
+      }
+    },
+    "dev.link.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "dev.link.strong": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "silné"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stark"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "strong"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "erős"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sterk"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "silné"
+          }
+        }
+      }
+    },
+    "dev.link.weak": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slabé"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "schwach"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "weak"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gyenge"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zwak"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slabé"
+          }
+        }
+      }
+    },
+    "dev.noise.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "šum %d dBm"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grundrauschen %d dBm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noise floor %d dBm"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zajszint %d dBm"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ruisvloer %d dBm"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "šum %d dBm"
+          }
+        }
+      }
+    },
+    "dev.notReady": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "omezené"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eingeschränkt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "limited"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "korlátozott"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beperkt"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "obmedzené"
+          }
+        }
+      }
+    },
+    "dev.reading": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "načítá se…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wird gelesen…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "reading…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "olvasás…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wordt gelezen…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "načítava sa…"
+          }
+        }
+      }
+    },
+    "dev.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "připraveno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bereit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ready"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kész"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "klaar"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pripravené"
+          }
+        }
+      }
+    },
+    "dev.since.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "již %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seit %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "for %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ óta"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sinds %@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "už %@"
+          }
+        }
+      }
+    },
+    "dev.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        }
+      }
+    },
+    "dev.uptime": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Běží"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft seit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running for"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üzemidő"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draait sinds"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beží"
           }
         }
       }
@@ -2748,43 +3896,248 @@
         }
       }
     },
-    "disc.next.fmt": {
+    "disc.moved.fmt": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover aktivní — další za %d s"
+            "value": "Ujeto %d z %d m"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover aktiv — nächster in %d s"
+            "value": "%d von %d m gefahren"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover active — next in %ds"
+            "value": "Moved %d of %d m"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover aktív — a következő %d mp múlva"
+            "value": "%d / %d m megtéve"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover actief — volgende over %ds"
+            "value": "%d van %d m verplaatst"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "🎯 Discover aktívny — ďalší o %d s"
+            "value": "Prejdených %d z %d m"
+          }
+        }
+      }
+    },
+    "disc.noFix": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neodesílá: bez GPS fixu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet nicht: kein GPS-Fix"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sending: no GPS fix"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem küld: nincs GPS-fix"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zendt niet: geen GPS-fix"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neodosiela: bez GPS fixu"
+          }
+        }
+      }
+    },
+    "disc.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover je vypnutý (Nastavení › Funkce)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover ist aus (Einstellungen › Funktionen)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover is off (Settings › Features)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Discover ki van kapcsolva (Beállítások › Funkciók)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover staat uit (Instellingen › Functies)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover je vypnutý (Nastavenia › Funkcie)"
+          }
+        }
+      }
+    },
+    "disc.parked": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neodesílá: zaparkováno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet nicht: geparkt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sending: parked"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem küld: parkol"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zendt niet: geparkeerd"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neodosiela: zaparkované"
+          }
+        }
+      }
+    },
+    "disc.sending": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover se právě odesílá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover wird jetzt gesendet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending a discover now"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover küldése most"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover wordt nu verzonden"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover sa práve odosiela"
+          }
+        }
+      }
+    },
+    "disc.waiting.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeká %d s (nejkratší čas)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet %d s (kürzeste Zeit)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting %d s (shortest time)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vár %d mp-et (legrövidebb idő)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wacht %d s (kortste tijd)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čaká %d s (najkratší čas)"
           }
         }
       }
@@ -2871,43 +4224,248 @@
         }
       }
     },
+    "feat.discover": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover na cestách"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover unterwegs"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover on the road"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover útközben"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover onderweg"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover na cestách"
+          }
+        }
+      }
+    },
+    "feat.discoverEvery": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover každých"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover alle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover every"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover minden"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover elke"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover každých"
+          }
+        }
+      }
+    },
+    "feat.discoverGap": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejvýše každých"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höchstens alle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At most every"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legfeljebb"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoogstens elke"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najviac každých"
+          }
+        }
+      }
+    },
+    "feat.discoverHelp.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden zero-hop discover poté, co se telefon od posledního posunul o tuto vzdálenost (%d–%d m), nejvýše jednou za tento čas (%d–%d s). Při parkování, bez GPS fixu nebo když se nezaznamenává, se nic neodesílá. Každý repeater, který odpoví, se stane záznamem pokrytí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Zero-Hop-Discover, nachdem das Telefon seit dem letzten so weit gefahren ist (%d–%d m), höchstens einmal pro dieser Zeit (%d–%d s). Nichts wird gesendet, wenn geparkt, ohne GPS-Fix oder wenn nicht aufgezeichnet wird. Jeder antwortende Repeater wird ein Coverage-Eintrag."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One zero-hop discover after the phone has moved this far since the last one (%d–%d m), at most once per this time (%d–%d s). Nothing is sent while parked, without a GPS fix or while not capturing. Every repeater that answers becomes a coverage record."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy zero-hop discover, miután a telefon az előző óta ennyit mozdult (%d–%d m), legfeljebb ennyi időnként egyszer (%d–%d mp). Parkolás közben, GPS-fix nélkül vagy rögzítés nélkül semmit sem küld. Minden válaszoló átjátszó lefedettségi rekord lesz."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eén zero-hop-discover nadat de telefoon zo ver is verplaatst sinds de vorige (%d–%d m), hoogstens één keer per deze tijd (%d–%d s). Er wordt niets verzonden als je geparkeerd staat, zonder GPS-fix of als er niet wordt vastgelegd. Elke repeater die antwoordt wordt een dekkingsrecord."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden zero-hop discover po tom, čo sa telefón od posledného posunul o túto vzdialenosť (%d–%d m), najviac raz za tento čas (%d–%d s). Pri parkovaní, bez GPS fixu alebo keď sa nezaznamenáva, sa nič neodosiela. Každý repeater, ktorý odpovie, sa stane záznamom pokrytia."
+          }
+        }
+      }
+    },
+    "feat.discoverWarn": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pod 60 s se odpovědi ztrácejí: repeater odpoví nejvýše na 4 discover požadavky za 2 minuty od všech v okolí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter 60 s gehen Antworten verloren: Ein Repeater beantwortet höchstens 4 Discover-Anfragen pro 2 Minuten, von allen in seiner Umgebung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below 60 s answers go missing: a repeater answers at most 4 discover requests per 2 minutes, from everyone around it."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "60 mp alatt válaszok vesznek el: egy átjátszó 2 percenként legfeljebb 4 discover kérésre válaszol, a környezetében mindenkitől."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onder 60 s gaan antwoorden verloren: een repeater beantwoordt hoogstens 4 discover-verzoeken per 2 minuten, van iedereen om hem heen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pod 60 s sa odpovede strácajú: repeater odpovie najviac na 4 discover požiadavky za 2 minúty od všetkých v okolí."
+          }
+        }
+      }
+    },
     "feat.footer": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zjišťování regionů, názvy uzlů a uplink ping VYSÍLAJÍ: spotřebovávají vysílací čas a společný rozpočet požadavků repeaterů. Zapněte je jen v síti, jejíž provozovatelé souhlasí. Ostatní jen poslouchá."
+            "value": "Discover na cestách, zjišťování regionů, názvy uzlů a uplink ping VYSÍLAJÍ: spotřebovávají vysílací čas a společný rozpočet požadavků repeaterů. Zapněte je jen v síti, jejíž provozovatelé souhlasí. Ostatní jen poslouchá."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Region-Erkennung, Node-Namen und Uplink-Ping SENDEN: Sie verbrauchen Sendezeit und das gemeinsame Anfragebudget der Repeater. Schalte sie nur in einem Mesh ein, dessen Betreiber zustimmen. Alles andere hört nur zu."
+            "value": "Discover unterwegs, Region-Erkennung, Node-Namen und Uplink-Ping SENDEN: Sie verbrauchen Sendezeit und das gemeinsame Anfragebudget der Repeater. Schalte sie nur in einem Mesh ein, dessen Betreiber zustimmen. Alles andere hört nur zu."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Region discovery, node names and uplink ping TRANSMIT: they spend airtime and the repeaters' shared request budget, so turn them on only on a mesh whose operators agree. The rest only listens."
+            "value": "Discover on the road, region discovery, node names and uplink ping TRANSMIT: they spend airtime and the repeaters' shared request budget, so turn them on only on a mesh whose operators agree. The rest only listens."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A régiófelderítés, a csomópontnevek és az uplink ping ADNAK: adásidőt és a repeaterek közös kéréskeretét használják. Csak olyan hálózaton kapcsold be őket, amelynek üzemeltetői beleegyeznek. A többi csak hallgat."
+            "value": "A Discover útközben, a régiófelderítés, a csomópontnevek és az uplink ping ADNAK: adásidőt és a repeaterek közös kéréskeretét használják. Csak olyan hálózaton kapcsold be őket, amelynek üzemeltetői beleegyeznek. A többi csak hallgat."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regiodetectie, nodenamen en uplink-ping ZENDEN: ze gebruiken zendtijd en het gedeelde aanvraagbudget van de repeaters. Zet ze alleen aan op een mesh waarvan de beheerders akkoord zijn. De rest luistert alleen."
+            "value": "Discover onderweg, regiodetectie, nodenamen en uplink-ping ZENDEN: ze gebruiken zendtijd en het gedeelde aanvraagbudget van de repeaters. Zet ze alleen aan op een mesh waarvan de beheerders akkoord zijn. De rest luistert alleen."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zisťovanie regiónov, názvy uzlov a uplink ping VYSIELAJÚ: spotrebúvajú vysielací čas a spoločný rozpočet požiadaviek repeaterov. Zapnite ich len v sieti, ktorej prevádzkovatelia súhlasia. Ostatné len počúva."
+            "value": "Discover na cestách, zisťovanie regiónov, názvy uzlov a uplink ping VYSIELAJÚ: spotrebúvajú vysielací čas a spoločný rozpočet požiadaviek repeaterov. Zapnite ich len v sieti, ktorej prevádzkovatelia súhlasia. Ostatné len počúva."
           }
         }
       }
@@ -3974,6 +5532,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "nedeklaruje žiadne regióny s povoleným floodom"
+          }
+        }
+      }
+    },
+    "home.fresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "první pokrytí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstabdeckung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first-ever"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "első lefedés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allereerste"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prvé pokrytie"
           }
         }
       }
@@ -11932,6 +13531,88 @@
         }
       }
     },
+    "set.err.discoverM.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover každých: %d až %d m."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover alle: %d bis %d m."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover every: %d to %d m."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover minden: %d–%d m."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover elke: %d tot %d m."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover každých: %d až %d m."
+          }
+        }
+      }
+    },
+    "set.err.discoverS.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejvýše každých: %d až %d s."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höchstens alle: %d bis %d s."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At most every: %d to %d s."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legfeljebb: %d–%d mp."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoogstens elke: %d tot %d s."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najviac každých: %d až %d s."
+          }
+        }
+      }
+    },
     "set.err.noUrl": {
       "extractionState": "manual",
       "localizations": {
@@ -13127,37 +14808,78 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sdílet / poslat ladicí log"
+            "value": "Sdílet diagnostickou zprávu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Debug-Log teilen / mailen"
+            "value": "Diagnosebericht teilen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share / mail debug log"
+            "value": "Share diagnostics report"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hibakeresési napló megosztása / küldése"
+            "value": "Diagnosztikai jelentés megosztása"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Debuglog delen / mailen"
+            "value": "Diagnoserapport delen"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zdieľať / poslať ladiaci log"
+            "value": "Zdieľať diagnostickú správu"
+          }
+        }
+      }
+    },
+    "set.shareLogFooter": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon, companion, nastavení a ladicí log v jednom souboru, pro hlášení chyby. Hesla a tokeny se odstraní."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon, Companion, Einstellungen und Debug-Log in einer Datei, für eine Fehlermeldung. Passwörter und Tokens werden entfernt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone, companion, settings and the debug log in one file, for a bug report. Passwords and tokens are removed."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon, companion, beállítások és hibakeresési napló egy fájlban, hibabejelentéshez. A jelszavak és tokenek kikerülnek belőle."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefoon, companion, instellingen en debuglog in één bestand, voor een foutmelding. Wachtwoorden en tokens worden verwijderd."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefón, companion, nastavenia a ladiaci log v jednom súbore, na nahlásenie chyby. Heslá a tokeny sa odstránia."
           }
         }
       }
@@ -15335,6 +17057,334 @@
         }
       }
     },
+    "sum.cells.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hex buňky: %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex-Zellen: %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hex cells: %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hex cella: %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hexcellen: %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hex bunky: %d"
+          }
+        }
+      }
+    },
+    "sum.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hotovo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kész"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klaar"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hotovo"
+          }
+        }
+      }
+    },
+    "sum.new.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "první pokrytí: %d buňky"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstabdeckung: %d Zellen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "first-ever cells: %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "első lefedés: %d cella"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allereerste cellen: %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prvé pokrytie: %d bunky"
+          }
+        }
+      }
+    },
+    "sum.newExplain.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tyto buňky za posledních 30 dní nikdo nepokryl: %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Zellen hatte in den letzten 30 Tagen niemand abgedeckt: %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody had covered these cells in the last 30 days: %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezeket a cellákat az elmúlt 30 napban senki sem fedte le: %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze cellen had de afgelopen 30 dagen niemand gedekt: %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieto bunky za posledných 30 dní nikto nepokryl: %d"
+          }
+        }
+      }
+    },
+    "sum.notify.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jízda ukončena: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrt beendet: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive finished: %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Út befejezve: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rit afgelopen: %@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazda ukončená: %@"
+          }
+        }
+      }
+    },
+    "sum.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa, podrobnosti a export"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte, Details und Export"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map, details and export"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Térkép, részletek és exportálás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaart, details en export"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa, podrobnosti a export"
+          }
+        }
+      }
+    },
+    "sum.receptions.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "příjmy: %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfänge: %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "receptions: %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vétel: %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ontvangsten: %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "príjmy: %d"
+          }
+        }
+      }
+    },
+    "sum.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jízda ukončena"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrt beendet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive finished"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Út befejezve"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rit afgelopen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazda ukončená"
+          }
+        }
+      }
+    },
     "tab.home": {
       "extractionState": "manual",
       "localizations": {
@@ -16192,6 +18242,539 @@
           "stringUnit": {
             "state": "translated",
             "value": "spojenie s brokerom sa nevytvorilo (skúša sa znova)"
+          }
+        }
+      }
+    },
+    "who.ax.down.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slyším ho při %.1f dB"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ich höre ihn mit %.1f dB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I hear it at %.1f dB"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f dB-lel hallom"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ik hoor hem met %.1f dB"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "počujem ho pri %.1f dB"
+          }
+        }
+      }
+    },
+    "who.ax.up.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slyší mě při %.1f dB"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hört mich mit %.1f dB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hears me at %.1f dB"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f dB-lel hall engem"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hoort mij met %.1f dB"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "počuje ma pri %.1f dB"
+          }
+        }
+      }
+    },
+    "who.hearsMe": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slyší mě"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hört mich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hears me"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hall engem"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hoort mij"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "počuje ma"
+          }
+        }
+      }
+    },
+    "who.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion pošle krátkou zero-hop otázku; každý repeater v přímém dosahu odpoví a řekne, jak dobře vás slyšel („slyší mě“). Companion změří odpověď („slyším“). Každá odpověď je také záznam pokrytí na mapě („zaznamenáno“). Se zapnutým Discover (Nastavení › Funkce) se HexHound ptá jednou za úsek, nikdy při parkování ani bez GPS fixu a nikdy dřív než nejkratší čas; „Zeptat se teď“ používá stejné hodiny. Repeatery odpovídají nejvýše na 4 otázky za 2 minuty od všech v okolí. „bez odpovědi“: slyšen při odpovědi někomu jinému nebo zaneprázdněn."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Companion sendet eine kurze Zero-Hop-Frage; jeder Repeater in direkter Reichweite antwortet und sagt, wie gut er dich gehört hat („hört mich“). Der Companion misst die Antwort („ich höre“). Jede Antwort wird auch ein Coverage-Eintrag auf der Karte („aufgezeichnet“). Mit Discover an (Einstellungen › Funktionen) fragt HexHound einmal pro Strecke, nie geparkt oder ohne GPS-Fix und nie früher als die kürzeste Zeit; „Jetzt fragen“ nutzt dieselbe Uhr. Repeater beantworten höchstens 4 Fragen pro 2 Minuten von allen in der Umgebung. „keine Antwort“: gehört, als er jemand anderem antwortete, oder ausgelastet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The companion sends a short zero-hop question; every repeater in direct range answers and says how well it heard you (\"hears me\"). The companion measures the answer (\"I hear\"). Every answer is also a coverage record on the map (\"recorded\"). With Discover on (Settings › Features) HexHound asks once per distance step, never while parked or without a GPS fix, and never sooner than the shortest time; \"Ask now\" uses the same clock. Repeaters answer at most 4 questions per 2 minutes from everyone around. \"no answer\": heard while answering someone else, or busy."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A companion rövid zero-hop kérdést küld; minden közvetlen hatótávon belüli átjátszó válaszol, és megmondja, milyen jól hallott téged („hall engem“). A companion megméri a választ („hallom“). Minden válasz lefedettségi rekord is a térképen („rögzítve“). Bekapcsolt Discoverrel (Beállítások › Funkciók) a HexHound szakaszonként egyszer kérdez, soha parkolás közben vagy GPS-fix nélkül, és soha a legrövidebb időnél hamarabb; a „Kérdezés most“ ugyanazt az órát használja. Az átjátszók 2 percenként legfeljebb 4 kérdésre válaszolnak a környéken mindenkitől. „nem válaszolt“: más kérdésére adott válaszát hallottuk, vagy foglalt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De companion stuurt een korte zero-hop-vraag; elke repeater binnen direct bereik antwoordt en zegt hoe goed hij jou hoorde (\"hoort mij\"). De companion meet het antwoord (\"ik hoor\"). Elk antwoord wordt ook een dekkingsrecord op de kaart (\"vastgelegd\"). Met Discover aan (Instellingen › Functies) vraagt HexHound eens per afstandsstap, nooit geparkeerd of zonder GPS-fix en nooit eerder dan de kortste tijd; \"Nu vragen\" gebruikt dezelfde klok. Repeaters beantwoorden hoogstens 4 vragen per 2 minuten van iedereen in de buurt. \"geen antwoord\": gehoord terwijl hij iemand anders antwoordde, of bezet."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion pošle krátku zero-hop otázku; každý repeater v priamom dosahu odpovie a povie, ako dobre vás počul („počuje ma“). Companion zmeria odpoveď („počujem“). Každá odpoveď je aj záznam pokrytia na mape („zaznamenané“). So zapnutým Discover (Nastavenia › Funkcie) sa HexHound pýta raz za úsek, nikdy pri parkovaní ani bez GPS fixu a nikdy skôr ako najkratší čas; „Opýtať sa teraz“ používa rovnaké hodiny. Repeatery odpovedajú najviac na 4 otázky za 2 minúty od všetkých v okolí. „bez odpovede“: počutý pri odpovedi niekomu inému alebo zaneprázdnený."
+          }
+        }
+      }
+    },
+    "who.help.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O funkci Kdo mě slyší"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über Wer hört mich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About Who hears me"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Ki hall engem funkcióról"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over Wie hoort mij"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O funkcii Kto ma počuje"
+          }
+        }
+      }
+    },
+    "who.iHear": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slyším"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ich höre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I hear"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hallom"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ik hoor"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "počujem"
+          }
+        }
+      }
+    },
+    "who.last.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslední %@ · odpovědi %d · zaznamenáno %d · odesláno %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte %@ · Antworten %d · aufgezeichnet %d · gesendet %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last %@ · answers %d · recorded %d · sent %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utolsó %@ · válasz %d · rögzítve %d · elküldve %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laatste %@ · antwoorden %d · vastgelegd %d · verzonden %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posledný %@ · odpovede %d · zaznamenané %d · odoslané %d"
+          }
+        }
+      }
+    },
+    "who.lastNone.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím žádný discover · odesláno %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kein Discover · gesendet %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No discover yet · sent %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Még nincs discover · elküldve %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen discover · verzonden %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatiaľ žiadny discover · odoslané %d"
+          }
+        }
+      }
+    },
+    "who.noAnswer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bez odpovědi"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keine Antwort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no answer"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nem válaszolt"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "geen antwoord"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bez odpovede"
+          }
+        }
+      }
+    },
+    "who.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím neodpověděl žádný repeater. Se zapnutým Discover se HexHound ptá po každém úseku; „Zeptat se teď“ se zeptá hned."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kein Repeater hat geantwortet. Mit Discover an fragt HexHound nach jeder Strecke; „Jetzt fragen“ fragt sofort."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No repeater answered yet. With Discover on, HexHound asks after each distance step; \"Ask now\" asks at once."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Még egy átjátszó sem válaszolt. Bekapcsolt Discoverrel a HexHound minden szakasz után kérdez; a „Kérdezés most“ azonnal kérdez."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen repeater heeft geantwoord. Met Discover aan vraagt HexHound na elke afstandsstap; \"Nu vragen\" vraagt meteen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatiaľ neodpovedal žiadny repeater. So zapnutým Discover sa HexHound pýta po každom úseku; „Opýtať sa teraz“ sa spýta hneď."
+          }
+        }
+      }
+    },
+    "who.sweep": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeptat se teď"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt fragen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask now"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kérdezés most"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu vragen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opýtať sa teraz"
+          }
+        }
+      }
+    },
+    "who.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kdo mě slyší?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer hört mich?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who hears me?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ki hall engem?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie hoort mij?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kto ma počuje?"
+          }
+        }
+      }
+    },
+    "who.wait.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znovu za %d s"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut in %d s"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask again in %d s"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Újra %d mp múlva"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw over %d s"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znova o %d s"
           }
         }
       }

@@ -25,19 +25,24 @@ extension AppModel {
     // MARK: Discover sweep
 
     @discardableResult
-    func sendNodeDiscover() -> Bool {
+    func sendNodeDiscover(manual: Bool = false) -> Bool {
         guard let t = transport, connected else { return false }
         let flags = ConfigLoader.featureEnabled(config, .nodeNames) ? 0 : Self.discoverPrefixOnly
-        let frame: Bytes = [Self.cmdSendControlData, Self.ctrlNodeDiscoverReq | flags, Self.discoverFilterAll] + SecureRandom.bytes(4)
+        let tag = SecureRandom.bytes(4)
+        let frame: Bytes = [Self.cmdSendControlData, Self.ctrlNodeDiscoverReq | flags, Self.discoverFilterAll] + tag
+        // Replies echo the tag: only those carry how well a repeater hears US.
+        // The place re-anchors the distance trigger: automatic and tapped sweeps share one clock.
+        discover.noteSent(tag: DiscoverPlan.tag(tag), at: nowMs(), manual: manual,
+                          place: currentFix().map { LatLon(lat: $0.lat, lon: $0.lon) })
+        lastFireAt = nowMs()
         Task {
             do { try await t.send(frame) } catch { dbg("discover send failed: \(error)", .no) }
         }
         return true
     }
 
-    func fireDiscover(_ now: Millis) {
-        if sendNodeDiscover() { dbg("discover → zero-hop node-discover req (all types)", .tx) }
-        lastFireAt = now
+    func fireDiscover(_ movedM: Int) {
+        if sendNodeDiscover() { dbg("discover → zero-hop node-discover req (all types) after \(movedM) m", .tx) }
     }
 
     // MARK: Region discovery

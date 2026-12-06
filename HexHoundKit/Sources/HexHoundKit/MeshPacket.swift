@@ -74,9 +74,15 @@ public enum MeshPacket {
         var isDiscoverResp = false
         var discoverPubkey: String?
         var discoverType: Int?
+        var discoverSnr: Double?
+        var discoverTag: UInt32?
         if payloadType == payloadTypeControl && off < bytes.count && Int(bytes[off] >> 4) == ctrlDiscoverResp {
             isDiscoverResp = true
             discoverType = Int(bytes[off] & 0x0f)
+            // [1] is the SNR ×4 at which the RESPONDER heard the request (signed): the
+            // uplink, how well it hears the requester. [2..5] echo the request's tag.
+            if off + 1 < bytes.count { discoverSnr = Double(Int8(bitPattern: bytes[off + 1])) / 4 }
+            if off + 6 <= bytes.count { discoverTag = bytes.u32LE(off + 2) }
             let pkOff = off + 6
             let pkLen = bytes.count - pkOff
             if pkLen == 8 || pkLen == 32 { discoverPubkey = Hex.encode(bytes[pkOff..<pkOff + pkLen]) }
@@ -86,6 +92,7 @@ public enum MeshPacket {
             routeType: routeType, payloadType: payloadType, isAdvert: isAdvert, hops: hops,
             advertPubkey: advertPubkey, advertTs: advertTs, advertType: advertType, advertSig: advertSig,
             isDiscoverResp: isDiscoverResp, discoverPubkey: discoverPubkey, discoverType: discoverType,
+            discoverSnr: discoverSnr, discoverTag: discoverTag,
             payloadOffset: off)
     }
 
@@ -132,6 +139,10 @@ public struct ParsedPacket: Equatable, Sendable {
     public let isDiscoverResp: Bool
     public let discoverPubkey: String?
     public let discoverType: Int?
+    /// DISCOVER_RESP only: how well the responder heard the request (dB). Only meaningful
+    /// for a reply to OUR request (matching tag): for anyone else's it is their uplink.
+    public let discoverSnr: Double?
+    public let discoverTag: UInt32?
     /// Where the payload starts (header, transport codes, path byte, path bytes) —
     /// uplinkping.js payloadOffset computes the same.
     public let payloadOffset: Int

@@ -58,6 +58,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $model.showSetup) { SetupView(gps: model.gps) }
         .onOpenURL { model.handleURL($0) }
+        .sheet(item: $model.finishedDrive) { DriveSummarySheet(summary: $0) }
         .alert(tr("tip.title"), isPresented: $model.showBackgroundTip) {
             Button(tr("tip.ok")) { model.backgroundTipAcknowledged() }
             Button(tr("common.cancel"), role: .cancel) {}

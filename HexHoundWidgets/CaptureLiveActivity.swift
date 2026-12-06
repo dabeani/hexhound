@@ -152,6 +152,9 @@ private struct StatusRow: View {
                 pill(state.brokerUp ? tr("la.uploading") : tr("la.notUploading"), state.brokerUp ? green : red)
                 if state.paused { pill(tr("la.paused"), amber) }
                 if !state.gpsOk { pill(tr("la.noGps"), amber) }
+                if let b = state.battery {
+                    pill("🔋 \(b) %", b >= 25 ? green : b >= 10 ? amber : red)
+                }
             }
             Spacer(minLength: 0)
         }

@@ -146,7 +146,6 @@ extension AppModel {
             connecting = false
             beginSession()
             UIApplication.shared.isIdleTimerDisabled = true // screen stays on while capturing
-            lastFireAt = 0 // discover sweep on the first tick
             startTick()
             startRfSampler()
             renderUplinkChip()
@@ -241,6 +240,7 @@ extension AppModel {
             guard let self else { return }
             self.liveMap.setPosition(lat: fix.lat, lon: fix.lon)
             self.sessionFix(fix)
+            self.freshFix(fix, nowMs())
             self.motion = Motion.update(self.motion, fix, nowMs())
             self.setPaused(self.motion!.paused)
             self.catchUp()
@@ -310,17 +310,13 @@ extension AppModel {
             return
         }
         if connected { gpsFollowLink(linkUp, now) }
-        let dec = Monitor.discoverDecision(now: now, lastHeardAt: lastHeardAt, lastFireAt: lastFireAt, paused: paused, linkUp: linkUp)
-        // Not while signing: the sweep answers RESP_CODE_OK, which the sign exchange
-        // cannot tell from its own.
-        if dec.fire && !signing {
-            fireDiscover(now)
-            renderDiscoverStatus(Monitor.discoverDecision(now: now, lastHeardAt: lastHeardAt, lastFireAt: lastFireAt, paused: paused, linkUp: linkUp))
-        } else {
-            renderDiscoverStatus(dec)
-        }
+        // Discover on the road (DiscoverTrigger): Off by default; when On one sweep per
+        // distance step, at most once per the set time, never parked or without a fix.
+        discoverTick(now, linkUp: linkUp)
         renderLinkChip(now)
+        linkAlarmTick(now)
         if linkUp {
+            if connected { healthTick(now) }
             regionTick(now)
             pingTick(now)
             msgTick()
@@ -367,7 +363,8 @@ extension AppModel {
             receptions: rxTotal, nodes: nodeKeys.count, hexCells: hexCells.count, pending: pendingCount,
             lastSnr: lastHeard?.snr, lastNode: lastHeard.map { nodeLabel($0.key) },
             lastHeardAt: lastHeard.map { Date(timeIntervalSince1970: $0.at / 1000) },
-            linkUp: bleLinkUp(), brokerUp: publisher?.connected() ?? false, paused: paused, gpsOk: currentFix() != nil)
+            linkUp: bleLinkUp(), brokerUp: publisher?.connected() ?? false, paused: paused, gpsOk: currentFix() != nil,
+            battery: device.battery.flatMap { $0.external ? nil : $0.percent })
     }
 
     // MARK: Pause (idle gate)
@@ -410,7 +407,7 @@ extension AppModel {
         rfDueAt = nil
     }
 
-    private func askStats(_ sub: UInt8) async -> RfStat? {
+    func askStats(_ sub: UInt8) async -> RfStat? {
         await Exchange.reply(transport, RfStats.buildStatsRequest(sub), timeoutMs: Self.rfTimeoutMs) { b in
             guard let s = RfStats.parseStats(b), s.subType == sub else { return nil }
             return s
@@ -429,6 +426,8 @@ extension AppModel {
             if case .core(let c)? = await askStats(RfStats.statsCore) { core = c }
             if case .radio(let r)? = await askStats(RfStats.statsRadio) { radio = r }
             if case .packets(let p)? = await askStats(RfStats.statsPackets) { packets = p }
+            noteDeviceStats(core: core, radio: radio)
+            lastHealthAt = nowMs()
             if let sample = RfStats.mergeSample(core: core, radio: radio, packets: packets, fix: fix, atISO: isoString(nowMs()), stationary: p) {
                 enqueue(sample)
                 lastRfSample = sample

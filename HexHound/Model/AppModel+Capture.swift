@@ -67,6 +67,7 @@ extension AppModel {
             return
         }
 
+        if hk.src == .discover, let p = pkt { noteDiscoverReply(key: hk.heardKey, pkt: p, snr: snr) }
         // Organic traffic (not our own discover reply) means an active area: back off.
         if Monitor.isOrganicHeard(hk) { lastHeardAt = nowMs() }
 
@@ -122,9 +123,12 @@ extension AppModel {
         renderCounters()
         enqueue(Capture.buildReceptionRecord(rawHex: rawHex, snr: snr, rssi: rssi, fix: fix, nowISO: isoString(nowMs())))
         bgSpell?.saved += 1
+        // A discover answer just became a coverage record: Home shows how many did.
+        if hk.src == .discover, discover.noteRecorded(tag: pkt?.discoverTag, at: nowMs()) { renderDiscover(nowMs()) }
         if soundEnabled { beeper.beep() }
         liveMap.addPoint(lat: fix.lat, lon: fix.lon, snr: snr)
         sessionReception(lat: fix.lat, lon: fix.lon, snr: snr, node: hk.heardKey)
+        freshReception(lat: fix.lat, lon: fix.lon)
         Task { await refreshCounters() }
     }
 
@@ -196,11 +200,18 @@ extension AppModel {
         snrValue = snr
     }
 
-    func renderDiscoverStatus(_ dec: Monitor.DiscoverDecision) {
-        if dec.state == .linkDown { discStatus = tr("disc.linkDown"); return }
-        if !connected || dec.state == .paused { discStatus = ""; return }
-        if dec.state == .backoff { discStatus = tr("disc.backoff"); return }
-        discStatus = dec.secs > 0 ? tr("disc.next.fmt", dec.secs) : tr("disc.active")
+    /// The reason line under "Who hears me?" and on the Nerd tab.
+    func renderDiscoverStatus(_ why: DiscoverWhy) {
+        switch why {
+        case .send: discStatus = tr("disc.sending")
+        case .off: discStatus = tr("disc.off")
+        case .notCapturing: discStatus = ""
+        case .linkDown: discStatus = tr("disc.linkDown")
+        case .noFix: discStatus = tr("disc.noFix")
+        case .parked: discStatus = tr("disc.parked")
+        case .moved(let m, let of): discStatus = tr("disc.moved.fmt", m, of)
+        case .waiting(let s): discStatus = tr("disc.waiting.fmt", s)
+        }
     }
 
     /// "%d s" under a minute, else whole minutes (monitor.js linkDownWarning's rule).
