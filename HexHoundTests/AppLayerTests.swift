@@ -1,0 +1,107 @@
+// Tests for the app layer (what HexHoundKit does not cover): the map layers, the
+// hexhound:// URLs and the widget state. Run hosted in the app: npm run test:app
+import Foundation
+import MapKit
+import Testing
+@testable import HexHound
+import HexHoundKit
+
+@Suite("URLs")
+struct CaptureURLTests {
+    @Test func parsesActionsAndScreens() {
+        #expect(CaptureURL.parse(URL(string: "hexhound://start")!) == .start)
+        #expect(CaptureURL.parse(URL(string: "HEXHOUND://Stop")!) == .stop)
+        #expect(CaptureURL.parse(URL(string: "hexhound://toggle")!) == .toggle)
+        #expect(CaptureURL.parse(URL(string: "hexhound://history")!) == .open("history"))
+        #expect(CaptureURL.parse(URL(string: "hexhound://delete-everything")!) == nil)
+        #expect(CaptureURL.parse(URL(string: "https://start")!) == nil)
+        for c in [CaptureURL.start, .stop, .toggle, .open("map")] { #expect(CaptureURL.parse(c.url) == c) }
+    }
+}
+
+@Suite("widget state")
+struct WidgetStateTests {
+    @Test func roundTripsThroughDefaults() throws {
+        let d = try #require(UserDefaults(suiteName: "hexhound.tests.\(UUID().uuidString)"))
+        #expect(WidgetState.load(d) == WidgetState())   // nothing written yet
+        var s = WidgetState()
+        s.capturing = true; s.companion = "Probe"; s.receptions = 7; s.pending = 3
+        s.last = .init(startedAt: Date(timeIntervalSince1970: 1_700_000_000), durationS: 600, receptions: 9, hexCells: 4, distanceM: 1234)
+        s.save(d)
+        #expect(WidgetState.load(d) == s)
+    }
+}
+
+@Suite("SNR bands")
+struct SnrBandTests {
+    @Test func thresholdsMatchTheWebMap() {
+        #expect(snrBand(nil) == 0)
+        #expect(snrBand(5) == 1 && snrBand(12) == 1)
+        #expect(snrBand(4.99) == 2 && snrBand(-3) == 2)
+        #expect(snrBand(-3.01) == 3 && snrBand(-10) == 3)
+        #expect(snrBand(-10.5) == 4)
+        #expect(snrBandColor(99) == snrBandColor(4) && snrBandColor(-5) == snrBandColor(0))
+    }
+}
+
+@MainActor
+@Suite("live map")
+struct LiveMapTests {
+    func overlays<T>(_ m: LiveMap, _ t: T.Type) -> [T] { m.view.overlays.compactMap { $0 as? T } }
+
+    /// Lets the coalesced band redraw (DispatchQueue.main.async) run.
+    func settle() async { try? await Task.sleep(nanoseconds: 50_000_000) }
+
+    /// A map the size of a phone screen, zoomed to a town (res ~12), as on screen.
+    func phoneMap() -> LiveMap {
+        let m = LiveMap()
+        m.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        m.view.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.2, longitude: 3.9),
+                                            span: MKCoordinateSpan(latitudeDelta: 0.1, longitudeDelta: 0.1)), animated: false)
+        m.mapView(m.view, regionDidChangeAnimated: false)
+        return m
+    }
+
+    @Test func liveHexesAreOneOverlayPerBand() async {
+        let m = phoneMap()
+        m.addPoint(lat: 51.0, lon: 3.7, snr: 6)       // band 1
+        m.addPoint(lat: 51.0, lon: 3.7, snr: -20)     // same cell, worse: no change
+        m.addPoint(lat: 51.2, lon: 3.9, snr: -5)      // band 3
+        m.addPoint(lat: 51.4, lon: 4.1, snr: nil)     // band 0
+        await settle()
+        #expect(m.summary.live == 3)
+        let bands = overlays(m, LiveBandOverlay.self)
+        #expect(Set(bands.map(\.band)) == [0, 1, 3])
+        #expect(bands.allSatisfy { $0.polygons.count == 1 })
+        // A better SNR moves the cell to another band: still one overlay per band.
+        m.addPoint(lat: 51.2, lon: 3.9, snr: 7)
+        await settle()
+        let after = overlays(m, LiveBandOverlay.self)
+        #expect(Set(after.map(\.band)) == [0, 1])
+        #expect(after.first { $0.band == 1 }?.polygons.count == 2)
+    }
+
+    @Test func trailIsCutIntoPiecesAndCleared() {
+        let m = LiveMap()
+        m.addTrail(lat: 51.0, lon: 3.7)
+        #expect(overlays(m, TrailOverlay.self).isEmpty)   // one point is no line yet
+        for i in 1..<450 { m.addTrail(lat: 51.0 + Double(i) * 0.0002, lon: 3.7) }
+        #expect(m.trailPointCount == 450)
+        // two finished pieces of 200 points + the open one
+        #expect(overlays(m, TrailOverlay.self).count == 3)
+        m.clearTrail()
+        #expect(overlays(m, TrailOverlay.self).isEmpty && m.trailPointCount == 0)
+    }
+
+    @Test func coverageTapsFindTheCellByGrid() {
+        let m = LiveMap()
+        let id = ScreenHexGrid.cellAt(lat: 51.05, lon: 3.72, res: 12)
+        let ring = ScreenHexGrid.boundary(id)!
+        let cell = CoverageCell(cell: id, ring: ring, count: 3, bestSnr: 2, hasSig: true, nodes: [], nodesTruncated: false)
+        m.setServerCoverage(CoverageAnswer(cells: [cell], gaps: [], truncated: false))
+        #expect(m.summary.server == 1)
+        #expect(overlays(m, ServerBandOverlay.self).map(\.band) == [2])
+        m.setServerCoverage(nil)
+        #expect(m.summary.server == 0 && overlays(m, ServerBandOverlay.self).isEmpty)
+    }
+}

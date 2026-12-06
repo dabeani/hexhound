@@ -51,6 +51,17 @@ struct HomeView: View {
                     chips
                     recentCard
                     if !model.regionRows.isEmpty { regionsCard }
+                    NavigationLink { HistoryView() } label: {
+                        HStack {
+                            Label(tr("hist.title"), systemImage: "clock.arrow.circlepath")
+                            Spacer()
+                            Text("\(model.driveSummaries.count)").foregroundStyle(Theme.muted)
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.muted)
+                        }
+                        .padding(12)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+                    }
+                    .buttonStyle(.plain)
                     if model.connected {
                         Button(role: .destructive) { confirmStop = true } label: {
                             Label(tr("home.stop"), systemImage: "stop.circle").frame(maxWidth: .infinity)
@@ -72,6 +83,7 @@ struct HomeView: View {
             }
             .background(Theme.bg)
             .navigationTitle("HexHound")
+            .navigationDestination(isPresented: $model.showHistory) { HistoryView() }
             .confirmationDialog(tr("home.stopConfirm.title"), isPresented: $confirmStop, titleVisibility: .visible) {
                 Button(tr("home.stopConfirm.button"), role: .destructive) { Task { await model.stopCapture() } }
             } message: {

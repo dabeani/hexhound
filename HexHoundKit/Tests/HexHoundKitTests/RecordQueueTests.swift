@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import SQLite3
 @testable import HexHoundKit
 
 @Suite("RecordQueue")
@@ -42,5 +43,41 @@ struct RecordQueueTests {
         let q2 = try RecordQueue(path: path)
         #expect(try q2.count() == 1)
         #expect(try q2.takeAll()[0].rec["raw"] == "bb")
+    }
+
+    @Test func pruneDropsRecordsOlderThanTwelveHours() throws {
+        let q = try RecordQueue(path: ":memory:")
+        let now = 1_800_000_000_000.0
+        try q.add(JSONObject([("n", 1)]), at: now - RecordQueue.maxAgeMs - 1)   // 12 h + 1 ms
+        try q.add(JSONObject([("n", 2)]), at: now - RecordQueue.maxAgeMs + 60_000)
+        try q.add(JSONObject([("n", 3)]), at: now)
+        #expect(try q.prune(now: now) == 1)
+        #expect(try q.takeAll().map { $0.rec["n"]?.int } == [2, 3])
+        #expect(try q.prune(now: now) == 0)
+    }
+
+    @Test func sizeAndClear() throws {
+        let q = try RecordQueue(path: ":memory:")
+        #expect(try q.sizeBytes() == 0)
+        try q.add(JSONObject([("raw", "abcd")]))   // {"raw":"abcd"} = 14 bytes
+        try q.add(JSONObject([("raw", "ab")]))     // 12
+        #expect(try q.sizeBytes() == 26)
+        #expect(try q.clear() == 2)
+        #expect(try q.count() == 0)
+    }
+
+    @Test func rowsFromBeforeTheAgeColumnStartTheirClockAtUpgrade() throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("hh-q-\(UUID().uuidString).sqlite").path
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        // The 1.0 schema, one row in it.
+        var db: OpaquePointer?
+        sqlite3_open(path, &db)
+        sqlite3_exec(db, "CREATE TABLE pending (id INTEGER PRIMARY KEY AUTOINCREMENT, rec TEXT NOT NULL); INSERT INTO pending (rec) VALUES ('{\"old\":1}')", nil, nil, nil)
+        sqlite3_close(db)
+        let q = try RecordQueue(path: path)
+        #expect(try q.count() == 1)
+        #expect(try q.prune() == 0) // not "1970": aged from now
+        try q.add(JSONObject([("new", 1)]))
+        #expect(try q.count() == 2)
     }
 }

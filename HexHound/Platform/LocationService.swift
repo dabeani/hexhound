@@ -94,6 +94,11 @@ final class LocationService: NSObject, ObservableObject {
 
     func latest() -> Fix? { lastFix }
 
+    /// The setup screen's "Allow location": the prompt without starting updates.
+    func requestWhenInUse() {
+        if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
+    }
+
     /// "While Using the App" lets an app START location updates only in the foreground; with
     /// "Always" it may also start them from the background (when the companion comes back
     /// while the phone is in a pocket).

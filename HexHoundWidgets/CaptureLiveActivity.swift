@@ -14,6 +14,8 @@ import WidgetKit
 struct HexHoundWidgetBundle: WidgetBundle {
     var body: some Widget {
         CaptureLiveActivity()
+        SessionWidget()
+        if #available(iOS 18.0, *) { CaptureControl() }
     }
 }
 

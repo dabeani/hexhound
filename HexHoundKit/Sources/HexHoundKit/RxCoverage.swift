@@ -24,6 +24,10 @@ public struct CoverageCell: Equatable, Sendable {
     public let hasSig: Bool
     public let nodes: [CoverageNodeInfo]
     public let nodesTruncated: Bool
+    public init(cell: String, ring: [LatLon], count: Int, bestSnr: Double?, hasSig: Bool, nodes: [CoverageNodeInfo], nodesTruncated: Bool) {
+        self.cell = cell; self.ring = ring; self.count = count; self.bestSnr = bestSnr; self.hasSig = hasSig
+        self.nodes = nodes; self.nodesTruncated = nodesTruncated
+    }
 }
 
 public struct CoverageGapCell: Equatable, Sendable {
@@ -36,6 +40,9 @@ public struct CoverageAnswer: Equatable, Sendable {
     public let cells: [CoverageCell]
     public let gaps: [CoverageGapCell]
     public let truncated: Bool
+    public init(cells: [CoverageCell], gaps: [CoverageGapCell], truncated: Bool) {
+        self.cells = cells; self.gaps = gaps; self.truncated = truncated
+    }
 }
 
 public struct CoverageBBox: Equatable, Sendable {

@@ -13,7 +13,14 @@ they become a hex coverage map.
   is connected; when the companion disconnects the session ends at once (or after a chosen time),
   so the app never runs in the background without one. A Live Activity shows the session on the lock screen
   and in the Dynamic Island.
-- Offline-first: receptions are buffered in SQLite and published when the broker is reachable.
+- Offline-first: receptions are buffered in SQLite and published when the broker is reachable
+  (kept at most 12 hours).
+- First-launch setup with a connection test for the broker and CoreScope.
+- Map: this session's hexes and route over the coverage CoreScope already knows.
+- Drive history on the phone, each drive exportable as GPX or GeoJSON.
+- Shortcuts actions *Start capture* / *Stop capture* (e.g. an automation on the car's Bluetooth),
+  optional auto-connect at launch, a Home Screen widget, a Control Center control (iOS 18) and a
+  CarPlay screen ([docs/carplay.md](docs/carplay.md): needs Apple's CarPlay entitlement).
 - English, German, Dutch, Slovak, Hungarian and Czech.
 - A Nerd tab with link and radio statistics, charts, the packet mix and decoded raw packets.
 
@@ -29,7 +36,8 @@ CoreScope's ingestor reads; changing them is a breaking change.
 | Path | What |
 |---|---|
 | `HexHound/` | the app: SwiftUI views, the app model (wiring, timers), CoreBluetooth, CoreLocation, MapKit |
-| `HexHoundWidgets/` | the Live Activity (lock screen + Dynamic Island) |
+| `HexHoundWidgets/` | the Live Activity (lock screen + Dynamic Island), the Home Screen widget, the Control Center control |
+| `HexHoundTests/` | app-layer tests (map layers, URLs, widget state), run on a simulator |
 | `Shared/` | types compiled into both targets |
 | `HexHoundKit/` | Swift package with everything that needs no device: packet parsing, capture rules, scheduling, crypto, MQTT client, queue, CoreScope account; tested with `swift test` |
 | `l10n/` | translations: `strings.py` is the source, `build.py` writes the String Catalogs |
@@ -45,6 +53,7 @@ Requirements: Xcode 16+, [XcodeGen](https://github.com/yonaskolb/XcodeGen), Pyth
 xcodegen generate          # writes HexHound.xcodeproj from project.yml
 open HexHound.xcodeproj    # run on a device: Bluetooth does not work in the simulator
 npm test                   # node tests + swift test (HexHoundKit)
+npm run test:app           # app-layer tests on an iPhone simulator
 ```
 
 Signing uses the team in `project.yml` (`DEVELOPMENT_TEAM`); change it to your own to build.

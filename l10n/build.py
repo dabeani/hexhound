@@ -35,7 +35,7 @@ def used_keys():
     for root, _, files in [w for d in (APP, WIDGETS) for w in os.walk(d)]:
         for f in files:
             if f.endswith(".swift"):
-                keys |= set(re.findall(r'\btr\("([a-zA-Z0-9_.]+)"', open(os.path.join(root, f)).read()))
+                keys |= set(re.findall(r'\bw?tr\("([a-zA-Z0-9_.]+)"', open(os.path.join(root, f)).read()))
     return keys
 
 

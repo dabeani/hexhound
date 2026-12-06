@@ -124,6 +124,7 @@ extension AppModel {
         bgSpell?.saved += 1
         if soundEnabled { beeper.beep() }
         liveMap.addPoint(lat: fix.lat, lon: fix.lon, snr: snr)
+        sessionReception(lat: fix.lat, lon: fix.lon, snr: snr, node: hk.heardKey)
         Task { await refreshCounters() }
     }
 

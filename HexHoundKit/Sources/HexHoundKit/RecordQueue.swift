@@ -6,6 +6,10 @@
 // AUTOINCREMENT, so an id is never reused and a stale failure count can never attach to
 // a newer record. Every write is its own transaction under WAL, so a crash mid-write
 // leaves the store as it was before that write.
+//
+// Each row also keeps when it was queued (`created`, Unix ms): records older than
+// maxAgeMs (12 h) are dropped by prune(), so a phone that stays offline for days does not
+// fill up with receptions CoreScope would no longer want.
 import Foundation
 import SQLite3
 
@@ -19,6 +23,7 @@ private let SQLITE_TRANSIENT_DESTRUCTOR = unsafeBitCast(-1, to: sqlite3_destruct
 
 @MainActor
 public final class RecordQueue: QueueLike {
+    public static let maxAgeMs: Double = 12 * 3600 * 1000
     nonisolated(unsafe) private var db: OpaquePointer? // only touched on the main actor, and by deinit
 
     /// `path` is the database file (":memory:" for tests). The directory is created.
@@ -39,6 +44,9 @@ public final class RecordQueue: QueueLike {
         try exec("PRAGMA journal_mode=WAL")
         try exec("PRAGMA synchronous=NORMAL")
         try exec("CREATE TABLE IF NOT EXISTS pending (id INTEGER PRIMARY KEY AUTOINCREMENT, rec TEXT NOT NULL)")
+        // Added in 1.1: rows from before get "now" as their age, so nothing is dropped at once.
+        try? exec("ALTER TABLE pending ADD COLUMN created INTEGER NOT NULL DEFAULT 0")
+        try exec("UPDATE pending SET created = \(Int64(Date().timeIntervalSince1970 * 1000)) WHERE created = 0")
         #if os(iOS)
         // Writable while the phone is locked in a pocket mid-drive (after the first unlock).
         if path != ":memory:" {
@@ -66,9 +74,14 @@ public final class RecordQueue: QueueLike {
     }
 
     public func add(_ rec: JSONObject) throws {
-        let st = try prepare("INSERT INTO pending (rec) VALUES (?)")
+        try add(rec, at: Date().timeIntervalSince1970 * 1000)
+    }
+
+    public func add(_ rec: JSONObject, at createdMs: Double) throws {
+        let st = try prepare("INSERT INTO pending (rec, created) VALUES (?, ?)")
         defer { sqlite3_finalize(st) }
         sqlite3_bind_text(st, 1, JSONValue.object(rec).stringify(), -1, SQLITE_TRANSIENT_DESTRUCTOR)
+        sqlite3_bind_int64(st, 2, Int64(createdMs))
         guard sqlite3_step(st) == SQLITE_DONE else { throw err("add") }
     }
 
@@ -113,5 +126,30 @@ public final class RecordQueue: QueueLike {
         defer { sqlite3_finalize(st) }
         guard sqlite3_step(st) == SQLITE_ROW else { throw err("count") }
         return Int(sqlite3_column_int64(st, 0))
+    }
+
+    /// Drops records queued more than `maxAgeMs` before `now`. Returns how many.
+    @discardableResult
+    public func prune(now: Double = Date().timeIntervalSince1970 * 1000, maxAgeMs: Double = RecordQueue.maxAgeMs) throws -> Int {
+        let st = try prepare("DELETE FROM pending WHERE created < ?")
+        defer { sqlite3_finalize(st) }
+        sqlite3_bind_int64(st, 1, Int64(now - maxAgeMs))
+        guard sqlite3_step(st) == SQLITE_DONE else { throw err("prune") }
+        return Int(sqlite3_changes(db))
+    }
+
+    /// Bytes of record text waiting (what Settings shows as the queue size).
+    public func sizeBytes() throws -> Int {
+        let st = try prepare("SELECT COALESCE(SUM(LENGTH(rec)), 0) FROM pending")
+        defer { sqlite3_finalize(st) }
+        guard sqlite3_step(st) == SQLITE_ROW else { throw err("size") }
+        return Int(sqlite3_column_int64(st, 0))
+    }
+
+    /// Discards everything waiting (Settings › Discard, confirmed by the user).
+    @discardableResult
+    public func clear() throws -> Int {
+        try exec("DELETE FROM pending")
+        return Int(sqlite3_changes(db))
     }
 }

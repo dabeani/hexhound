@@ -10,6 +10,7 @@ struct SettingsView: View {
     @State private var password = ""
     @State private var confirmSave = false
     @State private var shareURL: URL?
+    @State private var confirmDiscard = false
     @FocusState private var focused: Bool
 
     private var dirty: Bool { model.settingsDraft != model.settings }
@@ -80,8 +81,11 @@ struct SettingsView: View {
             if !model.statusLine.isEmpty { Text(model.statusLine).font(.footnote).foregroundStyle(Theme.muted) }
             LabeledContent(tr("set.companion"), value: model.companionInfo).font(.footnote)
             if !model.hashInfo.isEmpty { Text(model.hashInfo).font(.footnote).foregroundStyle(Theme.muted) }
+            Toggle(tr("set.autoConnect"), isOn: $model.autoConnect)
         } header: {
             Text(tr("set.companion"))
+        } footer: {
+            Text(tr("set.autoConnectFooter"))
         }
     }
 
@@ -115,7 +119,7 @@ struct SettingsView: View {
         }
     }
 
-    private var corescopeSection: some View {
+    @ViewBuilder private var corescopeSection: some View {
         Section {
             TextField("https://corescope.example.org", text: $model.settingsDraft.corescopeUrl)
                 .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -124,6 +128,7 @@ struct SettingsView: View {
         } footer: {
             Text(tr("set.corescopeFooter"))
         }
+        Section { ConnectionTestView(settings: model.settingsDraft) }
     }
 
     private var featuresSection: some View {
@@ -164,9 +169,20 @@ struct SettingsView: View {
     }
 
     private var uploadSection: some View {
-        Section(tr("set.uploads")) {
-            LabeledContent(tr("set.pending"), value: "\(model.pendingCount)")
+        Section {
+            LabeledContent(tr("set.pending"), value: tr("set.pendingSize.fmt", model.pendingCount,
+                                                        ByteCountFormatter.string(fromByteCount: Int64(model.queueBytes), countStyle: .file)))
             Button(tr("set.push")) { Task { await model.pushNow() } }
+                .disabled(!model.connected || model.pendingCount == 0)
+            Button(tr("set.discard"), role: .destructive) { confirmDiscard = true }
+                .disabled(model.pendingCount == 0)
+        } header: {
+            Text(tr("set.uploads"))
+        } footer: {
+            Text(model.connected ? tr("set.queueFooter") : tr("set.queueFooter") + " " + tr("set.queueNextConnect"))
+        }
+        .confirmationDialog(tr("set.discardConfirm.fmt", model.pendingCount), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(tr("set.discard"), role: .destructive) { Task { await model.discardQueue() } }
         }
     }
 

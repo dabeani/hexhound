@@ -18,7 +18,7 @@ func snrBand(_ snr: Double?) -> Int {
     return s >= 5 ? 1 : s >= -3 ? 2 : s >= -10 ? 3 : 4
 }
 
-private let bandColors = [
+let bandColors = [
     UIColor(red: 0.584, green: 0.647, blue: 0.651, alpha: 1),   // #95a5a6
     UIColor(red: 0.180, green: 0.800, blue: 0.443, alpha: 1),   // #2ecc71
     UIColor(red: 0.945, green: 0.769, blue: 0.059, alpha: 1),   // #f1c40f
@@ -27,12 +27,16 @@ private let bandColors = [
 ]
 
 func snrColor(_ snr: Double?) -> UIColor { bandColors[snrBand(snr)] }
+func snrBandColor(_ band: Int) -> UIColor { bandColors[max(0, min(bandColors.count - 1, band))] }
 
 /// The live layer: one overlay per SNR band holding all of this session's hexes in that
 /// band. A reception that adds a hex or raises one to a better band redraws only that band.
 final class LiveBandOverlay: MKMultiPolygon {
     var band = 0
 }
+
+/// The route driven this session: a thin line over the hexes.
+final class TrailOverlay: MKPolyline {}
 
 /// One live hex: its outline and best SNR so far.
 private struct LiveCell {
@@ -57,6 +61,12 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     private var liveBands: [Int: LiveBandOverlay] = [:]
     private var dirtyBands: Set<Int> = []
     private var flushQueued = false
+    // The trail: finished pieces of `trailPiece` points stay as they are; only the piece
+    // being driven is redrawn when a point is added.
+    static let trailPiece = 200
+    private var trailDone: [TrailOverlay] = []
+    private var trailOpen: [CLLocationCoordinate2D] = []
+    private var trailOpenOverlay: TrailOverlay?
     private var serverOverlays: [MKOverlay] = []
     private var serverCells: [String: CoverageCell] = [:]   // by cell id, for taps
     private var serverRes: Int?
@@ -173,6 +183,34 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         for p in points { upsert(p.lat, p.lon, p.snr) }
     }
 
+    // MARK: Trail
+
+    /// A kept track point (SessionRecorder thins them to ≥ 15 m apart).
+    func addTrail(lat: Double, lon: Double) {
+        trailOpen.append(CLLocationCoordinate2D(latitude: lat, longitude: lon))
+        if let o = trailOpenOverlay { view.removeOverlay(o); trailOpenOverlay = nil }
+        guard trailOpen.count >= 2 else { return }
+        let o = TrailOverlay(coordinates: trailOpen, count: trailOpen.count)
+        if trailOpen.count >= Self.trailPiece {
+            trailDone.append(o)
+            trailOpen = [trailOpen.last!]   // the next piece starts where this one ends
+        } else {
+            trailOpenOverlay = o
+        }
+        view.addOverlay(o, level: .aboveLabels)
+    }
+
+    /// A new session starts a new trail.
+    func clearTrail() {
+        view.removeOverlays(trailDone)
+        if let o = trailOpenOverlay { view.removeOverlay(o) }
+        trailDone = []
+        trailOpen = []
+        trailOpenOverlay = nil
+    }
+
+    var trailPointCount: Int { trailDone.reduce(0) { $0 + $1.pointCount - 1 } + trailOpen.count }
+
     /// Live hexes and CoreScope cells on screen (for VoiceOver).
     var summary: (live: Int, server: Int) { (cells.count, serverCells.count) }
 
@@ -238,6 +276,14 @@ final class LiveMap: NSObject, MKMapViewDelegate {
             r.fillColor = bandColors[h.band].withAlphaComponent(0.7)
             r.strokeColor = UIColor.black.withAlphaComponent(0.55)
             r.lineWidth = 1
+            return r
+        }
+        if let t = overlay as? TrailOverlay {
+            let r = MKPolylineRenderer(polyline: t)
+            r.strokeColor = UIColor(red: 0.231, green: 0.510, blue: 0.965, alpha: 0.85) // #3b82f6, the "you" dot
+            r.lineWidth = 3
+            r.lineCap = .round
+            r.lineJoin = .round
             return r
         }
         if let s = overlay as? ServerBandOverlay {

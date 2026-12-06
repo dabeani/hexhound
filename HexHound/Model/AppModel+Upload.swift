@@ -163,6 +163,7 @@ extension AppModel {
     }
 
     func drainAndRefresh() async {
+        pruneQueue()
         do { _ = try await drainSerial.run() } catch { dbg("publish error (kept buffered): \(error)", .no) }
         await refreshCounters()
     }

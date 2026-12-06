@@ -37,6 +37,8 @@ enum UploadDot { case idle, ok, reconnecting, down }
 
 @MainActor
 final class AppModel: ObservableObject {
+    /// The one model of the app run: the SwiftUI scene, Shortcuts actions and CarPlay share it.
+    static let shared = AppModel()
     static let logLineCap = 2000
     static let recentMax = 20
     static let regionsAnswersMax = 200
@@ -119,6 +121,12 @@ final class AppModel: ObservableObject {
     @Published var showBackgroundTip = false
     @Published var mapFollow = true
     @Published var nerd = NerdStats()
+    // Drive history, queue size, auto-connect, first-launch setup
+    @Published var driveSummaries: [DriveSummary] = []
+    @Published var showHistory = false
+    @Published var queueBytes = 0
+    @Published var autoConnect = false { didSet { store.setBool(Self.autoConnectKey, autoConnect) } }
+    @Published var showSetup = false
 
     // MARK: Session state (app.js `state`)
     var config: Config?
@@ -177,6 +185,13 @@ final class AppModel: ObservableObject {
     let replyWaiters = ReplyWaiters()
     var nameAsks = NamesState()
     var ping = PingState()
+    var recorder: SessionRecorder?
+    var lastSessionSaveAt: Millis = 0
+    var lastWidgetReloadAt: Millis = 0
+    var didStart = false
+    weak var carPlay: CarPlaySceneDelegate?
+    lazy var sessionStore = SessionStore(dir: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("sessions", isDirectory: true))
     lazy var drainSerial = DrainSerializer { [unowned self] in try await self.drainPass() }
     private var logSeq = 0
 
@@ -269,9 +284,13 @@ final class AppModel: ObservableObject {
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")
         if let v = store.getItem("hexhound.linkLossStop").flatMap(Int.init) { linkLossStopMin = v }
+        autoConnect = store.bool(Self.autoConnectKey)
     }
 
+    /// Runs once per app run (the scene's .task, a Shortcut or CarPlay may each come first).
     func start() async {
+        guard !didStart else { return }
+        didStart = true
         dbg("HexHound v\(version) (\(build)) started on iOS \(UIDevice.current.systemVersion)", .st)
         liveActivity.endLeftovers()
         settings = ConnectionSettings.load(store)
@@ -297,6 +316,15 @@ final class AppModel: ObservableObject {
         #endif
         NetworkMonitor.shared.onOnline = { [weak self] in self?.onOnline() }
         NetworkMonitor.shared.start()
+        loadSessions()
+        pruneQueue()
+        publishWidgetState(force: true)
+        // First launch: the setup screen (explains the permissions, asks for the servers).
+        if !store.bool(Self.setupDoneKey) && !settings.isConfigured { showSetup = true }
+        else { maybeAutoConnect() }
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "showSetup") { showSetup = true }   // -showSetup YES (screenshots)
+        #endif
     }
 
     // MARK: Debug log (app.js dbg)

@@ -9,3 +9,4 @@ xcuserdata/
 node_modules/
 # App Store Connect API keys never belong in the repo
 *.p8
+__pycache__/

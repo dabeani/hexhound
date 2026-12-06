@@ -144,6 +144,7 @@ extension AppModel {
 
             connected = true
             connecting = false
+            beginSession()
             UIApplication.shared.isIdleTimerDisabled = true // screen stays on while capturing
             lastFireAt = 0 // discover sweep on the first tick
             startTick()
@@ -152,6 +153,7 @@ extension AppModel {
             statusLine = tr("status.capturingAs.fmt", info.name.isEmpty ? String(companionPubkey.prefix(12)) : info.name)
             tab = .home
             liveActivity.start(companionName: companionName, state: activityState())
+            publishWidgetState(force: true)
             linkCurrentCompanion() // last, after setup's own commands were answered
         } catch {
             _ = step(tr("step.failed.fmt", error.localizedDescription), .error)
@@ -166,7 +168,9 @@ extension AppModel {
     // MARK: disconnectAll
 
     func disconnectAll(keepProgress: Bool = false) async {
+        let wasConnected = connected
         connected = false
+        endSession()
         msg.wait = MsgWait() // the count was this connection's; the MeshCore app takes over
         msg.channels = []
         msg.channelsTried = false
@@ -204,6 +208,7 @@ extension AppModel {
         hashInfo = ""
         if !keepProgress { progress = []; statusLine = tr("status.disconnected") }
         pingNowVisible = false
+        if wasConnected { publishWidgetState(force: true) }
     }
 
     /// Ends a session whose companion is gone: at once by default, or after linkLossStopMin
@@ -235,6 +240,7 @@ extension AppModel {
         gps.start { [weak self] fix in
             guard let self else { return }
             self.liveMap.setPosition(lat: fix.lat, lon: fix.lon)
+            self.sessionFix(fix)
             self.motion = Motion.update(self.motion, fix, nowMs())
             self.setPaused(self.motion!.paused)
             self.catchUp()
@@ -331,6 +337,8 @@ extension AppModel {
         await renderStatusStrip()
         renderLastHeard()
         liveActivity.update(activityState())
+        sessionTick(now)
+        publishWidgetState()
     }
 
     /// Runs overdue timed jobs from an incoming frame or fix (src/catchup.js). On iOS the

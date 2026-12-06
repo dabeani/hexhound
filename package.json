@@ -11,6 +11,7 @@
     "l10n": "python3 l10n/build.py",
     "icon": "swift icon/make-icon.swift HexHound/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
     "ipa": "node scripts/testflight-upload.mjs --export",
-    "testflight": "node scripts/testflight-upload.mjs"
+    "testflight": "node scripts/testflight-upload.mjs",
+    "test:app": "sh scripts/test-app.sh"
   }
 }

@@ -66,6 +66,11 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
         centralStore = c
         return c
     }
+    /// The setup screen's "Allow Bluetooth": creating the manager is what makes iOS ask.
+    func requestAuthorization() { _ = central }
+    static var authorized: Bool { CBManager.authorization == .allowedAlways }
+    static var decided: Bool { CBManager.authorization != .notDetermined }
+
     private var peripheral: CBPeripheral?
     private var writeChar: CBCharacteristic?
     private var notifyChar: CBCharacteristic?

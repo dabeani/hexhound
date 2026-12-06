@@ -16,3 +16,5 @@ jobs:
         run: python3 l10n/build.py && git diff --exit-code -- '*.xcstrings'
       - name: HexHoundKit tests
         run: cd HexHoundKit && swift test
+      - name: App-layer tests (simulator)
+        run: brew install xcodegen && sh scripts/test-app.sh CODE_SIGNING_ALLOWED=NO

@@ -40,6 +40,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: eu.on8ar.hexhound
         PRODUCT_NAME: HexHound
+        CODE_SIGN_ENTITLEMENTS: HexHound/HexHound.entitlements
+        # CarPlay only in simulator builds until Apple grants the entitlement (docs/carplay.md).
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": HexHound/HexHound-Simulator.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -64,8 +67,18 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:
           UIColorName: LaunchBackground
+        # The phone UI is SwiftUI's own scene; CarPlay is a second scene (CarPlaySceneDelegate).
         UIApplicationSceneManifest:
-          UIApplicationSupportsMultipleScenes: false
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneClassName: CPTemplateApplicationScene
+                UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
+        # hexhound://start, stop, toggle, home, map, history (widget, control, Shortcuts).
+        CFBundleURLTypes:
+          - CFBundleURLName: eu.on8ar.hexhound
+            CFBundleURLSchemes: [hexhound]
         UIRequiredDeviceCapabilities: [arm64, bluetooth-le]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -106,6 +119,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: eu.on8ar.hexhound.widgets
         PRODUCT_NAME: HexHoundWidgets
+        CODE_SIGN_ENTITLEMENTS: HexHoundWidgets/HexHoundWidgets.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         INFOPLIST_FILE: HexHoundWidgets/Info.plist
@@ -121,6 +135,23 @@ targets:
         CFBundleLocalizations: [en, de, nl, sk, hu, cs]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  # App-layer tests (map layers, URLs, widget state…), hosted in the app on a simulator:
+  #   npm run test:app
+  HexHoundTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: HexHoundTests
+    dependencies:
+      - target: HexHound
+      - package: HexHoundKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: eu.on8ar.hexhound.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/HexHound.app/HexHound
+        BUNDLE_LOADER: $(TEST_HOST)
 schemes:
   HexHound:
     build:
@@ -128,5 +159,9 @@ schemes:
         HexHound: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - HexHoundTests
     archive:
       config: Release

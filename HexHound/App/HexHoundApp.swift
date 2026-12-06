@@ -4,7 +4,7 @@ import SwiftUI
 
 @main
 struct HexHoundApp: App {
-    @StateObject private var model = AppModel()
+    @StateObject private var model = AppModel.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -56,6 +56,8 @@ struct RootView: View {
         .sheet(isPresented: $model.showDevicePicker, onDismiss: { model.ble.stopScan() }) {
             DevicePickerView(ble: model.ble)
         }
+        .fullScreenCover(isPresented: $model.showSetup) { SetupView(gps: model.gps) }
+        .onOpenURL { model.handleURL($0) }
         .alert(tr("tip.title"), isPresented: $model.showBackgroundTip) {
             Button(tr("tip.ok")) { model.backgroundTipAcknowledged() }
             Button(tr("common.cancel"), role: .cancel) {}
