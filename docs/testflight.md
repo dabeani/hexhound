@@ -3,7 +3,7 @@
 ## Once: App Store Connect
 
 1. **Apps › + › New App**: platform iOS, name **HexHound**, primary language English (U.S.),
-   bundle ID **eu.on8ar.hexhound**, SKU `hexhound`, user access Full.
+   bundle ID **at.1tld.hexhound**, SKU `hexhound`, user access Full.
 2. **App Privacy**: privacy policy URL
    `https://github.com/dabeani/hexhound/blob/main/privacy-policy.md`
    (fill in the contact address in that file first). Data types, all *not* used for tracking:

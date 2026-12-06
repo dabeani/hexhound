@@ -13203,6 +13203,47 @@
         }
       }
     },
+    "set.credit": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Používá části logiky záznamu z CoreDrive RX (GPL-3.0). HexHound je svobodný software pod stejnou licencí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwendet Teile der Erfassungslogik von CoreDrive RX (GPL-3.0). HexHound ist freie Software unter derselben Lizenz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses parts of the capture logic of CoreDrive RX (GPL-3.0). HexHound is free software under the same licence."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A CoreDrive RX (GPL-3.0) rögzítési logikájának részeit használja. A HexHound szabad szoftver ugyanezen licenc alatt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruikt delen van de opnamelogica van CoreDrive RX (GPL-3.0). HexHound is vrije software onder dezelfde licentie."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Používa časti logiky zaznamenávania z CoreDrive RX (GPL-3.0). HexHound je slobodný softvér pod rovnakou licenciou."
+          }
+        }
+      }
+    },
     "set.debugLog.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -15833,37 +15874,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adresa instalace CoreDrive RX: HexHound načte broker, přihlášení a CoreScope a vyplní pole níže. Nebo je zadejte ručně."
+            "value": "Adresa nastavení od provozovatele mapy: webová adresa, která poskytuje config.json. HexHound načte broker, přihlášení a CoreScope a vyplní pole níže. Nebo je zadejte ručně."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Adresse einer CoreDrive-RX-Installation: HexHound liest Broker, Zugang und CoreScope und füllt die Felder unten aus. Oder trage sie von Hand ein."
+            "value": "Eine Setup-Adresse von deinem Kartenbetreiber: eine Webadresse, die eine config.json bereitstellt. HexHound liest Broker, Zugang und CoreScope und füllt die Felder unten aus. Oder trage sie von Hand ein."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The address of a CoreDrive RX deployment: HexHound reads its broker, login and CoreScope and fills the fields below. Or enter them by hand."
+            "value": "A setup address from your mapping operator: a web address that serves a config.json. HexHound reads its broker, login and CoreScope and fills the fields below. Or enter them by hand."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Egy CoreDrive RX telepítés címe: a HexHound kiolvassa a brókert, a belépést és a CoreScope-ot, és kitölti a lenti mezőket. Vagy add meg kézzel."
+            "value": "A térkép üzemeltetőjétől kapott beállítási cím: egy webcím, amely config.json fájlt szolgáltat. A HexHound kiolvassa a brókert, a belépést és a CoreScope-ot, és kitölti a lenti mezőket. Vagy add meg kézzel."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Het adres van een CoreDrive RX-installatie: HexHound leest broker, login en CoreScope en vult de velden hieronder in. Of vul ze met de hand in."
+            "value": "Een setup-adres van je kaartbeheerder: een webadres dat een config.json aanbiedt. HexHound leest broker, login en CoreScope en vult de velden hieronder in. Of vul ze met de hand in."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adresa inštalácie CoreDrive RX: HexHound načíta broker, prihlásenie a CoreScope a vyplní polia nižšie. Alebo ich zadajte ručne."
+            "value": "Adresa nastavenia od prevádzkovateľa mapy: webová adresa, ktorá poskytuje config.json. HexHound načíta broker, prihlásenie a CoreScope a vyplní polia nižšie. Alebo ich zadajte ručne."
           }
         }
       }
@@ -15956,37 +15997,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adresa odpověděla, ale ne konfigurací CoreDrive RX (chybí broker)."
+            "value": "Adresa odpověděla, ale ne nastavením pro HexHound (chybí broker)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Adresse hat geantwortet, aber nicht mit einer CoreDrive-RX-Konfiguration (kein Broker darin)."
+            "value": "Die Adresse hat geantwortet, aber nicht mit einem HexHound-Setup (kein Broker darin)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The address answered, but not with a CoreDrive RX configuration (no broker in it)."
+            "value": "The address answered, but not with a HexHound setup (no broker in it)."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A cím válaszolt, de nem CoreDrive RX konfigurációval (nincs benne bróker)."
+            "value": "A cím válaszolt, de nem HexHound beállítással (nincs benne bróker)."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Het adres antwoordde, maar niet met een CoreDrive RX-configuratie (geen broker erin)."
+            "value": "Het adres antwoordde, maar niet met een HexHound-setup (geen broker erin)."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adresa odpovedala, ale nie konfiguráciou CoreDrive RX (chýba broker)."
+            "value": "Adresa odpovedala, ale nie nastavením pre HexHound (chýba broker)."
           }
         }
       }
@@ -16038,37 +16079,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "rx.example.org"
+            "value": "setup.example.org"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "rx.example.org"
+            "value": "setup.example.org"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "rx.example.org"
+            "value": "setup.example.org"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "rx.example.org"
+            "value": "setup.example.org"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "rx.example.org"
+            "value": "setup.example.org"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "rx.example.org"
+            "value": "setup.example.org"
           }
         }
       }
@@ -16120,37 +16161,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Potřebujete: MeshCore companion (firmware v8 nebo novější) a adresu instalace CoreDrive RX nebo MQTT přihlášení od provozovatele CoreScope."
+            "value": "Potřebujete: MeshCore companion (firmware v8 nebo novější) a buď adresu nastavení, nebo MQTT přihlášení od provozovatele CoreScope."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du brauchst: einen MeshCore-Companion (Firmware v8 oder neuer) und die Adresse einer CoreDrive-RX-Installation oder den MQTT-Zugang von deinem CoreScope-Betreiber."
+            "value": "Du brauchst: einen MeshCore-Companion (Firmware v8 oder neuer) und entweder eine Setup-Adresse oder den MQTT-Zugang von deinem CoreScope-Betreiber."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You need: a MeshCore companion radio (firmware v8 or newer), and the address of a CoreDrive RX deployment or the MQTT login from your CoreScope operator."
+            "value": "You need: a MeshCore companion radio (firmware v8 or newer), and either a setup address or the MQTT login from your CoreScope operator."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Szükséges: egy MeshCore companion rádió (v8 vagy újabb firmware), és egy CoreDrive RX telepítés címe vagy a CoreScope üzemeltetőjétől kapott MQTT belépés."
+            "value": "Szükséges: egy MeshCore companion rádió (v8 vagy újabb firmware), és egy beállítási cím vagy a CoreScope üzemeltetőjétől kapott MQTT belépés."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je hebt nodig: een MeshCore-companion (firmware v8 of nieuwer) en het adres van een CoreDrive RX-installatie of de MQTT-login van je CoreScope-beheerder."
+            "value": "Je hebt nodig: een MeshCore-companion (firmware v8 of nieuwer) en een setup-adres of de MQTT-login van je CoreScope-beheerder."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Potrebujete: MeshCore companion (firmvér v8 alebo novší) a adresu inštalácie CoreDrive RX alebo MQTT prihlásenie od prevádzkovateľa CoreScope."
+            "value": "Potrebujete: MeshCore companion (firmvér v8 alebo novší) a buď adresu nastavenia, alebo MQTT prihlásenie od prevádzkovateľa CoreScope."
           }
         }
       }

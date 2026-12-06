@@ -29,7 +29,7 @@ struct HistoryView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        List {
+        List { RadarRows {
             if model.driveSummaries.isEmpty {
                 Text(tr("hist.empty")).font(.footnote).foregroundStyle(Theme.muted)
             }
@@ -37,7 +37,8 @@ struct HistoryView: View {
                 NavigationLink { DriveDetailView(summary: d) } label: { DriveRow(d: d) }
             }
             .onDelete { idx in for i in idx { model.deleteDrive(model.driveSummaries[i].id) } }
-        }
+        }}
+.radarList()
         .navigationTitle(tr("hist.title"))
     }
 }
@@ -51,7 +52,7 @@ private struct DriveRow: View {
                 .font(.footnote).foregroundStyle(Theme.muted)
             Text(tr("hist.counts.fmt", d.receptions, d.hexCells, d.nodes)).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
             if let n = d.newCells, n > 0 {
-                Text(tr("sum.new.fmt", n)).font(.caption.weight(.semibold)).foregroundStyle(Theme.green)
+                Text(tr("sum.new.fmt", n)).font(.caption.weight(.semibold)).foregroundStyle(Theme.ok)
             }
         }
         .accessibilityElement(children: .combine)
@@ -72,7 +73,7 @@ struct DriveDetailView: View {
     @State private var confirmDelete = false
 
     var body: some View {
-        List {
+        List { RadarRows {
             Section {
                 DriveMapView(session: session).frame(height: 300).listRowInsets(EdgeInsets())
             }
@@ -94,7 +95,8 @@ struct DriveDetailView: View {
             Section {
                 Button(tr("hist.delete"), role: .destructive) { confirmDelete = true }
             }
-        }
+        }}
+.radarList()
         .navigationTitle(DriveFormat.date(summary.startedAt))
         .navigationBarTitleDisplayMode(.inline)
         .task { session = model.sessionStore.load(summary.id) }
@@ -124,6 +126,10 @@ struct DriveMapView: UIViewRepresentable {
         let v = MKMapView()
         v.delegate = context.coordinator
         v.pointOfInterestFilter = .excludingAll
+        // Muted dark base map, so the scope colours of the hexes carry the picture.
+        let cfg = MKStandardMapConfiguration(emphasisStyle: .muted)
+        cfg.pointOfInterestFilter = .excludingAll
+        v.preferredConfiguration = cfg
         v.showsCompass = true
         return v
     }
@@ -190,7 +196,7 @@ struct DriveMapView: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             if let t = overlay as? TrailOverlay {
                 let r = MKPolylineRenderer(polyline: t)
-                r.strokeColor = UIColor(red: 0.231, green: 0.510, blue: 0.965, alpha: 0.85)
+                r.strokeColor = UIColor.white.withAlphaComponent(0.85)
                 r.lineWidth = 3
                 return r
             }

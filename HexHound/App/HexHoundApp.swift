@@ -1,11 +1,14 @@
 // HexHound for iOS: mobile RX coverage capture for CoreScope. A MeshCore companion
 // over Bluetooth, the phone's GPS, an offline queue and MQTT to the CoreScope ingestor.
 import SwiftUI
+import UIKit
 
 @main
 struct HexHoundApp: App {
     @StateObject private var model = AppModel.shared
     @Environment(\.scenePhase) private var scenePhase
+
+    init() { Theme.applyBars() }
 
     var body: some Scene {
         WindowGroup {
@@ -13,22 +16,101 @@ struct HexHoundApp: App {
                 .environmentObject(model)
                 .task { await model.start() }
                 .preferredColorScheme(.dark)
-                .tint(Theme.green)
+                .tint(Theme.accent)
+                .radarType()
         }
         .onChange(of: scenePhase) { model.scenePhaseChanged($0) }
     }
 }
 
+/// HexHound's look: a radar scope at night. Pure black, thin cyan outlines, monospaced type.
 enum Theme {
-    static let bg = Color(red: 0.059, green: 0.067, blue: 0.082)        // #0f1115
-    static let card = Color(red: 0.102, green: 0.114, blue: 0.141)      // #1a1d24
-    static let muted = Color(red: 0.604, green: 0.643, blue: 0.698)     // #9aa4b2
-    static let green = Color(red: 0.180, green: 0.800, blue: 0.443)     // #2ecc71
-    static let amber = Color(red: 0.902, green: 0.635, blue: 0.235)     // #e6a23c
-    static let red = Color(red: 1.0, green: 0.545, blue: 0.478)         // #ff8b7a
-    static let blue = Color(red: 0.549, green: 0.784, blue: 1.0)        // #8cc8ff
+    static func hex(_ v: UInt32, _ a: Double = 1) -> Color {
+        Color(.sRGB, red: Double(v >> 16 & 0xff) / 255, green: Double(v >> 8 & 0xff) / 255, blue: Double(v & 0xff) / 255, opacity: a)
+    }
+    static let bg = Color.black
+    static let card = hex(0x03090C)                 // panel fill, a hint of cyan in the black
+    static let accent = hex(0x00E5FF)               // scope cyan
+    static let line = hex(0x00E5FF, 0.30)           // panel outlines
+    static let muted = hex(0x6F8C96)                // phosphor grey
+    static let ok = hex(0xA6FF3D)                   // lime
+    static let amber = hex(0xFFB300)
+    static let red = hex(0xFF2E63)
+    static let blue = hex(0x8C7CFF)                 // info, violet
 
     static func snr(_ s: Double?) -> Color { Color(uiColor: snrColor(s)) }
+
+    /// Navigation and tab bars in the same style, set once at launch.
+    static func applyBars() {
+        let cyan = UIColor(accent), grey = UIColor(muted)
+        func mono(_ style: UIFont.TextStyle, _ w: UIFont.Weight) -> UIFont {
+            UIFont.monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: style).pointSize, weight: w)
+        }
+        // Titles only: a custom bar appearance hides the large title on iOS 26.
+        UINavigationBar.appearance().titleTextAttributes = [.foregroundColor: cyan, .font: mono(.headline, .semibold)]
+        UINavigationBar.appearance().largeTitleTextAttributes = [.foregroundColor: cyan, .font: mono(.largeTitle, .bold)]
+
+        let tab = UITabBarAppearance()
+        tab.configureWithOpaqueBackground()
+        tab.backgroundColor = .black
+        tab.shadowColor = UIColor(line)
+        for item in [tab.stackedLayoutAppearance, tab.inlineLayoutAppearance, tab.compactInlineLayoutAppearance] {
+            item.normal.iconColor = grey
+            item.normal.titleTextAttributes = [.foregroundColor: grey, .font: mono(.caption2, .regular)]
+            item.selected.iconColor = cyan
+            item.selected.titleTextAttributes = [.foregroundColor: cyan, .font: mono(.caption2, .semibold)]
+        }
+        UITabBar.appearance().standardAppearance = tab
+        UITabBar.appearance().scrollEdgeAppearance = tab
+    }
+}
+
+/// A scope panel: near-black fill, a hairline cyan outline and corner ticks.
+struct RadarPanel: ViewModifier {
+    var padding: CGFloat = 12
+    func body(content: Content) -> some View {
+        content
+            .padding(padding)
+            .background(Theme.card)
+            .overlay(Rectangle().stroke(Theme.line, lineWidth: 1))
+            .overlay(CornerTicks().stroke(Theme.accent, lineWidth: 2))
+    }
+}
+
+/// Short cyan brackets at the four corners, like a targeting frame.
+struct CornerTicks: Shape {
+    var len: CGFloat = 10
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        for (x, y, dx, dy) in [(r.minX, r.minY, 1.0, 1.0), (r.maxX, r.minY, -1.0, 1.0), (r.minX, r.maxY, 1.0, -1.0), (r.maxX, r.maxY, -1.0, -1.0)] {
+            p.move(to: CGPoint(x: x + dx * len, y: y)); p.addLine(to: CGPoint(x: x, y: y)); p.addLine(to: CGPoint(x: x, y: y + dy * len))
+        }
+        return p
+    }
+}
+
+extension View {
+    func radarPanel(padding: CGFloat = 12) -> some View { modifier(RadarPanel(padding: padding)) }
+
+    /// Forms and lists on black, rows as dark panels with cyan separators.
+    func radarList() -> some View {
+        scrollContentBackground(.hidden).background(Theme.bg)
+    }
+
+    /// Monospaced type everywhere (iOS 16.1+; 16.0 keeps the system font).
+    @ViewBuilder func radarType() -> some View {
+        if #available(iOS 16.1, *) { fontDesign(.monospaced) } else { self }
+    }
+}
+
+/// The rows of a Form/List in the panel style; wrap a list's sections in it.
+struct RadarRows<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        Group { content }
+            .listRowBackground(Theme.card)
+            .listRowSeparatorTint(Theme.line)
+    }
 }
 
 struct RootView: View {
@@ -48,7 +130,8 @@ struct RootView: View {
                     .foregroundStyle(Theme.red)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
-                    .background(Color(red: 0.227, green: 0.078, blue: 0.078))
+                    .background(Color.black)
+                    .overlay(alignment: .top) { Rectangle().fill(Theme.red).frame(height: 1) }
                     .accessibilityAddTraits(.isStaticText)
                     .padding(.bottom, hSize == .regular ? 0 : 50)
             }
@@ -70,16 +153,16 @@ struct RootView: View {
     private var tabs: some View {
         TabView(selection: $model.tab) {
             HomeView()
-                .tabItem { Label(tr("tab.home"), systemImage: "house") }
+                .tabItem { Label(tr("tab.home"), systemImage: "scope") }
                 .tag(Tab.home)
             MapScreen()
-                .tabItem { Label(tr("tab.map"), systemImage: "map") }
+                .tabItem { Label(tr("tab.map"), systemImage: "hexagon") }
                 .tag(Tab.map)
             NerdView(ble: model.ble, gps: model.gps)
-                .tabItem { Label(tr("tab.nerd"), systemImage: "waveform.path.ecg") }
+                .tabItem { Label(tr("tab.nerd"), systemImage: "chart.xyaxis.line") }
                 .tag(Tab.nerd)
             SettingsView()
-                .tabItem { Label(tr("tab.settings"), systemImage: "gearshape") }
+                .tabItem { Label(tr("tab.settings"), systemImage: "slider.horizontal.3") }
                 .tag(Tab.settings)
         }
     }
@@ -92,10 +175,10 @@ private struct SidebarRoot: View {
     var body: some View {
         NavigationSplitView {
             List(selection: Binding<Tab?>(get: { model.tab }, set: { if let t = $0 { model.tab = t } })) {
-                Label(tr("tab.home"), systemImage: "house").tag(Tab.home)
-                Label(tr("tab.map"), systemImage: "map").tag(Tab.map)
-                Label(tr("tab.nerd"), systemImage: "waveform.path.ecg").tag(Tab.nerd)
-                Label(tr("tab.settings"), systemImage: "gearshape").tag(Tab.settings)
+                Label(tr("tab.home"), systemImage: "scope").tag(Tab.home)
+                Label(tr("tab.map"), systemImage: "hexagon").tag(Tab.map)
+                Label(tr("tab.nerd"), systemImage: "chart.xyaxis.line").tag(Tab.nerd)
+                Label(tr("tab.settings"), systemImage: "slider.horizontal.3").tag(Tab.settings)
                 Section {
                     LabeledContent(tr("set.companion"), value: model.companionInfo)
                     LabeledContent(tr("home.receptions"), value: "\(model.cRx)")
@@ -123,7 +206,7 @@ struct DevicePickerView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { RadarRows {
                 Section {
                     if ble.discovered.isEmpty {
                         HStack(spacing: 12) {
@@ -139,7 +222,7 @@ struct DevicePickerView: View {
                                 VStack(alignment: .leading) {
                                     Text(d.name).font(.body.weight(.semibold))
                                     if d.id == ble.rememberedCompanion() {
-                                        Text(tr("picker.lastUsed")).font(.caption).foregroundStyle(Theme.green)
+                                        Text(tr("picker.lastUsed")).font(.caption).foregroundStyle(Theme.ok)
                                     }
                                 }
                                 Spacer()
@@ -150,7 +233,8 @@ struct DevicePickerView: View {
                 } footer: {
                     Text(tr("picker.footer"))
                 }
-            }
+            }}
+.radarList()
             .navigationTitle(tr("picker.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

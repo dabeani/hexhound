@@ -95,7 +95,7 @@ private struct CellSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { RadarRows {
                 Section {
                     LabeledContent(tr("cell.receptions"), value: "\(cell.count)")
                     LabeledContent(tr("cell.bestSnr"), value: cell.hasSig ? String(format: "%.2f dB", cell.bestSnr ?? 0) : tr("cell.noSig"))
@@ -106,7 +106,7 @@ private struct CellSheet: View {
                 Section(tr("cell.nodes")) {
                     ForEach(Array(cell.nodes.enumerated()), id: \.offset) { _, n in
                         HStack {
-                            Circle().fill(Theme.snr(n.snr)).frame(width: 8, height: 8)
+                            Rectangle().fill(Theme.snr(n.snr)).frame(width: 7, height: 7)
                             Text(n.label).lineLimit(1).truncationMode(.middle)
                             Spacer()
                             Text(n.snr.map { String(format: "%.2f dB", $0) } ?? tr("cell.noSig")).font(.caption.monospacedDigit()).foregroundStyle(Theme.snr(n.snr))
@@ -115,7 +115,8 @@ private struct CellSheet: View {
                     }
                     if cell.nodesTruncated { Text(tr("cell.more")).font(.footnote).foregroundStyle(Theme.muted) }
                 }
-            }
+            }}
+.radarList()
             .navigationTitle(tr("cell.title"))
             .navigationBarTitleDisplayMode(.inline)
         }

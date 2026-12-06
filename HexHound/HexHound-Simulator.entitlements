@@ -4,7 +4,7 @@
 <dict>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.eu.on8ar.hexhound</string>
+		<string>group.at.1tld.hexhound</string>
 	</array>
 	<!-- CarPlay, simulator builds only until Apple grants the entitlement (docs/carplay.md);
 	     then move this key into HexHound.entitlements. -->

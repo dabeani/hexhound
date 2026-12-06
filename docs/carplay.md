@@ -14,7 +14,7 @@ CarPlay apps need an entitlement Apple grants per app. Until it is granted:
 ## Getting the entitlement
 
 1. Request it at <https://developer.apple.com/contact/carplay/> — category **Driving Task**,
-   app ID `eu.on8ar.hexhound`. Describe it as: a coverage-mapping companion for drivers; on
+   app ID `at.1tld.hexhound`. Describe it as: a coverage-mapping companion for drivers; on
    the car screen it only shows a few status numbers and Start/Stop.
 2. When Apple confirms, the entitlement appears for the App ID in Certificates, Identifiers &
    Profiles (add it there under *Capabilities* if it is not enabled automatically).

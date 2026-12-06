@@ -8,9 +8,9 @@ import SwiftUI
 extension HealthLevel {
     var color: Color {
         switch self {
-        case .good: return Theme.green
+        case .good: return Theme.ok
         case .fair: return Theme.amber
-        case .poor: return Color(red: 0.906, green: 0.298, blue: 0.235)
+        case .poor: return Theme.red
         case .unknown: return Theme.muted
         }
     }
@@ -24,7 +24,7 @@ private struct StatusLine: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Circle().fill(level.color).frame(width: 9, height: 9).accessibilityHidden(true)
+            Rectangle().fill(level.color).frame(width: 8, height: 8).accessibilityHidden(true)
             Text(title).foregroundStyle(Theme.muted)
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 1) {
@@ -177,10 +177,10 @@ struct DriveSummarySheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { RadarRows {
                 Section {
                     VStack(spacing: 14) {
-                        Image(systemName: "flag.checkered").font(.largeTitle).foregroundStyle(Theme.green)
+                        Image(systemName: "flag.checkered").font(.largeTitle).foregroundStyle(Theme.accent)
                         Text(DriveFormat.distance(summary.distanceM) + " · " + DriveFormat.duration(summary.durationS))
                             .font(.title3.weight(.semibold))
                         HStack {
@@ -190,7 +190,7 @@ struct DriveSummarySheet: View {
                             if let n = summary.newCells { big(n, tr("home.fresh"), highlight: n > 0) }
                         }
                         if let n = summary.newCells, n > 0 {
-                            Text(tr("sum.newExplain.fmt", n)).font(.footnote).foregroundStyle(Theme.green).multilineTextAlignment(.center)
+                            Text(tr("sum.newExplain.fmt", n)).font(.footnote).foregroundStyle(Theme.ok).multilineTextAlignment(.center)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -201,7 +201,8 @@ struct DriveSummarySheet: View {
                         Label(tr("sum.open"), systemImage: "map")
                     }
                 }
-            }
+            }}
+.radarList()
             .navigationTitle(tr("sum.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -213,7 +214,7 @@ struct DriveSummarySheet: View {
 
     private func big(_ n: Int, _ label: String, highlight: Bool = false) -> some View {
         VStack(spacing: 2) {
-            Text("\(n)").font(.title2.weight(.bold).monospacedDigit()).foregroundStyle(highlight ? Theme.green : .primary)
+            Text("\(n)").font(.title2.weight(.bold).monospacedDigit()).foregroundStyle(highlight ? Theme.ok : .primary)
             Text(label).font(.caption2).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

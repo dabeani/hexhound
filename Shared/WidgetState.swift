@@ -20,10 +20,10 @@ struct WidgetState: Codable, Equatable {
     var updatedAt = Date(timeIntervalSince1970: 0)
     var last: LastDrive?
 
-    static let appGroup = "group.eu.on8ar.hexhound"
+    static let appGroup = "group.at.1tld.hexhound"
     static let key = "widget.state"
     static let widgetKind = "HexHoundSession"
-    static let controlKind = "eu.on8ar.hexhound.capture"
+    static let controlKind = "at.1tld.hexhound.capture"
 
     static func load(_ d: UserDefaults? = UserDefaults(suiteName: appGroup)) -> WidgetState {
         guard let data = d?.data(forKey: key), let s = try? JSONDecoder().decode(WidgetState.self, from: data) else { return WidgetState() }

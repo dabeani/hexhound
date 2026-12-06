@@ -12,9 +12,10 @@ private func wtr(_ key: String, _ args: CVarArg...) -> String {
     return withVaList(args) { NSString(format: f, locale: Locale.current, arguments: $0) as String }
 }
 
-private let green = Color(red: 0.180, green: 0.800, blue: 0.443)
-private let muted = Color(red: 0.604, green: 0.643, blue: 0.698)
-private let bg = Color(red: 0.059, green: 0.067, blue: 0.082)
+// The app's radar palette: scope cyan on black, phosphor grey for secondary text.
+private let green = Color(red: 0.000, green: 0.898, blue: 1.000)    // #00e5ff
+private let muted = Color(red: 0.435, green: 0.549, blue: 0.588)    // #6f8c96
+private let bg = Color.black
 
 struct SessionEntry: TimelineEntry {
     let date: Date
@@ -79,7 +80,7 @@ private struct SessionWidgetView: View {
                         Image(systemName: state.capturing ? "stop.circle.fill" : "play.circle.fill").font(.system(size: 38))
                         Text(state.capturing ? wtr("la.w.stop") : wtr("la.w.start")).font(.caption.weight(.semibold))
                     }
-                    .foregroundStyle(state.capturing ? Color.red : green)
+                    .foregroundStyle(state.capturing ? Color(red: 1.000, green: 0.180, blue: 0.388) : green)
                     .frame(width: 92)
                 }
             }

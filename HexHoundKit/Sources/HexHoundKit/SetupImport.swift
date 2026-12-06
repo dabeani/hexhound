@@ -1,7 +1,7 @@
-// First-time setup: "Import from address". A CoreDrive RX deployment serves its runtime
-// config.json next to index.html (coredrive-rx AGENTS.md: broker URL, login, CoreScope
-// instance). The user types the deployment's address once; HexHound fetches that file and
-// fills the server fields, so nobody has to copy a broker URL and password by hand.
+// First-time setup: "Import from address". A mapping operator serves a config.json at a
+// setup address (keys mqttUrl, mqttUsername, mqttPassword, corescopeUrl). The user types
+// that address once; HexHound fetches the file and fills the server fields, so nobody has
+// to copy a broker URL and password by hand.
 //
 // Only the server fields are taken. The deployment's feature switches are left alone: the
 // transmitting features stay a choice made on this phone. The password is used, never

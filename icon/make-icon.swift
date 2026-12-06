@@ -1,7 +1,8 @@
 // Renders the HexHound app icon (1024×1024, no alpha) with CoreGraphics:
 //   swift icon/make-icon.swift <out.png>
-// A hound's head in profile inside a pointy-top hexagon — the coverage map's cell — sniffing
-// out radio waves. Colours are the app's: #0f1115 background, #2ecc71 green.
+// A radar scope at night: a cyan hexagon (the coverage map's cell) on pure black, range
+// rings, a sweep, a few blips, and the hound's head drawn as a glowing outline, nose to
+// the sweep. Colours are the app's: #000000 background, #00e5ff scope cyan, #a6ff3d blips.
 import AppKit
 import CoreGraphics
 import Foundation
@@ -19,6 +20,8 @@ ctx.scaleBy(x: 1, y: -1)
 func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: CGFloat(hex >> 16 & 0xff) / 255, green: CGFloat(hex >> 8 & 0xff) / 255, blue: CGFloat(hex & 0xff) / 255, alpha: a)
 }
+let cyan: UInt32 = 0x00e5ff
+let lime: UInt32 = 0xa6ff3d
 
 func hexPath(cx: CGFloat, cy: CGFloat, r: CGFloat) -> CGPath {
     let p = CGMutablePath()
@@ -39,105 +42,103 @@ func poly(_ pts: [(CGFloat, CGFloat)]) -> CGPath {
     return p
 }
 
-// Background: deep blue-black diagonal gradient.
-let bg = CGGradient(colorsSpace: cs, colors: [rgb(0x18232f), rgb(0x0b0e13)] as CFArray, locations: [0, 1])!
-ctx.drawLinearGradient(bg, start: CGPoint(x: 0, y: 0), end: CGPoint(x: S, y: S), options: [])
-
-// Faint hex grid, like the coverage map.
-ctx.setStrokeColor(rgb(0x2ecc71, 0.07))
-ctx.setLineWidth(3)
-let gr: CGFloat = 74
-let w = sqrt(3) * gr
-var row = 0
-var y: CGFloat = -gr
-while y < S + gr {
-    var x: CGFloat = (row % 2 == 0) ? 0 : w / 2
-    while x < S + w {
-        ctx.addPath(hexPath(cx: x, cy: y, r: gr))
-        x += w
-    }
-    y += 1.5 * gr
-    row += 1
-}
-ctx.strokePath()
-
-// The big hex cell.
-let hc = CGPoint(x: 512, y: 520)
-let hr: CGFloat = 372
-ctx.saveGState()
-ctx.addPath(hexPath(cx: hc.x, cy: hc.y, r: hr))
-ctx.clip()
-let cell = CGGradient(colorsSpace: cs, colors: [rgb(0x15392a), rgb(0x0f1a17)] as CFArray, locations: [0, 1])!
-ctx.drawRadialGradient(cell, startCenter: CGPoint(x: 600, y: 420), startRadius: 0, endCenter: hc, endRadius: hr * 1.1, options: [.drawsAfterEndLocation])
-ctx.restoreGState()
-ctx.addPath(hexPath(cx: hc.x, cy: hc.y, r: hr))
-ctx.setStrokeColor(rgb(0x2ecc71))
-ctx.setLineWidth(30)
-ctx.setLineJoin(.round)
-ctx.strokePath()
-
-// Radio waves from the nose: three arcs opening to the right.
-let dx: CGFloat = -34
-let nose = CGPoint(x: 662 + dx, y: 446)
-for (i, r) in [CGFloat(64), 110, 156].enumerated() {
-    ctx.addArc(center: nose, radius: r, startAngle: -.pi / 180 * 42, endAngle: .pi / 180 * 42, clockwise: false)
-    ctx.setStrokeColor(rgb(0x2ecc71, [1.0, 0.72, 0.45][i]))
-    ctx.setLineWidth(26)
+/// Strokes a path with a soft glow under a crisp line.
+func glowStroke(_ path: CGPath, _ color: UInt32, width: CGFloat, glow: CGFloat) {
+    ctx.saveGState()
+    ctx.setShadow(offset: .zero, blur: glow, color: rgb(color, 0.9))
+    ctx.addPath(path)
+    ctx.setStrokeColor(rgb(color))
+    ctx.setLineWidth(width)
+    ctx.setLineJoin(.round)
     ctx.setLineCap(.round)
     ctx.strokePath()
+    ctx.restoreGState()
 }
 
-// The hound: head and neck in profile, facing right, long snout.
+// Background: pure black with a faint cyan bloom in the middle.
+ctx.setFillColor(rgb(0x000000))
+ctx.fill(CGRect(x: 0, y: 0, width: S, height: S))
+let c = CGPoint(x: 512, y: 512)
+let bloom = CGGradient(colorsSpace: cs, colors: [rgb(cyan, 0.16), rgb(cyan, 0)] as CFArray, locations: [0, 1])!
+ctx.drawRadialGradient(bloom, startCenter: c, startRadius: 0, endCenter: c, endRadius: 470, options: [])
+
+let hr: CGFloat = 400
+let cell = hexPath(cx: c.x, cy: c.y, r: hr)
+
+ctx.saveGState()
+ctx.addPath(cell)
+ctx.clip()
+
+// Range rings and crosshair.
+for r in [CGFloat(110), 220, 330] {
+    ctx.addEllipse(in: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+}
+ctx.setStrokeColor(rgb(cyan, 0.22))
+ctx.setLineWidth(5)
+ctx.strokePath()
+ctx.move(to: CGPoint(x: c.x - hr, y: c.y)); ctx.addLine(to: CGPoint(x: c.x + hr, y: c.y))
+ctx.move(to: CGPoint(x: c.x, y: c.y - hr)); ctx.addLine(to: CGPoint(x: c.x, y: c.y + hr))
+ctx.setStrokeColor(rgb(cyan, 0.16))
+ctx.setLineWidth(4)
+ctx.strokePath()
+
+// The sweep: a 70° wedge fading out behind its leading edge (pointing up-right).
+let lead = -CGFloat.pi / 180 * 38          // leading edge angle (top-left coordinates, y down)
+let span = CGFloat.pi / 180 * 70
+let steps = 70
+for i in 0..<steps {
+    let a0 = lead - span * CGFloat(i + 1) / CGFloat(steps)
+    let a1 = lead - span * CGFloat(i) / CGFloat(steps)
+    let p = CGMutablePath()
+    p.move(to: c)
+    p.addArc(center: c, radius: hr * 1.2, startAngle: a0, endAngle: a1, clockwise: false)
+    p.closeSubpath()
+    ctx.addPath(p)
+    ctx.setFillColor(rgb(cyan, 0.42 * pow(1 - CGFloat(i) / CGFloat(steps), 1.6)))
+    ctx.fillPath()
+}
+let edge = CGMutablePath()
+edge.move(to: c)
+edge.addLine(to: CGPoint(x: c.x + hr * 1.2 * cos(lead), y: c.y + hr * 1.2 * sin(lead)))
+glowStroke(edge, cyan, width: 7, glow: 18)
+
+// Blips: what the hound has found.
+for (x, y, r) in [(CGFloat(700), CGFloat(300), CGFloat(15)), (770, 470, 11), (640, 205, 9), (300, 690, 8)] {
+    ctx.saveGState()
+    ctx.setShadow(offset: .zero, blur: 22, color: rgb(lime))
+    ctx.setFillColor(rgb(lime))
+    ctx.fillEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
+    ctx.restoreGState()
+}
+
+// The hound: head and neck in profile, facing the sweep, drawn as a glowing outline.
+let dx: CGFloat = -60, dy: CGFloat = 40
 let head: [(CGFloat, CGFloat)] = [
     (300, 430), (338, 352), (408, 312), (478, 318), (528, 350),   // back of skull → crown → brow
     (566, 378), (640, 404), (676, 420), (684, 446), (672, 470),   // stop, long snout, nose
     (620, 488), (566, 500), (548, 528), (500, 548),               // lip, jaw
-    (470, 606), (470, 700), (486, 920), (250, 920),               // throat, neck front, runs under the hex edge
+    (470, 606), (470, 700), (486, 980), (250, 980),               // throat, neck front, out of the cell
     (264, 640), (276, 520),                                        // neck back
-]
-let headPts = head.map { ($0.0 + dx, $0.1) }
-let earPtsShift: (([(CGFloat, CGFloat)]) -> [(CGFloat, CGFloat)]) = { $0.map { ($0.0 + dx, $0.1) } }
-// Everything of the hound stays inside the cell, so the neck ends at its border.
-ctx.saveGState()
-ctx.addPath(hexPath(cx: hc.x, cy: hc.y, r: hr - 15))
-ctx.clip()
-let headShade = CGGradient(colorsSpace: cs, colors: [rgb(0xf4f6f8), rgb(0xc9d1da)] as CFArray, locations: [0, 1])!
-ctx.saveGState()
-ctx.addPath(poly(headPts))
-ctx.clip()
-ctx.drawLinearGradient(headShade, start: CGPoint(x: 400, y: 300), end: CGPoint(x: 400, y: 760), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-ctx.restoreGState()
-
-// Long drooping ear.
+].map { ($0.0 + dx, $0.1 + dy) }
 let ear: [(CGFloat, CGFloat)] = [(352, 358), (430, 340), (468, 392), (462, 500), (424, 610), (372, 628), (336, 560), (330, 446)]
-let earShade = CGGradient(colorsSpace: cs, colors: [rgb(0x7d8896), rgb(0x56606c)] as CFArray, locations: [0, 1])!
-ctx.saveGState()
-ctx.addPath(poly(earPtsShift(ear)))
-ctx.clip()
-ctx.drawLinearGradient(earShade, start: CGPoint(x: 400, y: 340), end: CGPoint(x: 400, y: 630), options: [])
-ctx.restoreGState()
-
-// Nose, eye, collar with a green tag.
-ctx.setFillColor(rgb(0x0f1115))
-ctx.fillEllipse(in: CGRect(x: 658 + dx, y: 424, width: 34, height: 34))
-ctx.fillEllipse(in: CGRect(x: 528 + dx, y: 378, width: 24, height: 24))
-ctx.setStrokeColor(rgb(0x2ecc71))
-ctx.setLineWidth(26)
-ctx.setLineCap(.round)
-ctx.move(to: CGPoint(x: 262 + dx, y: 668))
-ctx.addLine(to: CGPoint(x: 476 + dx, y: 652))
-ctx.strokePath()
-ctx.setFillColor(rgb(0x2ecc71))
-ctx.addPath(hexPath(cx: 440 + dx, cy: 700, r: 28))
+    .map { ($0.0 + dx, $0.1 + dy) }
+// Black inside, so rings and sweep do not show through the head.
+ctx.addPath(poly(head))
+ctx.setFillColor(rgb(0x000000))
 ctx.fillPath()
+glowStroke(poly(head), cyan, width: 16, glow: 26)
+glowStroke(poly(ear), cyan, width: 12, glow: 18)
+// Eye and nose.
+ctx.saveGState()
+ctx.setShadow(offset: .zero, blur: 16, color: rgb(cyan))
+ctx.setFillColor(rgb(cyan))
+ctx.fillEllipse(in: CGRect(x: 528 + dx, y: 378 + dy, width: 26, height: 26))
+ctx.fillEllipse(in: CGRect(x: 656 + dx, y: 424 + dy, width: 34, height: 34))
+ctx.restoreGState()
 ctx.restoreGState()
 
-// Redraw the cell border over the neck, so the hound sits IN the cell.
-ctx.addPath(hexPath(cx: hc.x, cy: hc.y, r: hr))
-ctx.setStrokeColor(rgb(0x2ecc71))
-ctx.setLineWidth(30)
-ctx.setLineJoin(.round)
-ctx.strokePath()
+// The cell's border on top.
+glowStroke(cell, cyan, width: 22, glow: 34)
 
 let img = ctx.makeImage()!
 let rep = NSBitmapImageRep(cgImage: img)

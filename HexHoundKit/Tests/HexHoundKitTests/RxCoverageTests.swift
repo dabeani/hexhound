@@ -32,7 +32,7 @@ struct ScreenHexGridTests {
         }
     }
 
-    /// A cell exactly as a live CoreScope (analyzer.on8ar.eu, /api/rx-coverage z=12) drew it:
+    /// A cell exactly as a live CoreScope (/api/rx-coverage z=12) drew it:
     /// the app's grid must produce the same corners, so live hexes sit on CoreScope's hexes.
     @Test func matchesARealCoreScopeCell() {
         let ring = ScreenHexGrid.boundary("12:-3558:8220")!

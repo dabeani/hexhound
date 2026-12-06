@@ -1,7 +1,7 @@
 // First launch, five pages, every one skippable (everything is in Settings later):
 //   1 welcome      what HexHound does
 //   2 permissions  Bluetooth, Location and Notifications, each asked by a tap after saying why
-//   3 server       import from a CoreDrive RX address (SetupImport) or enter by hand, then test
+//   3 server       import from a setup address (SetupImport) or enter by hand, then test
 //   4 discover     Discover on the road: what it sends, the switch (On by default)
 //   5 ready        a checklist of what is set and what is missing; save and connect the
 //                  companion at once, or save and connect later
@@ -65,7 +65,7 @@ struct SetupView: View {
     private var welcome: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Image(systemName: "hexagon.fill").font(.system(size: 56)).foregroundStyle(Theme.green)
+                Image(systemName: "hexagon").font(.system(size: 56, weight: .light)).foregroundStyle(Theme.accent).shadow(color: Theme.accent.opacity(0.7), radius: 10)
                     .frame(maxWidth: .infinity).accessibilityHidden(true)
                 Text(tr("setup.welcome.title")).font(.largeTitle.bold())
                 Text(tr("setup.welcome.body")).foregroundStyle(Theme.muted)
@@ -111,7 +111,7 @@ struct SetupView: View {
     // MARK: 3 Server
 
     private var server: some View {
-        Form {
+        Form { RadarRows {
             Section {
                 Text(tr("setup.server.title")).font(.title2.bold()).listRowBackground(Color.clear)
             }
@@ -130,7 +130,7 @@ struct SetupView: View {
                 }
                 if let m = importMsg {
                     Label(m.text, systemImage: m.ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
-                        .font(.footnote).foregroundStyle(m.ok ? Theme.green : Theme.red)
+                        .font(.footnote).foregroundStyle(m.ok ? Theme.ok : Theme.red)
                 }
             } header: {
                 Text(tr("setup.import.header"))
@@ -169,8 +169,8 @@ struct SetupView: View {
                 if let p = form.problem(), !form.mqttUrl.isEmpty { Text(p).font(.footnote).foregroundStyle(Theme.red) }
                 next.listRowBackground(Color.clear)
             }
-        }
-        .scrollContentBackground(.hidden)
+        }}
+.radarList()
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -203,12 +203,12 @@ struct SetupView: View {
     private var discover: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Image(systemName: "dot.radiowaves.left.and.right").font(.system(size: 48)).foregroundStyle(Theme.green)
+                Image(systemName: "dot.radiowaves.left.and.right").font(.system(size: 48)).foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity).accessibilityHidden(true)
                 Text(tr("feat.discover")).font(.title.bold())
                 Text(tr("setup.disc.body")).foregroundStyle(Theme.muted)
                 Toggle(tr("feat.discover"), isOn: $form.autoDiscover)
-                    .padding(14).background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+                    .radarPanel(padding: 14)
                 Text(form.autoDiscover ? tr("setup.disc.on.fmt", form.discoverEveryM, form.discoverGapS) : tr("setup.disc.off"))
                     .font(.footnote).foregroundStyle(Theme.muted)
                 next
@@ -236,12 +236,12 @@ struct SetupView: View {
                     Label(tr("setup.ready.connect"), systemImage: "antenna.radiowaves.left.and.right")
                         .font(.body.weight(.semibold)).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent).controlSize(.large).padding(.top, 8)
+                .buttonStyle(RadarButtonStyle()).padding(.top, 8)
                 .disabled(form.problem() != nil || !btAuthorized || model.connected)
                 Button { finish(save: true, connect: false) } label: {
                     Text(tr("setup.ready.later")).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered).controlSize(.large)
+                .buttonStyle(RadarButtonStyle(color: Theme.muted))
                 .disabled(form.problem() != nil)
                 Text(tr("setup.ready.footer")).font(.footnote).foregroundStyle(Theme.muted)
             }
@@ -275,12 +275,12 @@ struct SetupView: View {
         Button { focused = false; withAnimation { page = min(page + 1, Self.pages - 1) } } label: {
             Text(tr("setup.next")).font(.body.weight(.semibold)).frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent).controlSize(.large).padding(.top, 8)
+        .buttonStyle(RadarButtonStyle()).padding(.top, 8)
     }
 
     private func bullet(_ icon: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: icon).font(.title3).foregroundStyle(Theme.green).frame(width: 30).accessibilityHidden(true)
+            Image(systemName: icon).font(.title3).foregroundStyle(Theme.accent).frame(width: 30).accessibilityHidden(true)
             Text(text)
         }
     }
@@ -296,19 +296,18 @@ struct SetupView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+        .radarPanel()
         .accessibilityElement(children: .combine)
     }
 
     private func permRow(_ icon: String, _ title: String, _ why: String, done: Bool, decided: Bool, ask: @escaping () -> Void) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: icon).font(.title3).foregroundStyle(Theme.green).frame(width: 30).accessibilityHidden(true)
+            Image(systemName: icon).font(.title3).foregroundStyle(Theme.accent).frame(width: 30).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(.headline)
                 Text(why).font(.callout).foregroundStyle(Theme.muted)
                 if done {
-                    Label(tr("setup.perm.ok"), systemImage: "checkmark.circle.fill").foregroundStyle(Theme.green).font(.callout)
+                    Label(tr("setup.perm.ok"), systemImage: "checkmark.circle.fill").foregroundStyle(Theme.ok).font(.callout)
                 } else if decided {
                     Button(tr("setup.perm.openSettings")) {
                         if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
@@ -319,8 +318,7 @@ struct SetupView: View {
                 }
             }
         }
-        .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+        .radarPanel(padding: 14)
     }
 
     private func finish(save: Bool, connect: Bool) {

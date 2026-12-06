@@ -5,7 +5,7 @@
 # sets it to the UTC time YYMMDDHHmm (scripts/testflight-upload.mjs), so it always rises.
 name: HexHound
 options:
-  bundleIdPrefix: eu.on8ar
+  bundleIdPrefix: at.1tld
   deploymentTarget:
     iOS: "16.0"
   createIntermediateGroups: true
@@ -38,7 +38,7 @@ targets:
         embed: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: eu.on8ar.hexhound
+        PRODUCT_BUNDLE_IDENTIFIER: at.1tld.hexhound
         PRODUCT_NAME: HexHound
         CODE_SIGN_ENTITLEMENTS: HexHound/HexHound.entitlements
         # CarPlay only in simulator builds until Apple grants the entitlement (docs/carplay.md).
@@ -77,7 +77,7 @@ targets:
                 UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
         # hexhound://start, stop, toggle, home, map, history (widget, control, Shortcuts).
         CFBundleURLTypes:
-          - CFBundleURLName: eu.on8ar.hexhound
+          - CFBundleURLName: at.1tld.hexhound
             CFBundleURLSchemes: [hexhound]
         UIRequiredDeviceCapabilities: [arm64, bluetooth-le]
         UISupportedInterfaceOrientations:
@@ -117,7 +117,7 @@ targets:
       - path: Shared
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: eu.on8ar.hexhound.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: at.1tld.hexhound.widgets
         PRODUCT_NAME: HexHoundWidgets
         CODE_SIGN_ENTITLEMENTS: HexHoundWidgets/HexHoundWidgets.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -147,7 +147,7 @@ targets:
       - package: HexHoundKit
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: eu.on8ar.hexhound.tests
+        PRODUCT_BUNDLE_IDENTIFIER: at.1tld.hexhound.tests
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_STYLE: Automatic
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/HexHound.app/HexHound

@@ -35,7 +35,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
-            Form {
+            Form { RadarRows {
                 companionSection
                 brokerSection
                 corescopeSection
@@ -46,7 +46,8 @@ struct SettingsView: View {
                 captureSection
                 diagnosticsSection
                 aboutSection
-            }
+            }}
+.radarList()
             #if DEBUG
             // -demoTab discover (simulator screenshots): open at the Discover rows.
             .onAppear {
@@ -69,7 +70,7 @@ struct SettingsView: View {
 
     // MARK: Sections
 
-    private var companionSection: some View {
+    @ViewBuilder private var companionSection: some View {
         Section {
             Button {
                 model.connectButtonTapped()
@@ -81,8 +82,14 @@ struct SettingsView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
+            .buttonStyle(RadarButtonStyle(color: model.connected ? Theme.red : Theme.accent))
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             .disabled(model.connecting)
-            .tint(model.connected ? .red : Theme.green)
+        } header: {
+            Text(tr("set.companion"))
+        }
+        Section {
             ForEach(model.progress) { s in
                 Text(s.text)
                     .font(.footnote)
@@ -92,8 +99,6 @@ struct SettingsView: View {
             LabeledContent(tr("set.companion"), value: model.companionInfo).font(.footnote)
             if !model.hashInfo.isEmpty { Text(model.hashInfo).font(.footnote).foregroundStyle(Theme.muted) }
             Toggle(tr("set.autoConnect"), isOn: $model.autoConnect)
-        } header: {
-            Text(tr("set.companion"))
         } footer: {
             Text(tr("set.autoConnectFooter"))
         }
@@ -197,7 +202,7 @@ struct SettingsView: View {
                 Button(tr("set.discard"), role: .destructive) { model.discardSettingsDraft() }
             }
             if !model.settingsMsg.isEmpty {
-                Text(model.settingsMsg).font(.footnote).foregroundStyle(model.settingsMsgIsError ? Theme.red : Theme.green)
+                Text(model.settingsMsg).font(.footnote).foregroundStyle(model.settingsMsgIsError ? Theme.red : Theme.ok)
             }
         }
     }
@@ -287,11 +292,15 @@ struct SettingsView: View {
     }
 
     private var aboutSection: some View {
-        Section(tr("set.about")) {
+        Section {
             LabeledContent(tr("set.version"), value: model.version + " (" + model.build + ")")
             Link(tr("set.privacy"), destination: URL(string: "https://github.com/dabeani/hexhound/blob/main/privacy-policy.md")!)
             Link(tr("set.source"), destination: URL(string: "https://github.com/dabeani/hexhound")!)
             Button(tr("set.rerunSetup")) { model.showSetup = true }
+        } header: {
+            Text(tr("set.about"))
+        } footer: {
+            Text(tr("set.credit"))
         }
     }
 }
@@ -323,7 +332,7 @@ struct LogView: View {
 
     private func color(_ l: LogLevel) -> Color {
         switch l {
-        case .ok: return Theme.green
+        case .ok: return Theme.ok
         case .no: return Theme.red
         case .tx: return Theme.amber
         case .st: return Theme.muted
@@ -342,7 +351,7 @@ private struct BackgroundGPSRow: View {
         } label: {
             LabeledContent(tr("set.bgGps")) {
                 Text(gps.authorization == .authorizedAlways ? tr("set.bgGps.always") : tr("set.bgGps.whileUsing"))
-                    .foregroundStyle(gps.authorization == .authorizedAlways ? Theme.green : Theme.muted)
+                    .foregroundStyle(gps.authorization == .authorizedAlways ? Theme.ok : Theme.muted)
             }
         }
         .accessibilityHint(tr("set.bgGps.hint"))

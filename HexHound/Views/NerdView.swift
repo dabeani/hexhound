@@ -109,13 +109,13 @@ struct NerdView: View {
                 ChartTitle(tr("nerd.chart.duty"))
                 Chart {
                     ForEach(n.rxDutySeries) { p in
-                        LineMark(x: .value("t", p.at), y: .value("%", p.value), series: .value("k", "RX")).foregroundStyle(Theme.green)
+                        LineMark(x: .value("t", p.at), y: .value("%", p.value), series: .value("k", "RX")).foregroundStyle(Theme.accent)
                     }
                     ForEach(n.txDutySeries) { p in
                         LineMark(x: .value("t", p.at), y: .value("%", p.value), series: .value("k", "TX")).foregroundStyle(Theme.amber)
                     }
                 }
-                .chartForegroundStyleScale(["RX": Theme.green, "TX": Theme.amber])
+                .chartForegroundStyleScale(["RX": Theme.accent, "TX": Theme.amber])
                 .frame(height: 120)
             }
         }
@@ -257,7 +257,7 @@ struct NerdView: View {
                         Text(tr("nerd.path") + " " + row.hops.joined(separator: " › ")).font(.caption2.monospaced()).foregroundStyle(Theme.muted)
                     }
                     if let h = row.heard {
-                        Text("→ " + h + " (" + (row.source ?? "") + ")").font(.caption2.monospaced()).foregroundStyle(Theme.green).lineLimit(1).truncationMode(.middle)
+                        Text("→ " + h + " (" + (row.source ?? "") + ")").font(.caption2.monospaced()).foregroundStyle(Theme.ok).lineLimit(1).truncationMode(.middle)
                     }
                     Text(row.hex).font(.system(size: 9, design: .monospaced)).foregroundStyle(Theme.muted).lineLimit(2).truncationMode(.tail)
                 }

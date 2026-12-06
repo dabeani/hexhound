@@ -26,14 +26,14 @@ struct CaptureActivityAttributes: ActivityAttributes {
     var startedAt: Date
 }
 
-/// The SNR colour scale of the app (#2ecc71 / #f1c40f / #e67e22 / #e74c3c), shared so the
+/// The SNR colour scale of the app (#00e5ff / #a6ff3d / #ffb300 / #ff2e63), shared so the
 /// widget draws the same colours as Home.
 enum SnrScale {
     static func rgb(_ snr: Double?) -> (Double, Double, Double) {
-        guard let s = snr else { return (0.584, 0.647, 0.651) }
-        if s >= 5 { return (0.180, 0.800, 0.443) }
-        if s >= -3 { return (0.945, 0.769, 0.059) }
-        if s >= -10 { return (0.902, 0.494, 0.133) }
-        return (0.906, 0.298, 0.235)
+        guard let s = snr else { return (0.290, 0.353, 0.376) }
+        if s >= 5 { return (0.000, 0.898, 1.000) }
+        if s >= -3 { return (0.651, 1.000, 0.239) }
+        if s >= -10 { return (1.000, 0.702, 0.000) }
+        return (1.000, 0.180, 0.388)
     }
 }

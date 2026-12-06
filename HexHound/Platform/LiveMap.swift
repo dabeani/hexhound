@@ -19,11 +19,11 @@ func snrBand(_ snr: Double?) -> Int {
 }
 
 let bandColors = [
-    UIColor(red: 0.584, green: 0.647, blue: 0.651, alpha: 1),   // #95a5a6
-    UIColor(red: 0.180, green: 0.800, blue: 0.443, alpha: 1),   // #2ecc71
-    UIColor(red: 0.945, green: 0.769, blue: 0.059, alpha: 1),   // #f1c40f
-    UIColor(red: 0.902, green: 0.494, blue: 0.133, alpha: 1),   // #e67e22
-    UIColor(red: 0.906, green: 0.298, blue: 0.235, alpha: 1),   // #e74c3c
+    UIColor(red: 0.290, green: 0.353, blue: 0.376, alpha: 1),   // #4a5a60 no signal
+    UIColor(red: 0.000, green: 0.898, blue: 1.000, alpha: 1),   // #00e5ff strong, scope cyan
+    UIColor(red: 0.651, green: 1.000, blue: 0.239, alpha: 1),   // #a6ff3d good, lime
+    UIColor(red: 1.000, green: 0.702, blue: 0.000, alpha: 1),   // #ffb300 weak, amber
+    UIColor(red: 1.000, green: 0.180, blue: 0.388, alpha: 1),   // #ff2e63 faint, hot red
 ]
 
 func snrColor(_ snr: Double?) -> UIColor { bandColors[snrBand(snr)] }
@@ -86,6 +86,10 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         view.showsCompass = true
         view.showsScale = true
         view.pointOfInterestFilter = .excludingAll
+        // Muted dark base map, so the scope colours of the hexes carry the picture.
+        let cfg = MKStandardMapConfiguration(emphasisStyle: .muted)
+        cfg.pointOfInterestFilter = .excludingAll
+        view.preferredConfiguration = cfg
         view.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 50.85, longitude: 4.5),
                                           span: MKCoordinateSpan(latitudeDelta: 2.5, longitudeDelta: 2.5)), animated: false)
         res = ScreenHexGrid.resForZoom(zoom())
@@ -280,7 +284,7 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         }
         if let t = overlay as? TrailOverlay {
             let r = MKPolylineRenderer(polyline: t)
-            r.strokeColor = UIColor(red: 0.231, green: 0.510, blue: 0.965, alpha: 0.85) // #3b82f6, the "you" dot
+            r.strokeColor = UIColor.white.withAlphaComponent(0.85) // the route, white like the "you" marker
             r.lineWidth = 3
             r.lineCap = .round
             r.lineJoin = .round
@@ -290,7 +294,7 @@ final class LiveMap: NSObject, MKMapViewDelegate {
             let r = MKMultiPolygonRenderer(multiPolygon: s)
             if s.band < 0 {   // dead spots
                 r.fillColor = UIColor.gray.withAlphaComponent(0.18)
-                r.strokeColor = UIColor(red: 0.906, green: 0.298, blue: 0.235, alpha: 0.55)
+                r.strokeColor = UIColor(red: 1.000, green: 0.180, blue: 0.388, alpha: 0.55)
                 r.lineWidth = 1
                 r.lineDashPattern = [3, 3]
             } else {
@@ -308,10 +312,13 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         let v = mapView.dequeueReusableAnnotationView(withIdentifier: "me") ?? MKAnnotationView(annotation: annotation, reuseIdentifier: "me")
         let size: CGFloat = 14
         v.image = UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
+            // A white square reticle with a black core: "you", apart from every band colour.
             UIColor.white.setFill()
-            ctx.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: size, height: size))
-            UIColor(red: 0.231, green: 0.510, blue: 0.965, alpha: 1).setFill() // #3b82f6
-            ctx.cgContext.fillEllipse(in: CGRect(x: 2.5, y: 2.5, width: size - 5, height: size - 5))
+            ctx.cgContext.fill(CGRect(x: 0, y: 0, width: size, height: size))
+            UIColor.black.setFill()
+            ctx.cgContext.fill(CGRect(x: 3, y: 3, width: size - 6, height: size - 6))
+            UIColor.white.setFill()
+            ctx.cgContext.fill(CGRect(x: 5.5, y: 5.5, width: size - 11, height: size - 11))
         }
         v.annotation = annotation
         return v

@@ -4,7 +4,7 @@
 //   node scripts/testflight-upload.mjs --export   archive + write the signed .ipa to build/export only
 //
 // Prerequisites (once): Xcode signed in to the developer account of team YU2Z29VEKY, XcodeGen,
-// and an app record in App Store Connect with bundle ID eu.on8ar.hexhound.
+// and an app record in App Store Connect with bundle ID at.1tld.hexhound.
 //
 // Auth: by default the Apple account signed in to Xcode. For CI or a Mac without that login,
 // set an App Store Connect API key instead (Users and Access › Integrations › Keys):

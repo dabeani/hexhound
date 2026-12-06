@@ -30,17 +30,19 @@ private func snrColor(_ s: Double?) -> Color {
     return Color(red: r, green: g, blue: b)
 }
 
-private let green = Color(red: 0.180, green: 0.800, blue: 0.443)
-private let red = Color(red: 0.906, green: 0.298, blue: 0.235)
-private let amber = Color(red: 0.902, green: 0.635, blue: 0.235)
+// The app's radar palette.
+private let green = Color(red: 0.651, green: 1.000, blue: 0.239)    // #a6ff3d ok
+private let cyan = Color(red: 0.000, green: 0.898, blue: 1.000)     // #00e5ff accent
+private let red = Color(red: 1.000, green: 0.180, blue: 0.388)      // #ff2e63
+private let amber = Color(red: 1.000, green: 0.702, blue: 0.000)    // #ffb300
 
 struct CaptureLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: CaptureActivityAttributes.self) { ctx in
             LockScreenView(attrs: ctx.attributes, state: ctx.state, stale: ctx.isStale)
                 .padding(14)
-                .activityBackgroundTint(Color(red: 0.059, green: 0.067, blue: 0.082).opacity(0.92))
-                .activitySystemActionForegroundColor(green)
+                .activityBackgroundTint(Color.black.opacity(0.92))
+                .activitySystemActionForegroundColor(cyan)
         } dynamicIsland: { ctx in
             let s = ctx.state
             return DynamicIsland {
@@ -94,7 +96,7 @@ private struct LockScreenView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: "antenna.radiowaves.left.and.right").foregroundStyle(state.linkUp ? green : red)
-                Text("HexHound").font(.headline)
+                Text("HEXHOUND").font(.headline.monospaced()).kerning(2).foregroundStyle(cyan)
                 Text("· " + attrs.companionName).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
                 Text(attrs.startedAt, style: .timer).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
@@ -126,7 +128,7 @@ private struct LastHeardLine: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Circle().fill(snrColor(state.lastSnr)).frame(width: 8, height: 8)
+            Rectangle().fill(snrColor(state.lastSnr)).frame(width: 7, height: 7)
             Text(state.lastNode ?? tr("la.nothingYet")).font(.caption.monospaced()).lineLimit(1).truncationMode(.middle)
             Spacer()
             if let s = state.lastSnr {
@@ -164,7 +166,8 @@ private struct StatusRow: View {
         Text(t)
             .font(.caption2.weight(.semibold))
             .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(c.opacity(0.2), in: Capsule())
+            .background(c.opacity(0.12))
+            .overlay(Rectangle().stroke(c.opacity(0.6), lineWidth: 1))
             .foregroundStyle(c)
     }
 }

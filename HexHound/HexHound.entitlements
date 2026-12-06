@@ -5,7 +5,7 @@
 	<!-- Shared with the widget extension: what the Home Screen widget and the control show. -->
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.eu.on8ar.hexhound</string>
+		<string>group.at.1tld.hexhound</string>
 	</array>
 </dict>
 </plist>

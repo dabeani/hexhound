@@ -31,7 +31,7 @@ final class AppStore: KeyValueStore {
 }
 
 enum Keychain {
-    private static let service = "eu.on8ar.hexhound"
+    private static let service = "at.1tld.hexhound"
 
     private static func query(_ key: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,

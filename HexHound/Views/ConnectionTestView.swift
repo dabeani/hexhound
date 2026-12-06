@@ -26,7 +26,7 @@ struct ConnectionTestView: View {
                 Text(l.text).font(.footnote)
             } icon: {
                 Image(systemName: l.ok == true ? "checkmark.circle.fill" : l.ok == false ? "xmark.octagon.fill" : "exclamationmark.triangle.fill")
-                    .foregroundStyle(l.ok == true ? Theme.green : l.ok == false ? Theme.red : Theme.amber)
+                    .foregroundStyle(l.ok == true ? Theme.ok : l.ok == false ? Theme.red : Theme.amber)
             }
             .accessibilityElement(children: .combine)
         }
