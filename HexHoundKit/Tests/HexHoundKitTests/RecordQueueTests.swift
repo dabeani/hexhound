@@ -80,4 +80,21 @@ struct RecordQueueTests {
         try q.add(JSONObject([("new", 1)]))
         #expect(try q.count() == 2)
     }
+
+    @Test func runningCountMatchesTheTable() throws {
+        let q = try RecordQueue(path: ":memory:")
+        let r = JSONObject([("raw", "aa")])
+        #expect(try q.count() == 0)
+        for _ in 0..<5 { try q.add(r) }
+        #expect(try q.count() == 5)
+        let ids = try q.takeAll().map(\.id)
+        try q.remove([ids[0], ids[1], 9_999])        // an unknown id removes nothing
+        #expect(try q.count() == 3)
+        try q.add(r, at: 0)                           // ancient: pruned
+        #expect(try q.prune(now: 1e13) == 4)
+        #expect(try q.count() == 0)
+        for _ in 0..<2 { try q.add(r) }
+        #expect(try q.clear() == 2)
+        #expect(try q.count() == 0)
+    }
 }

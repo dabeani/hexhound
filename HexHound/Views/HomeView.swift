@@ -181,7 +181,7 @@ struct HomeView: View {
     private var cockpit: some View {
         VStack(spacing: 12) {
             statusLine
-            RadarScope(active: model.connected || model.demoRunning, blips: model.recent,
+            RadarScope(active: (model.connected || model.demoRunning) && !model.showDriveMode, blips: model.recent,
                        centerText: model.demoRunning ? tr("radar.demo")
                            : model.connected ? (model.pauseChip ? tr("radar.parked") : tr("radar.listening")) : "")
                 .frame(maxHeight: 300)

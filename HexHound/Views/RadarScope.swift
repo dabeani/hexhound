@@ -10,16 +10,26 @@ struct RadarScope: View {
     let blips: [HeardEntry]
     var centerText: String = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var phase
+    @State private var onScreen = false
 
     private static let turnS = 4.0
+    /// 20 frames a second is smooth for a 4 s sweep, and two thirds of the work of 30.
+    private static let fps = 20.0
+
+    /// Animates only when it can be seen: a session runs, the app is in front, this view
+    /// is on screen (not behind another tab) and Reduce Motion is off.
+    private var paused: Bool { !active || reduceMotion || phase != .active || !onScreen }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !active || reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / Self.fps, paused: paused)) { tl in
             Canvas { gc, size in
                 draw(gc, size, at: tl.date)
             }
         }
         .aspectRatio(1, contentMode: .fit)
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
         .overlay {
             if !centerText.isEmpty {
                 Text(centerText)
@@ -93,9 +103,10 @@ struct RadarScope: View {
             }
             let col = Theme.snr(e.snr)
             let dot: CGFloat = 4 + CGFloat(min(e.count, 20)) / 5
-            var glow = gc
-            glow.addFilter(.shadow(color: col.opacity(alpha), radius: 6))
-            glow.fill(Path(ellipseIn: CGRect(x: pt.x - dot, y: pt.y - dot, width: 2 * dot, height: 2 * dot)), with: .color(col.opacity(alpha)))
+            // Glow as a wider faint disc: a shadow filter per blip per frame costs a blur pass each.
+            let halo = dot * 2.2
+            gc.fill(Path(ellipseIn: CGRect(x: pt.x - halo, y: pt.y - halo, width: 2 * halo, height: 2 * halo)), with: .color(col.opacity(alpha * 0.22)))
+            gc.fill(Path(ellipseIn: CGRect(x: pt.x - dot, y: pt.y - dot, width: 2 * dot, height: 2 * dot)), with: .color(col.opacity(alpha)))
             // A fresh node sends out a lime ring for 3 s.
             if age < 3_000 {
                 let k = Double(age) / 3_000

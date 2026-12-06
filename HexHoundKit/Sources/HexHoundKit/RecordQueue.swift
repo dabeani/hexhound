@@ -25,6 +25,9 @@ private let SQLITE_TRANSIENT_DESTRUCTOR = unsafeBitCast(-1, to: sqlite3_destruct
 public final class RecordQueue: QueueLike {
     public static let maxAgeMs: Double = 12 * 3600 * 1000
     nonisolated(unsafe) private var db: OpaquePointer? // only touched on the main actor, and by deinit
+    /// Rows waiting, kept up to date by every change here, so count() is free. COUNT(*)
+    /// scans the whole table: ~7 ms at 50,000 records, and it ran on every reception.
+    private var cachedCount: Int?
 
     /// `path` is the database file (":memory:" for tests). The directory is created.
     public init(path: String) throws {
@@ -83,6 +86,7 @@ public final class RecordQueue: QueueLike {
         sqlite3_bind_text(st, 1, JSONValue.object(rec).stringify(), -1, SQLITE_TRANSIENT_DESTRUCTOR)
         sqlite3_bind_int64(st, 2, Int64(createdMs))
         guard sqlite3_step(st) == SQLITE_DONE else { throw err("add") }
+        if let c = cachedCount { cachedCount = c + 1 }
     }
 
     /// Every pending record with its id, oldest first. A row that no longer parses is
@@ -109,23 +113,30 @@ public final class RecordQueue: QueueLike {
         do {
             let st = try prepare("DELETE FROM pending WHERE id = ?")
             defer { sqlite3_finalize(st) }
+            var gone = 0
             for id in ids {
                 sqlite3_reset(st)
                 sqlite3_bind_int64(st, 1, id)
                 guard sqlite3_step(st) == SQLITE_DONE else { throw err("remove") }
+                gone += Int(sqlite3_changes(db))
             }
             try exec("COMMIT")
+            if let c = cachedCount { cachedCount = max(0, c - gone) }
         } catch {
             try? exec("ROLLBACK")
+            cachedCount = nil   // recount next time
             throw error
         }
     }
 
     public func count() throws -> Int {
+        if let c = cachedCount { return c }
         let st = try prepare("SELECT COUNT(*) FROM pending")
         defer { sqlite3_finalize(st) }
         guard sqlite3_step(st) == SQLITE_ROW else { throw err("count") }
-        return Int(sqlite3_column_int64(st, 0))
+        let c = Int(sqlite3_column_int64(st, 0))
+        cachedCount = c
+        return c
     }
 
     /// Drops records queued more than `maxAgeMs` before `now`. Returns how many.
@@ -135,7 +146,9 @@ public final class RecordQueue: QueueLike {
         defer { sqlite3_finalize(st) }
         sqlite3_bind_int64(st, 1, Int64(now - maxAgeMs))
         guard sqlite3_step(st) == SQLITE_DONE else { throw err("prune") }
-        return Int(sqlite3_changes(db))
+        let n = Int(sqlite3_changes(db))
+        if let c = cachedCount { cachedCount = max(0, c - n) }
+        return n
     }
 
     /// Bytes of record text waiting (what Settings shows as the queue size).
@@ -150,6 +163,8 @@ public final class RecordQueue: QueueLike {
     @discardableResult
     public func clear() throws -> Int {
         try exec("DELETE FROM pending")
-        return Int(sqlite3_changes(db))
+        let n = Int(sqlite3_changes(db))
+        cachedCount = 0
+        return n
     }
 }

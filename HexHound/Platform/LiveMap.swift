@@ -45,11 +45,19 @@ final class FlashOverlay: MKPolygon {
     var pulses = 1
 }
 
-/// One live hex: its outline and best SNR so far.
+/// One live hex: its outline, best SNR so far, and which batch of its band draws it.
 private struct LiveCell {
     let poly: MKPolygon
     var best: Double?
     var band: Int { snrBand(best) }
+    var chunk = 0
+}
+
+/// A band's batch of cells: drawn as one overlay. Only a batch that changed is redrawn,
+/// so a new cell on a long drive redraws ≤ chunkSize hexes, not every hex of its colour.
+private struct ChunkKey: Hashable {
+    let band: Int
+    let index: Int
 }
 
 /// The CoreScope layer: one overlay per colour band (and one for dead spots) holding all
@@ -65,8 +73,11 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     let view = MKMapView()
     private var points: [(lat: Double, lon: Double, snr: Double?)] = []
     private var cells: [String: LiveCell] = [:]
-    private var liveBands: [Int: LiveBandOverlay] = [:]
-    private var dirtyBands: Set<Int> = []
+    static let chunkSize = 300
+    private var chunks: [ChunkKey: [String]] = [:]        // cell ids per batch
+    private var chunkCount: [Int: Int] = [:]              // batches per band
+    private var liveBands: [ChunkKey: LiveBandOverlay] = [:]
+    private var dirtyBands: Set<ChunkKey> = []
     private var flushQueued = false
     // The trail: finished pieces of `trailPiece` points stay as they are; only the piece
     // being driven is redrawn when a point is added.
@@ -155,17 +166,37 @@ final class LiveMap: NSObject, MKMapViewDelegate {
             guard let s = snr, c.best == nil || s > c.best! else { return }
             let before = c.band
             c.best = s
+            if c.band != before {
+                // Moves to the better band's open batch.
+                let old = ChunkKey(band: before, index: c.chunk)
+                chunks[old]?.removeAll { $0 == id }
+                dirtyBands.insert(old)
+                c.chunk = place(id, band: c.band)
+            }
             cells[id] = c
-            if c.band != before { dirtyBands.formUnion([before, c.band]) }
         } else {
             guard let ring = ScreenHexGrid.boundary(id) else { return }
             let coords = ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
-            let c = LiveCell(poly: MKPolygon(coordinates: coords, count: coords.count), best: snr)
+            var c = LiveCell(poly: MKPolygon(coordinates: coords, count: coords.count), best: snr)
+            c.chunk = place(id, band: c.band)
             cells[id] = c
-            dirtyBands.insert(c.band)
             if !replaying { flash(coords, color: UIColor(red: 0, green: 0.898, blue: 1, alpha: 1), pulses: 1) }
         }
         scheduleFlush()
+    }
+
+    /// Puts a cell into its band's open batch (a new one when full); returns the batch.
+    private func place(_ id: String, band: Int) -> Int {
+        var n = chunkCount[band] ?? 0
+        if n == 0 || (chunks[ChunkKey(band: band, index: n - 1)]?.count ?? 0) >= Self.chunkSize {
+            chunks[ChunkKey(band: band, index: n)] = []
+            n += 1
+            chunkCount[band] = n
+        }
+        let k = ChunkKey(band: band, index: n - 1)
+        chunks[k, default: []].append(id)
+        dirtyBands.insert(k)
+        return k.index
     }
 
     /// Redraws the changed bands once per run-loop turn (a zoom change replays thousands
@@ -182,13 +213,13 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         flushQueued = false
         let dirty = dirtyBands
         dirtyBands = []
-        for b in dirty {
-            if let old = liveBands.removeValue(forKey: b) { view.removeOverlay(old) }
-            let polys = cells.values.filter { $0.band == b }.map(\.poly)
+        for k in dirty {
+            if let old = liveBands.removeValue(forKey: k) { view.removeOverlay(old) }
+            let polys = (chunks[k] ?? []).compactMap { cells[$0]?.poly }
             guard !polys.isEmpty else { continue }
             let o = LiveBandOverlay(polys)
-            o.band = b
-            liveBands[b] = o
+            o.band = k.band
+            liveBands[k] = o
             view.addOverlay(o, level: .aboveRoads)   // on top of the CoreScope layer
         }
     }
@@ -199,6 +230,9 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         view.removeOverlays(Array(liveBands.values))
         liveBands = [:]
         cells = [:]
+        chunks = [:]
+        chunkCount = [:]
+        dirtyBands = []
         replaying = true
         for p in points { upsert(p.lat, p.lon, p.snr) }
         replaying = false
