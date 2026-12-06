@@ -11,6 +11,18 @@ enum Notifier {
         UNUserNotificationCenter.current().requestAuthorization(options: [.provisional, .alert, .sound]) { _, _ in }
     }
 
+    /// First-time setup: the full prompt, so battery, link and drive alerts also show on the
+    /// lock screen. Reports whether alerts are allowed.
+    static func requestFull() async -> Bool {
+        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+    }
+
+    /// The current permission: .authorized shows alerts, .provisional only delivers quietly
+    /// (setup offers the full prompt then), .denied needs the Settings app.
+    static func status() async -> UNAuthorizationStatus {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
+
     static func post(_ body: String, id: String) {
         let c = UNMutableNotificationContent()
         c.title = "HexHound"

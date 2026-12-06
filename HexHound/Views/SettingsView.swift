@@ -291,6 +291,7 @@ struct SettingsView: View {
             LabeledContent(tr("set.version"), value: model.version + " (" + model.build + ")")
             Link(tr("set.privacy"), destination: URL(string: "https://github.com/dabeani/hexhound/blob/main/privacy-policy.md")!)
             Link(tr("set.source"), destination: URL(string: "https://github.com/dabeani/hexhound")!)
+            Button(tr("set.rerunSetup")) { model.showSetup = true }
         }
     }
 }

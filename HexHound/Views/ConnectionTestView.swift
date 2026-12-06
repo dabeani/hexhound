@@ -6,6 +6,8 @@ import SwiftUI
 struct ConnectionTestView: View {
     @EnvironmentObject var model: AppModel
     let settings: ConnectionSettings
+    /// First-time setup: told whether the broker answered (its "Ready" checklist).
+    var onResult: ((Bool) -> Void)? = nil
     @State private var running = false
     @State private var lines: [(ok: Bool?, text: String)] = []
 
@@ -51,5 +53,6 @@ struct ConnectionTestView: View {
         }
         lines = out
         running = false
+        if case .ok? = r.broker { onResult?(true) } else { onResult?(false) }
     }
 }

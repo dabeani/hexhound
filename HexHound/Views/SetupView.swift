@@ -1,9 +1,15 @@
-// First launch: what HexHound does, the two permissions it needs and why (asked here, by
-// a tap, before any system prompt surprises), and the two servers — with a connection
-// test before the first drive. Can be skipped; everything is in Settings later.
+// First launch, five pages, every one skippable (everything is in Settings later):
+//   1 welcome      what HexHound does
+//   2 permissions  Bluetooth, Location and Notifications, each asked by a tap after saying why
+//   3 server       import from a CoreDrive RX address (SetupImport) or enter by hand, then test
+//   4 discover     Discover on the road: what it sends, the switch (On by default)
+//   5 ready        a checklist of what is set and what is missing; save and connect the
+//                  companion at once, or save and connect later
+// Settings › About › "Run setup again" opens it again with the saved values.
 import CoreLocation
 import HexHoundKit
 import SwiftUI
+import UserNotifications
 
 struct SetupView: View {
     @EnvironmentObject var model: AppModel
@@ -12,24 +18,49 @@ struct SetupView: View {
     @State private var form = ConnectionSettings()
     @State private var btDecided = BLETransport.decided
     @State private var btAuthorized = BLETransport.authorized
+    @State private var notif: UNAuthorizationStatus = .notDetermined
+    @State private var importAddress = ""
+    @State private var importing = false
+    @State private var importMsg: (ok: Bool, text: String)?
+    @State private var brokerTested: Bool?   // nil = not tested with these values
+    @FocusState private var focused: Bool
+
+    private static let pages = 5
 
     var body: some View {
         NavigationStack {
             TabView(selection: $page) {
                 welcome.tag(0)
                 permissions.tag(1)
-                servers.tag(2)
+                server.tag(2)
+                discover.tag(3)
+                ready.tag(4)
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .always))
+            // No page dots: "Step N of 5" says where you are, and the dots covered the buttons.
+            .tabViewStyle(.page(indexDisplayMode: .never))
             .background(Theme.bg)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(tr("setup.skip")) { finish(save: false) } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("setup.skip")) { finish(save: false, connect: false) } }
+                ToolbarItem(placement: .principal) {
+                    Text(tr("setup.step.fmt", page + 1, Self.pages)).font(.footnote).foregroundStyle(Theme.muted)
+                }
             }
-            .onAppear { form = model.settingsDraft }
+            .onAppear {
+                form = model.settingsDraft
+                Task { notif = await Notifier.status() }
+                #if DEBUG
+                page = min(max(UserDefaults.standard.integer(forKey: "setupPage"), 0), Self.pages - 1)   // -setupPage N (screenshots)
+                #endif
+            }
+            .onChange(of: form.mqttUrl) { _ in brokerTested = nil }
+            .onChange(of: form.mqttUsername) { _ in brokerTested = nil }
+            .onChange(of: form.mqttPassword) { _ in brokerTested = nil }
         }
         .interactiveDismissDisabled()
     }
+
+    // MARK: 1 Welcome
 
     private var welcome: some View {
         ScrollView {
@@ -41,11 +72,14 @@ struct SetupView: View {
                 bullet("antenna.radiowaves.left.and.right", tr("setup.b1"))
                 bullet("location.fill", tr("setup.b2"))
                 bullet("icloud.and.arrow.up", tr("setup.b3"))
+                Text(tr("setup.need")).font(.footnote).foregroundStyle(Theme.muted)
                 next
             }
             .padding(24).frame(maxWidth: 640).frame(maxWidth: .infinity)
         }
     }
+
+    // MARK: 2 Permissions
 
     private var permissions: some View {
         ScrollView {
@@ -60,8 +94,11 @@ struct SetupView: View {
                     }
                 }
                 permRow("location.fill", tr("setup.perm.loc"), tr("setup.perm.locWhy"),
-                        done: gps.authorization == .authorizedWhenInUse || gps.authorization == .authorizedAlways,
-                        decided: gps.authorization != .notDetermined) { gps.requestWhenInUse() }
+                        done: locationOK, decided: gps.authorization != .notDetermined) { gps.requestWhenInUse() }
+                permRow("bell.badge.fill", tr("setup.perm.notif"), tr("setup.perm.notifWhy"),
+                        done: notif == .authorized, decided: notif == .denied) {
+                    Task { _ = await Notifier.requestFull(); notif = await Notifier.status() }
+                }
                 Text(tr("setup.perm.later")).font(.footnote).foregroundStyle(Theme.muted)
                 next
             }
@@ -69,14 +106,45 @@ struct SetupView: View {
         }
     }
 
-    private var servers: some View {
+    private var locationOK: Bool { gps.authorization == .authorizedWhenInUse || gps.authorization == .authorizedAlways }
+
+    // MARK: 3 Server
+
+    private var server: some View {
         Form {
+            Section {
+                Text(tr("setup.server.title")).font(.title2.bold()).listRowBackground(Color.clear)
+            }
+            Section {
+                HStack {
+                    TextField(tr("setup.import.placeholder"), text: $importAddress)
+                        .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .focused($focused).submitLabel(.go).onSubmit { Task { await runImport() } }
+                    Button {
+                        Task { await runImport() }
+                    } label: {
+                        if importing { ProgressView() } else { Text(tr("setup.import.button")) }
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(importing || SetupImport.configURL(importAddress) == nil)
+                }
+                if let m = importMsg {
+                    Label(m.text, systemImage: m.ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
+                        .font(.footnote).foregroundStyle(m.ok ? Theme.green : Theme.red)
+                }
+            } header: {
+                Text(tr("setup.import.header"))
+            } footer: {
+                Text(tr("setup.import.footer"))
+            }
             Section {
                 TextField("mqtts://broker.example.org:8883", text: $form.mqttUrl)
                     .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .focused($focused)
                 TextField(tr("set.username"), text: $form.mqttUsername)
                     .textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
-                SecureField(tr("set.password"), text: $form.mqttPassword)
+                    .focused($focused)
+                SecureField(tr("set.password"), text: $form.mqttPassword).focused($focused)
                 Toggle(tr("set.verifyTLS"), isOn: $form.mqttVerifyTLS)
             } header: {
                 Text(tr("setup.broker"))
@@ -86,25 +154,125 @@ struct SetupView: View {
             Section {
                 TextField("https://corescope.example.org", text: $form.corescopeUrl)
                     .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .focused($focused)
             } header: {
                 Text("CoreScope")
             } footer: {
                 Text(tr("setup.csWhy"))
             }
-            Section { ConnectionTestView(settings: form) }
             Section {
-                Button { finish(save: true) } label: {
-                    Text(tr("setup.done")).font(.body.weight(.semibold)).frame(maxWidth: .infinity)
-                }
-                .disabled(form.problem() != nil)
+                ConnectionTestView(settings: form) { brokerTested = $0 }
+            } footer: {
+                Text(tr("setup.testWhy"))
+            }
+            Section {
                 if let p = form.problem(), !form.mqttUrl.isEmpty { Text(p).font(.footnote).foregroundStyle(Theme.red) }
+                next.listRowBackground(Color.clear)
             }
         }
         .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
     }
 
+    private func runImport() async {
+        focused = false
+        importing = true
+        defer { importing = false }
+        switch await SetupImport.fetch(http: model.http, input: importAddress) {
+        case .success(let s):
+            form.mqttUrl = s.mqttUrl
+            form.mqttUsername = s.mqttUsername
+            form.mqttPassword = s.mqttPassword
+            if !s.corescopeUrl.isEmpty { form.corescopeUrl = s.corescopeUrl }
+            brokerTested = nil
+            let host = URL(string: s.mqttUrl)?.host ?? s.mqttUrl
+            importMsg = (true, tr("setup.import.ok.fmt", host))
+            model.dbg("setup: imported broker " + host + " and CoreScope " + (s.corescopeUrl.isEmpty ? "-" : s.corescopeUrl), .ok)
+        case .failure(let f):
+            switch f {
+            case .badAddress: importMsg = (false, tr("setup.import.bad"))
+            case .http(let code): importMsg = (false, tr("setup.import.http.fmt", code))
+            case .unreachable: importMsg = (false, tr("setup.import.unreachable"))
+            case .notAConfig: importMsg = (false, tr("setup.import.notConfig"))
+            }
+        }
+    }
+
+    // MARK: 4 Discover
+
+    private var discover: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Image(systemName: "dot.radiowaves.left.and.right").font(.system(size: 48)).foregroundStyle(Theme.green)
+                    .frame(maxWidth: .infinity).accessibilityHidden(true)
+                Text(tr("feat.discover")).font(.title.bold())
+                Text(tr("setup.disc.body")).foregroundStyle(Theme.muted)
+                Toggle(tr("feat.discover"), isOn: $form.autoDiscover)
+                    .padding(14).background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+                Text(form.autoDiscover ? tr("setup.disc.on.fmt", form.discoverEveryM, form.discoverGapS) : tr("setup.disc.off"))
+                    .font(.footnote).foregroundStyle(Theme.muted)
+                next
+            }
+            .padding(24).frame(maxWidth: 640).frame(maxWidth: .infinity)
+        }
+    }
+
+    // MARK: 5 Ready
+
+    private var ready: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(tr("setup.ready.title")).font(.title.bold())
+                check(btAuthorized ? .good : .poor, tr("setup.perm.bt"), btAuthorized ? tr("setup.perm.ok") : tr("setup.ready.btMissing"))
+                check(locationOK ? .good : .poor, tr("setup.perm.loc"), locationOK ? tr("setup.perm.ok") : tr("setup.ready.locMissing"))
+                check(notif == .authorized ? .good : .fair, tr("setup.perm.notif"),
+                      notif == .authorized ? tr("setup.perm.ok") : tr("setup.ready.notifMissing"))
+                check(brokerLevel, tr("setup.broker"), brokerText)
+                check(form.corescopeUrl.isEmpty ? .fair : .good, "CoreScope",
+                      form.corescopeUrl.isEmpty ? tr("setup.ready.csMissing") : ConfigLoader.originOf(form.corescopeUrl))
+                check(form.autoDiscover ? .good : .unknown, tr("feat.discover"),
+                      form.autoDiscover ? tr("setup.disc.on.fmt", form.discoverEveryM, form.discoverGapS) : tr("setup.disc.off"))
+                Button { finish(save: true, connect: true) } label: {
+                    Label(tr("setup.ready.connect"), systemImage: "antenna.radiowaves.left.and.right")
+                        .font(.body.weight(.semibold)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent).controlSize(.large).padding(.top, 8)
+                .disabled(form.problem() != nil || !btAuthorized || model.connected)
+                Button { finish(save: true, connect: false) } label: {
+                    Text(tr("setup.ready.later")).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered).controlSize(.large)
+                .disabled(form.problem() != nil)
+                Text(tr("setup.ready.footer")).font(.footnote).foregroundStyle(Theme.muted)
+            }
+            .padding(24).frame(maxWidth: 640).frame(maxWidth: .infinity)
+        }
+        .onAppear {
+            btDecided = BLETransport.decided; btAuthorized = BLETransport.authorized
+            Task { notif = await Notifier.status() }
+        }
+    }
+
+    private var brokerLevel: HealthLevel {
+        if form.problem() != nil { return .poor }
+        switch brokerTested { case true?: return .good; case false?: return .poor; case nil: return .fair }
+    }
+
+    private var brokerText: String {
+        if form.mqttUrl.trimmingCharacters(in: .whitespaces).isEmpty { return tr("setup.ready.noBroker") }
+        if let p = form.problem() { return p }
+        let host = URL(string: form.mqttUrl.trimmingCharacters(in: .whitespaces))?.host ?? form.mqttUrl
+        switch brokerTested {
+        case true?: return tr("setup.ready.brokerOk.fmt", host)
+        case false?: return tr("setup.ready.brokerFail.fmt", host)
+        case nil: return tr("setup.ready.brokerUntested.fmt", host)
+        }
+    }
+
+    // MARK: Parts
+
     private var next: some View {
-        Button { withAnimation { page += 1 } } label: {
+        Button { focused = false; withAnimation { page = min(page + 1, Self.pages - 1) } } label: {
             Text(tr("setup.next")).font(.body.weight(.semibold)).frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent).controlSize(.large).padding(.top, 8)
@@ -115,6 +283,22 @@ struct SetupView: View {
             Image(systemName: icon).font(.title3).foregroundStyle(Theme.green).frame(width: 30).accessibilityHidden(true)
             Text(text)
         }
+    }
+
+    private func check(_ level: HealthLevel, _ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: level == .good ? "checkmark.circle.fill" : level == .poor ? "xmark.circle.fill"
+                  : level == .fair ? "exclamationmark.circle.fill" : "circle")
+                .foregroundStyle(level.color).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline)
+                Text(value).font(.callout).foregroundStyle(Theme.muted)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
     }
 
     private func permRow(_ icon: String, _ title: String, _ why: String, done: Bool, decided: Bool, ask: @escaping () -> Void) -> some View {
@@ -139,16 +323,18 @@ struct SetupView: View {
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
     }
 
-    private func finish(save: Bool) {
+    private func finish(save: Bool, connect: Bool) {
         model.store.setBool(AppModel.setupDoneKey, true)
-        if save {
-            model.settingsDraft = form
-            Task {
-                await model.saveSettings()
-                model.showSetup = false
-            }
-        } else {
+        guard save else { model.showSetup = false; return }
+        model.settingsDraft = form
+        Task {
+            await model.saveSettings()
             model.showSetup = false
+            if connect && !model.connected {   // a running session stays as it is
+                // after the cover is gone, so the picker sheet can present
+                await sleepMs(600)
+                model.connectButtonTapped()
+            }
         }
     }
 }

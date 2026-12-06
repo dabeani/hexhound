@@ -14638,6 +14638,47 @@
         }
       }
     },
+    "set.rerunSetup": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spustit nastavení znovu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einrichtung erneut starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run setup again"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beállítás újra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installatie opnieuw"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spustiť nastavenie znova"
+          }
+        }
+      }
+    },
     "set.retry": {
       "extractionState": "manual",
       "localizations": {
@@ -15581,43 +15622,535 @@
         }
       }
     },
-    "setup.done": {
+    "setup.disc.body": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uložit a začít"
+            "value": "Repeatery, které nemají co přeposílat, mlčí, takže mapa by je vynechala. Se zapnutým Discover se companion zeptá jednou za úsek: každý repeater v přímém dosahu odpoví a každá odpověď se stane záznamem pokrytí. Při parkování nebo bez GPS fixu se nic neodesílá. Repeatery odpovídají nejvýše na 4 takové otázky za 2 minuty od všech v okolí, proto se HexHound ptá nejvýše jednou za minutu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speichern und loslegen"
+            "value": "Repeater, die nichts weiterzuleiten haben, bleiben still, und die Karte würde sie verpassen. Mit Discover an fragt der Companion einmal pro Strecke: Jeder Repeater in direkter Reichweite antwortet, und jede Antwort wird ein Coverage-Eintrag. Geparkt oder ohne GPS-Fix wird nichts gesendet. Repeater beantworten höchstens 4 solche Fragen pro 2 Minuten von allen in der Umgebung, darum fragt HexHound höchstens einmal pro Minute."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save and start"
+            "value": "Repeaters that have nothing to forward stay silent, so the map would miss them. With Discover on, the companion asks once per distance step: every repeater in direct range answers, and each answer becomes a coverage record. Nothing is sent while parked or without a GPS fix. Repeaters answer at most 4 such questions per 2 minutes from everyone around, so HexHound asks at most once a minute."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mentés és indulás"
+            "value": "Azok az átjátszók, amelyeknek nincs mit továbbítaniuk, csendben maradnak, így a térkép kihagyná őket. Bekapcsolt Discoverrel a companion szakaszonként egyszer kérdez: minden közvetlen hatótávon belüli átjátszó válaszol, és minden válasz lefedettségi rekord lesz. Parkolás közben vagy GPS-fix nélkül semmi sem megy ki. Az átjátszók 2 percenként legfeljebb 4 ilyen kérdésre válaszolnak a környéken mindenkitől, ezért a HexHound legfeljebb percenként kérdez."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opslaan en beginnen"
+            "value": "Repeaters die niets door te sturen hebben blijven stil, dus de kaart zou ze missen. Met Discover aan vraagt de companion eens per afstandsstap: elke repeater binnen direct bereik antwoordt, en elk antwoord wordt een dekkingsrecord. Geparkeerd of zonder GPS-fix wordt niets verzonden. Repeaters beantwoorden hoogstens 4 zulke vragen per 2 minuten van iedereen in de buurt, dus HexHound vraagt hoogstens eens per minuut."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uložiť a začať"
+            "value": "Repeatery, ktoré nemajú čo preposielať, mlčia, takže mapa by ich vynechala. So zapnutým Discover sa companion opýta raz za úsek: každý repeater v priamom dosahu odpovie a každá odpoveď sa stane záznamom pokrytia. Pri parkovaní alebo bez GPS fixu sa nič neodosiela. Repeatery odpovedajú najviac na 4 takéto otázky za 2 minúty od všetkých v okolí, preto sa HexHound pýta najviac raz za minútu."
+          }
+        }
+      }
+    },
+    "setup.disc.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnuto: HexHound jen poslouchá. „Zeptat se teď“ na Domů se stále zeptá jednou ručně."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus: HexHound hört nur zu. „Jetzt fragen“ auf Start fragt weiterhin einmal von Hand."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off: HexHound only listens. \"Ask now\" on Home still asks once by hand."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ki: a HexHound csak hallgat. A Kezdőlap „Kérdezés most“ gombja továbbra is kérdez egyszer kézzel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uit: HexHound luistert alleen. \"Nu vragen\" op Start vraagt nog steeds één keer met de hand."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnuté: HexHound len počúva. „Opýtať sa teraz“ na Domov sa stále spýta raz ručne."
+          }
+        }
+      }
+    },
+    "setup.disc.on.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapnuto: každých %d m, nejvýše každých %d s. Změníte v Nastavení › Funkce."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An: alle %d m, höchstens alle %d s. Änderbar in Einstellungen › Funktionen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On: every %d m, at most every %d s. Change it in Settings › Features."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Be: %d m-enként, legfeljebb %d mp-enként. Módosítás: Beállítások › Funkciók."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aan: elke %d m, hoogstens elke %d s. Wijzig in Instellingen › Functies."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapnuté: každých %d m, najviac každých %d s. Zmeníte v Nastavenia › Funkcie."
+          }
+        }
+      }
+    },
+    "setup.import.bad": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To není webová adresa."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist keine Webadresse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That is not a web address."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez nem webcím."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dat is geen webadres."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nie je webová adresa."
+          }
+        }
+      }
+    },
+    "setup.import.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importovat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importálás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importeren"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importovať"
+          }
+        }
+      }
+    },
+    "setup.import.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresa instalace CoreDrive RX: HexHound načte broker, přihlášení a CoreScope a vyplní pole níže. Nebo je zadejte ručně."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse einer CoreDrive-RX-Installation: HexHound liest Broker, Zugang und CoreScope und füllt die Felder unten aus. Oder trage sie von Hand ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The address of a CoreDrive RX deployment: HexHound reads its broker, login and CoreScope and fills the fields below. Or enter them by hand."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy CoreDrive RX telepítés címe: a HexHound kiolvassa a brókert, a belépést és a CoreScope-ot, és kitölti a lenti mezőket. Vagy add meg kézzel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het adres van een CoreDrive RX-installatie: HexHound leest broker, login en CoreScope en vult de velden hieronder in. Of vul ze met de hand in."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresa inštalácie CoreDrive RX: HexHound načíta broker, prihlásenie a CoreScope a vyplní polia nižšie. Alebo ich zadajte ručne."
+          }
+        }
+      }
+    },
+    "setup.import.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importovat z adresy (nejjednodušší)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von Adresse importieren (am einfachsten)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from address (easiest)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importálás címről (legegyszerűbb)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importeren van adres (het makkelijkst)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importovať z adresy (najjednoduchšie)"
+          }
+        }
+      }
+    },
+    "setup.import.http.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Není tam konfigurace (HTTP %d). Zkontrolujte adresu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dort ist keine Konfiguration (HTTP %d). Prüfe die Adresse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No configuration there (HTTP %d). Check the address."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nincs ott konfiguráció (HTTP %d). Ellenőrizd a címet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daar staat geen configuratie (HTTP %d). Controleer het adres."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie je tam konfigurácia (HTTP %d). Skontrolujte adresu."
+          }
+        }
+      }
+    },
+    "setup.import.notConfig": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresa odpověděla, ale ne konfigurací CoreDrive RX (chybí broker)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse hat geantwortet, aber nicht mit einer CoreDrive-RX-Konfiguration (kein Broker darin)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The address answered, but not with a CoreDrive RX configuration (no broker in it)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cím válaszolt, de nem CoreDrive RX konfigurációval (nincs benne bróker)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het adres antwoordde, maar niet met een CoreDrive RX-configuratie (geen broker erin)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresa odpovedala, ale nie konfiguráciou CoreDrive RX (chýba broker)."
+          }
+        }
+      }
+    },
+    "setup.import.ok.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importováno: broker %@, přihlášení a CoreScope. Teď otestujte připojení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importiert: Broker %@, Zugang und CoreScope. Jetzt die Verbindung testen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported: broker %@, login and CoreScope. Now test the connection."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importálva: bróker %@, belépés és CoreScope. Most teszteld a kapcsolatot."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geïmporteerd: broker %@, login en CoreScope. Test nu de verbinding."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importované: broker %@, prihlásenie a CoreScope. Teraz otestujte pripojenie."
+          }
+        }
+      }
+    },
+    "setup.import.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rx.example.org"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rx.example.org"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rx.example.org"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rx.example.org"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rx.example.org"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rx.example.org"
+          }
+        }
+      }
+    },
+    "setup.import.unreachable": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresa neodpověděla. Zkontrolujte ji a internetové připojení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse hat nicht geantwortet. Prüfe sie und die Internetverbindung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The address did not answer. Check it and the internet connection."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cím nem válaszolt. Ellenőrizd, és az internetkapcsolatot is."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het adres antwoordde niet. Controleer het en de internetverbinding."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresa neodpovedala. Skontrolujte ju a internetové pripojenie."
+          }
+        }
+      }
+    },
+    "setup.need": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potřebujete: MeshCore companion (firmware v8 nebo novější) a adresu instalace CoreDrive RX nebo MQTT přihlášení od provozovatele CoreScope."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du brauchst: einen MeshCore-Companion (Firmware v8 oder neuer) und die Adresse einer CoreDrive-RX-Installation oder den MQTT-Zugang von deinem CoreScope-Betreiber."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You need: a MeshCore companion radio (firmware v8 or newer), and the address of a CoreDrive RX deployment or the MQTT login from your CoreScope operator."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szükséges: egy MeshCore companion rádió (v8 vagy újabb firmware), és egy CoreDrive RX telepítés címe vagy a CoreScope üzemeltetőjétől kapott MQTT belépés."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je hebt nodig: een MeshCore-companion (firmware v8 of nieuwer) en het adres van een CoreDrive RX-installatie of de MQTT-login van je CoreScope-beheerder."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrebujete: MeshCore companion (firmvér v8 alebo novší) a adresu inštalácie CoreDrive RX alebo MQTT prihlásenie od prevádzkovateľa CoreScope."
           }
         }
       }
@@ -15792,37 +16325,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Můžete to povolit i později, při prvním připojení."
+            "value": "Můžete to povolit i později; HexHound se zeptá znovu, až to bude potřebovat."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du kannst das auch später beim ersten Verbinden erlauben."
+            "value": "Du kannst das auch später erlauben; HexHound fragt erneut, wenn es nötig ist."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can also allow these later, at the first Connect."
+            "value": "You can also allow these later; HexHound asks again when it needs them."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Később, az első csatlakozáskor is engedélyezheted."
+            "value": "Később is engedélyezheted; a HexHound újra rákérdez, amikor szüksége van rá."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je kunt dit ook later toestaan, bij de eerste verbinding."
+            "value": "Je kunt dit ook later toestaan; HexHound vraagt het opnieuw wanneer nodig."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Môžete to povoliť aj neskôr, pri prvom pripojení."
+            "value": "Môžete to povoliť aj neskôr; HexHound sa opýta znova, keď to bude potrebovať."
           }
         }
       }
@@ -15905,6 +16438,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Na umiestnenie príjmov na mapu — len s pripojeným companionom. Stačí „Pri používaní aplikácie“."
+          }
+        }
+      }
+    },
+    "setup.perm.notif": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznámení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitteilungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Értesítések"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meldingen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upozornenia"
+          }
+        }
+      }
+    },
+    "setup.perm.notifWhy": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volitelné: slabá baterie companionu, ztracené Bluetooth spojení a souhrn na konci jízdy, i na zamčené obrazovce."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: niedriger Companion-Akku, verlorene Bluetooth-Verbindung und die Zusammenfassung am Ende einer Fahrt, auch auf dem Sperrbildschirm."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: a low companion battery, a lost Bluetooth link and the summary when a drive ends, also on the lock screen."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionális: alacsony companion akku, megszakadt Bluetooth kapcsolat és az út végi összegzés, a zárolási képernyőn is."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optioneel: een lege companion-batterij, een verbroken Bluetooth-verbinding en de samenvatting na een rit, ook op het vergrendelscherm."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voliteľné: slabá batéria companionu, stratené Bluetooth spojenie a súhrn na konci jazdy, aj na zamknutej obrazovke."
           }
         }
       }
@@ -15997,37 +16612,570 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dvě oprávnění"
+            "value": "Oprávnění"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zwei Berechtigungen"
+            "value": "Berechtigungen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Two permissions"
+            "value": "Permissions"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Két engedély"
+            "value": "Engedélyek"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twee toestemmingen"
+            "value": "Toestemmingen"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dve povolenia"
+            "value": "Povolenia"
+          }
+        }
+      }
+    },
+    "setup.ready.brokerFail.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — test selhal; příjmy čekají v telefonu, dokud to nebude fungovat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — Test fehlgeschlagen; Empfänge warten auf dem Telefon, bis es klappt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — the test failed; receptions wait on the phone until it works"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — a teszt sikertelen; a vételek a telefonon várnak, amíg működik"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — test mislukt; ontvangsten wachten op de telefoon tot het werkt"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — test zlyhal; príjmy čakajú v telefóne, kým to nebude fungovať"
+          }
+        }
+      }
+    },
+    "setup.ready.brokerOk.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — otestováno, přihlášení funguje"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — getestet, Zugang funktioniert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — tested, login works"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — tesztelve, a belépés működik"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — getest, login werkt"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — otestované, prihlásenie funguje"
+          }
+        }
+      }
+    },
+    "setup.ready.brokerUntested.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — zatím neotestováno (Test na předchozí stránce)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — noch nicht getestet (Test auf der vorigen Seite)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — not tested yet (Test on the previous page)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — még nincs tesztelve (Teszt az előző oldalon)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — nog niet getest (Test op de vorige pagina)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — zatiaľ neotestované (Test na predchádzajúcej strane)"
+          }
+        }
+      }
+    },
+    "setup.ready.btMissing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutné: bez toho se HexHound ke companionu nedostane."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nötig: ohne das erreicht HexHound den Companion nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needed: without it HexHound cannot reach the companion."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szükséges: nélküle a HexHound nem éri el a companiont."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodig: zonder dit bereikt HexHound de companion niet."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrebné: bez toho sa HexHound ku companionu nedostane."
+          }
+        }
+      }
+    },
+    "setup.ready.connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložit a připojit companion"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern und Companion verbinden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save and connect companion"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentés és companion csatlakoztatása"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opslaan en companion verbinden"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložiť a pripojiť companion"
+          }
+        }
+      }
+    },
+    "setup.ready.csMissing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volitelné: žádné známé pokrytí na mapě, žádné první buňky."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: keine bekannte Abdeckung auf der Karte, keine Erst-Zellen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: no known coverage on the map, no first-ever cells."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionális: nincs ismert lefedettség a térképen, nincsenek első cellák."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optioneel: geen bekende dekking op de kaart, geen eerste-ooit-cellen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voliteľné: žiadne známe pokrytie na mape, žiadne prvé bunky."
+          }
+        }
+      }
+    },
+    "setup.ready.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vše zde můžete změnit v Nastavení a Nastavení › O aplikaci › Spustit nastavení znovu otevře tohoto průvodce."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles hier lässt sich in den Einstellungen ändern, und Einstellungen › Über › Einrichtung erneut starten öffnet diese Anleitung wieder."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything here can be changed in Settings, and Settings › About › Run setup again opens this guide again."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden itt módosítható a Beállításokban, és a Beállítások › Névjegy › Beállítás újra ismét megnyitja ezt az útmutatót."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles hier kun je wijzigen in Instellingen, en Instellingen › Over › Installatie opnieuw opent deze gids weer."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všetko tu môžete zmeniť v Nastaveniach a Nastavenia › O aplikácii › Spustiť nastavenie znova otvorí tohto sprievodcu."
+          }
+        }
+      }
+    },
+    "setup.ready.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložit, připojit později"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern, später verbinden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save, connect later"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentés, csatlakozás később"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opslaan, later verbinden"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložiť, pripojiť neskôr"
+          }
+        }
+      }
+    },
+    "setup.ready.locMissing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutné: bez toho se nic nedostane na mapu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nötig: ohne das landet nichts auf der Karte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needed: without it nothing lands on the map."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szükséges: nélküle semmi sem kerül a térképre."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodig: zonder dit komt er niets op de kaart."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrebné: bez toho sa nič nedostane na mapu."
+          }
+        }
+      }
+    },
+    "setup.ready.noBroker": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chybí: zadejte nebo importujte broker na předchozí stránce."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlt: Broker auf der vorigen Seite eintragen oder importieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing: enter or import the broker on the previous page."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiányzik: add meg vagy importáld a brókert az előző oldalon."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontbreekt: vul de broker in of importeer hem op de vorige pagina."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chýba: zadajte alebo importujte broker na predchádzajúcej strane."
+          }
+        }
+      }
+    },
+    "setup.ready.notifMissing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volitelné: upozornění se zobrazí jen v centru oznámení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: Hinweise erscheinen nur in der Mitteilungszentrale."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: alerts only show in Notification Center."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionális: a figyelmeztetések csak az Értesítési központban jelennek meg."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optioneel: meldingen verschijnen alleen in het berichtencentrum."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voliteľné: upozornenia sa zobrazia len v centre upozornení."
+          }
+        }
+      }
+    },
+    "setup.ready.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připraveni na jízdu?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit zum Losfahren?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready to drive?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indulhatunk?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klaar om te rijden?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripravení na jazdu?"
+          }
+        }
+      }
+    },
+    "setup.server.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kam jdou příjmy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wohin die Empfänge gehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where receptions go"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hová kerülnek a vételek"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waar ontvangsten heen gaan"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kam idú príjmy"
           }
         }
       }
@@ -16069,6 +17217,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Preskočiť"
+          }
+        }
+      }
+    },
+    "setup.step.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krok %d z %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt %d von %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %d of %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d. lépés / %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stap %d van %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krok %d z %d"
+          }
+        }
+      }
+    },
+    "setup.testWhy": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ověří přihlášení k brokeru a adresu CoreScope před první jízdou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüft den Broker-Zugang und die CoreScope-Adresse vor der ersten Fahrt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks the broker login and the CoreScope address before the first drive."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az első út előtt ellenőrzi a bróker belépést és a CoreScope címet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleert de broker-login en het CoreScope-adres vóór de eerste rit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overí prihlásenie k brokeru a adresu CoreScope pred prvou jazdou."
           }
         }
       }
