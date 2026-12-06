@@ -186,6 +186,12 @@ struct HomeView: View {
                            : model.connected ? (model.pauseChip ? tr("radar.parked") : tr("radar.listening")) : "")
                 .frame(maxHeight: 300)
                 .padding(.horizontal, 8)
+            if model.connected || model.demoRunning {
+                Button { model.showDriveMode = true } label: {
+                    Label(tr("dm.open"), systemImage: "car.fill").font(.footnote.weight(.semibold))
+                }
+                .buttonStyle(.borderless)
+            }
             if model.demoRunning {
                 Button { model.stopDemoDrive() } label: {
                     Label(tr("demo.stop"), systemImage: "stop.fill").font(.title3.weight(.bold))

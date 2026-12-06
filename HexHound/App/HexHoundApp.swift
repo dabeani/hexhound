@@ -140,6 +140,10 @@ struct RootView: View {
             DevicePickerView(ble: model.ble)
         }
         .fullScreenCover(isPresented: $model.showSetup) { SetupView(gps: model.gps) }
+        .background {
+            // A second full-screen cover needs its own anchor view.
+            Color.clear.fullScreenCover(isPresented: $model.showDriveMode) { DriveModeView().environmentObject(model) }
+        }
         .onOpenURL { model.handleURL($0) }
         .sheet(item: $model.finishedDrive) { DriveSummarySheet(summary: $0) }
         .alert(tr("tip.title"), isPresented: $model.showBackgroundTip) {

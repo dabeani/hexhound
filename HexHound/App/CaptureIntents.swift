@@ -31,11 +31,37 @@ struct StopCaptureIntent: AppIntent {
     }
 }
 
+struct DriveModeIntent: AppIntent {
+    static let title: LocalizedStringResource = "intent.driveMode.title"
+    static let description = IntentDescription("intent.driveMode.desc")
+    static let openAppWhenRun = true
+
+    /// Opens drive mode; starts a drive first when none is running.
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let m = AppModel.shared
+        if !m.connected && !m.demoRunning {
+            switch await m.startCaptureExternally() {
+            case .needsCompanion: return .result(dialog: IntentDialog(stringLiteral: tr("intent.needsCompanion")))
+            case .failed(let e): return .result(dialog: IntentDialog(stringLiteral: tr("intent.failed.fmt", e)))
+            default: break
+            }
+        }
+        m.driveGate.markUsed()
+        m.showDriveMode = true
+        return .result(dialog: IntentDialog(stringLiteral: tr("intent.driveMode.done")))
+    }
+}
+
 struct HexHoundShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: StartCaptureIntent(),
-                    phrases: ["Start capture with \(.applicationName)", "Start \(.applicationName)"])
+                    phrases: ["Start capture with \(.applicationName)", "Start \(.applicationName)",
+                              "Start a drive with \(.applicationName)", "Start mapping with \(.applicationName)"])
         AppShortcut(intent: StopCaptureIntent(),
-                    phrases: ["Stop capture with \(.applicationName)", "Stop \(.applicationName)"])
+                    phrases: ["Stop capture with \(.applicationName)", "Stop \(.applicationName)",
+                              "End the drive with \(.applicationName)"])
+        AppShortcut(intent: DriveModeIntent(),
+                    phrases: ["\(.applicationName) drive mode", "Open drive mode in \(.applicationName)"])
     }
 }

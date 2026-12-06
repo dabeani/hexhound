@@ -1149,6 +1149,252 @@
         }
       }
     },
+    "card.distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vzdálenost"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strecke"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "distance"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "táv"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "afstand"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vzdialenosť"
+          }
+        }
+      }
+    },
+    "card.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmapováno s HexHound · pokrytí MeshCore"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartiert mit HexHound · MeshCore-Funkabdeckung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapped with HexHound · MeshCore radio coverage"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHounddal térképezve · MeshCore lefedettség"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekarteerd met HexHound · MeshCore-radiodekking"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmapované s HexHound · pokrytie MeshCore"
+          }
+        }
+      }
+    },
+    "card.privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karta ukazuje vaše čísla a tvar trasy: žádná mapa, žádné názvy míst, žádné souřadnice."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Karte zeigt deine Zahlen und die Form der Route: keine Landkarte, keine Ortsnamen, keine Koordinaten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The card shows your numbers and the shape of the route: no map, no place names, no coordinates."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A kártya a számaidat és az útvonal alakját mutatja: térkép, helynevek és koordináták nélkül."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De kaart toont je cijfers en de vorm van de route: geen kaart, geen plaatsnamen, geen coördinaten."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karta ukazuje vaše čísla a tvar trasy: žiadna mapa, žiadne názvy miest, žiadne súradnice."
+          }
+        }
+      }
+    },
+    "card.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sdílet kartu jízdy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrtkarte teilen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share drive card"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Útkártya megosztása"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritkaart delen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zdieľať kartu jazdy"
+          }
+        }
+      }
+    },
+    "card.time": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "čas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "time"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idő"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tijd"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "čas"
+          }
+        }
+      }
+    },
+    "card.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jízda HexHound"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound-Fahrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound drive"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound út"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound-rit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazda HexHound"
+          }
+        }
+      }
+    },
     "cell.bestSnr": {
       "extractionState": "manual",
       "localizations": {
@@ -4962,6 +5208,88 @@
         }
       }
     },
+    "dm.exit": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavřít"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exit"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezárás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluiten"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavrieť"
+          }
+        }
+      }
+    },
+    "dm.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim jízdy: velká čísla, obrazovka zůstane zapnutá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrmodus: große Zahlen, Bildschirm bleibt an"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive mode: big numbers, screen stays on"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vezetési mód: nagy számok, a kijelző bekapcsolva marad"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rijmodus: grote cijfers, scherm blijft aan"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim jazdy: veľké čísla, obrazovka ostane zapnutá"
+          }
+        }
+      }
+    },
     "dur.min.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -7008,6 +7336,129 @@
           "stringUnit": {
             "state": "translated",
             "value": "HexHound už zaznamenáva."
+          }
+        }
+      }
+    },
+    "intent.driveMode.desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevře režim jízdy HexHound a v případě potřeby spustí jízdu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet den Fahrmodus von HexHound und startet bei Bedarf eine Fahrt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens HexHound's drive mode, starting a drive if none is running."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megnyitja a HexHound vezetési módját, és szükség esetén elindít egy utat."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opent de rijmodus van HexHound en start zo nodig een rit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvorí režim jazdy HexHound a v prípade potreby spustí jazdu."
+          }
+        }
+      }
+    },
+    "intent.driveMode.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim jízdy je otevřený."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrmodus ist offen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive mode is open."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A vezetési mód megnyílt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rijmodus is open."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim jazdy je otvorený."
+          }
+        }
+      }
+    },
+    "intent.driveMode.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim jízdy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrmodus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive mode"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vezetési mód"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rijmodus"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim jazdy"
           }
         }
       }
@@ -14064,6 +14515,47 @@
         }
       }
     },
+    "set.autoDriveMode": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim jízdy při pohybu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrmodus beim Fahren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive mode when moving"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vezetési mód mozgáskor"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rijmodus tijdens het rijden"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim jazdy pri pohybe"
+          }
+        }
+      }
+    },
     "set.bgGps": {
       "extractionState": "manual",
       "localizations": {
@@ -15177,37 +15669,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vibrovat při každé nové hex buňce"
+            "value": "Vibrovat při nových uzlech a buňkách"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vibrieren bei jeder neuen Hex-Zelle"
+            "value": "Vibrieren bei neuen Nodes und Zellen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vibrate on every new hex cell"
+            "value": "Vibrate on new nodes and cells"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rezgés minden új hex cellánál"
+            "value": "Rezgés új node-oknál és celláknál"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trillen bij elke nieuwe hexcel"
+            "value": "Trillen bij nieuwe nodes en cellen"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vibrovať pri každej novej hex bunke"
+            "value": "Vibrovať pri nových uzloch a bunkách"
           }
         }
       }

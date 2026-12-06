@@ -197,9 +197,12 @@ struct DriveSummarySheet: View {
                     .padding(.vertical, 8)
                 }
                 Section {
+                    ShareDriveCardButton(summary: summary)
                     NavigationLink { DriveDetailView(summary: summary) } label: {
                         Label(tr("sum.open"), systemImage: "map")
                     }
+                } footer: {
+                    Text(tr("card.privacy"))
                 }
             }}
 .radarList()

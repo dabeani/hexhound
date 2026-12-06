@@ -66,6 +66,7 @@ extension AppModel {
 
     func connectAll(_ id: UUID) async {
         stopDemoDrive()   // a real drive replaces a running demo
+        driveGate.reset()
         connecting = true
         infoChip = nil
         Notifier.prepare()
@@ -170,6 +171,7 @@ extension AppModel {
     func disconnectAll(keepProgress: Bool = false) async {
         let wasConnected = connected
         connected = false
+        showDriveMode = false
         endSession()
         msg.wait = MsgWait() // the count was this connection's; the MeshCore app takes over
         msg.channels = []
@@ -240,6 +242,11 @@ extension AppModel {
         gps.start { [weak self] fix in
             guard let self else { return }
             self.liveMap.setPosition(lat: fix.lat, lon: fix.lon)
+            if self.autoDriveMode, self.connected, !self.showDriveMode,
+               self.driveGate.fix(lat: fix.lat, lon: fix.lon, at: fix.at ?? nowMs()) {
+                self.dbg("moving: drive mode opened", .st)
+                self.showDriveMode = true
+            }
             self.sessionFix(fix)
             self.freshFix(fix, nowMs())
             self.motion = Motion.update(self.motion, fix, nowMs())

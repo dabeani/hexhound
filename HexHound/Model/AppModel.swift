@@ -138,6 +138,11 @@ final class AppModel: ObservableObject {
     /// First-ever cells this drive; nil while CoreScope could not tell (none, off, offline).
     @Published var cFresh: Int?
     @Published var finishedDrive: DriveSummary?
+    /// Drive mode: big numbers, screen kept on (DriveModeView).
+    @Published var showDriveMode = false
+    /// Drive mode opens by itself once moving (DriveModeGate). On unless switched off.
+    @Published var autoDriveMode = true { didSet { store.setItem("hexhound.autoDriveMode", autoDriveMode ? "1" : "0") } }
+    var driveGate = DriveModeGate()
     /// A demo drive is running (AppModel+Demo): screen only, nothing queued or uploaded.
     @Published var demoRunning = false
     var demoTask: Task<Void, Never>?
@@ -309,6 +314,7 @@ final class AppModel: ObservableObject {
         // On unless switched off: the taps are how a driver notices without looking.
         haptics = store.getItem("hexhound.haptics") == nil ? true : store.bool("hexhound.haptics")
         mapHeadingUp = store.bool("hexhound.headingUp")
+        autoDriveMode = store.getItem("hexhound.autoDriveMode") != "0"
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")
         if let v = store.getItem("hexhound.linkLossStop").flatMap(Int.init) { linkLossStopMin = v }
@@ -345,6 +351,22 @@ final class AppModel: ObservableObject {
         if UserDefaults.standard.bool(forKey: "demoDrive") {
             startDemoDrive()
             if let t = UserDefaults.standard.string(forKey: "startTab") { tab = ["home": .home, "map": .map, "nerd": .nerd][t] ?? tab }
+            if UserDefaults.standard.bool(forKey: "driveMode") { showDriveMode = true }
+        }
+        // -demoCard YES: write a drive card for a made-up drive to tmp/card.png (layout check).
+        if UserDefaults.standard.bool(forKey: "demoCard") {
+            let d = DemoDrive(baseLat: 48.2082, baseLon: 16.3738)
+            var r = SessionRecorder(companion: "Demo", now: 0)
+            for i in 0..<60 {
+                let p = d.position(i)
+                r.addFix(lat: p.lat, lon: p.lon, accM: 5, t: Double(i) * 30_000)
+                if let e = d.event(i) { r.addReception(lat: e.lat, lon: e.lon, snr: e.snr, node: e.key, t: Double(i) * 30_000) }
+            }
+            r.setNewCells(7)
+            let sess = r.finish(now: 1_800_000)
+            if let png = DriveCardView.image(sess.summary, sess)?.pngData() {
+                try? png.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("card.png"))
+            }
         }
         #endif
         NetworkMonitor.shared.onOnline = { [weak self] in self?.onOnline() }

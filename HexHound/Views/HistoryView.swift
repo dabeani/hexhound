@@ -87,6 +87,11 @@ struct DriveDetailView: View {
                 if let n = summary.newCells { LabeledContent(tr("home.fresh"), value: "\(n)") }
                 if !summary.companion.isEmpty { LabeledContent(tr("set.companion"), value: summary.companion) }
             }
+            Section {
+                ShareDriveCardButton(summary: summary)
+            } footer: {
+                Text(tr("card.privacy"))
+            }
             Section(tr("hist.export")) {
                 Button { export(gpx: true) } label: { Label(tr("hist.gpx"), systemImage: "square.and.arrow.up") }
                 Button { export(gpx: false) } label: { Label(tr("hist.geojson"), systemImage: "square.and.arrow.up") }

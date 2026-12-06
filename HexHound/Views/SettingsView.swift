@@ -259,6 +259,7 @@ struct SettingsView: View {
     private var captureSection: some View {
         Section {
             Toggle(tr("set.sound"), isOn: Binding(get: { model.soundEnabled }, set: { model.setSound($0) }))
+            Toggle(tr("set.autoDriveMode"), isOn: $model.autoDriveMode)
             Toggle(tr("set.haptics"), isOn: Binding(get: { model.haptics }, set: { model.haptics = $0; if $0 { hexHaptic.impactOccurred() } }))
             Toggle(tr("set.msgNotify"), isOn: $model.msgNotify)
             Toggle(tr("set.msgSound"), isOn: Binding(get: { model.msgSound }, set: { model.setMsgSound($0) }))
