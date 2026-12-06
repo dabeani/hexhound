@@ -10,3 +10,15 @@ node_modules/
 # App Store Connect API keys never belong in the repo
 *.p8
 __pycache__/
+# Never in the public repo: agent notes, signing material, credentials
+AGENTS.md
+CLAUDE.md
+.claude/
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.pem
+config.json
+.env*
+*.code-workspace
