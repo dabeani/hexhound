@@ -25,6 +25,17 @@ Archives Release, signs for App Store Connect and uploads. The build number is t
 to Beta App Review (usually under a day), later ones mostly pass without review.
 `npm run ipa` does the same without uploading.
 
+## Screenshots
+
+```
+npm run screenshots
+```
+
+Builds a debug version, runs the demo drive on the iPhone 17 Pro Max and iPad Pro 13" simulators
+and writes six screenshots per size to `~/Desktop/HexHound-Screenshots` (iPhone 6.9" 1320×2868,
+iPad 13" 2064×2752: the two sizes App Store Connect asks for; smaller ones are scaled from them).
+TestFlight itself needs no screenshots, only the App Store listing does.
+
 ## Beta App Description
 
 HexHound maps where a MeshCore mesh radio network can be heard. Connect a MeshCore companion
@@ -42,7 +53,7 @@ your broker. Please report anything odd with Settings › Share / mail debug log
 ## Beta App Review notes
 
 HexHound needs external hardware: a MeshCore "companion" LoRa radio (open-source firmware,
-meshcore.co.uk) that it reaches over Bluetooth LE, and the user's own MQTT broker and CoreScope
+meshcore.io) that it reaches over Bluetooth LE, and the user's own MQTT broker and CoreScope
 server. Without that radio the app cannot receive anything real, but the reviewer can see it
 work: on the first screen of the setup (or on Home) tap **No radio yet? Try a demo drive**. A scripted drive then
 shows made-up nodes on the radar, the counters and the map; nothing is recorded or uploaded.

@@ -12,6 +12,7 @@
     "icon": "swift icon/make-icon.swift HexHound/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
     "ipa": "node scripts/testflight-upload.mjs --export",
     "testflight": "node scripts/testflight-upload.mjs",
+    "screenshots": "scripts/appstore-screenshots.sh",
     "test:app": "sh scripts/test-app.sh"
   }
 }

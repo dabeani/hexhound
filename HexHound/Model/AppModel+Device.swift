@@ -283,11 +283,18 @@ extension AppModel {
         let demoTab = UserDefaults.standard.string(forKey: "demoTab") ?? ""   // -demoTab settings|discover|corescope
         tab = ["settings", "discover", "corescope"].contains(demoTab) ? .settings : .home
         if UserDefaults.standard.bool(forKey: "demoSummary") {
+            // A 45-minute loop around the city centre with receptions from nine nodes.
+            connected = false
             var r = SessionRecorder(companion: "Demo T1000", now: now - 2_700_000)
-            r.addFix(lat: 48.2, lon: 16.37, accM: 5, t: now - 2_700_000)
-            r.addFix(lat: 48.3, lon: 16.37, accM: 5, t: now - 60_000)
-            r.addReception(lat: 48.3, lon: 16.37, snr: 4, node: "a1", t: now - 60_000)
-            r.setNewCells(3)
+            let steps = 90
+            for i in 0...steps {
+                let a = Double(i) / Double(steps) * 2 * .pi
+                let lat = 48.2082 + 0.03 * sin(a) + 0.008 * sin(3 * a), lon = 16.3738 + 0.045 * cos(a)
+                let t = now - 2_700_000 + Millis(i) * 30_000
+                r.addFix(lat: lat, lon: lon, accM: 5, t: t)
+                if i % 2 == 0 { r.addReception(lat: lat, lon: lon, snr: Double((i * 37) % 24) - 12, node: "de\(i % 9)", t: t) }
+            }
+            r.setNewCells(7)
             finishedDrive = r.finish(now: now).summary
         }
     }
