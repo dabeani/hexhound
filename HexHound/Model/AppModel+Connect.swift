@@ -242,6 +242,7 @@ extension AppModel {
         gps.start { [weak self] fix in
             guard let self else { return }
             self.liveMap.setPosition(lat: fix.lat, lon: fix.lon)
+            if !self.demoRunning { self.radarFix(LatLon(lat: fix.lat, lon: fix.lon)) }
             if self.autoDriveMode, self.connected, !self.showDriveMode,
                self.driveGate.fix(lat: fix.lat, lon: fix.lon, at: fix.at ?? nowMs()) {
                 self.dbg("moving: drive mode opened", .st)

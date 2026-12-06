@@ -60,6 +60,11 @@ final class AppModel: ObservableObject {
     let liveActivity = LiveActivityController()
     var queue: RecordQueue!
     lazy var names = NameResolver(http: http, config: { [weak self] in self?.config })
+    /// Node positions from CoreScope, only while node names are looked up there too.
+    lazy var locator = NodeLocator(http: http, base: { [weak self] in
+        guard let c = self?.config, !c.resolveUrl.isEmpty else { return "" }
+        return c.corescopeUrl
+    })
 
     // MARK: Screen state
     @Published var tab: Tab = .settings
@@ -122,6 +127,12 @@ final class AppModel: ObservableObject {
     @Published var showDevicePicker = false
     @Published var showBackgroundTip = false
     @Published var mapFollow = true
+    // Radar: where heard nodes stand (by Recent key), where the phone is, which way it goes.
+    @Published var nodePos: [String: LatLon] = [:]
+    @Published var radarMe: LatLon?
+    @Published var radarHeading: Double?
+    var headingTracker = HeadingTracker()
+    @Published var radarHeadingUp = false { didSet { store.setBool("hexhound.radarHeadingUp", radarHeadingUp) } }
     @Published var mapHeadingUp = false { didSet { liveMap.headingUp = mapHeadingUp; store.setBool("hexhound.headingUp", mapHeadingUp) } }
     @Published var nerd = NerdStats()
     // Drive history, queue size, auto-connect, first-launch setup
@@ -316,6 +327,7 @@ final class AppModel: ObservableObject {
         // On unless switched off: the taps are how a driver notices without looking.
         haptics = store.getItem("hexhound.haptics") == nil ? true : store.bool("hexhound.haptics")
         mapHeadingUp = store.bool("hexhound.headingUp")
+        radarHeadingUp = store.bool("hexhound.radarHeadingUp")
         autoDriveMode = store.getItem("hexhound.autoDriveMode") != "0"
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")

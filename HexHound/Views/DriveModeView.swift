@@ -26,8 +26,10 @@ struct DriveModeView: View {
                         hero
                         grid
                         lastNode
-                        RadarScope(active: model.connected || model.demoRunning, blips: model.recent)
-                            .frame(maxHeight: 220)
+                        RadarScope(active: model.connected || model.demoRunning, blips: model.recent,
+                                   positions: model.radarPositions, me: model.radarMe,
+                                   heading: model.radarHeadingUp ? model.radarHeading : nil, track: model.radarHeading,
+                                   maxSide: 220)
                         Spacer(minLength: 0)
                         buttons
                     }

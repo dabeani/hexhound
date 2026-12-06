@@ -183,15 +183,13 @@ struct HomeView: View {
             statusLine
             RadarScope(active: (model.connected || model.demoRunning) && !model.showDriveMode, blips: model.recent,
                        centerText: model.demoRunning ? tr("radar.demo")
-                           : model.connected ? (model.pauseChip ? tr("radar.parked") : tr("radar.listening")) : "")
-                .frame(maxHeight: 300)
+                           : model.connected ? (model.pauseChip ? tr("radar.parked") : tr("radar.listening")) : "",
+                       positions: model.radarPositions, me: model.radarMe,
+                       heading: model.radarHeadingUp ? model.radarHeading : nil, track: model.radarHeading,
+                       headingUp: $model.radarHeadingUp,
+                       onDriveMode: model.connected || model.demoRunning ? { model.showDriveMode = true } : nil,
+                       maxSide: 300, label: { model.nodeLabel($0.key) })
                 .padding(.horizontal, 8)
-            if model.connected || model.demoRunning {
-                Button { model.showDriveMode = true } label: {
-                    Label(tr("dm.open"), systemImage: "car.fill").font(.footnote.weight(.semibold))
-                }
-                .buttonStyle(.borderless)
-            }
             if model.demoRunning {
                 Button { model.stopDemoDrive() } label: {
                     Label(tr("demo.stop"), systemImage: "stop.fill").font(.title3.weight(.bold))

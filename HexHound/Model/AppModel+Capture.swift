@@ -68,6 +68,8 @@ extension AppModel {
         }
 
         if hk.src == .discover, let p = pkt { noteDiscoverReply(key: hk.heardKey, pkt: p, snr: snr) }
+        // A node that puts its position in its advert: the radar places it exactly.
+        if hk.src == .advert, let loc = RadarGeo.advertLocation(pkt) { nodePos[hk.heardKey] = loc }
         // Organic traffic (not our own discover reply) means an active area: back off.
         if Monitor.isOrganicHeard(hk) { lastHeardAt = nowMs() }
 
@@ -146,8 +148,38 @@ extension AppModel {
             Task {
                 let nm = await names.resolveName(canon)
                 if let i = recent.firstIndex(where: { Recent.sameNode($0.key, canon) }) { recent[i].name = nm }
+                await locateNode(canon)
             }
         }
+    }
+
+    // MARK: Radar
+
+    /// Where the node stands, for the radar: its advert said so already, or CoreScope knows.
+    func locateNode(_ key: String) async {
+        guard radarPosition(key) == nil else { return }
+        let pk = key.count == 64 ? key : await names.resolvePubkey(key)
+        guard !pk.isEmpty, let p = await locator.locate(pk) else { return }
+        if radarPosition(key) == nil { nodePos[key] = p }
+    }
+
+    /// The position of a heard node by its Recent key (a promoted key still finds it).
+    func radarPosition(_ key: String) -> LatLon? {
+        if let p = nodePos[key] { return p }
+        return nodePos.first { Recent.sameNode($0.key, key) }?.value
+    }
+
+    /// Positions of the nodes on the radar now, by their Recent key.
+    var radarPositions: [String: LatLon] {
+        var out: [String: LatLon] = [:]
+        for e in recent { if let p = radarPosition(e.key) { out[e.key] = p } }
+        return out
+    }
+
+    func radarFix(_ p: LatLon) {
+        radarMe = p
+        headingTracker.feed(p)
+        if radarHeading != headingTracker.heading { radarHeading = headingTracker.heading }
     }
 
     func renderRecent() { /* SwiftUI renders `recent` directly */ }

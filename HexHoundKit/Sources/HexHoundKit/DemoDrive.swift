@@ -36,6 +36,16 @@ public struct DemoDrive: Sendable {
         return (baseLat + dLat, baseLon + dLon)
     }
 
+    /// Where made-up node `i` stands: off the loop at its home bearing, 0.4–2.6 km beyond
+    /// it, so the demo radar shows real bearings and distances.
+    public func nodePosition(_ i: Int) -> LatLon {
+        let n = Self.nodes.count
+        let a = Double(i % n) / Double(n) * 2 * .pi
+        let r = Self.radiusM + 400 + Double((i * 7) % 12) * 200
+        return LatLon(lat: baseLat + r * cos(a) / 111_195,
+                      lon: baseLon + r * sin(a) / (111_195 * cos(baseLat * .pi / 180)))
+    }
+
     /// What is heard at `step`: nothing on some steps, otherwise one node. Each node has a
     /// home bearing on the loop; it is heard best there and fades with distance along it.
     /// Deterministic, so a demo looks the same every time.
