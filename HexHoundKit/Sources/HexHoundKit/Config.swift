@@ -86,6 +86,18 @@ public enum ConfigLoader {
         return v.truthy
     }
 
+    /// What a person types as a web address, as an origin: "map.mymesh.org" or
+    /// "map.mymesh.org/x" become "https://map.mymesh.org", a full http(s) URL keeps its
+    /// scheme. Needs a host with a dot (or localhost); anything else gives "".
+    public static func webOrigin(_ value: String) -> String {
+        let s = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !s.isEmpty, !s.contains(" ") else { return "" }
+        let full = s.contains("://") ? s : "https://" + s
+        guard let u = URLParts(full), u.scheme == "https" || u.scheme == "http",
+              u.host.contains(".") || u.host == "localhost" else { return "" }
+        return originOf(full)
+    }
+
     /// scheme://host[:port] of an http(s) URL, or "" for anything else.
     public static func originOf(_ value: String) -> String {
         let s = value.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -155,7 +167,7 @@ public enum ConfigLoader {
     /// CoreScope origin (CoreScope's own API paths), so the user enters one URL.
     public static func fromSettings(_ s: JSONObject) throws -> Config {
         var raw = s
-        let cs = originOf(s["corescopeUrl"]?.jsString ?? "")
+        let cs = webOrigin(s["corescopeUrl"]?.jsString ?? "")
         raw["corescopeUrl"] = .string(cs)
         if !cs.isEmpty {
             raw["resolveUrl"] = .string(cs + "/api/nodes/resolve")

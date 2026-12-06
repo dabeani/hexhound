@@ -124,6 +124,170 @@
         }
       }
     },
+    "addr.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vymazat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Törlés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wissen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vymazať"
+          }
+        }
+      }
+    },
+    "addr.example.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Příklad: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beispiel: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example: %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Példa: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voorbeeld: %@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Príklad: %@"
+          }
+        }
+      }
+    },
+    "addr.paste": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vložit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beillesztés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plakken"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vložiť"
+          }
+        }
+      }
+    },
+    "addr.prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Napište sem…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier eintippen…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type here…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Írd ide…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typ hier…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Napíšte sem…"
+          }
+        }
+      }
+    },
     "ago.m.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -2703,6 +2867,211 @@
           "stringUnit": {
             "state": "translated",
             "value": "Odosielanie"
+          }
+        }
+      }
+    },
+    "cs.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webová adresa mapy CoreScope vaší sítě, stránka, kterou otevíráte v prohlížeči. Pokud ji neznáte, zeptejte se provozovatele sítě. https:// psát nemusíte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Webadresse der CoreScope-Karte deines Mesh, also die Seite, die du im Browser öffnest, um das Mesh anzusehen. Frag deinen Mesh-Betreiber, wenn du sie nicht kennst. https:// musst du nicht eintippen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The web address of your mesh's CoreScope map, the page you open in a browser to look at the mesh. Ask your mesh operator if you don't know it. You don't need to type https://."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mesh CoreScope térképének webcíme: az az oldal, amit böngészőben megnyitsz a mesh megtekintéséhez. Ha nem tudod, kérdezd meg a mesh üzemeltetőjét. A https://-t nem kell beírnod."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het webadres van de CoreScope-kaart van je mesh, de pagina die je in de browser opent om het mesh te bekijken. Vraag het je mesh-beheerder als je het niet weet. https:// hoef je niet te typen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webová adresa mapy CoreScope vašej siete, stránka, ktorú otvárate v prehliadači. Ak ju nepoznáte, opýtajte sa prevádzkovateľa siete. https:// písať nemusíte."
+          }
+        }
+      }
+    },
+    "cs.status.bad": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To ještě není webová adresa. Měla by vypadat jako map.yourmesh.org."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist noch keine Webadresse. Sie sieht etwa so aus: map.yourmesh.org."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That is not a web address yet. It should look like map.yourmesh.org."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez még nem webcím. Így néz ki: map.yourmesh.org."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dat is nog geen webadres. Het ziet er zo uit: map.yourmesh.org."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To ešte nie je webová adresa. Mala by vyzerať ako map.yourmesh.org."
+          }
+        }
+      }
+    },
+    "cs.status.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím nezadáno. Volitelné: bez ní mapa ukazuje jen vaše jízdy a uzly nemají jména."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht eingetragen. Optional: ohne sie zeigt die Karte nur deine eigenen Fahrten und Nodes haben keine Namen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not entered yet. Optional: without it the map shows only your own drives and nodes have no names."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Még nincs megadva. Nem kötelező: nélküle a térkép csak a saját útjaidat mutatja, és a node-oknak nincs neve."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog niet ingevuld. Optioneel: zonder dit toont de kaart alleen je eigen ritten en hebben nodes geen namen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatiaľ nezadané. Voliteľné: bez nej mapa ukazuje len vaše jazdy a uzly nemajú mená."
+          }
+        }
+      }
+    },
+    "cs.status.ok.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK, HexHound použije %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK, HexHound verwendet %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK, HexHound will use %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK, a HexHound ezt használja: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK, HexHound gebruikt %@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK, HexHound použije %@"
+          }
+        }
+      }
+    },
+    "cs.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresa CoreScope"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope-Adresse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope address"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope cím"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope-adres"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresa CoreScope"
           }
         }
       }
@@ -13121,88 +13490,6 @@
         }
       }
     },
-    "set.corescope": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CoreScope"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CoreScope"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CoreScope"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CoreScope"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CoreScope"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CoreScope"
-          }
-        }
-      }
-    },
-    "set.corescopeFooter": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volitelné. Názvy slyšených uzlů, přihlášení k účtu a propojení companionu a deklarované regiony pro uplink pingy."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional. Namen der gehörten Nodes, Konto-Anmeldung und Companion-Verknüpfung sowie die gemeldeten Regionen für Uplink-Pings."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional. Names for the nodes you hear, the account login and companion linking, and the declared regions for uplink pings."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opcionális. A hallott csomópontok nevei, a fiókba való bejelentkezés és a companion összekapcsolása, valamint az uplink pingek bejelentett régiói."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optioneel. Namen van de nodes die je hoort, inloggen en companions koppelen, en de opgegeven regio's voor uplink-pings."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voliteľné. Názvy počutých uzlov, prihlásenie do účtu a prepojenie companionu a deklarované regióny pre uplink pingy."
-          }
-        }
-      }
-    },
     "set.credit": {
       "extractionState": "manual",
       "localizations": {
@@ -15581,6 +15868,47 @@
         }
       }
     },
+    "setup.brokerNeeded": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povinné: bez brokeru se nic nenahraje."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erforderlich: ohne Broker wird nichts hochgeladen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needed: without a broker nothing is uploaded."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kötelező: bróker nélkül semmi nem töltődik fel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodig: zonder broker wordt niets geüpload."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povinné: bez brokera sa nič nenahrá."
+          }
+        }
+      }
+    },
     "setup.brokerWhy": {
       "extractionState": "manual",
       "localizations": {
@@ -15618,47 +15946,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kam sa príjmy odosielajú — adresu a prihlásenie vám dá prevádzkovateľ CoreScope."
-          }
-        }
-      }
-    },
-    "setup.csWhy": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volitelné: zobrazí na mapě pokrytí, které CoreScope už zná, a umožní přihlášení."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional: zeigt die bekannte Abdeckung von CoreScope auf der Karte und ermöglicht die Anmeldung."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional: shows the coverage CoreScope already knows on the map, and lets you sign in."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opcionális: megjeleníti a térképen a CoreScope által már ismert lefedettséget, és lehetővé teszi a bejelentkezést."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optioneel: toont de dekking die CoreScope al kent op de kaart en maakt inloggen mogelijk."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voliteľné: zobrazí na mape pokrytie, ktoré CoreScope už pozná, a umožní prihlásenie."
           }
         }
       }
@@ -15782,6 +16069,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zapnuté: každých %d m, najviac každých %d s. Zmeníte v Nastavenia › Funkcie."
+          }
+        }
+      }
+    },
+    "setup.fromOperator": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "od provozovatele"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vom Betreiber"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from your operator"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "az üzemeltetőtől"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "van je beheerder"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "od prevádzkovateľa"
           }
         }
       }
@@ -16073,47 +16401,6 @@
         }
       }
     },
-    "setup.import.placeholder": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "setup.example.org"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "setup.example.org"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "setup.example.org"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "setup.example.org"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "setup.example.org"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "setup.example.org"
-          }
-        }
-      }
-    },
     "setup.import.unreachable": {
       "extractionState": "manual",
       "localizations": {
@@ -16233,6 +16520,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pokračovať"
+          }
+        }
+      }
+    },
+    "setup.orByHand": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemáte adresu nastavení? Pak vyplňte pole níže ručně."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Setup-Adresse? Dann trage die Felder unten von Hand ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No setup address? Then fill in the boxes below by hand."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nincs beállítási címed? Akkor töltsd ki kézzel a lenti mezőket."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen setup-adres? Vul dan de velden hieronder met de hand in."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemáte adresu nastavenia? Potom vyplňte polia nižšie ručne."
           }
         }
       }

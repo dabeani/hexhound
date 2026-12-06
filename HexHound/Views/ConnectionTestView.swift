@@ -20,7 +20,7 @@ struct ConnectionTestView: View {
                 Label(running ? tr("test.running") : tr("test.button"), systemImage: "checkmark.shield")
             }
         }
-        .disabled(running || (!settings.isConfigured && ConfigLoader.originOf(settings.corescopeUrl).isEmpty))
+        .disabled(running || (!settings.isConfigured && ConfigLoader.webOrigin(settings.corescopeUrl).isEmpty))
         ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
             Label {
                 Text(l.text).font(.footnote)

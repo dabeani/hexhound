@@ -183,7 +183,7 @@ extension AppModel {
             dbg("test connection: broker \(broker!)", broker == .ok ? .ok : .no)
         }
         var cs: CoreScopeCheck?
-        let base = ConfigLoader.originOf(s.corescopeUrl)
+        let base = ConfigLoader.webOrigin(s.corescopeUrl)
         if !base.isEmpty {
             cs = await ConnectionTest.corescope(http: http, base: base)
             dbg("test connection: CoreScope \(cs!)", cs == .ok ? .ok : .no)

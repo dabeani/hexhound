@@ -282,8 +282,8 @@ extension AppModel {
         renderDiscoverStatus(.moved(240, 500))
         cFresh = 3
         renderDiscover(now)
-        let demoTab = UserDefaults.standard.string(forKey: "demoTab") ?? ""   // -demoTab settings|discover
-        tab = demoTab == "settings" || demoTab == "discover" ? .settings : .home
+        let demoTab = UserDefaults.standard.string(forKey: "demoTab") ?? ""   // -demoTab settings|discover|corescope
+        tab = ["settings", "discover", "corescope"].contains(demoTab) ? .settings : .home
         if UserDefaults.standard.bool(forKey: "demoSummary") {
             var r = SessionRecorder(companion: "Demo T1000", now: now - 2_700_000)
             r.addFix(lat: 48.2, lon: 16.37, accM: 5, t: now - 2_700_000)

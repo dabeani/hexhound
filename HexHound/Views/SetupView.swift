@@ -116,49 +116,43 @@ struct SetupView: View {
                 Text(tr("setup.server.title")).font(.title2.bold()).listRowBackground(Color.clear)
             }
             Section {
-                HStack {
-                    TextField(tr("setup.import.placeholder"), text: $importAddress)
-                        .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .focused($focused).submitLabel(.go).onSubmit { Task { await runImport() } }
-                    Button {
-                        Task { await runImport() }
-                    } label: {
-                        if importing { ProgressView() } else { Text(tr("setup.import.button")) }
+                AddressField(title: tr("setup.import.header"), help: tr("setup.import.footer"), example: "setup.yourmesh.org",
+                             text: $importAddress,
+                             status: importMsg.map { ($0.ok ? .good : .poor, $0.text) }, focus: $focused)
+                Button {
+                    Task { await runImport() }
+                } label: {
+                    HStack {
+                        if importing { ProgressView() }
+                        Text(tr("setup.import.button"))
                     }
-                    .buttonStyle(.bordered)
-                    .disabled(importing || SetupImport.configURL(importAddress) == nil)
                 }
-                if let m = importMsg {
-                    Label(m.text, systemImage: m.ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
-                        .font(.footnote).foregroundStyle(m.ok ? Theme.ok : Theme.red)
-                }
-            } header: {
-                Text(tr("setup.import.header"))
+                .buttonStyle(RadarButtonStyle())
+                .disabled(importing || SetupImport.configURL(importAddress) == nil)
+                .listRowBackground(Color.clear)
             } footer: {
-                Text(tr("setup.import.footer"))
+                Text(tr("setup.orByHand"))
             }
             Section {
-                TextField("mqtts://broker.example.org:8883", text: $form.mqttUrl)
-                    .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .focused($focused)
-                TextField(tr("set.username"), text: $form.mqttUsername)
-                    .textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .focused($focused)
-                SecureField(tr("set.password"), text: $form.mqttPassword).focused($focused)
+                AddressField(title: tr("setup.broker"), help: tr("setup.brokerWhy"), example: "mqtts://broker.yourmesh.org:8883",
+                             text: $form.mqttUrl,
+                             status: form.mqttUrl.trimmingCharacters(in: .whitespaces).isEmpty ? (.poor, tr("setup.brokerNeeded")) : nil,
+                             focus: $focused)
+                LabeledContent(tr("set.username")) {
+                    TextField(tr("setup.fromOperator"), text: $form.mqttUsername)
+                        .textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .multilineTextAlignment(.trailing)
+                        .focused($focused)
+                }
+                LabeledContent(tr("set.password")) {
+                    SecureField(tr("setup.fromOperator"), text: $form.mqttPassword)
+                        .multilineTextAlignment(.trailing)
+                        .focused($focused)
+                }
                 Toggle(tr("set.verifyTLS"), isOn: $form.mqttVerifyTLS)
-            } header: {
-                Text(tr("setup.broker"))
-            } footer: {
-                Text(tr("setup.brokerWhy"))
             }
             Section {
-                TextField("https://corescope.example.org", text: $form.corescopeUrl)
-                    .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .focused($focused)
-            } header: {
-                Text("CoreScope")
-            } footer: {
-                Text(tr("setup.csWhy"))
+                AddressField.corescope($form.corescopeUrl, focus: $focused)
             }
             Section {
                 ConnectionTestView(settings: form) { brokerTested = $0 }
@@ -229,7 +223,7 @@ struct SetupView: View {
                       notif == .authorized ? tr("setup.perm.ok") : tr("setup.ready.notifMissing"))
                 check(brokerLevel, tr("setup.broker"), brokerText)
                 check(form.corescopeUrl.isEmpty ? .fair : .good, "CoreScope",
-                      form.corescopeUrl.isEmpty ? tr("setup.ready.csMissing") : ConfigLoader.originOf(form.corescopeUrl))
+                      form.corescopeUrl.isEmpty ? tr("setup.ready.csMissing") : ConfigLoader.webOrigin(form.corescopeUrl))
                 check(form.autoDiscover ? .good : .unknown, tr("feat.discover"),
                       form.autoDiscover ? tr("setup.disc.on.fmt", form.discoverEveryM, form.discoverGapS) : tr("setup.disc.off"))
                 Button { finish(save: true, connect: true) } label: {

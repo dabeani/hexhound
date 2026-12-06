@@ -51,8 +51,8 @@ struct SettingsView: View {
             #if DEBUG
             // -demoTab discover (simulator screenshots): open at the Discover rows.
             .onAppear {
-                if UserDefaults.standard.string(forKey: "demoTab") == "discover" {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("discover", anchor: .top) }
+                if let id = UserDefaults.standard.string(forKey: "demoTab"), ["discover", "corescope"].contains(id) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(id, anchor: .top) }
                 }
             }
             #endif
@@ -136,12 +136,7 @@ struct SettingsView: View {
 
     @ViewBuilder private var corescopeSection: some View {
         Section {
-            TextField("https://corescope.example.org", text: $model.settingsDraft.corescopeUrl)
-                .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-        } header: {
-            Text(tr("set.corescope"))
-        } footer: {
-            Text(tr("set.corescopeFooter"))
+            AddressField.corescope($model.settingsDraft.corescopeUrl).id("corescope")
         }
         Section { ConnectionTestView(settings: model.settingsDraft) }
     }

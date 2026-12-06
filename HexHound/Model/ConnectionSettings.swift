@@ -59,7 +59,7 @@ struct ConnectionSettings: Equatable {
             return tr("set.err.badUrl")
         }
         let cs = corescopeUrl.trimmingCharacters(in: .whitespaces)
-        if !cs.isEmpty && ConfigLoader.originOf(cs).isEmpty { return tr("set.err.badCorescope") }
+        if !cs.isEmpty && ConfigLoader.webOrigin(cs).isEmpty { return tr("set.err.badCorescope") }
         if !DiscoverPlan.everyMValid(discoverEveryM) {
             return tr("set.err.discoverM.fmt", DiscoverPlan.minEveryM, DiscoverPlan.maxEveryM)
         }
