@@ -43,9 +43,11 @@ your broker. Please report anything odd with Settings › Share / mail debug log
 
 HexHound needs external hardware: a MeshCore "companion" LoRa radio (open-source firmware,
 meshcore.co.uk) that it reaches over Bluetooth LE, and the user's own MQTT broker and CoreScope
-server. Without that radio the app cannot receive anything, but every screen can be opened: Home
-and Map show empty sessions, Settings shows the broker/CoreScope form, and the Nerd tab shows
-empty statistics.
+server. Without that radio the app cannot receive anything real, but the reviewer can see it
+work: on the first screen of the setup (or on Home) tap **No radio yet? Try a demo drive**. A scripted drive then
+shows made-up nodes on the radar, the counters and the map; nothing is recorded or uploaded.
+Every other screen opens without the radio too: Settings shows the broker/CoreScope form and
+the optional CoreScope account login, the Nerd tab shows statistics.
 
 - Background modes: `bluetooth-central` keeps the radio link while capturing; `location` keeps
   GPS fixes coming with the screen off, because each reception is tagged with its position. Both
