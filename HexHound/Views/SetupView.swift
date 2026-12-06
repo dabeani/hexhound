@@ -1,9 +1,11 @@
-// First launch, five pages, every one skippable (everything is in Settings later):
+// First launch, six pages, every one skippable (everything is in Settings later):
 //   1 welcome      what HexHound does
 //   2 permissions  Bluetooth, Location and Notifications, each asked by a tap after saying why
 //   3 server       import from a setup address (SetupImport) or enter by hand, then test
-//   4 discover     Discover on the road: what it sends, the switch (On by default)
-//   5 ready        a checklist of what is set and what is missing; save and connect the
+//   4 account      asks the CoreScope whether it has accounts; log in there (a must when it
+//                  takes only linked companions, otherwise optional)
+//   5 discover     Discover on the road: what it sends, the switch (On by default)
+//   6 ready        a checklist of what is set and what is missing; save and connect the
 //                  companion at once, or save and connect later
 // Settings › About › "Run setup again" opens it again with the saved values.
 import CoreLocation
@@ -25,8 +27,19 @@ struct SetupView: View {
     @State private var importMsg: (ok: Bool, text: String)?
     @State private var brokerTested: Bool?   // nil = not tested with these values
     @FocusState private var focused: Bool
+    // Account step: a throwaway Account for the CoreScope typed here. Its login is stored
+    // per origin, so the app's own Account picks it up once the settings are saved.
+    @State private var probe: Account?
+    @State private var probeURL = ""
+    @State private var checking = false
+    @State private var email = ""
+    @State private var password = ""
+    @State private var loginBusy = false
+    @State private var loginMsg = ""
+    @State private var loggedInHere = false
+    @State private var acctTick = 0   // re-reads the probe's state after it changed
 
-    private static let pages = 5
+    private static let pages = 6
 
     var body: some View {
         NavigationStack {
@@ -34,8 +47,9 @@ struct SetupView: View {
                 welcome.tag(0)
                 permissions.tag(1)
                 server.tag(2)
-                discover.tag(3)
-                ready.tag(4)
+                account.tag(3)
+                discover.tag(4)
+                ready.tag(5)
             }
             // No page dots: "Step N of 5" says where you are, and the dots covered the buttons.
             .tabViewStyle(.page(indexDisplayMode: .never))
@@ -59,6 +73,8 @@ struct SetupView: View {
             .onChange(of: form.mqttUrl) { _ in brokerTested = nil }
             .onChange(of: form.mqttUsername) { _ in brokerTested = nil }
             .onChange(of: form.mqttPassword) { _ in brokerTested = nil }
+            .onChange(of: page) { p in if p == 3 { Task { await checkAccount() } } }
+            .onDisappear { probe?.cancelTimers() }
         }
         .interactiveDismissDisabled()
     }
@@ -221,7 +237,112 @@ struct SetupView: View {
         }
     }
 
-    // MARK: 4 Discover
+    // MARK: 4 Account
+
+    private var origin: String { ConfigLoader.webOrigin(form.corescopeUrl) }
+
+    private var stage: AccountSetup.Stage {
+        _ = acctTick
+        let p = probeURL == origin ? probe : nil
+        return AccountSetup.stage(url: origin, checking: checking || (p == nil && !origin.isEmpty), discovered: p?.discovered ?? false,
+                                  enabled: p?.enabled ?? false, requireLinked: p?.requireLinked ?? false,
+                                  loggedIn: p?.loggedIn ?? false)
+    }
+
+    private var account: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Image(systemName: "person.badge.key").font(.system(size: 48)).foregroundStyle(Theme.accent)
+                    .shadow(color: Theme.accent.opacity(0.6), radius: 8)
+                    .frame(maxWidth: .infinity).accessibilityHidden(true)
+                Text(tr("setup.acct.title")).font(.title.bold())
+                Text(tr("setup.acct.body")).foregroundStyle(Theme.muted)
+                accountState
+                if stage == .optional || stage == .required {
+                    LoginBox(email: $email, password: $password, busy: loginBusy, message: loginMsg,
+                             focus: $focused) { Task { await login() } }
+                    Text(tr("setup.acct.privacy")).font(.footnote).foregroundStyle(Theme.muted)
+                }
+                if stage == .loggedIn {
+                    Button(tr("set.logout"), role: .destructive) {
+                        probe?.logout(); loggedInHere = false; acctTick += 1
+                    }
+                    .font(.callout)
+                }
+                next
+                if stage == .required {
+                    Text(tr("setup.acct.skipWarn")).font(.footnote).foregroundStyle(Theme.amber)
+                }
+            }
+            .padding(24).frame(maxWidth: 640).frame(maxWidth: .infinity)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .onAppear { Task { await checkAccount() } }
+    }
+
+    private var accountState: some View {
+        let (level, text): (HealthLevel, String) = {
+            switch stage {
+            case .noServer: return (.unknown, tr("setup.acct.noServer"))
+            case .checking: return (.unknown, tr("setup.acct.checking.fmt", origin))
+            case .unreachable: return (.poor, tr("setup.acct.unreachable.fmt", origin))
+            case .notOffered: return (.good, tr("setup.acct.notOffered"))
+            case .optional: return (.fair, tr("setup.acct.optional"))
+            case .required: return (.poor, tr("setup.acct.required"))
+            case .loggedIn:
+                let n = probe?.displayName ?? ""
+                return (.good, tr("setup.acct.loggedIn.fmt", n.isEmpty ? tr("acct.noDisplayName") : n))
+            }
+        }()
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                if stage == .checking { ProgressView() } else {
+                    Image(systemName: level == .good ? "checkmark.circle.fill" : level == .poor ? "exclamationmark.triangle.fill"
+                          : level == .fair ? "person.crop.circle.badge.questionmark" : "info.circle")
+                        .foregroundStyle(level == .poor ? Theme.amber : level.color).accessibilityHidden(true)
+                }
+                Text(text).font(.callout).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            if stage == .unreachable {
+                Button(tr("setup.acct.retry")) { Task { await checkAccount(force: true) } }.font(.callout)
+            }
+            if stage == .noServer {
+                Button(tr("setup.acct.back")) { withAnimation { page = 2 } }.font(.callout)
+            }
+        }
+        .radarPanel(padding: 14)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Asks the CoreScope typed on the server page whether it has accounts (once per address).
+    private func checkAccount(force: Bool = false) async {
+        let o = origin
+        guard !o.isEmpty, force || probeURL != o || probe == nil, !checking else { return }
+        probe?.cancelTimers()
+        let a = Account(baseUrl: o, http: model.http, storage: model.store,
+                        log: { m, l in model.dbg("setup: " + m, l) })
+        probe = a
+        probeURL = o
+        checking = true
+        await a.discover()
+        a.cancelTimers()   // a failed answer schedules a retry: the button here does that
+        checking = false
+        acctTick += 1
+    }
+
+    private func login() async {
+        guard let a = probe else { return }
+        focused = false
+        loginBusy = true
+        loginMsg = ""
+        defer { loginBusy = false; acctTick += 1 }
+        let r = await a.login(email: email.trimmingCharacters(in: .whitespaces), password: password, deviceName: AccountSupport.deviceName())
+        password = ""   // sent once, never kept
+        if r.ok { loggedInHere = true } else { loginMsg = model.localizedLoginMessage(r.message) }
+    }
+
+    // MARK: 5 Discover
 
     private var discover: some View {
         ScrollView {
@@ -240,7 +361,7 @@ struct SetupView: View {
         }
     }
 
-    // MARK: 5 Ready
+    // MARK: 6 Ready
 
     private var ready: some View {
         ScrollView {
@@ -253,6 +374,7 @@ struct SetupView: View {
                 check(brokerLevel, tr("setup.broker"), brokerText)
                 check(form.corescopeUrl.isEmpty ? .fair : .good, "CoreScope",
                       form.corescopeUrl.isEmpty ? tr("setup.ready.csMissing") : ConfigLoader.webOrigin(form.corescopeUrl))
+                if !origin.isEmpty { check(accountLevel, tr("set.account"), accountText) }
                 check(form.autoDiscover ? .good : .unknown, tr("feat.discover"),
                       form.autoDiscover ? tr("setup.disc.on.fmt", form.discoverEveryM, form.discoverGapS) : tr("setup.disc.off"))
                 Button { finish(save: true, connect: true) } label: {
@@ -273,6 +395,27 @@ struct SetupView: View {
         .onAppear {
             btDecided = BLETransport.decided; btAuthorized = BLETransport.authorized
             Task { notif = await Notifier.status() }
+            Task { await checkAccount() }
+        }
+    }
+
+    private var accountLevel: HealthLevel {
+        switch stage {
+        case .loggedIn, .notOffered: return .good
+        case .required: return .poor
+        case .optional, .unreachable: return .fair
+        case .noServer, .checking: return .unknown
+        }
+    }
+
+    private var accountText: String {
+        switch stage {
+        case .loggedIn: return tr("setup.ready.acctIn.fmt", probe?.displayName.isEmpty == false ? probe!.displayName : tr("acct.noDisplayName"))
+        case .notOffered: return tr("setup.ready.acctNone")
+        case .required: return tr("setup.ready.acctRequired")
+        case .optional: return tr("setup.ready.acctOptional")
+        case .unreachable: return tr("setup.ready.acctUnreachable")
+        case .noServer, .checking: return tr("setup.ready.acctUnchecked")
         }
     }
 
@@ -348,8 +491,11 @@ struct SetupView: View {
         model.store.setBool(AppModel.setupDoneKey, true)
         guard save else { model.showSetup = false; return }
         model.settingsDraft = form
+        probe?.cancelTimers()
+        let reload = loggedInHere
         Task {
             await model.saveSettings()
+            if reload { await model.reloadAccount() }   // the app's Account picks up the new login
             model.showSetup = false
             if connect && !model.connected {   // a running session stays as it is
                 // after the cover is gone, so the picker sheet can present

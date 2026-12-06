@@ -59,6 +59,8 @@ struct DriveModeView: View {
             case .reconnecting(let n): return ("arrow.triangle.2.circlepath", Theme.amber, tr("st.reconnecting.fmt", n))
             case .parked: return ("parkingsign.circle", Theme.amber, tr("st.parked"))
             case .allGood(let n): return ("checkmark.seal", Theme.ok, n > 0 ? tr("st.allGoodPending.fmt", n) : tr("st.allGood"))
+            case .loginNeeded: return ("person.crop.circle.badge.exclamationmark", Theme.amber, tr("st.loginNeeded"))
+            case .held(let n): return ("lock.icloud", Theme.amber, tr("st.held.fmt", n))
             }
         }()
         return HStack(spacing: 10) {

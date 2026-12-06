@@ -17,7 +17,21 @@ extension AppModel {
         case .down: up = .down
         }
         return Cockpit.status(connected: connected, linkUp: bleLinkUp(), gpsOk: currentFix() != nil,
-                              upload: up, parked: pauseChip, pending: pendingCount)
+                              upload: up, parked: pauseChip, pending: pendingCount, account: accountNeed)
+    }
+
+    /// Only a CoreScope that takes nothing but linked companions needs a login.
+    var accountNeed: Cockpit.AccountNeed {
+        guard let a = account else { return .none }
+        let pk = connected ? companionPubkey : ""
+        return Cockpit.accountNeed(enabled: a.enabled, requireLinked: a.requireLinked, loggedIn: a.loggedIn,
+                                   holding: !pk.isEmpty && a.shouldHold(pk))
+    }
+
+    /// Settings, scrolled to the CoreScope login (from Home's status line).
+    func openAccountLogin() {
+        tab = .settings
+        settingsJump = "account"
     }
 
     /// The big button. Stop is confirmed by the view, so it is not handled here.

@@ -94,6 +94,8 @@ final class AppModel: ObservableObject {
     @Published var accountModel: AccountViewModel?
     @Published var acctMsg = ""
     @Published var loginBusy = false
+    /// A Settings section to scroll to once ("account").
+    @Published var settingsJump: String?
     // Connection settings (broker + CoreScope), saved values and the form being edited
     @Published var settings = ConnectionSettings()
     @Published var settingsDraft = ConnectionSettings()

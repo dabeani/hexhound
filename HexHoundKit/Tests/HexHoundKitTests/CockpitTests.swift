@@ -46,3 +46,28 @@ struct CockpitTests {
         #expect(mid > 0.25 && mid < 1)
     }
 }
+
+@Suite("cockpit: CoreScope account")
+struct CockpitAccountTests {
+    @Test func needOnlyWhenTheServerRequiresLinking() {
+        #expect(Cockpit.accountNeed(enabled: true, requireLinked: false, loggedIn: false, holding: false) == .none)
+        #expect(Cockpit.accountNeed(enabled: true, requireLinked: true, loggedIn: false, holding: true) == .login)
+        #expect(Cockpit.accountNeed(enabled: true, requireLinked: true, loggedIn: true, holding: true) == .link)
+        #expect(Cockpit.accountNeed(enabled: true, requireLinked: true, loggedIn: true, holding: false) == .none)
+        // No login offered: nothing to ask for, but held data still says so.
+        #expect(Cockpit.accountNeed(enabled: false, requireLinked: true, loggedIn: false, holding: true) == .link)
+    }
+
+    @Test func loginShowsBeforeTheFirstDrive() {
+        #expect(Cockpit.status(connected: false, linkUp: false, gpsOk: false, upload: .idle, parked: false, pending: 0, account: .login) == .loginNeeded)
+        #expect(Cockpit.status(connected: false, linkUp: false, gpsOk: false, upload: .idle, parked: false, pending: 0, account: .link) == .idle)
+    }
+
+    @Test func accountRanksAfterLinkAndGPSBeforeUpload() {
+        #expect(Cockpit.status(connected: true, linkUp: false, gpsOk: true, upload: .down, parked: false, pending: 3, account: .login) == .linkDown)
+        #expect(Cockpit.status(connected: true, linkUp: true, gpsOk: false, upload: .down, parked: false, pending: 3, account: .link) == .noGPS)
+        #expect(Cockpit.status(connected: true, linkUp: true, gpsOk: true, upload: .down, parked: false, pending: 3, account: .link) == .held(pending: 3))
+        #expect(Cockpit.status(connected: true, linkUp: true, gpsOk: true, upload: .ok, parked: true, pending: 0, account: .login) == .loginNeeded)
+        #expect(Cockpit.Status.loginNeeded.isProblem && Cockpit.Status.held(pending: 1).isProblem)
+    }
+}

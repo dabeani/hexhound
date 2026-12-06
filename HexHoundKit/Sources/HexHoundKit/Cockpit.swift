@@ -26,10 +26,12 @@ public enum Cockpit {
         case reconnecting(pending: Int)
         case parked                // idle gate: standing still, nothing recorded
         case allGood(pending: Int)
+        case loginNeeded           // CoreScope takes only linked companions: log in first
+        case held(pending: Int)    // logged in, but this companion is not linked (yet)
 
         public var isProblem: Bool {
             switch self {
-            case .linkDown, .noGPS, .uploadDown: return true
+            case .linkDown, .noGPS, .uploadDown, .loginNeeded, .held: return true
             default: return false
             }
         }
@@ -37,12 +39,29 @@ public enum Cockpit {
 
     public enum Upload: Sendable { case idle, ok, reconnecting, down }
 
-    /// Ordered by what stops capture first: no link > no GPS > no upload > parked.
+    /// What the CoreScope account still needs before uploads can go out.
+    public enum AccountNeed: Sendable { case none, login, link }
+
+    /// Which AccountNeed applies. Only a CoreScope that accepts nothing but linked
+    /// companions needs anything: without a login the receptions would wait forever.
+    public static func accountNeed(enabled: Bool, requireLinked: Bool, loggedIn: Bool, holding: Bool) -> AccountNeed {
+        guard requireLinked else { return .none }
+        if enabled && !loggedIn { return .login }
+        return holding ? .link : .none
+    }
+
+    /// Ordered by what stops capture first: no link > no GPS > account > no upload > parked.
+    /// A missing login shows even before a drive, so it is fixed before the first one.
     public static func status(connected: Bool, linkUp: Bool, gpsOk: Bool, upload: Upload,
-                              parked: Bool, pending: Int) -> Status {
-        guard connected else { return .idle }
+                              parked: Bool, pending: Int, account: AccountNeed = .none) -> Status {
+        guard connected else { return account == .login ? .loginNeeded : .idle }
         if !linkUp { return .linkDown }
         if !gpsOk { return .noGPS }
+        switch account {
+        case .login: return .loginNeeded
+        case .link: return .held(pending: pending)
+        case .none: break
+        }
         switch upload {
         case .down: return .uploadDown(pending: pending)
         case .reconnecting: return .reconnecting(pending: pending)

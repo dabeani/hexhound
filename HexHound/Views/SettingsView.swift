@@ -41,16 +41,18 @@ struct SettingsView: View {
                 companionSection
                 brokerSection
                 corescopeSection
+                if let a = model.accountModel { accountSection(a).id("account") }
                 featuresSection
                 if dirty || !model.settingsMsg.isEmpty { saveSection }
                 if expert || model.pendingCount > 0 { uploadSection }
-                if let a = model.accountModel { accountSection(a) }
                 captureSection
                 diagnosticsSection
                 expertSection
                 aboutSection
             }}
 .radarList()
+            .onAppear { jump(proxy) }
+            .onChange(of: model.settingsJump) { _ in jump(proxy) }
             #if DEBUG
             // -demoTab discover (simulator screenshots): open at the Discover rows.
             .onAppear {
@@ -69,6 +71,13 @@ struct SettingsView: View {
             }
             .sheet(item: $shareURL) { url in ShareSheet(items: [LogShareItem(url: url)]) }
         }
+    }
+
+    /// Home asked for a section (the CoreScope login): scroll there once.
+    private func jump(_ proxy: ScrollViewProxy) {
+        guard let id = model.settingsJump else { return }
+        model.settingsJump = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { withAnimation { proxy.scrollTo(id, anchor: .top) } }
     }
 
     // MARK: Sections
@@ -226,14 +235,14 @@ struct SettingsView: View {
     }
 
     private func accountSection(_ a: AccountViewModel) -> some View {
-        Section(tr("set.account")) {
+        Section {
             if a.mode == .out {
-                TextField(tr("set.email"), text: $email)
-                    .textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
-                SecureField(tr("set.password"), text: $password)
-                    .textContentType(.password)
-                    .onSubmit(login)
-                Button(tr("set.login"), action: login).disabled(model.loginBusy || email.isEmpty || password.isEmpty)
+                Text(model.account?.requireLinked == true ? tr("acct.required") : tr("acct.optional"))
+                    .font(.footnote)
+                    .foregroundStyle(model.account?.requireLinked == true ? Theme.amber : Theme.muted)
+                LoginBox(email: $email, password: $password, busy: model.loginBusy, message: model.acctMsg,
+                         focus: $focused, login: login)
+                    .listRowBackground(Color.clear)
             } else {
                 Text(a.who).font(.footnote)
                 if a.rows.isEmpty { Text(tr("set.noLinked")).font(.footnote).foregroundStyle(Theme.muted) }
@@ -245,7 +254,11 @@ struct SettingsView: View {
             if !a.linkText.isEmpty { Text(a.linkText).font(.footnote).foregroundStyle(Theme.muted) }
             if a.showRetry { Button(tr("set.retry")) { model.linkCurrentCompanion(force: true) } }
             if !a.holdText.isEmpty { Text(a.holdText).font(.footnote).foregroundStyle(Theme.amber) }
-            if !model.acctMsg.isEmpty { Text(model.acctMsg).font(.footnote).foregroundStyle(Theme.red) }
+            if a.mode != .out && !model.acctMsg.isEmpty { Text(model.acctMsg).font(.footnote).foregroundStyle(Theme.red) }
+        } header: {
+            Text(tr("set.account"))
+        } footer: {
+            Text(tr("acct.footer"))
         }
     }
 

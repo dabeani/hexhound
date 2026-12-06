@@ -237,6 +237,14 @@ extension AppModel {
         await discoverAccount()
     }
 
+    /// A fresh Account for the saved CoreScope: picks up a login made in the setup.
+    func reloadAccount() async {
+        account?.cancelTimers()
+        account = nil
+        accountModel = nil
+        await initAccount()
+    }
+
     func discoverAccount() async {
         guard let a = account else { return }
         _ = await a.discover()

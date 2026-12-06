@@ -1,6 +1,47 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "acct.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Použijte účet, který máte na webu CoreScope. Po přihlášení se připojený companion propojí automaticky (podepíše výzvu). Heslo se neukládá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimm das Konto, das du auf der CoreScope-Webseite hast. Nach der Anmeldung wird der verbundene Companion automatisch verknüpft (er signiert eine Anfrage). Dein Passwort wird nicht gespeichert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the account you have on the CoreScope web page. After login, the connected companion is linked automatically (it signs a challenge). Your password is not stored."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Használd a CoreScope weboldalon lévő fiókodat. Bejelentkezés után a csatlakoztatott companion automatikusan összekapcsolódik (aláír egy kihívást). A jelszót nem tároljuk."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruik het account dat je op de CoreScope-website hebt. Na het inloggen wordt de verbonden companion automatisch gekoppeld (hij ondertekent een uitdaging). Je wachtwoord wordt niet bewaard."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Použite účet, ktorý máte na webe CoreScope. Po prihlásení sa pripojený companion prepojí automaticky (podpíše výzvu). Heslo sa neukladá."
+          }
+        }
+      }
+    },
     "acct.noDisplayName": {
       "extractionState": "manual",
       "localizations": {
@@ -38,6 +79,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "(bez zobrazovaného mena)"
+          }
+        }
+      }
+    },
+    "acct.optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volitelné: přihlaste se účtem CoreScope a propojte svůj companion se sebou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: mit deinem CoreScope-Konto anmelden, um deinen Companion mit dir zu verknüpfen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: log in with your CoreScope account to link your companion to you."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionális: jelentkezz be a CoreScope-fiókoddal, hogy a companiont hozzád kapcsold."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optioneel: log in met je CoreScope-account om je companion aan jou te koppelen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voliteľné: prihláste sa účtom CoreScope a prepojte svoj companion so sebou."
+          }
+        }
+      }
+    },
+    "acct.required": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento CoreScope přijímá jen příjmy companionů propojených s účtem. Přihlaste se, jinak příjmy čekají v telefonu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses CoreScope nimmt nur Empfänge von Companions an, die mit einem Konto verknüpft sind. Melde dich an, sonst warten deine Empfänge am Telefon."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This CoreScope only accepts receptions from companions linked to an account. Log in, or your receptions wait on the phone."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a CoreScope csak fiókhoz kapcsolt companionok vételeit fogadja. Jelentkezz be, különben a vételek a telefonon várnak."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze CoreScope neemt alleen ontvangsten aan van companions die aan een account gekoppeld zijn. Log in, anders wachten je ontvangsten op de telefoon."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento CoreScope prijíma len príjmy companionov prepojených s účtom. Prihláste sa, inak príjmy čakajú v telefóne."
           }
         }
       }
@@ -9267,6 +9390,47 @@
         }
       }
     },
+    "login.emailPrompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš e-mail v CoreScope…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine CoreScope-E-Mail…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your CoreScope email…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope e-mail címed…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je CoreScope-e-mail…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš e-mail v CoreScope…"
+          }
+        }
+      }
+    },
     "login.failed.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -9304,6 +9468,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prihlásenie zlyhalo (HTTP %d)"
+          }
+        }
+      }
+    },
+    "login.passwordPrompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše heslo v CoreScope…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein CoreScope-Passwort…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your CoreScope password…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope jelszavad…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je CoreScope-wachtwoord…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše heslo v CoreScope…"
           }
         }
       }
@@ -17303,6 +17508,539 @@
         }
       }
     },
+    "setup.acct.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadat adresu CoreScope"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope-Adresse eingeben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a CoreScope address"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope-cím megadása"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope-adres invullen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadať adresu CoreScope"
+          }
+        }
+      }
+    },
+    "setup.acct.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mnoho serverů CoreScope má uživatelské účty. Přihlášení propojí companion s vámi a některé servery přijímají jen příjmy propojených companionů."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viele CoreScope-Server haben Benutzerkonten. Die Anmeldung verknüpft deinen Companion mit dir, und manche Server nehmen nur Empfänge verknüpfter Companions an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Many CoreScope servers have user accounts. Logging in links your companion to you, and some servers only accept receptions from linked companions."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sok CoreScope-szerveren vannak felhasználói fiókok. A bejelentkezés hozzád kapcsolja a companiont, és egyes szerverek csak összekapcsolt companionok vételeit fogadják."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veel CoreScope-servers hebben gebruikersaccounts. Inloggen koppelt je companion aan jou, en sommige servers nemen alleen ontvangsten van gekoppelde companions aan."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mnohé servery CoreScope majú používateľské účty. Prihlásenie prepojí companion s vami a niektoré servery prijímajú len príjmy prepojených companionov."
+          }
+        }
+      }
+    },
+    "setup.acct.checking.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ptám se %@ na účty…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frage %@ nach Konten…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asking %@ about accounts…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kérdezése a fiókokról…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vragen naar accounts…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pýtam sa %@ na účty…"
+          }
+        }
+      }
+    },
+    "setup.acct.loggedIn.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlášen jako %@. Companion se propojí při připojení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angemeldet als %@. Dein Companion wird beim Verbinden verknüpft."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logged in as %@. Your companion is linked when it connects."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bejelentkezve mint %@. A companion csatlakozáskor összekapcsolódik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingelogd als %@. Je companion wordt gekoppeld zodra hij verbindt."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihlásený ako %@. Companion sa prepojí pri pripojení."
+          }
+        }
+      }
+    },
+    "setup.acct.noServer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Není zadána adresa CoreScope, není se kam přihlásit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine CoreScope-Adresse eingegeben, also gibt es nichts zum Anmelden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No CoreScope address entered, so there is nothing to log in to."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nincs megadva CoreScope-cím, így nincs hova bejelentkezni."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen CoreScope-adres ingevuld, dus er is niets om in te loggen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie je zadaná adresa CoreScope, nie je sa kam prihlásiť."
+          }
+        }
+      }
+    },
+    "setup.acct.notOffered": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento CoreScope nemá uživatelské účty. Tady není co dělat."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses CoreScope hat keine Benutzerkonten. Hier ist nichts zu tun."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This CoreScope has no user accounts. Nothing to do here."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ennek a CoreScope-nak nincsenek felhasználói fiókjai. Itt nincs teendő."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze CoreScope heeft geen gebruikersaccounts. Hier hoeft niets."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento CoreScope nemá používateľské účty. Tu netreba nič robiť."
+          }
+        }
+      }
+    },
+    "setup.acct.optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento CoreScope má účty. Přihlášení je volitelné: příjmy se odešlou tak jako tak."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses CoreScope hat Konten. Die Anmeldung ist optional: Empfänge werden so oder so hochgeladen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This CoreScope has accounts. Logging in is optional: receptions upload either way."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ennek a CoreScope-nak vannak fiókjai. A bejelentkezés opcionális: a vételek így is feltöltődnek."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze CoreScope heeft accounts. Inloggen is optioneel: ontvangsten worden hoe dan ook geüpload."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento CoreScope má účty. Prihlásenie je voliteľné: príjmy sa odošlú tak či tak."
+          }
+        }
+      }
+    },
+    "setup.acct.privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heslo jde jednou na váš CoreScope výměnou za klíč zařízení v Klíčence. Neukládá se."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Passwort geht einmal an dein CoreScope, für einen Geräteschlüssel im Schlüsselbund. Es wird nicht gespeichert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The password goes to your CoreScope once, for a device key kept in the Keychain. It is not stored."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A jelszó egyszer megy a CoreScope-hoz egy eszközkulcsért, amely a kulcskarikán marad. Nem tároljuk."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het wachtwoord gaat één keer naar je CoreScope, voor een apparaatsleutel in de sleutelhanger. Het wordt niet bewaard."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heslo ide raz na váš CoreScope výmenou za kľúč zariadenia v Kľúčenke. Neukladá sa."
+          }
+        }
+      }
+    },
+    "setup.acct.required": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento CoreScope přijímá jen příjmy propojených companionů. Přihlaste se zde, jinak se nic neodešle."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses CoreScope nimmt nur Empfänge verknüpfter Companions an. Melde dich hier an, sonst wird nichts hochgeladen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This CoreScope only accepts receptions from linked companions. Log in here, or nothing you record will be uploaded."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a CoreScope csak összekapcsolt companionok vételeit fogadja. Jelentkezz be itt, különben semmi sem töltődik fel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze CoreScope neemt alleen ontvangsten van gekoppelde companions aan. Log hier in, anders wordt niets geüpload."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento CoreScope prijíma len príjmy prepojených companionov. Prihláste sa tu, inak sa nič neodošle."
+          }
+        }
+      }
+    },
+    "setup.acct.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkusit znovu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Újra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw proberen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skúsiť znova"
+          }
+        }
+      }
+    },
+    "setup.acct.skipWarn": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Můžete pokračovat bez přihlášení, ale server příjmy přijme až potom (Nastavení › CoreScope účet)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst ohne Anmeldung weiter, aber dieser Server nimmt deine Empfänge erst danach an (Einstellungen › CoreScope-Konto)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can go on without logging in, but this server will not accept your receptions until you do (Settings › CoreScope account)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bejelentkezés nélkül is továbbléphetsz, de a szerver csak utána fogadja a vételeidet (Beállítások › CoreScope fiók)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt zonder inloggen verder, maar deze server neemt je ontvangsten pas daarna aan (Instellingen › CoreScope-account)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Môžete pokračovať bez prihlásenia, ale server príjmy prijme až potom (Nastavenia › CoreScope účet)."
+          }
+        }
+      }
+    },
+    "setup.acct.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope účet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope-Konto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope account"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope fiók"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope-account"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope účet"
+          }
+        }
+      }
+    },
+    "setup.acct.unreachable.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ neodpověděl. Zkontrolujte adresu nebo to zkuste později v Nastavení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hat nicht geantwortet. Prüfe die Adresse oder versuche es später in den Einstellungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ did not answer. Check the address, or try again later in Settings."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nem válaszolt. Ellenőrizd a címet, vagy próbáld később a Beállításokban."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ antwoordde niet. Controleer het adres of probeer het later in Instellingen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ neodpovedal. Skontrolujte adresu alebo to skúste neskôr v Nastaveniach."
+          }
+        }
+      }
+    },
     "setup.b1": {
       "extractionState": "manual",
       "localizations": {
@@ -18656,6 +19394,252 @@
         }
       }
     },
+    "setup.ready.acctIn.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlášen jako %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angemeldet als %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logged in as %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bejelentkezve mint %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingelogd als %@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihlásený ako %@"
+          }
+        }
+      }
+    },
+    "setup.ready.acctNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Není třeba: tento CoreScope nemá účty."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht nötig: dieses CoreScope hat keine Konten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not needed: this CoreScope has no accounts."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem kell: ennek a CoreScope-nak nincsenek fiókjai."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet nodig: deze CoreScope heeft geen accounts."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netreba: tento CoreScope nemá účty."
+          }
+        }
+      }
+    },
+    "setup.ready.acctOptional": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volitelné: nepřihlášen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: nicht angemeldet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional: not logged in."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionális: nincs bejelentkezve."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optioneel: niet ingelogd."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voliteľné: neprihlásený."
+          }
+        }
+      }
+    },
+    "setup.ready.acctRequired": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepřihlášen: server zadrží příjmy, dokud se nepřihlásíte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht angemeldet: dieser Server hält deine Empfänge bis zur Anmeldung zurück."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not logged in: this server holds your receptions until you log in."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nincs bejelentkezve: a szerver visszatartja a vételeket a bejelentkezésig."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet ingelogd: deze server houdt je ontvangsten vast tot je inlogt."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neprihlásený: server zadrží príjmy, kým sa neprihlásite."
+          }
+        }
+      }
+    },
+    "setup.ready.acctUnchecked": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontroluji…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ellenőrzés…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleren…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrolujem…"
+          }
+        }
+      }
+    },
+    "setup.ready.acctUnreachable": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope neodpověděl; přihlásit se můžete později v Nastavení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope hat nicht geantwortet; Anmeldung später in den Einstellungen möglich."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope did not answer; you can log in later in Settings."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A CoreScope nem válaszolt; később a Beállításokban bejelentkezhetsz."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope antwoordde niet; inloggen kan later in Instellingen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope neodpovedal; prihlásiť sa môžete neskôr v Nastaveniach."
+          }
+        }
+      }
+    },
     "setup.ready.brokerFail.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -19558,6 +20542,47 @@
         }
       }
     },
+    "st.held.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odesílání pozdrženo: companion ještě není propojen s účtem (%d čeká)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploads angehalten: Companion noch nicht mit deinem Konto verknüpft (%d warten)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploads held: companion not linked to your account yet (%d waiting)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feltöltés visszatartva: a companion még nincs a fiókodhoz kapcsolva (%d vár)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploads vastgehouden: companion nog niet aan je account gekoppeld (%d wachten)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odosielanie pozastavené: companion ešte nie je prepojený s účtom (%d čaká)"
+          }
+        }
+      }
+    },
     "st.idle": {
       "extractionState": "manual",
       "localizations": {
@@ -19636,6 +20661,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spojenie s companionom stratené, pripájam znova…"
+          }
+        }
+      }
+    },
+    "st.loginHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevře přihlášení do CoreScope v Nastavení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die CoreScope-Anmeldung in den Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the CoreScope login in Settings"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megnyitja a CoreScope-bejelentkezést a Beállításokban"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opent de CoreScope-login in Instellingen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvorí prihlásenie do CoreScope v Nastaveniach"
+          }
+        }
+      }
+    },
+    "st.loginNeeded": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlaste se do CoreScope: server přijímá jen příjmy propojených companionů"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei CoreScope anmelden: dieser Server nimmt nur Empfänge verknüpfter Companions an"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in to CoreScope: this server only takes receptions from linked companions"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jelentkezz be a CoreScope-ba: a szerver csak összekapcsolt companionok vételeit fogadja"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in bij CoreScope: deze server neemt alleen ontvangsten van gekoppelde companions aan"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihláste sa do CoreScope: server prijíma len príjmy prepojených companionov"
           }
         }
       }

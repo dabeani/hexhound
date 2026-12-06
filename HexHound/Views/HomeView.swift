@@ -238,17 +238,23 @@ struct HomeView: View {
             case .reconnecting(let n): return ("arrow.triangle.2.circlepath", Theme.amber, tr("st.reconnecting.fmt", n))
             case .parked: return ("parkingsign.circle", Theme.amber, tr("st.parked"))
             case .allGood(let n): return ("checkmark.seal", Theme.ok, n > 0 ? tr("st.allGoodPending.fmt", n) : tr("st.allGood"))
+            case .loginNeeded: return ("person.crop.circle.badge.exclamationmark", Theme.amber, tr("st.loginNeeded"))
+            case .held(let n): return ("lock.icloud", Theme.amber, tr("st.held.fmt", n))
             }
         }()
-        let hasDetails = detailCount > 0
+        let toAccount = st == .loginNeeded || { if case .held = st { return true } else { return false } }()
+        let hasDetails = detailCount > 0 && !toAccount
         return Button {
+            if toAccount { model.openAccountLogin(); return }
             if hasDetails { withAnimation(.easeInOut(duration: 0.2)) { showDetails.toggle() } }
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: icon).symbolRenderingMode(.hierarchical)
                 Text(text).font(.footnote.weight(.semibold)).multilineTextAlignment(.leading)
                 Spacer(minLength: 4)
-                if hasDetails {
+                if toAccount {
+                    Image(systemName: "chevron.right").font(.caption)
+                } else if hasDetails {
                     Image(systemName: showDetails ? "chevron.up" : "chevron.down").font(.caption)
                 }
             }
@@ -259,7 +265,7 @@ struct HomeView: View {
             .overlay(alignment: .leading) { Rectangle().fill(color).frame(width: 3) }
         }
         .buttonStyle(.plain)
-        .accessibilityHint(hasDetails ? tr("st.detailsHint") : "")
+        .accessibilityHint(toAccount ? tr("st.loginHint") : hasDetails ? tr("st.detailsHint") : "")
     }
 
     private var bigButton: some View {
