@@ -48,8 +48,10 @@ app removes all of it.
 
 The app uses your precise location to place each reception on a map. While you capture it keeps
 receiving location updates in the background, so recording continues with the screen off; iOS
-shows the blue location indicator meanwhile. The app asks only for "While Using the App". Without
-location nothing is recorded.
+shows the blue location indicator meanwhile. The app asks for "While Using the App". You can
+optionally allow "Always" in Settings › Capture: then GPS can turn back on by itself when your
+companion reconnects while the app is in the background. Either way, location is used only while
+a companion is connected and a capture session runs. Without location nothing is recorded.
 
 ## Lock screen and Dynamic Island
 
