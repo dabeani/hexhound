@@ -103,6 +103,12 @@ private struct MapContent: View {
                 Text(tr("cov.days30")).tag(30)
             }
             Toggle(tr("cov.gaps"), isOn: $coverage.gaps)
+            Section(tr("map.show")) {
+                Toggle(isOn: $model.mapShow.peaks) { Label(tr("map.show.peaks"), systemImage: "mountain.2") }
+                Toggle(isOn: $model.mapShow.places) { Label(tr("map.show.places"), systemImage: "character.textbox") }
+                Toggle(isOn: $model.mapShow.roads) { Label(tr("map.show.roads"), systemImage: "road.lanes") }
+                Toggle(isOn: $model.mapShow.borders) { Label(tr("map.show.borders"), systemImage: "square.dashed") }
+            }
         } label: {
             Image(systemName: coverage.loading ? "arrow.triangle.2.circlepath" : "square.3.layers.3d")
                 .font(.title3)

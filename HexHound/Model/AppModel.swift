@@ -134,6 +134,16 @@ final class AppModel: ObservableObject {
     var headingTracker = HeadingTracker()
     @Published var radarHeadingUp = false { didSet { store.setBool("hexhound.radarHeadingUp", radarHeadingUp) } }
     @Published var mapHeadingUp = false { didSet { liveMap.headingUp = mapHeadingUp; store.setBool("hexhound.headingUp", mapHeadingUp) } }
+    /// Which parts of the base map show: peaks, place names, roads, borders.
+    @Published var mapShow = MapShow() {
+        didSet {
+            liveMap.setShow(mapShow)
+            store.setBool("hexhound.map.show.peaks", mapShow.peaks)
+            store.setBool("hexhound.map.show.places", mapShow.places)
+            store.setBool("hexhound.map.show.roads", mapShow.roads)
+            store.setBool("hexhound.map.show.borders", mapShow.borders)
+        }
+    }
     /// The Map tab's look: 3D (terrain, MapLibre GL JS), 3D buildings, hex columns, dark or light.
     @Published var map3D = Map3D() {
         didSet {
@@ -344,6 +354,9 @@ final class AppModel: ObservableObject {
         // (didSet does not run inside init: hand the loaded values to the map here)
         liveMap.headingUp = mapHeadingUp
         liveMap.setLook(map3D, animated: false)
+        mapShow = MapShow(peaks: on("hexhound.map.show.peaks"), places: on("hexhound.map.show.places"),
+                          roads: on("hexhound.map.show.roads"), borders: on("hexhound.map.show.borders"))
+        liveMap.setShow(mapShow)
         autoDriveMode = store.getItem("hexhound.autoDriveMode") != "0"
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")

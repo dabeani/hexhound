@@ -25,9 +25,12 @@
 <script>
 (() => {
   const post = m => { try { webkit.messageHandlers.hh.postMessage(m); } catch (e) {} };
+  // Page errors go to the app's log (Xcode console / Console.app).
+  window.addEventListener('error', e => post({ t: 'log', m: String(e.message) }));
   const empty = () => ({ type: 'FeatureCollection', features: [] });
   // Data and look, kept here so a new style (dark <-> light) gets everything again.
   const S = { dark: true, buildings: true, columns: true,
+              show: { peaks: true, places: true, roads: true, borders: true },
               data: { live: empty(), server: empty(), gaps: empty(), trail: empty(), me: empty() } };
   const styleURL = dark => 'https://tiles.openfreemap.org/styles/' + (dark ? 'dark' : 'liberty');
   const offlineStyle = dark => ({ version: 8, sources: {},
@@ -60,12 +63,28 @@
 
   let offline = false, readySent = false;
   map.on('error', e => {
+    post({ t: 'log', m: String(e?.error?.message || e) });   // shows in the app's log
     // No network for the style: a plain page, so the hexes still show.
     if (!offline && !map.isStyleLoaded() && String(e?.error?.message || '').match(/style|fetch|network|load/i)) {
       offline = true;
       map.setStyle(offlineStyle(S.dark));
     }
   });
+
+  // Base-map parts by their OpenMapTiles layer (the "Show" switches); peaks are our own layer.
+  const GROUP = { mountain_peak: 'peaks', place: 'places', transportation: 'roads', transportation_name: 'roads', boundary: 'borders' };
+  const PEAK = {
+    filter: ['all', ['in', ['get', 'class'], ['literal', ['peak', 'volcano']]], ['has', 'name'], ['has', 'ele']],
+    text: ['format', ['coalesce', ['get', 'name:latin'], ['get', 'name']], {}, '\n', {},
+           ['concat', ['to-string', ['round', ['get', 'ele']]], ' m'], { 'font-scale': 0.85 }],
+  };
+  const peakColor = () => S.dark ? '#dcae80' : '#9a6436';
+  function peakImage() {
+    const w = 20, h = 16, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    g.fillStyle = peakColor(); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+    return g.getImageData(0, 0, w, h);
+  }
 
   function meImage() {
     const n = 28, c = document.createElement('canvas'); c.width = c.height = n;
@@ -119,7 +138,34 @@
     map.addLayer({ id: 'hh-me', type: 'symbol', source: 'hh-me',
       layout: { 'icon-image': 'hh-me', 'icon-allow-overlap': true, 'icon-ignore-placement': true,
                 'icon-pitch-alignment': 'viewport' } });
+    if (map.getSource('openmaptiles')) {
+      if (map.hasImage('hh-peak')) map.removeImage('hh-peak');
+      map.addImage('hh-peak', peakImage(), { pixelRatio: 2 });
+      // In 3D the far ones too (lower zoom): the mountains are what the view is for.
+      map.addLayer({ id: 'hh-peaks', type: 'symbol', source: 'openmaptiles', 'source-layer': 'mountain_peak',
+        minzoom: 7, filter: PEAK.filter,
+        layout: { 'icon-image': 'hh-peak', 'icon-anchor': 'bottom', 'text-field': PEAK.text,
+                  'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, 0.2],
+                  'symbol-sort-key': ['-', 0, ['get', 'ele']] },
+        paint: { 'text-color': peakColor(), 'text-halo-color': S.dark ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.95)',
+                 'text-halo-width': 1.2 } }, 'hh-trail');
+    }
     applyLook();
+    applyShow();
+  }
+
+  // isStyleLoaded() stays false while terrain and tiles load; a switch made then must not be
+  // dropped. Apply now if the layers are there, and again once the map settles.
+  function whenStyled(f) {
+    if (map.getLayer('hh-trail')) f();
+    map.once('idle', () => map.getLayer('hh-trail') && f());
+  }
+
+  function applyShow() {
+    for (const l of map.getStyle().layers || []) {
+      const g = l.id === 'hh-peaks' ? 'peaks' : (!l.id.startsWith('hh-') && GROUP[l['source-layer']]);
+      if (g) map.setLayoutProperty(l.id, 'visibility', S.show[g] ? 'visible' : 'none');
+    }
   }
 
   function applyLook() {
@@ -151,7 +197,11 @@
       S.dark = l.dark; S.buildings = l.buildings; S.columns = l.columns;
       document.body.className = S.dark ? '' : 'light';
       if (styleChange) { offline = false; map.setStyle(styleURL(S.dark), { diff: false }); }
-      else if (map.isStyleLoaded()) applyLook();
+      else whenStyled(applyLook);
+    },
+    setShow(s) {
+      S.show = s;
+      whenStyled(applyShow);
     },
     setData(name, gj) {
       S.data[name] = gj;

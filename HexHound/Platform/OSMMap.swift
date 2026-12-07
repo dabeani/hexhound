@@ -54,6 +54,8 @@ final class OSMMap: NSObject {
             view.styleURL = Self.styleURL(dark: dark)
         }
     }
+    /// Peaks, place names, roads, borders.
+    var show = MapShow() { didSet { if show != oldValue { applyShow() } } }
     var onFollowChange: ((Bool) -> Void)?
     /// The visible area changed (pan or zoom settled): CoverageLayer loads that view.
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
@@ -407,6 +409,48 @@ final class OSMMap: NSObject {
         meLayer.iconPitchAlignment = NSExpression(forConstantValue: "viewport")
         style.addLayer(meLayer)
 
+        // Peaks with their height: a small triangle over "name / 2334 m", highest first.
+        if let omt = style.source(withIdentifier: "openmaptiles") {
+            style.setImage(Self.peakImage(PeakLayer.color(dark: dark)), forName: "hh-peak")
+            let p = MLNSymbolStyleLayer(identifier: "hh-peaks", source: omt)
+            p.sourceLayerIdentifier = "mountain_peak"
+            p.minimumZoomLevel = 9
+            p.predicate = NSPredicate(mglJSONObject: PeakLayer.filter)
+            p.iconImageName = NSExpression(forConstantValue: "hh-peak")
+            p.iconAnchor = NSExpression(forConstantValue: "bottom")
+            p.text = NSExpression(mglJSONObject: PeakLayer.text)
+            p.textFontNames = NSExpression(forConstantValue: ["Noto Sans Regular"])
+            p.textFontSize = NSExpression(forConstantValue: 11)
+            p.textAnchor = NSExpression(forConstantValue: "top")
+            p.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 0.2)))
+            p.symbolSortKey = NSExpression(mglJSONObject: PeakLayer.sortKey)
+            p.textColor = NSExpression(forConstantValue: PeakLayer.color(dark: dark))
+            p.textHaloColor = NSExpression(forConstantValue: dark ? UIColor(white: 0, alpha: 0.85) : UIColor(white: 1, alpha: 0.95))
+            p.textHaloWidth = NSExpression(forConstantValue: 1.2)
+            if let me = style.layer(withIdentifier: "hh-trail-line") { style.insertLayer(p, below: me) } else { style.addLayer(p) }
+        }
+        applyShow()
+    }
+
+    /// Hides or shows the base map's parts (style layers by their OpenMapTiles layer).
+    private func applyShow() {
+        guard let style else { return }
+        for l in style.layers {
+            if l.identifier == "hh-peaks" { l.isVisible = show.peaks; continue }
+            guard let v = l as? MLNVectorStyleLayer, !v.identifier.hasPrefix("hh-"),
+                  let k = MapShow.group(sourceLayer: v.sourceLayerIdentifier) else { continue }
+            v.isVisible = show[keyPath: k]
+        }
+    }
+
+    /// A small peak triangle.
+    static func peakImage(_ color: UIColor) -> UIImage {
+        let w: CGFloat = 10, h: CGFloat = 8
+        return UIGraphicsImageRenderer(size: CGSize(width: w, height: h)).image { ctx in
+            let p = UIBezierPath()
+            p.move(to: CGPoint(x: w / 2, y: 0)); p.addLine(to: CGPoint(x: w, y: h)); p.addLine(to: CGPoint(x: 0, y: h)); p.close()
+            color.setFill(); p.fill()
+        }
     }
 
     /// A white square reticle with a black core: "you", apart from every band colour.

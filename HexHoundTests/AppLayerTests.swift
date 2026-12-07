@@ -115,6 +115,27 @@ struct LiveMapTests {
     }
 }
 
+@Suite("map show switches")
+struct MapShowTests {
+    @Test func baseMapLayersBelongToTheirSwitch() {
+        #expect(MapShow.group(sourceLayer: "transportation") == \MapShow.roads)
+        #expect(MapShow.group(sourceLayer: "transportation_name") == \MapShow.roads)
+        #expect(MapShow.group(sourceLayer: "place") == \MapShow.places)
+        #expect(MapShow.group(sourceLayer: "boundary") == \MapShow.borders)
+        #expect(MapShow.group(sourceLayer: "mountain_peak") == \MapShow.peaks)
+        #expect(MapShow.group(sourceLayer: "water") == nil && MapShow.group(sourceLayer: nil) == nil)
+        var s = MapShow()
+        s[keyPath: MapShow.group(sourceLayer: "boundary")!] = false
+        #expect(!s.borders && s.json == "{peaks:true,places:true,roads:true,borders:false}")
+    }
+
+    @MainActor @Test func bothMapsGetTheSwitches() {
+        let m = LiveMap()
+        m.setShow(MapShow(peaks: false, places: true, roads: false, borders: true))
+        #expect(m.osm.show == MapShow(peaks: false, places: true, roads: false, borders: true))
+    }
+}
+
 @MainActor
 @Suite("3D web map")
 struct WebMapTests {

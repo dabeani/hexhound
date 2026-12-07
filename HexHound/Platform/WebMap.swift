@@ -199,6 +199,14 @@ final class WebMap: NSObject {
         view.backgroundColor = dark ? .black : UIColor(white: 0.93, alpha: 1)
     }
 
+    private var showJSON = ""
+
+    /// Peaks, place names, roads, borders on the page.
+    func setShow(_ s: MapShow) {
+        showJSON = "hh.setShow(\(s.json))"
+        if ready { run(showJSON) }
+    }
+
     var trailPointCount: Int { trail.count }
     var summary: (live: Int, server: Int) { (cells.count, serverCells.count) }
     var liveBands: [Int: Int] { cells.values.reduce(into: [:]) { $0[snrBand($1.best), default: 0] += 1 } }
@@ -263,6 +271,7 @@ final class WebMap: NSObject {
         case "ready":
             ready = true
             if !lookJSON.isEmpty { run(lookJSON) }
+            if !showJSON.isEmpty { run(showJSON) }
             dirty = ["live", "server", "gaps", "trail", "me"]
             push()
         case "region":
@@ -276,6 +285,8 @@ final class WebMap: NSObject {
             regionChanged()
         case "drag":
             if follow { follow = false; onFollowChange?(false) }
+        case "log":
+            NSLog("HexHound 3D page: %@", (m["m"] as? String) ?? "")
         case "tap":
             guard let res = serverRes, let lat = (m["lat"] as? NSNumber)?.doubleValue, let lon = (m["lon"] as? NSNumber)?.doubleValue else { return }
             if let cell = serverCells[ScreenHexGrid.cellAt(lat: lat, lon: lon, res: res)] { onCellTap?(cell) }

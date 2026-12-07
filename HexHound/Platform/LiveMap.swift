@@ -37,6 +37,44 @@ struct Map3D: Equatable {
     var dark = true         // dark or light map, flat and 3D
 }
 
+/// Which parts of the base map are drawn (both maps). Peaks are HexHound's own layer
+/// (the OpenFreeMap styles have none); the rest are the style's layers, found by the
+/// OpenMapTiles layer they draw.
+struct MapShow: Equatable {
+    var peaks = true      // mountain peaks with their height
+    var places = true     // place names
+    var roads = true      // roads, railways and their names
+    var borders = true    // country and state borders
+
+    /// The switch a base-map layer belongs to, by its OpenMapTiles source layer.
+    static func group(sourceLayer: String?) -> WritableKeyPath<MapShow, Bool>? {
+        switch sourceLayer {
+        case "mountain_peak": return \.peaks
+        case "place": return \.places
+        case "transportation", "transportation_name": return \.roads
+        case "boundary": return \.borders
+        default: return nil
+        }
+    }
+
+    /// For the 3D page.
+    var json: String { "{peaks:\(peaks),places:\(places),roads:\(roads),borders:\(borders)}" }
+}
+
+/// The peak layer's filter and label, as style-spec JSON (both maps): named peaks and
+/// volcanoes with a height, "name" over "2334 m", the highest placed first.
+enum PeakLayer {
+    static var filter: [Any] { ["all", ["in", ["get", "class"], ["literal", ["peak", "volcano"]]], ["has", "name"], ["has", "ele"]] }
+    static var text: [Any] { ["format",
+                              ["coalesce", ["get", "name:latin"], ["get", "name"]], [String: Any](),
+                              "\n", [String: Any](),
+                              ["concat", ["to-string", ["round", ["get", "ele"]]], " m"], ["font-scale": 0.85]] }
+    static var sortKey: [Any] { ["-", 0, ["get", "ele"]] }
+    static func color(dark: Bool) -> UIColor {
+        dark ? UIColor(red: 0.86, green: 0.68, blue: 0.50, alpha: 1) : UIColor(red: 0.60, green: 0.39, blue: 0.21, alpha: 1)
+    }
+}
+
 @MainActor
 final class LiveMap {
     let osm = OSMMap()
@@ -79,6 +117,9 @@ final class LiveMap {
         if follow { followNow() }
         onFollowChange?(follow)
     }
+
+    /// Peaks, place names, roads, borders on or off (both maps).
+    func setShow(_ s: MapShow) { osm.show = s; web.setShow(s) }
 
     func followNow() { look.on ? web.followNow() : osm.followNow() }
     func zoom() -> Int { look.on ? web.zoom() : osm.zoom() }
