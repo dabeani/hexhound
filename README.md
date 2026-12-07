@@ -28,7 +28,7 @@ they become a hex coverage map.
 - Drive history on the phone, each drive exportable as GPX or GeoJSON.
 - Shortcuts actions *Start capture* / *Stop capture* (e.g. an automation on the car's Bluetooth),
   optional auto-connect at launch, a Home Screen widget, a Control Center control (iOS 18) and a
-  CarPlay screen ([docs/carplay.md](docs/carplay.md): needs Apple's CarPlay entitlement).
+  CarPlay screen (needs Apple's CarPlay entitlement).
 - English, German, Dutch, Slovak, Hungarian and Czech.
 - A Nerd tab with link and radio statistics, charts, the packet mix and decoded raw packets.
 
@@ -51,7 +51,6 @@ CoreScope's ingestor reads; changing them is a breaking change.
 | `l10n/` | translations: `strings.py` is the source, `build.py` writes the String Catalogs |
 | `icon/` | `make-icon.swift` renders the app icon |
 | `scripts/testflight-upload.mjs` | archive, sign and upload to App Store Connect |
-| `docs/` | privacy policy, TestFlight setup |
 
 ## Build
 
@@ -77,7 +76,7 @@ npm run testflight
 
 Archives Release, signs for App Store Connect and uploads; the build number is the UTC time
 (`YYMMDDHHmm`). Uses the Apple account signed in to Xcode, or an App Store Connect API key
-(`ASC_KEY_PATH`, `ASC_KEY_ID`, `ASC_ISSUER_ID`). Setup and review texts: [docs/testflight.md](docs/testflight.md).
+(`ASC_KEY_PATH`, `ASC_KEY_ID`, `ASC_ISSUER_ID`).
 
 ## License
 

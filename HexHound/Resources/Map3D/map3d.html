@@ -583,7 +583,7 @@
   // Drawn as additive point sprites by a WebGL2 layer that shares the map's depth, so a
   // mountain in front hides the part behind it.
   const LIVE = (() => {
-    const FADE_MS = 1400, FLASH_MS = 700, MAX = 12, TAIL = 18;
+    const FADE_MS = 1100, FLASH_MS = 700, MAX = 12, TAIL = 18;
     const hopMs = n => Math.max(350, Math.min(800, 3200 / Math.max(1, n)));
     let gl = null, prog, vao, buf, U = {};
     let anims = [];
@@ -662,7 +662,7 @@
         const n = a.segs.length, s = Math.min(n, (now - a.start) / a.hop);
         const fade = s >= n ? Math.max(0, 1 - (now - a.start - n * a.hop) / FLASH_MS) : 1;
         // the line flown so far: particles close enough to merge into a solid line (about every
-        // 2 px on screen), each fading 1.4 s after the head passed it
+        // 2 px on screen), each fading out within 1.1 s after the head passed it (squared: a comet tail)
         const pxPerUnit = 512 * Math.pow(2, map.getZoom());
         for (let i = 0; i < n && i < s; i++) {
           const sg = a.segs[i], upto = Math.min(1, s - i);
@@ -670,8 +670,8 @@
           const steps = Math.max(16, Math.min(500, Math.round(len / 2)));
           for (let k = 0; k <= steps * upto; k++) {
             const t = k / steps, age = (s - i - t) * a.hop;
-            const al = Math.max(0, 1 - age / FADE_MS);
-            if (al > 0) put(at(sg, t), a.col, 0.7 * al, 6.5);
+            const f = Math.max(0, 1 - age / FADE_MS), al = f * f;      // bright behind the head, then gone fast
+            if (al > 0.02) put(at(sg, t), a.col, 0.8 * al, 6.5);
           }
         }
         // a pulse on every node reached (the start too)

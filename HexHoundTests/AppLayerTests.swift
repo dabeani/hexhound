@@ -289,6 +289,12 @@ struct LivePacketPaceTests {
         #expect(OSMMap.hopSeconds(hops: 20) == 0.35)        // …but never a blur
         #expect(OSMMap.maxAnims <= 12)
     }
+
+    @MainActor @Test func theLineFadesOutBehindTheHead() {
+        #expect(OSMMap.tailOpacity(age: 0) == 0.9)                                      // bright right behind it
+        #expect(OSMMap.tailOpacity(age: OSMMap.tailS / 2) < 0.25)                       // a quarter by half-way
+        #expect(OSMMap.tailOpacity(age: OSMMap.tailS) == 0 && OSMMap.tailOpacity(age: -1) == 0)
+    }
 }
 
 private struct NoHTTP: HTTPClient {

@@ -22,3 +22,6 @@ CLAUDE.md
 config.json
 .env*
 *.code-workspace
+
+# local notes, not on GitHub
+docs/

@@ -4,7 +4,7 @@
 //
 // Needs the CarPlay driving-task entitlement (com.apple.developer.carplay-driving-task),
 // which Apple grants on request: until then only simulator builds carry it
-// (HexHound/HexHound-Simulator.entitlements, see docs/carplay.md), and on a phone this
+// (HexHound/HexHound-Simulator.entitlements), and on a phone this
 // scene is simply never created.
 import CarPlay
 import HexHoundKit

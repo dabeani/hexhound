@@ -46,7 +46,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: at.1tld.hexhound
         PRODUCT_NAME: HexHound
         CODE_SIGN_ENTITLEMENTS: HexHound/HexHound.entitlements
-        # CarPlay only in simulator builds until Apple grants the entitlement (docs/carplay.md).
+        # CarPlay only in simulator builds until Apple grants the entitlement.
         "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": HexHound/HexHound-Simulator.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic

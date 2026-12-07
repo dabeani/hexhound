@@ -508,6 +508,15 @@ final class OSMMap: NSObject {
     private var anims: [LiveAnim] = []
     private var link: CADisplayLink?
     static let fadeS = 0.9, maxAnims = 12
+    /// The line behind the head fades out over this long (a comet tail, not the whole route).
+    static let tailS = 1.1
+    /// How opaque the line is `age` seconds after the head passed: bright at first, then
+    /// falling off fast (squared).
+    static func tailOpacity(age: Double) -> Double {
+        guard age >= 0, age < tailS else { return 0 }
+        let f = 1 - age / tailS
+        return 0.9 * f * f
+    }
     /// Seconds per hop: 0.8, but never more than 3.2 s for the whole route nor less than 0.35 a hop.
     static func hopSeconds(hops: Int) -> Double { max(0.35, min(0.8, 3.2 / Double(max(1, hops)))) }
 
@@ -534,7 +543,7 @@ final class OSMMap: NSObject {
 
     @objc private func tick() {
         let now = CACurrentMediaTime()
-        anims.removeAll { now - $0.start > Double($0.pts.count - 1) * $0.hop + Self.fadeS }
+        anims.removeAll { now - $0.start > Double($0.pts.count - 1) * $0.hop + max(Self.fadeS, Self.tailS) }
         var feats: [MLNShape] = []
         func point(_ c: CLLocationCoordinate2D, _ kind: String, _ color: String, o: Double, r: Double = 0) {
             let h = MLNPointFeature()
@@ -556,7 +565,17 @@ final class OSMMap: NSObject {
                 f.attributes = ["k": kind, "c": a.color, "o": o]
                 feats.append(f)
             }
-            if s > 0 { line(0, s, "path", 0.85 * fade) }
+            // the route flown, fading out behind the head in short pieces
+            if s > 0 {
+                let step = 0.125
+                var x = max(0, s - Self.tailS / a.hop)
+                while x < s {
+                    let to = min(s, x + step)
+                    let o = Self.tailOpacity(age: t - (x + to) / 2 * a.hop)
+                    if o > 0.02 { line(x, to, "path", o) }
+                    x = to
+                }
+            }
             // a short pulse on every node the packet has reached
             for i in 0...Int(s.rounded(.down)) {
                 let since = (s - Double(i)) * a.hop
