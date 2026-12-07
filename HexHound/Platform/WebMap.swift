@@ -121,9 +121,10 @@ final class WebMap: NSObject {
         regionChanged()
     }
 
+    /// Turns the map: around "you" while following, else around the spot on screen.
     private func camera(bearing b: Double, animated: Bool) {
-        guard let me else { return }
-        sendCamera(lat: follow ? me.lat : center.latitude, lon: follow ? me.lon : center.longitude,
+        let c = follow ? me.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) } ?? center : center
+        sendCamera(lat: c.latitude, lon: c.longitude,
                    zoom: nil, bearing: b, pitch: nil, ms: animated ? 600 : 0)
     }
 
@@ -147,7 +148,12 @@ final class WebMap: NSObject {
         if let me { sendCamera(lat: me.lat, lon: me.lon, zoom: nil, bearing: headingUp ? heading : nil, pitch: nil, ms: 600) }
     }
 
-    func setHeading(_ h: Double?) { heading = h }
+    /// The direction of travel (capture). Following, it turns the map with the next position;
+    /// not following, heading-up turns the map where it is.
+    func setHeading(_ h: Double?) {
+        heading = h
+        if let h, headingUp, !follow { camera(bearing: h, animated: true) }
+    }
 
     /// The compass (no capture running): turns the map now when heading-up.
     func compassHeading(_ h: Double) {

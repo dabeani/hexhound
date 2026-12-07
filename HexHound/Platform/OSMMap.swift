@@ -274,7 +274,11 @@ final class OSMMap: NSObject {
 
     /// The direction of travel, from AppModel's HeadingTracker (the same one the radar
     /// uses). Applied with the next position while following.
-    func setHeading(_ h: CLLocationDirection?) { heading = h }
+    /// Not following, heading-up turns the map where it is.
+    func setHeading(_ h: CLLocationDirection?) {
+        heading = h
+        if let h, headingUp, !follow { turn(to: h) }
+    }
 
     /// The compass (no capture running): turns the map now when heading-up.
     func compassHeading(_ h: CLLocationDirection) {

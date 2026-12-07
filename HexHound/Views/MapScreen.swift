@@ -39,7 +39,8 @@ private struct MapContent: View {
                         .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel(tr("map.follow"))
-                Button { model.mapHeadingUp.toggle(); model.liveMap.followNow(); model.mapLocateTapped() } label: {
+                // heading-up turns the map where it is; it does not jump to "you" (that is the follow button)
+                Button { model.mapHeadingUp.toggle(); model.mapLocateTapped() } label: {
                     Image(systemName: model.mapHeadingUp ? "location.north.line.fill" : "location.north.line")
                         .font(.title3)
                         .frame(width: 22, height: 22)
