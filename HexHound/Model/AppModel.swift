@@ -345,6 +345,9 @@ final class AppModel: ObservableObject {
         ble.log = { [weak self] m, l in self?.dbg(m, l) }
         gps.onError = { [weak self] m in self?.dbg("GPS: " + m, .no) }
         liveMap.onFollowChange = { [weak self] f in self?.mapFollow = f; self?.updateMapLocator() }
+        // Turning the map by hand ends heading-up (the button shows it off; the map on screen
+        // already stopped and keeps where it was turned); tapping the button starts it again.
+        liveMap.onUserRotate = { [weak self] in self?.mapHeadingUp = false }
         mapLocator.onFix = { [weak self] l in
             guard let self, !self.connected else { return }
             self.liveMap.setPosition(lat: l.coordinate.latitude, lon: l.coordinate.longitude)

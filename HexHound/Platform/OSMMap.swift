@@ -43,7 +43,17 @@ final class OSMMap: NSObject {
     private var style: MLNStyle?
     private var fallbackStyle = false
     /// Heading-up: while following, the map turns so the direction of travel points up.
-    var headingUp = false { didSet { if !headingUp { turn(to: 0) } else if let h = heading { turn(to: h) } } }
+    /// Turning the map by hand switches it off and leaves the map where it was turned.
+    var headingUp = false {
+        didSet {
+            guard headingUp != oldValue else { return }
+            if keepBearing { keepBearing = false; return }
+            if !headingUp { turn(to: 0) } else if let h = heading { turn(to: h) }
+        }
+    }
+    private var keepBearing = false
+    /// The user turned the map (two fingers, or the compass back to north) while heading-up.
+    var onUserRotate: (() -> Void)?
     private var heading: CLLocationDirection?
     /// Dark or light base map; switching reloads the style.
     var dark = true {
@@ -882,6 +892,13 @@ extension OSMMap: @preconcurrency MLNMapViewDelegate {
     }
 
     func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) { regionChanged() }
+
+    func mapView(_ mapView: MLNMapView, regionWillChangeWith reason: MLNCameraChangeReason, animated: Bool) {
+        guard headingUp, reason.contains(.gestureRotate) || reason.contains(.resetNorth) else { return }
+        keepBearing = true
+        headingUp = false
+        onUserRotate?()
+    }
 
     /// Also called by tests (no style, no rendering there).
     func regionChanged() {

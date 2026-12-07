@@ -808,6 +808,8 @@
   map.on('moveend', report);
   // Only a finger on the map stops following (camera moves from the app do not fire these).
   map.on('dragstart', () => post({ t: 'drag' }));
+  // turned by hand (not by the app's own camera moves): heading-up goes off
+  map.on('rotatestart', e => { if (e.originalEvent) post({ t: 'rotate' }); });
   // A node under the finger comes first, else the coverage cell there.
   map.on('click', e => {
     const p = e.point;

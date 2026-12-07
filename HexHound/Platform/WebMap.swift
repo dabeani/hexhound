@@ -46,7 +46,17 @@ final class WebMap: NSObject {
     private var bounds: CoverageBBox?
     private(set) var follow = true
     private var centered = false
-    var headingUp = false { didSet { if headingUp, let h = heading { camera(bearing: h, animated: true) } else if !headingUp { camera(bearing: 0, animated: true) } } }
+    /// Turning the map by hand switches it off and leaves the map where it was turned.
+    var headingUp = false {
+        didSet {
+            guard headingUp != oldValue else { return }
+            if keepBearing { keepBearing = false; return }
+            if headingUp, let h = heading { camera(bearing: h, animated: true) } else if !headingUp { camera(bearing: 0, animated: true) }
+        }
+    }
+    private var keepBearing = false
+    /// The user turned the map by hand while heading-up.
+    var onUserRotate: (() -> Void)?
     private var heading: Double?
     var onFollowChange: ((Bool) -> Void)?
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
@@ -357,6 +367,8 @@ final class WebMap: NSObject {
                 bounds = CoverageBBox(minLat: s, minLon: w, maxLat: n, maxLon: e)
             }
             regionChanged()
+        case "rotate":
+            if headingUp { keepBearing = true; headingUp = false; onUserRotate?() }
         case "drag":
             if follow { follow = false; onFollowChange?(false) }
         case "log":

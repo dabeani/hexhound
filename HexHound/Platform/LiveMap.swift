@@ -150,6 +150,8 @@ final class LiveMap {
     var onCellTap: ((CoverageCell) -> Void)?
     var onNodeTap: ((MeshNode) -> Void)?
     var onEmptyTap: (() -> Void)?
+    /// The map on screen was turned by hand while heading-up (it is now off on that map).
+    var onUserRotate: (() -> Void)?
 
     init() {
         osm.onFollowChange = { [weak self] f in if self?.look.on == false { self?.onFollowChange?(f) } }
@@ -161,6 +163,8 @@ final class LiveMap {
         osm.onNodeTap = { [weak self] n in self?.onNodeTap?(n) }
         web.onNodeTap = { [weak self] n in self?.onNodeTap?(n) }
         osm.onEmptyTap = { [weak self] in self?.onEmptyTap?() }
+        osm.onUserRotate = { [weak self] in self?.onUserRotate?() }
+        web.onUserRotate = { [weak self] in self?.onUserRotate?() }
         web.onEmptyTap = { [weak self] in self?.onEmptyTap?() }
     }
 
