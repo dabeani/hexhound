@@ -152,10 +152,10 @@ struct WebMapTests {
         let fc = try json(w.geoJSON("live"))
         let feats = try #require(fc["features"] as? [[String: Any]])
         #expect(feats.count == 2)
-        let geom = try #require(feats.first?["geometry"] as? [String: Any])
-        let ring = try #require((geom["coordinates"] as? [[[Double]]])?.first)
-        #expect(ring.count == 7 && ring.first == ring.last)          // a hexagon, closed
-        #expect(abs(ring[0][0] - 3.7) < 0.2 && abs(ring[0][1] - 51.0) < 0.2)   // [lon, lat]
+        // (features come in no set order: find the first point's cell)
+        let rings = feats.compactMap { (($0["geometry"] as? [String: Any])?["coordinates"] as? [[[Double]]])?.first }
+        #expect(rings.count == 2 && rings.allSatisfy { $0.count == 7 && $0.first == $0.last })   // hexagons, closed
+        #expect(rings.contains { abs($0[0][0] - 3.7) < 0.1 && abs($0[0][1] - 51.0) < 0.1 })      // [lon, lat]
     }
 
     @Test func trailAndPositionAndServerCells() throws {
@@ -173,6 +173,30 @@ struct WebMapTests {
         #expect((f["properties"] as? [String: Any])?["band"] as? Int == 2)
         w.clearLive()
         #expect(w.summary.live == 0 && w.trailPointCount == 0)
+    }
+
+    @Test func coreScopeNodesGoToBothMapsAsPoints() throws {
+        let m = LiveMap()
+        let pk = String(repeating: "ab", count: 32)
+        m.setNodes([MeshNode(pubkey: pk, name: "BE-Test", role: "repeater", lat: 50.85, lon: 4.35),
+                    MeshNode(pubkey: String(repeating: "cd", count: 32), name: "", role: "", lat: 50.9, lon: 4.4)])
+        #expect(m.osm.nodeCount == 2)
+        let feats = try #require(try json(m.web.geoJSON("nodes"))["features"] as? [[String: Any]])
+        #expect(feats.count == 2)
+        let p = try #require(feats.first?["properties"] as? [String: Any])
+        #expect(p["pk"] as? String == pk && p["role"] as? String == "repeater" && p["name"] as? String == "BE-Test")
+        #expect((feats.first?["geometry"] as? [String: Any])?["coordinates"] as? [Double] == [4.35, 50.85])   // [lon, lat]
+        m.setNodes([])
+        #expect(m.osm.nodeCount == 0)
+        #expect((try json(m.web.geoJSON("nodes"))["features"] as? [Any])?.isEmpty == true)
+    }
+
+    @Test func nodeColoursAreCoreScopes() {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        NodeLayer.uiColor(role: "repeater").getRed(&r, green: &g, blue: &b, alpha: &a)
+        #expect(Int((r * 255).rounded()) == 0xD5 && Int((g * 255).rounded()) == 0x5E && Int((b * 255).rounded()) == 0x00)
+        NodeLayer.uiColor(role: "type-13").getRed(&r, green: &g, blue: &b, alpha: &a)
+        #expect(Int((r * 255).rounded()) == 0x9E)
     }
 
     @Test func coverageAreaStaysAroundTheCentre() {

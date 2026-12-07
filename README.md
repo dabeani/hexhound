@@ -16,7 +16,8 @@ they become a hex coverage map.
 - Offline-first: receptions are buffered in SQLite and published when the broker is reachable
   (kept at most 12 hours).
 - First-launch setup with a connection test for the broker and CoreScope.
-- Map: this session's hexes and route over the coverage CoreScope already knows.
+- Map: this session's hexes and route over the coverage CoreScope already knows, and optionally
+  CoreScope's nodes (dots in their role's colour, tap for details).
 - Drive history on the phone, each drive exportable as GPX or GeoJSON.
 - Shortcuts actions *Start capture* / *Stop capture* (e.g. an automation on the car's Bluetooth),
   optional auto-connect at launch, a Home Screen widget, a Control Center control (iOS 18) and a

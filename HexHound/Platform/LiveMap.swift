@@ -75,6 +75,38 @@ enum PeakLayer {
     }
 }
 
+/// CoreScope's nodes on the map (both maps; the 3D page has the same values): a dot in the
+/// role's colour (CoreScope's own colours), repeaters a little larger. Names: repeaters
+/// from zoom 11, the rest from 13, repeaters placed first.
+enum NodeLayer {
+    static let colors: [(role: String, hex: String)] = [
+        ("repeater", "#D55E00"), ("companion", "#56B4E9"), ("room", "#009E73"), ("sensor", "#F0E442"),
+    ]
+    static let otherHex = "#9E9E9E"
+    static var color: [Any] {
+        var m: [Any] = ["match", ["get", "role"]]
+        for c in colors { m += [c.role, c.hex] }
+        return m + [otherHex]
+    }
+    /// Radius by zoom, repeaters larger.
+    static var radius: [Any] {
+        func r(_ rep: Double, _ other: Double) -> [Any] { ["match", ["get", "role"], "repeater", rep, other] }
+        return ["interpolate", ["linear"], ["zoom"], 6, r(2.5, 2), 11, r(4.5, 3.5), 16, r(7, 5.5)]
+    }
+    static var label: [Any] {
+        ["step", ["zoom"], ["case", ["==", ["get", "role"], "repeater"], ["get", "name"], ""], 13, ["get", "name"]]
+    }
+    static var sortKey: [Any] { ["case", ["==", ["get", "role"], "repeater"], 0, 1] }
+    static let labelMinZoom = 11.0
+
+    /// The dot colour of a role, for the app's own views.
+    static func uiColor(role: String) -> UIColor {
+        let hex = colors.first { $0.role == role }?.hex ?? otherHex
+        let v = UInt32(hex.dropFirst(), radix: 16) ?? 0
+        return UIColor(red: CGFloat(v >> 16 & 0xff) / 255, green: CGFloat(v >> 8 & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: 1)
+    }
+}
+
 @MainActor
 final class LiveMap {
     let osm = OSMMap()
@@ -87,6 +119,7 @@ final class LiveMap {
     /// The visible area changed (pan or zoom settled): CoverageLayer loads that view.
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
     var onCellTap: ((CoverageCell) -> Void)?
+    var onNodeTap: ((MeshNode) -> Void)?
 
     init() {
         osm.onFollowChange = { [weak self] f in if self?.look.on == false { self?.onFollowChange?(f) } }
@@ -95,6 +128,8 @@ final class LiveMap {
         web.onRegionChange = { [weak self] b, z in if self?.look.on == true { self?.onRegionChange?(b, z) } }
         osm.onCellTap = { [weak self] c in self?.onCellTap?(c) }
         web.onCellTap = { [weak self] c in self?.onCellTap?(c) }
+        osm.onNodeTap = { [weak self] n in self?.onNodeTap?(n) }
+        web.onNodeTap = { [weak self] n in self?.onNodeTap?(n) }
     }
 
     /// 3D on or off, buildings, columns, dark or light. Switching hands the camera over.
@@ -133,12 +168,14 @@ final class LiveMap {
     func clearTrail() { osm.clearTrail(); web.clearTrail() }
     func clearLive() { osm.clearLive(); web.clearLive() }
     func setServerCoverage(_ a: CoverageAnswer?) { osm.setServerCoverage(a); web.setServerCoverage(a) }
+    /// CoreScope's nodes (empty: none shown).
+    func setNodes(_ n: [MeshNode]) { osm.setNodes(n); web.setNodes(n) }
 
     var trailPointCount: Int { osm.trailPointCount }
     var summary: (live: Int, server: Int) { look.on ? web.summary : osm.summary }
 }
 
-/// The map on screen: the flat OSM map, or Apple's 3D map.
+/// The map on screen: the flat OSM map, or the 3D web map over it.
 struct LiveMapView: View {
     let map: LiveMap
     let is3D: Bool

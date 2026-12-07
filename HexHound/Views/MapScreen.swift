@@ -57,9 +57,13 @@ private struct MapContent: View {
             CellSheet(cell: s.cell, days: coverage.days)
                 .presentationDetents([.medium, .large])
         }
+        .sheet(item: $coverage.selectedNode) { n in
+            NodeSheet(node: n, me: model.radarMe)
+                .presentationDetents([.height(320), .medium])
+        }
         .onAppear { coverage.visible = true }
         .onDisappear { coverage.visible = false }
-        .onChange(of: phase) { p in if p == .active { coverage.scheduleLoad(delayMs: 0) } }
+        .onChange(of: phase) { p in if p == .active { coverage.scheduleLoad(delayMs: 0); coverage.loadNodes() } }
     }
 
     /// 3D view (terrain raised, as on map.meshcore.io): a tap switches it; a long press opens
@@ -103,6 +107,7 @@ private struct MapContent: View {
                 Text(tr("cov.days30")).tag(30)
             }
             Toggle(tr("cov.gaps"), isOn: $coverage.gaps)
+            Toggle(isOn: $coverage.nodes) { Label(tr("map.nodes"), systemImage: "antenna.radiowaves.left.and.right") }
             Section(tr("map.show")) {
                 Toggle(isOn: $model.mapShow.peaks) { Label(tr("map.show.peaks"), systemImage: "mountain.2") }
                 Toggle(isOn: $model.mapShow.places) { Label(tr("map.show.places"), systemImage: "character.textbox") }
@@ -127,6 +132,9 @@ private struct MapContent: View {
             }
             Text(coverage.source == .off ? tr("map.live") : tr("cov.legend.fmt", coverage.days))
                 .foregroundStyle(.secondary)
+            if !coverage.nodesStatus.isEmpty && coverage.nodesStatus != coverage.status {
+                Text(coverage.nodesStatus).foregroundStyle(.secondary)
+            }
         }
         .font(.caption2)
         .multilineTextAlignment(.center)
@@ -134,6 +142,45 @@ private struct MapContent: View {
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .combine)
         .padding(.horizontal)
+    }
+}
+
+extension MeshNode: @retroactive Identifiable {
+    public var id: String { pubkey }
+}
+
+/// One CoreScope node: name, role in its map colour, where it is and how far.
+private struct NodeSheet: View {
+    let node: MeshNode
+    let me: LatLon?
+
+    var body: some View {
+        NavigationStack {
+            List { RadarRows {
+                Section {
+                    LabeledContent(tr("node.role")) {
+                        HStack(spacing: 6) {
+                            Circle().fill(Color(uiColor: NodeLayer.uiColor(role: node.role)))
+                                .frame(width: 9, height: 9)
+                            Text(tr(node.role.isEmpty ? "role.unknown" : "role." + node.role))
+                        }
+                    }
+                    LabeledContent(tr("node.position"), value: String(format: "%.5f, %.5f", node.lat, node.lon))
+                        .font(.callout.monospacedDigit())
+                    if let me, RadarGeo.valid(me) {
+                        let p = LatLon(lat: node.lat, lon: node.lon)
+                        LabeledContent(tr("node.distance"),
+                                       value: RadarGeo.formatDistance(RadarGeo.distanceM(me, p)) + " " + RadarGeo.compass(RadarGeo.bearing(me, p)))
+                    }
+                    LabeledContent(tr("node.key"), value: String(node.pubkey.prefix(16)) + "…").font(.caption.monospaced())
+                } footer: {
+                    Text(tr("node.footer"))
+                }
+            }}
+            .radarList()
+            .navigationTitle(node.name.isEmpty ? tr("node.unnamed") : node.name)
+            .navigationBarTitleDisplayMode(.inline)
+        }
     }
 }
 

@@ -8,6 +8,10 @@
 // Choices (kept across launches): whose coverage — everyone's or only this companion's
 // (rx=<key>, the companion connected last) —, how many days back (1/7/30), and whether to
 // show dead spots (cells driven without hearing anything; CoreScope needs RF samples on).
+//
+// CoreScope's nodes (switch, off by default): every node with a position heard in the last
+// 30 days, as dots in their role's colour. Fetched once when switched on or the Map opens,
+// again at most every 10 minutes while the Map stays open; kept while it is closed.
 import HexHoundKit
 import SwiftUI
 
@@ -22,6 +26,13 @@ final class CoverageLayer: ObservableObject {
     @Published private(set) var statusIsError = false
     @Published private(set) var loading = false
     @Published var selected: CoverageCell?
+    @Published var nodes: Bool { didSet { store.setItem("hexhound.map.nodes", nodes ? "1" : "0"); nodesLoaded = nil; loadNodes() } }
+    @Published private(set) var nodesStatus = ""
+    @Published var selectedNode: MeshNode?
+    private var nodesLoaded: (base: String, at: Date)?
+    private var nodesTask: Task<Void, Never>?
+    private var nodesGen = 0
+    static let nodesRefreshS: TimeInterval = 10 * 60
 
     private let map: LiveMap
     private let store: AppStore
@@ -43,11 +54,13 @@ final class CoverageLayer: ObservableObject {
             refreshTask = nil
             guard visible else { return }
             scheduleLoad(delayMs: 0)
+            loadNodes()
             refreshTask = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
                     await sleepMs(Self.refreshMs)
                     guard let self, !Task.isCancelled else { return }
                     self.reload()
+                    self.loadNodes()
                 }
             }
         }
@@ -62,6 +75,8 @@ final class CoverageLayer: ObservableObject {
         source = Source(rawValue: store.getItem("hexhound.cov.source") ?? "") ?? .all
         days = Int(store.getItem("hexhound.cov.days") ?? "") ?? 7
         gaps = store.getItem("hexhound.cov.gaps").map { $0 == "1" } ?? true
+        nodes = store.getItem("hexhound.map.nodes") == "1"
+        map.onNodeTap = { [weak self] n in self?.selectedNode = n }
         map.onRegionChange = { [weak self] _, _ in self?.scheduleLoad() }
         map.onCellTap = { [weak self] c in self?.selected = c }
     }
@@ -78,6 +93,37 @@ final class CoverageLayer: ObservableObject {
     func reload() {
         loaded = nil
         scheduleLoad(delayMs: 0)
+    }
+
+    /// CoreScope's nodes on the map: loads them if switched on and due (new CoreScope, or
+    /// older than 10 minutes); switched off, clears them.
+    func loadNodes() {
+        guard nodes else {
+            nodesTask?.cancel(); nodesTask = nil; nodesGen += 1
+            map.setNodes([]); nodesStatus = ""; selectedNode = nil
+            return
+        }
+        let b = base()
+        guard !b.isEmpty else { map.setNodes([]); nodesStatus = tr("cov.noCorescope"); return }
+        guard visible, UIApplication.shared.applicationState == .active, nodesTask == nil else { return }
+        if let l = nodesLoaded, l.base == b, Date().timeIntervalSince(l.at) < Self.nodesRefreshS { return }
+        let http = self.http
+        nodesGen += 1
+        let gen = nodesGen
+        nodesTask = Task { @MainActor [weak self] in
+            defer { if self?.nodesGen == gen { self?.nodesTask = nil } }
+            do {
+                let list = try await MeshNodes.fetchAll(http: http, base: b)
+                guard let self, self.nodes, !Task.isCancelled else { return }
+                self.nodesLoaded = (b, Date())
+                self.map.setNodes(list)
+                self.nodesStatus = tr("map.nodes.fmt", list.count)
+            } catch {
+                // What is on screen stays; the next refresh tries again.
+                guard let self, self.nodes, !Task.isCancelled else { return }
+                self.nodesStatus = tr("map.nodes.error.fmt", (error as? CoverageError)?.description ?? "\(error)")
+            }
+        }
     }
 
     func scheduleLoad(delayMs: Double = 600) {

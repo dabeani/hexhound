@@ -60,6 +60,9 @@ final class OSMMap: NSObject {
     /// The visible area changed (pan or zoom settled): CoverageLayer loads that view.
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
     var onCellTap: ((CoverageCell) -> Void)?
+    var onNodeTap: ((MeshNode) -> Void)?
+    private var nodes: [MeshNode] = []
+    private var nodeByKey: [String: MeshNode] = [:]
 
     override init() {
         super.init()
@@ -92,9 +95,16 @@ final class OSMMap: NSObject {
     }
 
     /// The CoreScope cell under the finger, if any: the grid says which cell it is.
+    /// A node under the finger comes first.
     @objc private func tapped(_ g: UITapGestureRecognizer) {
+        let pt = g.location(in: view)
+        if !nodes.isEmpty {
+            let box = CGRect(x: pt.x - 16, y: pt.y - 16, width: 32, height: 32)
+            if let f = view.visibleFeatures(in: box, styleLayerIdentifiers: ["hh-nodes"]).first,
+               let pk = f.attribute(forKey: "pk") as? String, let n = nodeByKey[pk] { onNodeTap?(n); return }
+        }
         guard let res = serverRes else { return }
-        let c = view.convert(g.location(in: view), toCoordinateFrom: view)
+        let c = view.convert(pt, toCoordinateFrom: view)
         if let cell = serverCells[ScreenHexGrid.cellAt(lat: c.latitude, lon: c.longitude, res: res)] { onCellTap?(cell) }
     }
 
@@ -327,6 +337,25 @@ final class OSMMap: NSObject {
                 MLNShapeCollectionFeature(shapes: (a?.gaps ?? []).map { poly($0.ring, band: -1) }))
     }
 
+    // MARK: CoreScope nodes
+
+    func setNodes(_ n: [MeshNode]) {
+        nodes = n
+        nodeByKey = Dictionary(n.map { ($0.pubkey, $0) }, uniquingKeysWith: { a, _ in a })
+        source("hh-nodes")?.shape = nodesShape()
+    }
+
+    var nodeCount: Int { nodes.count }
+
+    private func nodesShape() -> MLNShape {
+        MLNShapeCollectionFeature(shapes: nodes.map { n in
+            let p = MLNPointFeature()
+            p.coordinate = CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon)
+            p.attributes = ["pk": n.pubkey, "name": n.name, "role": n.role]
+            return p
+        })
+    }
+
     // MARK: Style
 
     private func source(_ id: String) -> MLNShapeSource? { style?.source(withIdentifier: id) as? MLNShapeSource }
@@ -400,6 +429,28 @@ final class OSMMap: NSObject {
         trailLine.lineCap = NSExpression(forConstantValue: "round")
         trailLine.lineJoin = NSExpression(forConstantValue: "round")
         style.addLayer(trailLine)
+
+        // CoreScope's nodes over the trail, under "you".
+        let nodesSrc = MLNShapeSource(identifier: "hh-nodes", shape: nodesShape())
+        style.addSource(nodesSrc)
+        let dots = MLNCircleStyleLayer(identifier: "hh-nodes", source: nodesSrc)
+        dots.circleColor = NSExpression(mglJSONObject: NodeLayer.color)
+        dots.circleRadius = NSExpression(mglJSONObject: NodeLayer.radius)
+        dots.circleStrokeColor = NSExpression(forConstantValue: dark ? UIColor(white: 0, alpha: 0.85) : UIColor.white)
+        dots.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
+        style.addLayer(dots)
+        let names = MLNSymbolStyleLayer(identifier: "hh-nodes-label", source: nodesSrc)
+        names.minimumZoomLevel = Float(NodeLayer.labelMinZoom)
+        names.text = NSExpression(mglJSONObject: NodeLayer.label)
+        names.textFontNames = NSExpression(forConstantValue: ["Noto Sans Regular"])
+        names.textFontSize = NSExpression(forConstantValue: 10)
+        names.textAnchor = NSExpression(forConstantValue: "top")
+        names.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 0.7)))
+        names.textColor = NSExpression(forConstantValue: dark ? UIColor(white: 0.88, alpha: 1) : UIColor(white: 0.15, alpha: 1))
+        names.textHaloColor = NSExpression(forConstantValue: dark ? UIColor(white: 0, alpha: 0.85) : UIColor(white: 1, alpha: 0.95))
+        names.textHaloWidth = NSExpression(forConstantValue: 1.2)
+        names.symbolSortKey = NSExpression(mglJSONObject: NodeLayer.sortKey)
+        style.addLayer(names)
 
         style.setImage(Self.meImage(), forName: "hh-me")
         let meLayer = MLNSymbolStyleLayer(identifier: "hh-me", source: meSrc)

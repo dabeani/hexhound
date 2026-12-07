@@ -53,6 +53,7 @@ extension AppModel {
         publisher = nil
         applySettings()
         coverage.reload()
+        coverage.loadNodes()
         await initAccount()
         settingsMsgIsError = false
         settingsMsg = wasConnected ? tr("set.savedReconnect") : tr("set.saved")

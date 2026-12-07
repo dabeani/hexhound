@@ -33,7 +33,7 @@ final class WebMap: NSObject {
     private var serverCells: [String: CoverageCell] = [:]
     private var serverRes: Int?
     private var res = 10
-    private var dirty: Set<String> = ["live", "server", "gaps", "trail", "me"]
+    private var dirty: Set<String> = ["live", "server", "gaps", "trail", "me", "nodes"]
     private var flushQueued = false
     private var lookJSON = ""
     /// A camera move waiting for the page; a later move keeps what it does not set.
@@ -51,6 +51,9 @@ final class WebMap: NSObject {
     var onFollowChange: ((Bool) -> Void)?
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
     var onCellTap: ((CoverageCell) -> Void)?
+    var onNodeTap: ((MeshNode) -> Void)?
+    private var nodes: [MeshNode] = []
+    private var nodeByKey: [String: MeshNode] = [:]
 
     private func makeView() -> WKWebView {
         let cfg = WKWebViewConfiguration()
@@ -207,6 +210,13 @@ final class WebMap: NSObject {
         if ready { run(showJSON) }
     }
 
+    /// CoreScope's nodes (empty: none).
+    func setNodes(_ n: [MeshNode]) {
+        nodes = n
+        nodeByKey = Dictionary(n.map { ($0.pubkey, $0) }, uniquingKeysWith: { a, _ in a })
+        mark("nodes")
+    }
+
     var trailPointCount: Int { trail.count }
     var summary: (live: Int, server: Int) { (cells.count, serverCells.count) }
     var liveBands: [Int: Int] { cells.values.reduce(into: [:]) { $0[snrBand($1.best), default: 0] += 1 } }
@@ -254,6 +264,11 @@ final class WebMap: NSObject {
             }
         case "me":
             if let me { features = [["type": "Feature", "properties": [:] as [String: Any], "geometry": ["type": "Point", "coordinates": [me.lon, me.lat]]]] }
+        case "nodes":
+            features = nodes.map { n in
+                ["type": "Feature", "properties": ["pk": n.pubkey, "name": n.name, "role": n.role],
+                 "geometry": ["type": "Point", "coordinates": [n.lon, n.lat]]]
+            }
         default: break
         }
         let obj: [String: Any] = ["type": "FeatureCollection", "features": features]
@@ -272,7 +287,7 @@ final class WebMap: NSObject {
             ready = true
             if !lookJSON.isEmpty { run(lookJSON) }
             if !showJSON.isEmpty { run(showJSON) }
-            dirty = ["live", "server", "gaps", "trail", "me"]
+            dirty = ["live", "server", "gaps", "trail", "me", "nodes"]
             push()
         case "region":
             func d(_ k: String) -> Double? { (m[k] as? NSNumber)?.doubleValue }
@@ -287,6 +302,8 @@ final class WebMap: NSObject {
             if follow { follow = false; onFollowChange?(false) }
         case "log":
             NSLog("HexHound 3D page: %@", (m["m"] as? String) ?? "")
+        case "node":
+            if let pk = m["pk"] as? String, let n = nodeByKey[pk] { onNodeTap?(n) }
         case "tap":
             guard let res = serverRes, let lat = (m["lat"] as? NSNumber)?.doubleValue, let lon = (m["lon"] as? NSNumber)?.doubleValue else { return }
             if let cell = serverCells[ScreenHexGrid.cellAt(lat: lat, lon: lon, res: res)] { onCellTap?(cell) }
