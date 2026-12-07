@@ -670,6 +670,7 @@ S = {
     "map.nodes.label.hash": ["Hash", "Hash", "Hash", "Hash", "Hash", "Hash"],
     "map.nodes.label.both": ["Name and hash", "Name und Hash", "Naam en hash", "Meno a hash", "Név és hash", "Jméno a hash"],
     "map.show.infoBar": ["Info box at the bottom", "Infofeld unten", "Infovak onderaan", "Informačné pole dole", "Infósáv alul", "Informační pole dole"],
+    "map.infoBar.close": ["Hide info box", "Infofeld ausblenden", "Infovak verbergen", "Skryť informačné pole", "Infósáv elrejtése", "Skrýt informační pole"],
     "node.hash": ["Path hash", "Pfad-Hash", "Pad-hash", "Hash cesty", "Útvonal-hash", "Hash cesty"],
     "node.hash.byte": ["1 byte", "1 Byte", "1 byte", "1 bajt", "1 bájt", "1 bajt"],
     "node.hash.bytes.fmt": ["%d bytes", "%d Bytes", "%d bytes", "bajty: %d", "%d bájt", "bajty: %d"],

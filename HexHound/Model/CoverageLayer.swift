@@ -28,10 +28,12 @@ final class CoverageLayer: ObservableObject {
     @Published var selected: CoverageCell?
     @Published var nodes: Bool { didSet { store.setItem("hexhound.map.nodes", nodes ? "1" : "0"); nodesLoaded = nil; loadNodes() } }
     @Published private(set) var nodesStatus = ""
+    @Published private(set) var nodesStatusIsError = false
     @Published var selectedNode: MeshNode?
     /// What node labels show: name, path hash, or both.
     @Published var nodeLabel: NodeLabelMode { didSet { store.setItem("hexhound.map.nodes.label", nodeLabel.rawValue); map.setNodeLabel(nodeLabel) } }
-    /// The info box at the bottom of the map (status and legend).
+    /// The info box at the bottom of the map (status and legend). Off unless switched on;
+    /// while off, only errors show, briefly.
     @Published var infoBar: Bool { didSet { store.setItem("hexhound.map.infoBar", infoBar ? "1" : "0") } }
     private var nodesLoaded: (base: String, at: Date)?
     private var nodesTask: Task<Void, Never>?
@@ -81,7 +83,7 @@ final class CoverageLayer: ObservableObject {
         gaps = store.getItem("hexhound.cov.gaps").map { $0 == "1" } ?? true
         nodes = store.getItem("hexhound.map.nodes") == "1"
         nodeLabel = NodeLabelMode(rawValue: store.getItem("hexhound.map.nodes.label") ?? "") ?? .name
-        infoBar = store.getItem("hexhound.map.infoBar") != "0"
+        infoBar = store.getItem("hexhound.map.infoBar") == "1"
         map.setNodeLabel(nodeLabel)   // (didSet does not run in init)
         map.onNodeTap = { [weak self] n in self?.selectedNode = n }
         map.onRegionChange = { [weak self] _, _ in self?.scheduleLoad() }
@@ -125,9 +127,11 @@ final class CoverageLayer: ObservableObject {
                 self.nodesLoaded = (b, Date())
                 self.map.setNodes(list)
                 self.nodesStatus = tr("map.nodes.fmt", list.count)
+                self.nodesStatusIsError = false
             } catch {
                 // What is on screen stays; the next refresh tries again.
                 guard let self, self.nodes, !Task.isCancelled else { return }
+                self.nodesStatusIsError = true
                 self.nodesStatus = tr("map.nodes.error.fmt", (error as? CoverageError)?.description ?? "\(error)")
             }
         }

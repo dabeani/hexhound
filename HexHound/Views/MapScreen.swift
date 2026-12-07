@@ -52,7 +52,18 @@ private struct MapContent: View {
             }
             .padding()
         }
-        .overlay(alignment: .bottom) { if coverage.infoBar { statusBar.padding(.bottom, 12) } }
+        .overlay(alignment: .bottom) {
+            Group {
+                if coverage.infoBar { statusBar }
+                else if let f = flash { errorToast(f) }
+            }
+            .padding(.bottom, 12)
+            .animation(.easeInOut(duration: 0.25), value: coverage.infoBar)
+            .animation(.easeInOut(duration: 0.25), value: flash)
+        }
+        // Box off: an error still shows, for a few seconds.
+        .onChange(of: coverage.status) { st in if coverage.statusIsError { showFlash(st) } }
+        .onChange(of: coverage.nodesStatus) { st in if coverage.nodesStatusIsError { showFlash(st) } }
         .sheet(item: Binding(get: { coverage.selected.map(SelectedCell.init) }, set: { coverage.selected = $0?.cell })) { s in
             CellSheet(cell: s.cell, days: coverage.days)
                 .presentationDetents([.medium, .large])
@@ -133,6 +144,32 @@ private struct MapContent: View {
         .accessibilityLabel(tr("cov.title"))
     }
 
+    @State private var flash: String?
+    @State private var flashTask: Task<Void, Never>?
+
+    private func showFlash(_ text: String) {
+        guard !coverage.infoBar, !text.isEmpty else { return }
+        flash = text
+        flashTask?.cancel()
+        flashTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            if !Task.isCancelled { flash = nil }
+        }
+    }
+
+    private func errorToast(_ text: String) -> some View {
+        Text(text)
+            .font(.caption2)
+            .foregroundStyle(Theme.amber)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+            .padding(.horizontal)
+            .transition(.opacity)
+            .onTapGesture { flash = nil }
+    }
+
+    /// Status and legend; the ✕ hides it (Layers › Show on the map brings it back).
     private var statusBar: some View {
         VStack(spacing: 4) {
             if !coverage.status.isEmpty {
@@ -147,10 +184,22 @@ private struct MapContent: View {
         }
         .font(.caption2)
         .multilineTextAlignment(.center)
-        .padding(.horizontal, 10).padding(.vertical, 6)
+        .padding(.horizontal, 26).padding(.vertical, 6)
+        .frame(maxWidth: .infinity)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .combine)
+        .overlay(alignment: .topTrailing) {
+            Button { coverage.infoBar = false } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(tr("map.infoBar.close"))
+        }
         .padding(.horizontal)
+        .transition(.opacity)
     }
 }
 
