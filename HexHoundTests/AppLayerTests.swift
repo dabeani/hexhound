@@ -279,3 +279,14 @@ struct DiscoverSettingsTests {
         #expect(m.discStatus == tr("disc.off"))
     }
 }
+
+@Suite("Live packets")
+struct LivePacketPaceTests {
+    @MainActor @Test func aFlightIsSlowEnoughToFollowAndNeverLong() {
+        #expect(OSMMap.hopSeconds(hops: 1) == 0.8)          // one hop: followable pace
+        #expect(OSMMap.hopSeconds(hops: 4) == 0.8)          // 3.2 s in all
+        #expect(OSMMap.hopSeconds(hops: 8) == 0.4)          // longer routes go faster…
+        #expect(OSMMap.hopSeconds(hops: 20) == 0.35)        // …but never a blur
+        #expect(OSMMap.maxAnims <= 12)
+    }
+}

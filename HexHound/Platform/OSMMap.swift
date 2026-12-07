@@ -359,23 +359,28 @@ final class OSMMap: NSObject {
 
     // MARK: Live packets
 
-    /// A packet travelling its route: a bright trail with a glowing head runs hop by hop
-    /// (0.45 s a hop), the route it has taken stays faint behind it and fades when it arrives.
-    private struct LiveAnim { let pts: [CLLocationCoordinate2D]; let color: String; let start: CFTimeInterval }
+    /// A packet travelling its route, slow enough to follow with the eye: a big glowing head
+    /// with a short trail runs hop by hop, the route it has taken stays as a line behind it,
+    /// each node it reaches pulses, and a ring marks where it arrives. A whole flight lasts
+    /// about 1.6–3.2 s (0.8 s a hop, less on long routes) and fades 0.9 s after arrival, and
+    /// only a few fly at once, so the map does not fill with lines.
+    private struct LiveAnim { let pts: [CLLocationCoordinate2D]; let color: String; let start: CFTimeInterval; let hop: Double }
     private var anims: [LiveAnim] = []
     private var link: CADisplayLink?
-    static let hopS = 0.45, fadeS = 1.6, maxAnims = 30
+    static let fadeS = 0.9, maxAnims = 12
+    /// Seconds per hop: 0.8, but never more than 3.2 s for the whole route nor less than 0.35 a hop.
+    static func hopSeconds(hops: Int) -> Double { max(0.35, min(0.8, 3.2 / Double(max(1, hops)))) }
 
     var liveCount: Int { anims.count }
 
     func addLivePath(_ p: [LatLon], color: String) {
         guard p.count >= 2 else { return }
         anims.append(LiveAnim(pts: p.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }, color: color,
-                              start: CACurrentMediaTime()))
+                              start: CACurrentMediaTime(), hop: Self.hopSeconds(hops: p.count - 1)))
         if anims.count > Self.maxAnims { anims.removeFirst(anims.count - Self.maxAnims) }
         if link == nil {
             let l = CADisplayLink(target: self, selector: #selector(tick))
-            l.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
+            l.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
             l.add(to: .main, forMode: .common)
             link = l
         }
@@ -389,12 +394,19 @@ final class OSMMap: NSObject {
 
     @objc private func tick() {
         let now = CACurrentMediaTime()
-        anims.removeAll { now - $0.start > Double($0.pts.count - 1) * Self.hopS + Self.fadeS }
+        anims.removeAll { now - $0.start > Double($0.pts.count - 1) * $0.hop + Self.fadeS }
         var feats: [MLNShape] = []
+        func point(_ c: CLLocationCoordinate2D, _ kind: String, _ color: String, o: Double, r: Double = 0) {
+            let h = MLNPointFeature()
+            h.coordinate = c
+            h.attributes = ["k": kind, "c": color, "o": o, "r": r]
+            feats.append(h)
+        }
         for a in anims {
             let segs = Double(a.pts.count - 1)
-            let s = min(segs, (now - a.start) / Self.hopS)
-            let fade = s >= segs ? max(0, 1 - (now - a.start - segs * Self.hopS) / Self.fadeS) : 1
+            let t = now - a.start
+            let s = min(segs, t / a.hop)
+            let fade = s >= segs ? max(0, 1 - (t - segs * a.hop) / Self.fadeS) : 1
             func line(_ from: Double, _ to: Double, _ kind: String, _ o: Double) {
                 var c = [Self.at(a.pts, from)]
                 var i = Int(from.rounded(.down)) + 1
@@ -404,13 +416,19 @@ final class OSMMap: NSObject {
                 f.attributes = ["k": kind, "c": a.color, "o": o]
                 feats.append(f)
             }
-            if s > 0 { line(0, s, "path", 0.5 * fade) }
+            if s > 0 { line(0, s, "path", 0.85 * fade) }
+            // a short pulse on every node the packet has reached
+            for i in 0...Int(s.rounded(.down)) {
+                let since = (s - Double(i)) * a.hop
+                if since < 0.5 { point(a.pts[i], "ring", a.color, o: 1 - since / 0.5, r: 6 + 16 * since / 0.5) }
+            }
             if s < segs {
-                line(max(0, s - 0.6), s, "trail", 1)
-                let h = MLNPointFeature()
-                h.coordinate = Self.at(a.pts, s)
-                h.attributes = ["k": "head", "c": a.color, "o": 1]
-                feats.append(h)
+                line(max(0, s - 0.25), s, "trail", 1)
+                point(Self.at(a.pts, s), "halo", a.color, o: 0.45)
+                point(Self.at(a.pts, s), "head", a.color, o: 1)
+            } else {
+                point(a.pts[a.pts.count - 1], "ring", a.color, o: fade, r: 8 + 22 * (1 - fade))
+                point(a.pts[a.pts.count - 1], "head", a.color, o: fade)
             }
         }
         source("hh-pkt")?.shape = MLNShapeCollectionFeature(shapes: feats)
@@ -537,27 +555,54 @@ final class OSMMap: NSObject {
         var pktMatch: [Any] = ["match", ["get", "c"]]
         for c in Set(LiveFeed.typeColors.values) { pktMatch += [c, c] }
         let pktColor = NSExpression(mglJSONObject: pktMatch + [LiveFeed.otherColor])
+        // The route flown: a dark (light) casing under the colour, so it reads on any map.
+        let casing = MLNLineStyleLayer(identifier: "hh-pkt-casing", source: pkt)
+        casing.predicate = NSPredicate(format: "k == 'path'")
+        casing.lineColor = NSExpression(forConstantValue: dark ? UIColor.black : UIColor.white)
+        casing.lineOpacity = NSExpression(mglJSONObject: ["*", 0.6, ["get", "o"]])
+        casing.lineWidth = NSExpression(forConstantValue: 5)
+        casing.lineCap = NSExpression(forConstantValue: "round")
+        casing.lineJoin = NSExpression(forConstantValue: "round")
+        style.addLayer(casing)
         let path = MLNLineStyleLayer(identifier: "hh-pkt-path", source: pkt)
         path.predicate = NSPredicate(format: "k == 'path'")
         path.lineColor = pktColor
         path.lineOpacity = NSExpression(mglJSONObject: ["get", "o"])
-        path.lineWidth = NSExpression(forConstantValue: 1.6)
+        path.lineWidth = NSExpression(forConstantValue: 2.5)
         path.lineCap = NSExpression(forConstantValue: "round")
+        path.lineJoin = NSExpression(forConstantValue: "round")
         style.addLayer(path)
         let trail = MLNLineStyleLayer(identifier: "hh-pkt-trail", source: pkt)
         trail.predicate = NSPredicate(format: "k == 'trail'")
         trail.lineColor = pktColor
-        trail.lineWidth = NSExpression(forConstantValue: 4)
-        trail.lineBlur = NSExpression(forConstantValue: 1.5)
+        trail.lineWidth = NSExpression(forConstantValue: 7)
+        trail.lineBlur = NSExpression(forConstantValue: 2)
         trail.lineCap = NSExpression(forConstantValue: "round")
         style.addLayer(trail)
+        // pulses on the nodes passed, and the ring where it arrives
+        let ring = MLNCircleStyleLayer(identifier: "hh-pkt-ring", source: pkt)
+        ring.predicate = NSPredicate(format: "k == 'ring'")
+        ring.circleColor = NSExpression(forConstantValue: UIColor.clear)
+        ring.circleRadius = NSExpression(mglJSONObject: ["get", "r"])
+        ring.circleStrokeColor = pktColor
+        ring.circleStrokeWidth = NSExpression(forConstantValue: 2.5)
+        ring.circleStrokeOpacity = NSExpression(mglJSONObject: ["get", "o"])
+        style.addLayer(ring)
+        let halo = MLNCircleStyleLayer(identifier: "hh-pkt-halo", source: pkt)
+        halo.predicate = NSPredicate(format: "k == 'halo'")
+        halo.circleColor = pktColor
+        halo.circleRadius = NSExpression(forConstantValue: 16)
+        halo.circleBlur = NSExpression(forConstantValue: 1)
+        halo.circleOpacity = NSExpression(mglJSONObject: ["get", "o"])
+        style.addLayer(halo)
         let head = MLNCircleStyleLayer(identifier: "hh-pkt-head", source: pkt)
         head.predicate = NSPredicate(format: "k == 'head'")
         head.circleColor = pktColor
-        head.circleRadius = NSExpression(forConstantValue: 5)
-        head.circleBlur = NSExpression(forConstantValue: 0.25)
+        head.circleRadius = NSExpression(forConstantValue: 7)
+        head.circleOpacity = NSExpression(mglJSONObject: ["get", "o"])
         head.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
-        head.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
+        head.circleStrokeWidth = NSExpression(forConstantValue: 2.5)
+        head.circleStrokeOpacity = NSExpression(mglJSONObject: ["get", "o"])
         style.addLayer(head)
 
         style.setImage(Self.meImage(), forName: "hh-me")
