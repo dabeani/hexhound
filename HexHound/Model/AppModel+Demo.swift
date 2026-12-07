@@ -15,6 +15,7 @@ struct DemoSnapshot {
 
 extension AppModel {
     func startDemoDrive() {
+        guard !Viewer.on else { return }
         guard !connected, !connecting, !demoRunning else { return }
         // Around where the phone is (stays on the phone), else a public landmark.
         let here = gps.latest()

@@ -52,6 +52,8 @@ final class WebMap: NSObject {
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
     var onCellTap: ((CoverageCell) -> Void)?
     var onNodeTap: ((MeshNode) -> Void)?
+    /// A tap on neither a node nor a cell.
+    var onEmptyTap: (() -> Void)?
     private var nodes: [MeshNode] = []
     private var nodeByKey: [String: MeshNode] = [:]
     var nodeLabel = NodeLabelMode.name { didSet { if nodeLabel != oldValue { mark("nodes") } } }
@@ -134,6 +136,12 @@ final class WebMap: NSObject {
     }
 
     func setHeading(_ h: Double?) { heading = h }
+
+    /// The compass (no capture running): turns the map now when heading-up.
+    func compassHeading(_ h: Double) {
+        heading = h
+        if headingUp { camera(bearing: h, animated: true) }
+    }
 
     // MARK: Data
 
@@ -356,8 +364,9 @@ final class WebMap: NSObject {
         case "node":
             if let pk = m["pk"] as? String, let n = nodeByKey[pk] { onNodeTap?(n) }
         case "tap":
-            guard let res = serverRes, let lat = (m["lat"] as? NSNumber)?.doubleValue, let lon = (m["lon"] as? NSNumber)?.doubleValue else { return }
-            if let cell = serverCells[ScreenHexGrid.cellAt(lat: lat, lon: lon, res: res)] { onCellTap?(cell) }
+            guard let lat = (m["lat"] as? NSNumber)?.doubleValue, let lon = (m["lon"] as? NSNumber)?.doubleValue else { return }
+            if let res = serverRes, let cell = serverCells[ScreenHexGrid.cellAt(lat: lat, lon: lon, res: res)] { onCellTap?(cell) }
+            else { onEmptyTap?() }
         default: break
         }
     }

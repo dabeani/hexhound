@@ -322,3 +322,29 @@ struct NodeSwitchTests {
         #expect(!c.live && !c.links && c.linkTop == 200 && c.linkRank == .usefulness)
     }
 }
+
+@Suite("Mac viewer")
+struct ViewerTests {
+    @Test func cameraRoundTripsAndRejectsNonsense() {
+        let c = Viewer.parseCamera("50.84660,4.35280,9.50")
+        #expect(c?.lat == 50.8466 && c?.lon == 4.3528 && c?.zoom == 9.5)
+        #expect(Viewer.parseCamera(nil) == nil && Viewer.parseCamera("1,2") == nil && Viewer.parseCamera("95,4,9") == nil)
+    }
+
+    @Test func startsOverTheMedianNode() {
+        let pts = [LatLonPair(lat: 50.8, lon: 4.3), LatLonPair(lat: 50.85, lon: 4.35), LatLonPair(lat: 50.9, lon: 4.4), LatLonPair(lat: 51.0, lon: 4.5),
+                   LatLonPair(lat: -33.9, lon: 151.2)]                       // one node far away
+        #expect(Viewer.startCenter(pts) == LatLonPair(lat: 50.85, lon: 4.4))
+        #expect(Viewer.startCenter([]) == nil)
+    }
+
+    @Test func theViewerNeedsOnlyACoreScope() {
+        var s = ConnectionSettings()
+        #expect(s.corescopeProblem() == nil)                    // empty: fine (map without CoreScope data)
+        #expect(s.problem() != nil)                             // the phone needs a broker
+        s.corescopeUrl = "not a url"
+        #expect(s.corescopeProblem() != nil)
+        s.corescopeUrl = "cs.example.org"
+        #expect(s.corescopeProblem() == nil)
+    }
+}

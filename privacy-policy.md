@@ -64,6 +64,13 @@ optionally allow "Always" in Settings › Capture: then GPS can turn back on by 
 companion reconnects while the app is in the background. Either way, location is used only while
 a companion is connected and a capture session runs. Without location nothing is recorded.
 
+Outside capture, the Map tab's follow and heading-up buttons show where you are and turn the map
+with the compass. That runs only while the Map is on screen and the app is in front; the position
+is only drawn on the map, never stored or sent.
+
+On a Mac, HexHound is a CoreScope map viewer only: it uses no location, no Bluetooth and no MQTT
+broker, records nothing and sends nothing but the map requests to your CoreScope.
+
 ## Lock screen and Dynamic Island
 
 While you capture, a Live Activity shows counters and the last node heard on your lock screen and

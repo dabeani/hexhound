@@ -11,6 +11,7 @@ extension AppModel {
     // MARK: Connect button
 
     func connectButtonTapped() {
+        guard !Viewer.on else { return }
         if connected {
             dbg("Disconnect pressed: capture stopped", .st)
             Task { await disconnectAll() }
@@ -29,6 +30,7 @@ extension AppModel {
     }
 
     func presentPicker() {
+        guard !Viewer.on else { return }
         ble.startScan()
         showDevicePicker = true
     }
@@ -65,6 +67,8 @@ extension AppModel {
     }
 
     func connectAll(_ id: UUID) async {
+        // Never on a Mac (the viewer): no companion, GPS, broker or upload there.
+        guard !Viewer.on else { return }
         stopDemoDrive()   // a real drive replaces a running demo
         driveGate.reset()
         connecting = true
@@ -238,6 +242,7 @@ extension AppModel {
     static let gpsGraceMs: Millis = 60_000
 
     func startGPS() {
+        guard !Viewer.on else { return }
         gpsPausedForLink = false
         gps.start { [weak self] fix in
             guard let self else { return }

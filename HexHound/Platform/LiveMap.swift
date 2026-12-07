@@ -149,6 +149,7 @@ final class LiveMap {
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
     var onCellTap: ((CoverageCell) -> Void)?
     var onNodeTap: ((MeshNode) -> Void)?
+    var onEmptyTap: (() -> Void)?
 
     init() {
         osm.onFollowChange = { [weak self] f in if self?.look.on == false { self?.onFollowChange?(f) } }
@@ -159,6 +160,8 @@ final class LiveMap {
         web.onCellTap = { [weak self] c in self?.onCellTap?(c) }
         osm.onNodeTap = { [weak self] n in self?.onNodeTap?(n) }
         web.onNodeTap = { [weak self] n in self?.onNodeTap?(n) }
+        osm.onEmptyTap = { [weak self] in self?.onEmptyTap?() }
+        web.onEmptyTap = { [weak self] in self?.onEmptyTap?() }
     }
 
     /// 3D on or off, buildings, columns, dark or light. Switching hands the camera over.
@@ -186,10 +189,19 @@ final class LiveMap {
     func setShow(_ s: MapShow) { osm.show = s; web.setShow(s) }
 
     func followNow() { look.on ? web.followNow() : osm.followNow() }
+    /// Where the map on screen looks (MapLibre zoom numbers on both).
+    var camera: (lat: Double, lon: Double, zoom: Double) {
+        look.on ? (web.center.latitude, web.center.longitude, web.zoomGL)
+                : (osm.view.centerCoordinate.latitude, osm.view.centerCoordinate.longitude, osm.view.zoomLevel)
+    }
     func zoom() -> Int { look.on ? web.zoom() : osm.zoom() }
     func visibleBBox() -> CoverageBBox { look.on ? web.visibleBBox() : osm.visibleBBox() }
 
     func setHeading(_ h: CLLocationDirection?) { osm.setHeading(h); web.setHeading(h) }
+    /// The compass while no capture runs: the map on screen turns now (heading-up).
+    func compassHeading(_ h: CLLocationDirection) {
+        if look.on { web.compassHeading(h); osm.setHeading(h) } else { osm.compassHeading(h); web.setHeading(h) }
+    }
     func setPosition(lat: Double, lon: Double) { osm.setPosition(lat: lat, lon: lon); web.setPosition(lat: lat, lon: lon) }
     func addPoint(lat: Double, lon: Double, snr: Double?) { osm.addPoint(lat: lat, lon: lon, snr: snr); web.addPoint(lat: lat, lon: lon, snr: snr) }
     func pulseFresh(lat: Double, lon: Double) { if !look.on { osm.pulseFresh(lat: lat, lon: lon) } }

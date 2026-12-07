@@ -55,7 +55,8 @@ targets:
         INFOPLIST_FILE: HexHound/Resources/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         SUPPORTS_MACCATALYST: NO
-        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        # On Apple silicon Macs the iPad app runs as a CoreScope map viewer (Platform/Viewer.swift).
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: YES
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
     info:
       path: HexHound/Resources/Info.plist

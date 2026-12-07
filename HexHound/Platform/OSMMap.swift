@@ -61,6 +61,8 @@ final class OSMMap: NSObject {
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
     var onCellTap: ((CoverageCell) -> Void)?
     var onNodeTap: ((MeshNode) -> Void)?
+    /// A tap on neither a node nor a cell.
+    var onEmptyTap: (() -> Void)?
     private var nodes: [MeshNode] = []
     private var nodeByKey: [String: MeshNode] = [:]
     var nodeLabel = NodeLabelMode.name { didSet { if nodeLabel != oldValue { source("hh-nodes")?.shape = nodesShape() } } }
@@ -104,9 +106,12 @@ final class OSMMap: NSObject {
             if let f = view.visibleFeatures(in: box, styleLayerIdentifiers: ["hh-nodes"]).first,
                let pk = f.attribute(forKey: "pk") as? String, let n = nodeByKey[pk] { onNodeTap?(n); return }
         }
-        guard let res = serverRes else { return }
         let c = view.convert(pt, toCoordinateFrom: view)
-        if let cell = serverCells[ScreenHexGrid.cellAt(lat: c.latitude, lon: c.longitude, res: res)] { onCellTap?(cell) }
+        if let res = serverRes, let cell = serverCells[ScreenHexGrid.cellAt(lat: c.latitude, lon: c.longitude, res: res)] {
+            onCellTap?(cell)
+        } else {
+            onEmptyTap?()
+        }
     }
 
     func followNow() {
@@ -244,6 +249,12 @@ final class OSMMap: NSObject {
     /// The direction of travel, from AppModel's HeadingTracker (the same one the radar
     /// uses). Applied with the next position while following.
     func setHeading(_ h: CLLocationDirection?) { heading = h }
+
+    /// The compass (no capture running): turns the map now when heading-up.
+    func compassHeading(_ h: CLLocationDirection) {
+        heading = h
+        if headingUp { turn(to: h) }
+    }
 
     /// Centres on `c` (and turns with the heading when heading-up), keeping zoom and tilt.
     private func move(to c: CLLocationCoordinate2D) {

@@ -52,9 +52,13 @@ final class AppModel: ObservableObject {
     let store = AppStore()
     let http: HTTPClient = URLSessionHTTPClient()
     let liveMap = LiveMap()
+    /// "You" and the compass on the Map while no capture runs (follow, heading-up).
+    let mapLocator = MapLocator()
     /// Known coverage from CoreScope under the live hexes (Map tab).
     lazy var coverage = CoverageLayer(map: liveMap, store: store, http: http,
-                                      base: { [weak self] in self?.config?.corescopeUrl ?? "" },
+                                      // the broker's config when there is one, else the CoreScope address alone
+                                      // (the Map needs no broker; a Mac never has one)
+                                      base: { [weak self] in self?.config?.corescopeUrl ?? ConfigLoader.webOrigin(self?.settings.corescopeUrl ?? "") },
                                       companion: { [weak self] in self?.store.getItem("hexhound.lastCompanion") })
     let beeper = Beeper()
     let liveActivity = LiveActivityController()
@@ -68,7 +72,7 @@ final class AppModel: ObservableObject {
 
     // MARK: Screen state
     @Published var tab: Tab = .settings
-    @Published var connected = false
+    @Published var connected = false { didSet { if connected != oldValue { updateMapLocator() } } }
     @Published var connecting = false
     @Published var progress: [ProgressStep] = []
     @Published var statusLine = ""
@@ -133,7 +137,9 @@ final class AppModel: ObservableObject {
     @Published var radarHeading: Double?
     var headingTracker = HeadingTracker()
     @Published var radarHeadingUp = false { didSet { store.setBool("hexhound.radarHeadingUp", radarHeadingUp) } }
-    @Published var mapHeadingUp = false { didSet { liveMap.headingUp = mapHeadingUp; store.setBool("hexhound.headingUp", mapHeadingUp) } }
+    @Published var mapHeadingUp = false {
+        didSet { liveMap.headingUp = mapHeadingUp; store.setBool("hexhound.headingUp", mapHeadingUp); updateMapLocator() }
+    }
     /// Which parts of the base map show: peaks, place names, roads, borders.
     @Published var mapShow = MapShow() {
         didSet {
@@ -338,7 +344,15 @@ final class AppModel: ObservableObject {
         ping.cells = loadPingCells()
         ble.log = { [weak self] m, l in self?.dbg(m, l) }
         gps.onError = { [weak self] m in self?.dbg("GPS: " + m, .no) }
-        liveMap.onFollowChange = { [weak self] f in self?.mapFollow = f }
+        liveMap.onFollowChange = { [weak self] f in self?.mapFollow = f; self?.updateMapLocator() }
+        mapLocator.onFix = { [weak self] l in
+            guard let self, !self.connected else { return }
+            self.liveMap.setPosition(lat: l.coordinate.latitude, lon: l.coordinate.longitude)
+        }
+        mapLocator.onHeading = { [weak self] h in
+            guard let self, !self.connected else { return }
+            self.liveMap.compassHeading(h)
+        }
         liveActivity.log = { [weak self] m in self?.dbg(m, .st) }
         // First thing, also when iOS relaunched the app in the background to resume a session
         // from a killed run: nothing may hold location while no capture session runs.
@@ -373,6 +387,10 @@ final class AppModel: ObservableObject {
         settings = ConnectionSettings.load(store)
         settingsDraft = settings
         applySettings()
+        if Viewer.on {
+            startViewer()
+            return
+        }
         if config == nil {
             statusLine = tr("set.statusNoBroker")
         } else {
@@ -436,6 +454,61 @@ final class AppModel: ObservableObject {
         if UserDefaults.standard.bool(forKey: "showSetup") { showSetup = true }   // -showSetup YES (screenshots)
         if UserDefaults.standard.bool(forKey: "demoDevice") { loadDeviceDemo() }  // -demoDevice YES (simulator, no companion)
         #endif
+    }
+
+    // MARK: You on the map (no capture)
+
+    /// The follow or heading-up button: location (and the compass) for the map, asking for
+    /// the permission if it was never asked.
+    func mapLocateTapped() { updateMapLocator(ask: true) }
+
+    /// Location for the map runs while the Map is on screen, the app is in front, no capture
+    /// runs and follow or heading-up is on; otherwise it stops.
+    func updateMapLocator(ask: Bool = false) {
+        let want = !Viewer.on && coverage.visible && UIApplication.shared.applicationState != .background
+            && !connected && (mapFollow || mapHeadingUp)
+        if want { mapLocator.start(heading: mapHeadingUp, ask: ask) } else { mapLocator.stop() }
+    }
+
+    // MARK: Viewer (Mac)
+
+    /// The Mac's start: only the Map and the CoreScope settings. No companion, GPS, broker,
+    /// queue or upload is started; the map opens where it was left (or over the nodes).
+    private func startViewer() {
+        dbg("viewer mode (Mac): map only, nothing is captured or sent", .st)
+        tab = .map
+        if let c = Viewer.parseCamera(store.getItem(Viewer.cameraKey)) {
+            jumpMap(lat: c.lat, lon: c.lon, zoom: c.zoom)
+        } else {
+            coverage.onFirstNodes = { [weak self] pts in
+                guard let self, Viewer.parseCamera(self.store.getItem(Viewer.cameraKey)) == nil,
+                      let c = Viewer.startCenter(pts) else { return }
+                self.jumpMap(lat: c.lat, lon: c.lon, zoom: Viewer.startZoom)
+            }
+        }
+        #if DEBUG
+        if let c = UserDefaults.standard.string(forKey: "mapCenter")?.split(separator: ",").compactMap({ Double($0) }), c.count == 2 {
+            let z = UserDefaults.standard.double(forKey: "mapZoom")
+            jumpMap(lat: c[0], lon: c[1], zoom: z > 0 ? z : 12)
+        }
+        if UserDefaults.standard.string(forKey: "startTab") == "settings" { tab = .settings }
+        #endif
+        NetworkMonitor.shared.onOnline = { [weak self] in self?.coverage.reload(); self?.coverage.loadNodes() }
+        NetworkMonitor.shared.start()
+    }
+
+    /// Both maps to a place (no "you": the viewer has no position).
+    func jumpMap(lat: Double, lon: Double, zoom: Double) {
+        let cc = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        liveMap.osm.view.setCenter(cc, zoomLevel: zoom, animated: false)
+        liveMap.web.jump(to: cc, zoomGL: zoom, bearing: 0)
+    }
+
+    /// The viewer keeps where the map is, for the next start.
+    func saveViewerCamera() {
+        guard Viewer.on else { return }
+        let c = liveMap.camera
+        store.setItem(Viewer.cameraKey, String(format: "%.5f,%.5f,%.2f", c.lat, c.lon, c.zoom))
     }
 
     // MARK: Debug log (app.js dbg)

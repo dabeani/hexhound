@@ -135,7 +135,8 @@ final class CoverageLayer: ObservableObject {
         source = Source(rawValue: store.getItem("hexhound.cov.source") ?? "") ?? .all
         days = Int(store.getItem("hexhound.cov.days") ?? "") ?? 7
         gaps = store.getItem("hexhound.cov.gaps").map { $0 == "1" } ?? true
-        let nodesOn = store.getItem("hexhound.map.nodes") == "1"
+        // On a Mac (the viewer) the nodes are on unless switched off: they are what it is for.
+        let nodesOn = store.getItem("hexhound.map.nodes").map { $0 == "1" } ?? Viewer.on
         nodes = nodesOn
         live = nodesOn && store.getItem("hexhound.map.live") == "1"
         neighbors = nodesOn && store.getItem("hexhound.map.neighbors") == "1"
@@ -151,6 +152,8 @@ final class CoverageLayer: ObservableObject {
             if self?.neighbors == true { self?.loadNeighbors(n) }
         }
         map.onRegionChange = { [weak self] _, _ in self?.scheduleLoad() }
+        // A tap on empty map: back to the normal view (nothing selected, no neighbour lines).
+        map.onEmptyTap = { [weak self] in self?.clearSelection() }
         map.onCellTap = { [weak self] c in self?.selected = c }
     }
 
@@ -212,12 +215,27 @@ final class CoverageLayer: ObservableObject {
         map.setNodes(nodes ? list : [])
         if links { loadGraph() }
         drawLinks()
+        if !list.isEmpty, let f = onFirstNodes {
+            onFirstNodes = nil
+            f(list.map { LatLonPair(lat: $0.lat, lon: $0.lon) })
+        }
         #if DEBUG
         // Simulator checks: `-mapTapNode <key>` taps that node once the list is in.
         if selectedNode == nil, let pk = UserDefaults.standard.string(forKey: "mapTapNode"), let n = nodeIndex[pk] {
             map.onNodeTap?(n)
         }
         #endif
+    }
+
+    /// Called once with the first node list (the viewer opens the map over it).
+    var onFirstNodes: (([LatLonPair]) -> Void)?
+
+    /// Nothing selected: the sheet closes, the marks and neighbour lines go.
+    func clearSelection() {
+        selectedNode = nil
+        selected = nil
+        neighborsTask?.cancel()
+        if neighborsOf != nil { neighborsOf = nil; neighborList = nil; drawLinks() }
     }
 
     /// A node from the list by key (for a neighbour row in the sheet).

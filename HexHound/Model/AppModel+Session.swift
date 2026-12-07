@@ -86,7 +86,7 @@ extension AppModel {
     /// At launch (in the foreground only: iOS starts location only for an app on screen),
     /// reconnects the companion used last when the user turned it on.
     func maybeAutoConnect() {
-        guard autoConnect, !connected, !connecting, UIApplication.shared.applicationState != .background,
+        guard !Viewer.on, autoConnect, !connected, !connecting, UIApplication.shared.applicationState != .background,
               store.bool(Self.backgroundTipKey), let id = ble.rememberedCompanion() else { return }
         dbg("auto-connect: the companion used last", .st)
         Task { await connectAll(id) }
@@ -99,6 +99,7 @@ extension AppModel {
     /// "Start capture" from Shortcuts, the widget, the control or CarPlay.
     func startCaptureExternally() async -> StartOutcome {
         await start()
+        if Viewer.on { return .failed(tr("viewer.noCapture")) }
         if connected { return .already }
         if connecting { return .started }
         guard let id = ble.rememberedCompanion() else {
@@ -118,6 +119,11 @@ extension AppModel {
 
     func handleURL(_ url: URL) {
         // hexhound://setup?address=… — an operator's QR code scanned with the Camera app.
+        if Viewer.on {
+            // The viewer only opens the map or Settings; nothing starts capture or setup.
+            if case .open(let s)? = CaptureURL.parse(url) { tab = s == "settings" ? .settings : .map }
+            return
+        }
         if url.host?.lowercased() == "setup", let a = SetupImport.addressFromQR(url.absoluteString) {
             dbg("opened via setup link", .st)
             setupAddress = a

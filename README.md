@@ -20,6 +20,9 @@ they become a hex coverage map.
   CoreScope's nodes (dots in their role's colour, tap for details), its live packets moving
   between them (arcs above the terrain in 3D), a tapped node's direct neighbours and the
   network's most important links, ranked the way CoreScope ranks them.
+- On a Mac with Apple silicon (the iPad app, "Designed for iPad"): a CoreScope map viewer with the
+  whole Map tab, flat and 3D, set up with just the CoreScope address. Capture, GPS and MQTT are
+  off there ([HexHound/Platform/Viewer.swift](HexHound/Platform/Viewer.swift)).
 - Drive history on the phone, each drive exportable as GPX or GeoJSON.
 - Shortcuts actions *Start capture* / *Stop capture* (e.g. an automation on the car's Bluetooth),
   optional auto-connect at launch, a Home Screen widget, a Control Center control (iOS 18) and a

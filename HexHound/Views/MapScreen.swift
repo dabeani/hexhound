@@ -29,7 +29,9 @@ private struct MapContent: View {
                     .allowsHitTesting(false)
             }
             VStack(alignment: .trailing, spacing: 8) {
-                Button { model.liveMap.followNow() } label: {
+                // (the viewer on a Mac has no position to follow)
+                if !Viewer.on {
+                Button { model.liveMap.followNow(); model.mapLocateTapped() } label: {
                     Image(systemName: model.mapFollow ? "location.fill" : "location")
                         .font(.title3)
                         .frame(width: 22, height: 22)
@@ -37,7 +39,7 @@ private struct MapContent: View {
                         .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel(tr("map.follow"))
-                Button { model.mapHeadingUp.toggle(); model.liveMap.followNow() } label: {
+                Button { model.mapHeadingUp.toggle(); model.liveMap.followNow(); model.mapLocateTapped() } label: {
                     Image(systemName: model.mapHeadingUp ? "location.north.line.fill" : "location.north.line")
                         .font(.title3)
                         .frame(width: 22, height: 22)
@@ -47,6 +49,7 @@ private struct MapContent: View {
                 }
                 .accessibilityLabel(tr("map.headingUp"))
                 .accessibilityValue(model.mapHeadingUp ? tr("map.headingUp.on") : tr("map.headingUp.off"))
+                }
                 view3DMenu
                 layerMenu
             }
@@ -66,19 +69,23 @@ private struct MapContent: View {
         .onChange(of: coverage.nodesStatus) { st in if coverage.nodesStatusIsError { showFlash(st) } }
         .sheet(item: Binding(get: { coverage.selected.map(SelectedCell.init) }, set: { coverage.selected = $0?.cell })) { s in
             CellSheet(cell: s.cell, days: coverage.days)
-                .presentationDetents([.height(320), .medium, .large])
+                .presentationDetents([.height(320), .medium])
                 .mapStaysUsable()
         }
         .sheet(item: $coverage.selectedNode) { n in
             NodeSheet(node: n, me: model.radarMe, coverage: coverage, is3D: model.map3D.on)
-                .presentationDetents(coverage.neighbors ? [.height(320), .medium, .large] : [.height(320), .medium])
+                .presentationDetents([.height(320), .medium])
                 .mapStaysUsable()
         }
-        .onAppear { coverage.visible = true }
-        .onDisappear { coverage.visible = false }
+        .onAppear { coverage.visible = true; model.updateMapLocator() }
+        .onDisappear { coverage.visible = false; model.saveViewerCamera(); model.updateMapLocator() }
         .onChange(of: phase) { p in
-            if p == .active { coverage.scheduleLoad(delayMs: 0); coverage.loadNodes(); coverage.updateLive() }
-            else if p == .background { coverage.pauseLive() }
+            if p == .active { coverage.scheduleLoad(delayMs: 0); coverage.loadNodes(); coverage.updateLive(); model.updateMapLocator() }
+            else {
+                model.mapLocator.stop()
+                model.saveViewerCamera()
+                if p == .background { coverage.pauseLive() }
+            }
         }
     }
 
@@ -334,10 +341,10 @@ extension NodeSheet {
 }
 
 private extension View {
-    /// The map behind a small sheet stays usable (iOS 16.4+): the neighbour lines can be
-    /// seen and another node tapped without closing it.
+    /// The map behind a sheet stays usable (iOS 16.4+): the neighbour lines can be seen and
+    /// another node tapped without closing it. Sheets go up to half the screen, never over it.
     @ViewBuilder func mapStaysUsable() -> some View {
-        if #available(iOS 16.4, *) { presentationBackgroundInteraction(.enabled(upThrough: .height(320))) } else { self }
+        if #available(iOS 16.4, *) { presentationBackgroundInteraction(.enabled(upThrough: .medium)) } else { self }
     }
 }
 

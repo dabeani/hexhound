@@ -26241,6 +26241,170 @@
         }
       }
     },
+    "viewer.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na Macu HexHound zobrazuje mapu CoreScope: pokrytí, uzly, živé pakety, sousedy a důležitá spojení, plošně i ve 3D. Nic se zde nezaznamenává ani neodesílá: žádný companion, GPS ani MQTT broker. K zaznamenávání je potřeba aplikace pro iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Mac zeigt HexHound die Karte von CoreScope: Abdeckung, Nodes, Live-Pakete, Nachbarn und wichtige Verbindungen, flach und in 3D. Hier wird nichts erfasst oder gesendet: kein Companion, kein GPS, kein MQTT-Broker. Zum Erfassen braucht es die iPhone-App."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On a Mac, HexHound shows CoreScope's map: coverage, nodes, live packets, neighbours and important links, flat and in 3D. Nothing is captured or sent here: no companion, no GPS, no MQTT broker. Capture needs the iPhone app."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macen a HexHound a CoreScope térképét mutatja: lefedettség, node-ok, élő csomagok, szomszédok és fontos kapcsolatok, síkban és 3D-ben. Itt semmi sem rögzül és semmi sem megy el: nincs companion, GPS, MQTT bróker. A rögzítéshez az iPhone-alkalmazás kell."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op een Mac toont HexHound de kaart van CoreScope: dekking, nodes, live-pakketten, buren en belangrijke verbindingen, plat en in 3D. Hier wordt niets vastgelegd of verzonden: geen companion, geen GPS, geen MQTT-broker. Vastleggen kan met de iPhone-app."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na Macu HexHound zobrazuje mapu CoreScope: pokrytie, uzly, živé pakety, susedov a dôležité spojenia, ploché aj v 3D. Nič sa tu nezaznamenáva ani neodosiela: žiadny companion, GPS ani MQTT broker. Na zaznamenávanie treba aplikáciu pre iPhone."
+          }
+        }
+      }
+    },
+    "viewer.noCapture": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound na Macu zobrazuje jen mapu; k zaznamenávání je potřeba aplikace pro iPhone"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound auf dem Mac zeigt nur die Karte; zum Erfassen braucht es die iPhone-App"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound on a Mac shows the map only; capture needs the iPhone app"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A HexHound Macen csak a térképet mutatja; a rögzítéshez az iPhone-alkalmazás kell"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound op een Mac toont alleen de kaart; vastleggen kan met de iPhone-app"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound na Macu zobrazuje len mapu; na zaznamenávanie treba aplikáciu pre iPhone"
+          }
+        }
+      }
+    },
+    "viewer.sidebar": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prohlížeč mapy: na Macu se nic nezaznamenává"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartenansicht: auf dem Mac wird nichts erfasst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map viewer: nothing is captured on a Mac"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Térképnézegető: Macen semmi sem rögzül"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaartweergave: op een Mac wordt niets vastgelegd"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prehliadač mapy: na Macu sa nič nezaznamenáva"
+          }
+        }
+      }
+    },
+    "viewer.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prohlížeč mapy CoreScope"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope-Kartenansicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope map viewer"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope térképnézegető"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope-kaartweergave"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prehliadač mapy CoreScope"
+          }
+        }
+      }
+    },
     "who.ax.down.fmt": {
       "extractionState": "manual",
       "localizations": {

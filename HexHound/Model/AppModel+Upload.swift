@@ -11,7 +11,8 @@ extension AppModel {
     /// Turns the saved settings into the effective Config, or nil while no broker is set.
     /// Local, so unlike the web app's config.json fetch it cannot fail for want of network.
     func applySettings() {
-        if settings.isConfigured, let c = try? ConfigLoader.fromSettings(settings.asConfigObject()) { config = c } else { config = nil }
+        // The viewer (Mac) never talks to a broker, whatever is stored.
+        if !Viewer.on, settings.isConfigured, let c = try? ConfigLoader.fromSettings(settings.asConfigObject()) { config = c } else { config = nil }
         applyConfigToSettings()
         renderUplinkChip()
     }
@@ -28,7 +29,7 @@ extension AppModel {
     /// Validates and saves the Settings form. A change while connected restarts the
     /// session on the new values (the view confirms first).
     func saveSettings() async {
-        if let p = settingsDraft.problem() {
+        if let p = Viewer.on ? settingsDraft.corescopeProblem() : settingsDraft.problem() {
             settingsMsgIsError = true
             settingsMsg = p
             return
@@ -55,7 +56,7 @@ extension AppModel {
         coverage.reload()
         coverage.loadNodes()
         coverage.updateLive()
-        await initAccount()
+        if !Viewer.on { await initAccount() }
         settingsMsgIsError = false
         settingsMsg = wasConnected ? tr("set.savedReconnect") : tr("set.saved")
     }

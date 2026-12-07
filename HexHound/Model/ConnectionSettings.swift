@@ -52,6 +52,13 @@ struct ConnectionSettings: Equatable {
     }
 
     /// Checks what can be checked offline; nil when usable.
+    /// The viewer (Mac) has only the CoreScope address: it must be one, or empty.
+    func corescopeProblem() -> String? {
+        let cs = corescopeUrl.trimmingCharacters(in: .whitespaces)
+        if !cs.isEmpty && ConfigLoader.webOrigin(cs).isEmpty { return tr("set.err.badCorescope") }
+        return nil
+    }
+
     func problem() -> String? {
         let u = mqttUrl.trimmingCharacters(in: .whitespaces).lowercased()
         if u.isEmpty { return tr("set.err.noUrl") }

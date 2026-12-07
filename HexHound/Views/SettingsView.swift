@@ -38,6 +38,12 @@ struct SettingsView: View {
         NavigationStack {
             ScrollViewReader { proxy in
             Form { RadarRows {
+                if Viewer.on {
+                    viewerSection
+                    corescopeSection
+                    if dirty || !model.settingsMsg.isEmpty { saveSection }
+                    aboutSection
+                } else {
                 companionSection
                 brokerSection
                 corescopeSection
@@ -49,6 +55,7 @@ struct SettingsView: View {
                 diagnosticsSection
                 expertSection
                 aboutSection
+                }
             }}
 .radarList()
             .onAppear { jump(proxy) }
@@ -81,6 +88,16 @@ struct SettingsView: View {
     }
 
     // MARK: Sections
+
+    /// The Mac: what this is, and what it does not do.
+    private var viewerSection: some View {
+        Section {
+            Label(tr("viewer.title"), systemImage: "macbook")
+                .font(.headline)
+        } footer: {
+            Text(tr("viewer.footer"))
+        }
+    }
 
     @ViewBuilder private var companionSection: some View {
         Section {
@@ -324,7 +341,7 @@ struct SettingsView: View {
             LabeledContent(tr("set.version"), value: model.version + " (" + model.build + ")")
             Link(tr("set.privacy"), destination: URL(string: "https://github.com/dabeani/hexhound/blob/main/privacy-policy.md")!)
             Link(tr("set.source"), destination: URL(string: "https://github.com/dabeani/hexhound")!)
-            Button(tr("set.rerunSetup")) { model.showSetup = true }
+            if !Viewer.on { Button(tr("set.rerunSetup")) { model.showSetup = true } }
         } header: {
             Text(tr("set.about"))
         } footer: {

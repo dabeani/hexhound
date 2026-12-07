@@ -156,6 +156,15 @@ struct RootView: View {
 
     private var tabs: some View {
         TabView(selection: $model.tab) {
+            if Viewer.on {
+                // The Mac: the map and the CoreScope settings only.
+                MapScreen()
+                    .tabItem { Label(tr("tab.map"), systemImage: "hexagon") }
+                    .tag(Tab.map)
+                SettingsView()
+                    .tabItem { Label(tr("tab.settings"), systemImage: "slider.horizontal.3") }
+                    .tag(Tab.settings)
+            } else {
             HomeView()
                 .tabItem { Label(tr("tab.home"), systemImage: "scope") }
                 .tag(Tab.home)
@@ -168,6 +177,7 @@ struct RootView: View {
             SettingsView()
                 .tabItem { Label(tr("tab.settings"), systemImage: "slider.horizontal.3") }
                 .tag(Tab.settings)
+            }
         }
     }
 }
@@ -179,10 +189,13 @@ private struct SidebarRoot: View {
     var body: some View {
         NavigationSplitView {
             List(selection: Binding<Tab?>(get: { model.tab }, set: { if let t = $0 { model.tab = t } })) {
-                Label(tr("tab.home"), systemImage: "scope").tag(Tab.home)
+                if !Viewer.on { Label(tr("tab.home"), systemImage: "scope").tag(Tab.home) }
                 Label(tr("tab.map"), systemImage: "hexagon").tag(Tab.map)
-                Label(tr("tab.nerd"), systemImage: "chart.xyaxis.line").tag(Tab.nerd)
+                if !Viewer.on { Label(tr("tab.nerd"), systemImage: "chart.xyaxis.line").tag(Tab.nerd) }
                 Label(tr("tab.settings"), systemImage: "slider.horizontal.3").tag(Tab.settings)
+                if Viewer.on {
+                    Section { Text(tr("viewer.sidebar")).font(.footnote).foregroundStyle(Theme.muted) }
+                } else {
                 Section {
                     LabeledContent(tr("set.companion"), value: model.companionInfo)
                     LabeledContent(tr("home.receptions"), value: "\(model.cRx)")
@@ -191,6 +204,7 @@ private struct SidebarRoot: View {
                 }
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
+                }
             }
             .navigationTitle("HexHound")
         } detail: {
