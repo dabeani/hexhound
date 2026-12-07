@@ -88,9 +88,9 @@ enum NodeLayer {
         for c in colors { m += [c.role, c.hex] }
         return m + [otherHex]
     }
-    /// Radius by zoom, repeaters larger.
-    static var radius: [Any] {
-        func r(_ rep: Double, _ other: Double) -> [Any] { ["match", ["get", "role"], "repeater", rep, other] }
+    /// Radius by zoom, repeaters larger; `scale` for the glow under the dot.
+    static func radius(scale k: Double) -> [Any] {
+        func r(_ rep: Double, _ other: Double) -> [Any] { ["match", ["get", "role"], "repeater", rep * k, other * k] }
         return ["interpolate", ["linear"], ["zoom"], 6, r(2.5, 2), 11, r(4.5, 3.5), 16, r(7, 5.5)]
     }
     static var label: [Any] {

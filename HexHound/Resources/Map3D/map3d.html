@@ -79,10 +79,25 @@
            ['concat', ['to-string', ['round', ['get', 'ele']]], ' m'], { 'font-scale': 0.85 }],
   };
   const peakColor = () => S.dark ? '#dcae80' : '#9a6436';
+  // A peak as a pin standing on its summit: a dot on the ground, a dotted line up, the peak
+  // triangle on top, and over it the name and height. The pin faces the camera, so the label
+  // stands clear above the mountain whatever the tilt.
+  const PIN = { w: 24, h: 100, ratio: 2 };   // pixels; 12 × 50 points
   function peakImage() {
-    const w = 20, h = 16, c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d');
-    g.fillStyle = peakColor(); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+    const { w, h } = PIN, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), col = peakColor(), halo = S.dark ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.9)';
+    // dotted line, with a halo so it reads on any ground
+    for (const [style, width] of [[halo, 4], [col, 2]]) {
+      g.strokeStyle = style; g.lineWidth = width; g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(w / 2, 18); g.lineTo(w / 2, h - 9); g.stroke();
+    }
+    g.setLineDash([]);
+    // triangle on top
+    g.fillStyle = halo; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w - 1, 18); g.lineTo(1, 18); g.closePath(); g.fill();
+    g.fillStyle = col; g.beginPath(); g.moveTo(w / 2, 2); g.lineTo(w - 3, 16); g.lineTo(3, 16); g.closePath(); g.fill();
+    // the summit point on the ground
+    g.fillStyle = halo; g.beginPath(); g.arc(w / 2, h - 5, 5, 0, 2 * Math.PI); g.fill();
+    g.fillStyle = col; g.beginPath(); g.arc(w / 2, h - 5, 3.2, 0, 2 * Math.PI); g.fill();
     return g.getImageData(0, 0, w, h);
   }
 
@@ -136,11 +151,18 @@
       paint: { 'line-color': S.dark ? 'rgba(255,255,255,0.85)' : 'rgba(25,25,25,0.8)', 'line-width': 3 } });
     // CoreScope's nodes over the trail, under "you" (same look as the flat map: NodeLayer).
     const role = ['get', 'role'];
+    // The dots lie on the ground (drawn in the map's perspective, smaller far away) on a soft
+    // glow of their colour, so they sit in the map rather than float over it.
+    const nodeColor = ['match', role, 'repeater', '#D55E00', 'companion', '#56B4E9', 'room', '#009E73', 'sensor', '#F0E442', '#9E9E9E'];
+    const nodeRadius = k => ['interpolate', ['linear'], ['zoom'], 6, ['match', role, 'repeater', 2.5 * k, 2 * k],
+                             11, ['match', role, 'repeater', 4.5 * k, 3.5 * k], 16, ['match', role, 'repeater', 7 * k, 5.5 * k]];
+    const onGround = { 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map' };
+    map.addLayer({ id: 'hh-nodes-glow', type: 'circle', source: 'hh-nodes',
+      paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(4.2), 'circle-opacity': 0.45, 'circle-blur': 0.75 } });
+    // Seen at a slant a ground dot is foreshortened: a bit larger than the flat map's.
     map.addLayer({ id: 'hh-nodes', type: 'circle', source: 'hh-nodes',
-      paint: { 'circle-color': ['match', role, 'repeater', '#D55E00', 'companion', '#56B4E9', 'room', '#009E73', 'sensor', '#F0E442', '#9E9E9E'],
-               'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['match', role, 'repeater', 2.5, 2],
-                                 11, ['match', role, 'repeater', 4.5, 3.5], 16, ['match', role, 'repeater', 7, 5.5]],
-               'circle-stroke-color': S.dark ? 'rgba(0,0,0,0.85)' : '#fff', 'circle-stroke-width': 1.5 } });
+      paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(1.6),
+               'circle-stroke-color': S.dark ? 'rgba(0,0,0,0.85)' : '#fff', 'circle-stroke-width': 2 } });
     map.addLayer({ id: 'hh-nodes-label', type: 'symbol', source: 'hh-nodes', minzoom: 11,
       layout: { 'text-field': ['step', ['zoom'], ['case', ['==', role, 'repeater'], ['get', 'label'], ''], 13, ['get', 'label']],
                 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-max-width': 16, 'text-anchor': 'top', 'text-offset': [0, 0.7],
@@ -153,12 +175,13 @@
                 'icon-pitch-alignment': 'viewport' } });
     if (map.getSource('openmaptiles')) {
       if (map.hasImage('hh-peak')) map.removeImage('hh-peak');
-      map.addImage('hh-peak', peakImage(), { pixelRatio: 2 });
+      map.addImage('hh-peak', peakImage(), { pixelRatio: PIN.ratio });
       // In 3D the far ones too (lower zoom): the mountains are what the view is for.
       map.addLayer({ id: 'hh-peaks', type: 'symbol', source: 'openmaptiles', 'source-layer': 'mountain_peak',
         minzoom: 7, filter: PEAK.filter,
-        layout: { 'icon-image': 'hh-peak', 'icon-anchor': 'bottom', 'text-field': PEAK.text,
-                  'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, 0.2],
+        layout: { 'icon-image': 'hh-peak', 'icon-anchor': 'bottom', 'icon-pitch-alignment': 'viewport', 'text-field': PEAK.text,
+                  'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-anchor': 'bottom',
+                  'text-offset': [0, -(PIN.h / PIN.ratio + 2) / 11], 'text-pitch-alignment': 'viewport',
                   'symbol-sort-key': ['-', 0, ['get', 'ele']] },
         paint: { 'text-color': peakColor(), 'text-halo-color': S.dark ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.95)',
                  'text-halo-width': 1.2 } }, 'hh-trail');
