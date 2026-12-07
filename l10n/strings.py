@@ -665,6 +665,7 @@ S = {
     "map.nodes": ["CoreScope nodes", "CoreScope-Nodes", "CoreScope-nodes", "Uzly CoreScope", "CoreScope node-ok", "Uzly CoreScope"],
     "map.nodes.fmt": ["CoreScope: %d nodes on the map", "CoreScope: %d Nodes auf der Karte", "CoreScope: %d nodes op de kaart", "CoreScope: uzly na mape: %d", "CoreScope: %d node a térképen", "CoreScope: uzly na mapě: %d"],
     "map.nodes.error.fmt": ["CoreScope nodes: %@", "CoreScope-Nodes: %@", "CoreScope-nodes: %@", "Uzly CoreScope: %@", "CoreScope node-ok: %@", "Uzly CoreScope: %@"],
+    "map.livePackets": ["Live packets", "Live-Pakete", "Live-pakketten", "Živé pakety", "Élő csomagok", "Živé pakety"],
     "map.nodes.label": ["Label", "Beschriftung", "Label", "Popis", "Felirat", "Popisek"],
     "map.nodes.label.name": ["Name", "Name", "Naam", "Meno", "Név", "Jméno"],
     "map.nodes.label.hash": ["Hash", "Hash", "Hash", "Hash", "Hash", "Hash"],

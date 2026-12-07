@@ -400,6 +400,13 @@ final class AppModel: ObservableObject {
         if let c = UserDefaults.standard.string(forKey: "mapCenter")?.split(separator: ",").compactMap({ Double($0) }), c.count == 2 {
             tab = .map
             liveMap.setPosition(lat: c[0], lon: c[1])
+            // -mapZoom z: start at that zoom (MapLibre numbers) instead of 14.
+            let z = UserDefaults.standard.double(forKey: "mapZoom")
+            if z > 0 {
+                let cc = CLLocationCoordinate2D(latitude: c[0], longitude: c[1])
+                liveMap.osm.view.setCenter(cc, zoomLevel: z, animated: false)
+                liveMap.web.jump(to: cc, zoomGL: z, bearing: 0)
+            }
         }
         // -demoCard YES: write a drive card for a made-up drive to tmp/card.png (layout check).
         if UserDefaults.standard.bool(forKey: "demoCard") {

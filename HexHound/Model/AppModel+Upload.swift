@@ -54,6 +54,7 @@ extension AppModel {
         applySettings()
         coverage.reload()
         coverage.loadNodes()
+        coverage.updateLive()
         await initAccount()
         settingsMsgIsError = false
         settingsMsg = wasConnected ? tr("set.savedReconnect") : tr("set.saved")

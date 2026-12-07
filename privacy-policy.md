@@ -35,6 +35,10 @@ Ask them about their own policy.
 - **Node map (optional, off by default):** with "CoreScope nodes" switched on in the Map tab,
   the app downloads your CoreScope's public node list (names, roles and positions of nodes heard
   in the last 30 days). The request carries nothing about you or your position.
+- **Live packets (optional, off by default):** with "Live packets" switched on, the app opens
+  your CoreScope's public live feed while the Map tab is on screen and the app is in front, to
+  draw the packets moving between nodes. It only receives; it sends nothing about you. The feed
+  carries the traffic of the whole network, so it uses mobile data while it is open.
 
 With `mqtts://`, `wss://` and `https://` addresses this travels encrypted. With `mqtt://` or
 `ws://` it does not, and the broker password is sent in clear text; the app says so in Settings.

@@ -218,6 +218,15 @@ final class WebMap: NSObject {
         mark("nodes")
     }
 
+    /// A live packet's route, animated on the page (nothing is kept: it is gone when done).
+    func addLivePath(_ pts: [LatLon], color: String) {
+        guard ready, active, pts.count >= 2 else { return }
+        let coords = pts.map { String(format: "[%.6f,%.6f]", $0.lon, $0.lat) }.joined(separator: ",")
+        run("hh.live([\(coords)],'\(color)')")
+    }
+
+    func clearLivePaths() { if ready { run("hh.liveClear()") } }
+
     var trailPointCount: Int { trail.count }
     var summary: (live: Int, server: Int) { (cells.count, serverCells.count) }
     var liveBands: [Int: Int] { cells.values.reduce(into: [:]) { $0[snrBand($1.best), default: 0] += 1 } }

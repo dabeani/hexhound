@@ -62,6 +62,10 @@ public struct CoverageBBox: Equatable, Sendable {
     public func contains(_ o: CoverageBBox) -> Bool {
         o.minLat >= minLat && o.maxLat <= maxLat && o.minLon >= minLon && o.maxLon <= maxLon
     }
+
+    public func contains(lat: Double, lon: Double) -> Bool {
+        lat >= minLat && lat <= maxLat && lon >= minLon && lon <= maxLon
+    }
 }
 
 public struct CoverageError: Error, CustomStringConvertible, Equatable {

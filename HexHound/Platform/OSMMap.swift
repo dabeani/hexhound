@@ -357,6 +357,73 @@ final class OSMMap: NSObject {
         })
     }
 
+    // MARK: Live packets
+
+    /// A packet travelling its route: a bright trail with a glowing head runs hop by hop
+    /// (0.45 s a hop), the route it has taken stays faint behind it and fades when it arrives.
+    private struct LiveAnim { let pts: [CLLocationCoordinate2D]; let color: String; let start: CFTimeInterval }
+    private var anims: [LiveAnim] = []
+    private var link: CADisplayLink?
+    static let hopS = 0.45, fadeS = 1.6, maxAnims = 30
+
+    var liveCount: Int { anims.count }
+
+    func addLivePath(_ p: [LatLon], color: String) {
+        guard p.count >= 2 else { return }
+        anims.append(LiveAnim(pts: p.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }, color: color,
+                              start: CACurrentMediaTime()))
+        if anims.count > Self.maxAnims { anims.removeFirst(anims.count - Self.maxAnims) }
+        if link == nil {
+            let l = CADisplayLink(target: self, selector: #selector(tick))
+            l.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
+            l.add(to: .main, forMode: .common)
+            link = l
+        }
+    }
+
+    func clearLivePaths() {
+        anims = []
+        link?.invalidate(); link = nil
+        source("hh-pkt")?.shape = MLNShapeCollectionFeature(shapes: [])
+    }
+
+    @objc private func tick() {
+        let now = CACurrentMediaTime()
+        anims.removeAll { now - $0.start > Double($0.pts.count - 1) * Self.hopS + Self.fadeS }
+        var feats: [MLNShape] = []
+        for a in anims {
+            let segs = Double(a.pts.count - 1)
+            let s = min(segs, (now - a.start) / Self.hopS)
+            let fade = s >= segs ? max(0, 1 - (now - a.start - segs * Self.hopS) / Self.fadeS) : 1
+            func line(_ from: Double, _ to: Double, _ kind: String, _ o: Double) {
+                var c = [Self.at(a.pts, from)]
+                var i = Int(from.rounded(.down)) + 1
+                while Double(i) < to { c.append(a.pts[i]); i += 1 }
+                c.append(Self.at(a.pts, to))
+                let f = MLNPolylineFeature(coordinates: c, count: UInt(c.count))
+                f.attributes = ["k": kind, "c": a.color, "o": o]
+                feats.append(f)
+            }
+            if s > 0 { line(0, s, "path", 0.5 * fade) }
+            if s < segs {
+                line(max(0, s - 0.6), s, "trail", 1)
+                let h = MLNPointFeature()
+                h.coordinate = Self.at(a.pts, s)
+                h.attributes = ["k": "head", "c": a.color, "o": 1]
+                feats.append(h)
+            }
+        }
+        source("hh-pkt")?.shape = MLNShapeCollectionFeature(shapes: feats)
+        if anims.isEmpty { link?.invalidate(); link = nil }
+    }
+
+    /// The point `s` segments along a route.
+    private static func at(_ p: [CLLocationCoordinate2D], _ s: Double) -> CLLocationCoordinate2D {
+        let i = max(0, min(p.count - 2, Int(s.rounded(.down)))), t = max(0, min(1, s - Double(i)))
+        return CLLocationCoordinate2D(latitude: p[i].latitude + (p[i + 1].latitude - p[i].latitude) * t,
+                                      longitude: p[i].longitude + (p[i + 1].longitude - p[i].longitude) * t)
+    }
+
     // MARK: Style
 
     private func source(_ id: String) -> MLNShapeSource? { style?.source(withIdentifier: id) as? MLNShapeSource }
@@ -462,6 +529,36 @@ final class OSMMap: NSObject {
         names.textHaloWidth = NSExpression(forConstantValue: 1.2)
         names.symbolSortKey = NSExpression(mglJSONObject: NodeLayer.sortKey)
         style.addLayer(names)
+
+        // Live packets over the nodes, under "you".
+        let pkt = MLNShapeSource(identifier: "hh-pkt", shape: MLNShapeCollectionFeature(shapes: []))
+        style.addSource(pkt)
+        // (a colour from a feature's string needs a match with literal colours here)
+        var pktMatch: [Any] = ["match", ["get", "c"]]
+        for c in Set(LiveFeed.typeColors.values) { pktMatch += [c, c] }
+        let pktColor = NSExpression(mglJSONObject: pktMatch + [LiveFeed.otherColor])
+        let path = MLNLineStyleLayer(identifier: "hh-pkt-path", source: pkt)
+        path.predicate = NSPredicate(format: "k == 'path'")
+        path.lineColor = pktColor
+        path.lineOpacity = NSExpression(mglJSONObject: ["get", "o"])
+        path.lineWidth = NSExpression(forConstantValue: 1.6)
+        path.lineCap = NSExpression(forConstantValue: "round")
+        style.addLayer(path)
+        let trail = MLNLineStyleLayer(identifier: "hh-pkt-trail", source: pkt)
+        trail.predicate = NSPredicate(format: "k == 'trail'")
+        trail.lineColor = pktColor
+        trail.lineWidth = NSExpression(forConstantValue: 4)
+        trail.lineBlur = NSExpression(forConstantValue: 1.5)
+        trail.lineCap = NSExpression(forConstantValue: "round")
+        style.addLayer(trail)
+        let head = MLNCircleStyleLayer(identifier: "hh-pkt-head", source: pkt)
+        head.predicate = NSPredicate(format: "k == 'head'")
+        head.circleColor = pktColor
+        head.circleRadius = NSExpression(forConstantValue: 5)
+        head.circleBlur = NSExpression(forConstantValue: 0.25)
+        head.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
+        head.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
+        style.addLayer(head)
 
         style.setImage(Self.meImage(), forName: "hh-me")
         let meLayer = MLNSymbolStyleLayer(identifier: "hh-me", source: meSrc)

@@ -289,6 +289,139 @@
     };
   })();
 
+
+  // ---- Live packets (3D) --------------------------------------------------------------------
+  // CoreScope's live feed as comets: each packet flies from node to node along an arc above the
+  // terrain (higher for a longer hop), a bright head with a tail of glowing particles; the arcs
+  // it has flown stay as a faint dotted track and fade once it arrives, with a flash at the end.
+  // Drawn as additive point sprites by a WebGL2 layer that shares the map's depth, so a
+  // mountain in front hides the part behind it.
+  const LIVE = (() => {
+    const HOP_MS = 520, FADE_MS = 1800, MAX = 40, TRACK = 26, TAIL = 22;
+    let gl = null, prog, vao, buf, U = {};
+    let anims = [];
+    const VS = `#version 300 es
+      layout(location = 0) in vec3 a_pos;
+      layout(location = 1) in vec4 a_col;   // rgb, alpha
+      layout(location = 2) in float a_size;
+      uniform mat4 u_matrix; uniform float u_ratio;
+      out vec4 v_col;
+      void main() { v_col = a_col; gl_Position = u_matrix * vec4(a_pos, 1.0); gl_PointSize = a_size * u_ratio; }`;
+    const FS = `#version 300 es
+      precision highp float;
+      in vec4 v_col; out vec4 o;
+      void main() {
+        float r = length(gl_PointCoord - 0.5) * 2.0;
+        if (r > 1.0) discard;
+        float glow = pow(1.0 - r, 1.6), core = smoothstep(0.45, 0.0, r);
+        vec3 c = mix(v_col.rgb, vec3(1.0), core * 0.7);
+        float a = v_col.a * (glow * 0.85 + core * 0.6);
+        o = vec4(c * a, a);
+      }`;
+    const hex = h => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+
+    function onAdd(m, g) {
+      gl = (typeof WebGL2RenderingContext !== 'undefined' && g instanceof WebGL2RenderingContext) ? g : null;
+      if (!gl) return;
+      const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x);
+        if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+      try {
+        prog = gl.createProgram();
+        gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      } catch (e) { post({ t: 'log', m: 'live shader: ' + e.message }); gl = null; return; }
+      U.matrix = gl.getUniformLocation(prog, 'u_matrix'); U.ratio = gl.getUniformLocation(prog, 'u_ratio');
+      vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+      buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 32, 28);
+      gl.bindVertexArray(null);
+    }
+
+    // Each hop: start and end in mercator units at terrain height, arc height by its length.
+    function add(coords, color) {
+      const pts = coords.map(([lon, lat]) => {
+        const h = map.queryTerrainElevation([lon, lat]) || 0;
+        const mc = maplibregl.MercatorCoordinate.fromLngLat([lon, lat], h + 15);
+        return { x: mc.x, y: mc.y, z: mc.z, u: mc.meterInMercatorCoordinateUnits() };
+      });
+      const segs = [];
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const lenM = Math.hypot(b.x - a.x, b.y - a.y) / a.u;
+        segs.push({ a, b, h: Math.min(Math.max(lenM * 0.18, 60), 3500) * a.u });
+      }
+      anims.push({ segs, col: hex(color), start: performance.now() });
+      if (anims.length > MAX) anims.splice(0, anims.length - MAX);
+      map.triggerRepaint();
+    }
+
+    function at(sg, t) {
+      return [sg.a.x + (sg.b.x - sg.a.x) * t, sg.a.y + (sg.b.y - sg.a.y) * t,
+              sg.a.z + (sg.b.z - sg.a.z) * t + sg.h * 4 * t * (1 - t)];
+    }
+
+    function render(g, args) {
+      if (!gl || !anims.length) return;
+      const now = performance.now();
+      anims = anims.filter(a => now - a.start < a.segs.length * HOP_MS + FADE_MS);
+      if (!anims.length) return;
+      const ref = maplibregl.MercatorCoordinate.fromLngLat(map.getCenter(), 0);
+      const v = [];
+      const put = (p, c, alpha, size) => v.push(p[0] - ref.x, p[1] - ref.y, p[2], c[0], c[1], c[2], alpha, size);
+      for (const a of anims) {
+        const n = a.segs.length, s = Math.min(n, (now - a.start) / HOP_MS);
+        const fade = s >= n ? Math.max(0, 1 - (now - a.start - n * HOP_MS) / FADE_MS) : 1;
+        // the dotted track flown so far
+        for (let i = 0; i < n && i < s; i++) {
+          const upto = Math.min(1, s - i);
+          for (let k = 0; k <= TRACK * upto; k++) put(at(a.segs[i], k / TRACK), a.col, 0.32 * fade, 3.2);
+        }
+        if (s < n) {
+          // the comet: head and a tail of particles behind it
+          for (let k = 0; k <= TAIL; k++) {
+            const back = s - k / TAIL * 0.55;
+            if (back < 0) break;
+            const i = Math.min(n - 1, Math.floor(back)), f = 1 - k / TAIL;
+            put(at(a.segs[i], back - i), a.col, 0.95 * f * f, 3 + 13 * f * f);
+          }
+          const i = Math.min(n - 1, Math.floor(s));
+          put(at(a.segs[i], s - i), [1, 1, 1], 0.9, 7);
+        } else {
+          // arrival flash
+          const end = a.segs[n - 1].b;
+          put([end.x, end.y, end.z], a.col, 0.9 * fade, 10 + 34 * (1 - fade));
+        }
+      }
+      const data = new Float32Array(v);
+      const M = args.defaultProjectionData.mainMatrix, T = [1,0,0,0, 0,1,0,0, 0,0,1,0, ref.x,ref.y,0,1];
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+        let x = 0; for (let i = 0; i < 4; i++) x += M[i * 4 + r] * T[c * 4 + i];
+        out[c * 4 + r] = x;
+      }
+      gl.useProgram(prog);
+      gl.uniformMatrix4fv(U.matrix, false, out);
+      gl.uniform1f(U.ratio, window.devicePixelRatio || 2);
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);      // additive: they glow
+      gl.drawArrays(gl.POINTS, 0, data.length / 8);
+      gl.depthMask(true);
+      gl.bindVertexArray(null);
+      map.triggerRepaint();                                    // keep moving while any fly
+    }
+
+    return {
+      layer: { id: 'hh-live-packets', type: 'custom', renderingMode: '3d', onAdd, render },
+      add, clear() { anims = []; map.triggerRepaint(); },
+    };
+  })();
+
   function install() {
     const layers = map.getStyle().layers || [];
     // Overlays go over every area and line of the base map, under the place names.
@@ -343,6 +476,7 @@
       paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(1.6),
                'circle-stroke-color': S.dark ? 'rgba(0,0,0,0.85)' : '#fff', 'circle-stroke-width': 2 } });
     map.addLayer(DOME.layer);
+    map.addLayer(LIVE.layer);
     map.addLayer({ id: 'hh-nodes-label', type: 'symbol', source: 'hh-nodes', minzoom: 11,
       layout: { 'text-field': ['step', ['zoom'], ['case', ['==', role, 'repeater'], ['get', 'label'], ''], 13, ['get', 'label']],
                 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-max-width': 16, 'text-anchor': 'top', 'text-offset': [0, 0.7],
@@ -424,6 +558,8 @@
       S.show = s;
       whenStyled(applyShow);
     },
+    live(coords, color) { if (map.isStyleLoaded() || map.getLayer('hh-live-packets')) LIVE.add(coords, color); },
+    liveClear() { LIVE.clear(); },
     setData(name, gj) {
       S.data[name] = gj;
       map.getSource('hh-' + name)?.setData(gj);

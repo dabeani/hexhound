@@ -74,7 +74,10 @@ private struct MapContent: View {
         }
         .onAppear { coverage.visible = true }
         .onDisappear { coverage.visible = false }
-        .onChange(of: phase) { p in if p == .active { coverage.scheduleLoad(delayMs: 0); coverage.loadNodes() } }
+        .onChange(of: phase) { p in
+            if p == .active { coverage.scheduleLoad(delayMs: 0); coverage.loadNodes(); coverage.updateLive() }
+            else if p == .background { coverage.pauseLive() }
+        }
     }
 
     /// 3D view (terrain raised, as on map.meshcore.io): a tap switches it; a long press opens
@@ -119,6 +122,7 @@ private struct MapContent: View {
             }
             Toggle(tr("cov.gaps"), isOn: $coverage.gaps)
             Toggle(isOn: $coverage.nodes) { Label(tr("map.nodes"), systemImage: "antenna.radiowaves.left.and.right") }
+            Toggle(isOn: $coverage.live) { Label(tr("map.livePackets"), systemImage: "point.3.connected.trianglepath.dotted") }
             if coverage.nodes {
                 Picker(selection: $coverage.nodeLabel) {
                     Text(tr("map.nodes.label.name")).tag(NodeLabelMode.name)

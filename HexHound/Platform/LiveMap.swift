@@ -170,6 +170,9 @@ final class LiveMap {
     func setServerCoverage(_ a: CoverageAnswer?) { osm.setServerCoverage(a); web.setServerCoverage(a) }
     /// CoreScope's nodes (empty: none shown).
     func setNodes(_ n: [MeshNode]) { osm.setNodes(n); web.setNodes(n) }
+    /// A live packet's route, animated on the map on screen (colour: "#rrggbb").
+    func addLivePath(_ pts: [LatLon], color: String) { look.on ? web.addLivePath(pts, color: color) : osm.addLivePath(pts, color: color) }
+    func clearLivePaths() { osm.clearLivePaths(); web.clearLivePaths() }
     /// What a node's label shows: name, hash, or both.
     func setNodeLabel(_ m: NodeLabelMode) { osm.nodeLabel = m; web.nodeLabel = m }
 
