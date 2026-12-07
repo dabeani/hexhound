@@ -93,6 +93,8 @@ final class CoverageLayer: ObservableObject {
         var edgeScore: Double?
         /// Line of sight over the terrain (3D only; nil on the flat map).
         var los: LinkLos?
+        /// Both directions' counts when it is a reach line.
+        var reach: ReachLink?
         var distanceKm: Double { RadarGeo.distanceM(a.position, b.position) / 1000 }
         func joins(_ x: String, _ y: String) -> Bool { (a.pubkey == x && b.pubkey == y) || (a.pubkey == y && b.pubkey == x) }
     }
@@ -115,6 +117,10 @@ final class CoverageLayer: ObservableObject {
             pick.neighbor = neighborList?.first { $0.pubkey == other }
         }
         pick.weight = drawnTop.first { ($0.a.pubkey == x && $0.b.pubkey == y) || ($0.a.pubkey == y && $0.b.pubkey == x) }?.weight
+        if let r = reachShown, let c = selectedNode, c.pubkey == x || c.pubkey == y {
+            let other = c.pubkey == x ? y : x
+            pick.reach = r.links.first { $0.pubkey == other }
+        }
         pick.edgeScore = graph?.edges.first { ($0.a == x && $0.b == y) || ($0.a == y && $0.b == x) }?.score
         selectedLink = pick
     }
@@ -172,7 +178,87 @@ final class CoverageLayer: ObservableObject {
     }
     private var pendingJump: CoverageNodeInfo?
 
-    @Published var selectedNode: MeshNode? { didSet { if selectedNode != oldValue { map.setSelected(selectedNode) } } }
+    @Published var selectedNode: MeshNode? {
+        didSet {
+            guard selectedNode != oldValue else { return }
+            map.setSelected(selectedNode)
+            if selectedNode?.pubkey != oldValue?.pubkey { resetPage(); loadPage() }
+        }
+    }
+
+    // MARK: The node page (the sheet's tabs, like CoreScope's node page)
+
+    enum NodeTab: String, CaseIterable {
+        case details, analytics, reach
+        var title: String {
+            switch self { case .details: tr("tab.details"); case .analytics: tr("tab.analytics"); case .reach: tr("tab.reach") }
+        }
+    }
+    @Published var nodeTab: NodeTab = .details { didSet { if nodeTab != oldValue { loadPage(); drawLinks() } } }
+    @Published var analyticsDays = 7 { didSet { if analyticsDays != oldValue { analytics = nil; loadPage() } } }
+    @Published var reachDays = 7 { didSet { if reachDays != oldValue { reach = nil; drawLinks(); loadPage() } } }
+    /// One-way reach links too (CoreScope shows the two-way ones by default).
+    @Published var reachOneWay = false { didSet { drawLinks() } }
+    @Published private(set) var detail: NodeDetail?
+    @Published private(set) var analytics: NodeAnalytics?
+    @Published private(set) var reach: NodeReach?
+    @Published private(set) var pageError: String?
+    @Published private(set) var pageLoading = false
+    private var pageTask: Task<Void, Never>?
+
+    private func resetPage() {
+        pageTask?.cancel(); pageTask = nil
+        detail = nil; analytics = nil; reach = nil; pageError = nil; pageLoading = false
+    }
+
+    /// Reads what the open tab shows, when it is not in yet.
+    func loadPage() {
+        guard let n = selectedNode else { return }
+        let b = base()
+        guard !b.isEmpty else { return }
+        let tab = nodeTab, aDays = analyticsDays, rDays = reachDays
+        switch tab {
+        case .details: if detail != nil { return }
+        case .analytics: if analytics?.days == aDays { return }
+        case .reach: if reach?.days == rDays { return }
+        }
+        pageTask?.cancel()
+        pageError = nil; pageLoading = true
+        let http = self.http
+        pageTask = Task { @MainActor [weak self] in
+            do {
+                switch tab {
+                case .details:
+                    let d = try await NodeDetails.fetchDetail(http: http, base: b, pubkey: n.pubkey)
+                    guard let self, !Task.isCancelled, self.selectedNode?.pubkey == n.pubkey else { return }
+                    self.detail = d
+                case .analytics:
+                    let a = try await NodeDetails.fetchAnalytics(http: http, base: b, pubkey: n.pubkey, days: aDays)
+                    guard let self, !Task.isCancelled, self.selectedNode?.pubkey == n.pubkey, self.analyticsDays == aDays else { return }
+                    self.analytics = a
+                case .reach:
+                    let r = try await NodeDetails.fetchReach(http: http, base: b, pubkey: n.pubkey, days: rDays)
+                    guard let self, !Task.isCancelled, self.selectedNode?.pubkey == n.pubkey, self.reachDays == rDays else { return }
+                    self.reach = r
+                    self.drawLinks()
+                    // all its links in view, like CoreScope's reach map
+                    let pts = r.links.filter { self.reachOneWay || $0.twoWay }.compactMap(\.position)
+                    if !pts.isEmpty { self.map.fit(pts + [n.position], bottom: LiveMap.sheetCover + 30) }
+                }
+                self?.pageLoading = false
+            } catch {
+                guard let self, !Task.isCancelled else { return }
+                self.pageLoading = false
+                self.pageError = tr("page.error.fmt", (error as? CoverageError)?.description ?? "\(error)")
+            }
+        }
+    }
+
+    /// The reach lines shown on the map: the reach tab is open and its answer is in.
+    private var reachShown: NodeReach? {
+        guard nodeTab == .reach, selectedNode != nil, let r = reach, nodes else { return nil }
+        return r
+    }
     /// What node labels show: name, path hash, or both.
     @Published var nodeLabel: NodeLabelMode { didSet { store.setItem("hexhound.map.nodes.label", nodeLabel.rawValue); map.setNodeLabel(nodeLabel) } }
     /// The info box at the bottom of the map (status and legend). Off unless switched on;
@@ -237,6 +323,9 @@ final class CoverageLayer: ObservableObject {
         nodeLabel = NodeLabelMode(rawValue: store.getItem("hexhound.map.nodes.label") ?? "") ?? .name
         infoBar = store.getItem("hexhound.map.infoBar") == "1"
         map.setNodeLabel(nodeLabel)   // (didSet does not run in init)
+        #if DEBUG
+        if let t = UserDefaults.standard.string(forKey: "nodeTab").flatMap(NodeTab.init(rawValue:)) { nodeTab = t }
+        #endif
         socket.onMessage = { [weak self] text in self?.received(text) }
         map.onNodeTap = { [weak self] n in
             self?.selectedNode = n
@@ -408,7 +497,17 @@ final class CoverageLayer: ObservableObject {
             if top.isEmpty, !g.edges.isEmpty || !nodeList.isEmpty { nodesStatusIsError = true; nodesStatus = tr("map.links.none") }
         }
         var ring: [LatLon] = []
-        if neighbors, nodes, let c = neighborsOf, let list = neighborList {
+        if let r = reachShown, let c = selectedNode {
+            let shown = r.links.filter { reachOneWay || $0.twoWay }
+            let best = Double(shown.map(\.bottleneck).max() ?? 1)
+            for l in shown {
+                guard let p = l.position else { continue }
+                out.append(MapLink(a: c.position, b: p, weight: best > 0 ? Double(l.bottleneck) / best : 0, kind: .reach,
+                                   aKey: c.pubkey, bKey: l.pubkey, color: l.tier.color))
+                ring.append(p)
+            }
+            ring.append(c.position)
+        } else if neighbors, nodes, let c = neighborsOf, let list = neighborList {
             let best = list.map(\.score).max() ?? 1
             for nb in list {
                 guard let n = nodeIndex[nb.pubkey] else { continue }

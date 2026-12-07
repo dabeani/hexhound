@@ -100,7 +100,7 @@ private struct MapContent: View {
         }
         .sheet(item: $coverage.selectedNode) { n in
             NodeSheet(node: n, me: model.radarMe, coverage: coverage, is3D: model.map3D.on)
-                .presentationDetents([.height(320), .medium])
+                .presentationDetents(Self.debugTall ? [.large] : [.height(320), .medium])
                 .mapStaysUsable()
         }
         .onAppear {
@@ -232,6 +232,11 @@ private struct MapContent: View {
     private func needsNodes<V: View>(_ v: V) -> some View { v.disabled(!coverage.nodes) }
 
     @State private var flash: String?
+    #if DEBUG
+    static let debugTall = UserDefaults.standard.bool(forKey: "sheetTall")
+    #else
+    static let debugTall = false
+    #endif
     @State private var searching = false
     @State private var flashTask: Task<Void, Never>?
 
@@ -305,6 +310,28 @@ private struct NodeSheet: View {
     var body: some View {
         NavigationStack {
             List { RadarRows {
+                // like CoreScope's node page: details, analytics, reach
+                Section {
+                    Picker("", selection: $coverage.nodeTab) {
+                        ForEach(CoverageLayer.NodeTab.allCases, id: \.self) { t in Text(t.title).tag(t) }
+                    }
+                    .pickerStyle(.segmented).labelsHidden()
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                switch coverage.nodeTab {
+                case .details: details
+                case .analytics: NodeAnalyticsView(coverage: coverage)
+                case .reach: NodeReachView(coverage: coverage)
+                }
+            }}
+            .radarList().compactTop()
+            .navigationTitle(node.name.isEmpty ? tr("node.unnamed") : node.name)
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    @ViewBuilder private var details: some View {
                 Section {
                     LabeledContent(tr("node.role")) {
                         HStack(spacing: 6) {
@@ -326,12 +353,8 @@ private struct NodeSheet: View {
                 } footer: {
                     Text(tr("node.footer"))
                 }
+                if let d = coverage.detail { NodeDetailRows(d: d) } else { PageStatus(coverage: coverage) }
                 if coverage.neighbors && coverage.neighborsOf == node { neighborSection }
-            }}
-            .radarList().compactTop()
-            .navigationTitle(node.name.isEmpty ? tr("node.unnamed") : node.name)
-            .navigationBarTitleDisplayMode(.inline)
-        }
     }
 }
 
@@ -512,6 +535,7 @@ private struct LinkCard: View {
     private var facts: String {
         var f = [RadarGeo.formatDistance(link.distanceKm * 1000)]
         if let nb = link.neighbor { f.append(tr("link.seen.fmt", String(nb.count))) }
+        if let r = link.reach { f.append(tr("link.reach.fmt", String(r.weHear), String(r.theyHear))) }
         if let sc = link.neighbor?.score ?? link.edgeScore { f.append(tr("link.affinity.fmt", String(format: "%.2f", sc))) }
         if let w = link.weight { f.append(tr("link.importance.fmt", String(Int((w * 100).rounded())))) }
         return f.joined(separator: " · ")

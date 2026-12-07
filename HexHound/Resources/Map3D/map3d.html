@@ -779,7 +779,7 @@
     const isImp = ['==', ['get', 'k'], 'imp'];
     map.addLayer({ id: 'hh-links-line', type: 'line', source: 'hh-links', filter: ['!=', ['get', 'k'], 'ring'],
       layout: { 'line-cap': 'round' },
-      paint: { 'line-color': ['case', isImp, '#4a9eff', '#00e5ff'],
+      paint: { 'line-color': ['match', ['get', 'k'], 'imp', '#4a9eff', 'rch', ['to-color', ['get', 'c']], '#00e5ff'],
                'line-width': ['case', isImp, ['+', 1, ['*', 6, ['get', 'w']]], ['+', 2, ['*', 3, ['get', 'w']]]],
                'line-opacity': ['case', isImp, ['+', 0.25, ['*', 0.55, ['get', 'w']]], ['+', 0.6, ['*', 0.4, ['get', 'w']]]] } });
     map.addLayer({ id: 'hh-links-ring', type: 'circle', source: 'hh-links', filter: ['==', ['get', 'k'], 'ring'],

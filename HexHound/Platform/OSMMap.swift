@@ -485,7 +485,7 @@ final class OSMMap: NSObject {
         var shapes: [MLNShape] = linkList.map { l in
             var c = [CLLocationCoordinate2D(latitude: l.a.lat, longitude: l.a.lon), CLLocationCoordinate2D(latitude: l.b.lat, longitude: l.b.lon)]
             let f = MLNPolylineFeature(coordinates: &c, count: 2)
-            f.attributes = ["k": l.kind.rawValue, "w": l.weight, "a": l.aKey, "b": l.bKey]
+            f.attributes = ["k": l.kind.rawValue, "w": l.weight, "a": l.aKey, "b": l.bKey, "c": l.color]
             return f
         }
         shapes += ringList.map { r in

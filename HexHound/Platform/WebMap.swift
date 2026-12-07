@@ -359,7 +359,7 @@ final class WebMap: NSObject {
             }
         case "links":
             features = linkList.map { l in
-                ["type": "Feature", "properties": ["k": l.kind.rawValue, "w": l.weight, "a": l.aKey, "b": l.bKey] as [String: Any],
+                ["type": "Feature", "properties": ["k": l.kind.rawValue, "w": l.weight, "a": l.aKey, "b": l.bKey, "c": l.color] as [String: Any],
                  "geometry": ["type": "LineString", "coordinates": [[l.a.lon, l.a.lat], [l.b.lon, l.b.lat]]]]
             } + ringList.map { r in
                 ["type": "Feature", "properties": ["k": "ring"], "geometry": ["type": "Point", "coordinates": [r.lon, r.lat]]]

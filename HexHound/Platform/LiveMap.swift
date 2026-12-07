@@ -115,7 +115,7 @@ enum NodeLayer {
 /// A line between two nodes: an important link (CoreScope's accent blue, thicker and
 /// stronger the more important) or a tapped node's direct neighbour (cyan, by affinity).
 struct MapLink: Equatable {
-    enum Kind: String { case important = "imp", neighbor = "nb" }
+    enum Kind: String { case important = "imp", neighbor = "nb", reach = "rch" }
     let a: LatLon
     let b: LatLon
     /// 0–1, relative to the strongest shown.
@@ -124,6 +124,8 @@ struct MapLink: Equatable {
     /// The two nodes' keys (a tap on the line names them).
     var aKey = ""
     var bKey = ""
+    /// A reach line's own colour (its bottleneck tier), "#rrggbb".
+    var color = ""
 }
 
 /// The links layer's look, as style-spec JSON (both maps; the 3D page has the same values).
@@ -136,7 +138,7 @@ enum LinkLayer {
     static var opacity: [Any] {
         ["case", ["==", ["get", "k"], "imp"], ["+", 0.25, ["*", 0.55, ["get", "w"]]], ["+", 0.6, ["*", 0.4, ["get", "w"]]]]
     }
-    static var color: [Any] { ["match", ["get", "k"], "imp", importantHex, neighborHex] }
+    static var color: [Any] { ["match", ["get", "k"], "imp", importantHex, "rch", ["to-color", ["get", "c"]], neighborHex] }
 }
 
 @MainActor
@@ -249,6 +251,17 @@ final class LiveMap {
 
     /// Both points in view, above `bottom` points (a sheet) and clear of the buttons.
     func fit(_ a: LatLon, _ b: LatLon, bottom: CGFloat) { look.on ? web.fit(a, b, bottom: bottom) : osm.fit(a, b, bottom: bottom) }
+
+    /// All the points in view (their bounding box), above `bottom` points.
+    func fit(_ points: [LatLon], bottom: CGFloat) {
+        guard let f = points.first else { return }
+        var sw = f, ne = f
+        for p in points {
+            sw = LatLon(lat: min(sw.lat, p.lat), lon: min(sw.lon, p.lon))
+            ne = LatLon(lat: max(ne.lat, p.lat), lon: max(ne.lon, p.lon))
+        }
+        fit(sw, ne, bottom: bottom)
+    }
 
     /// The sheet for a tapped node or cell covers the bottom of the map: what it is about
     /// moves to the middle when it would be hidden under it (following GPS stops).

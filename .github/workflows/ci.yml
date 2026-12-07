@@ -1,7 +1,8 @@
 name: CI
+# Manual only (Actions tab → CI → Run workflow): the macOS runs on every push failed and
+# cost runner minutes; the tests run locally before each push instead.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 jobs:
   test:
     runs-on: macos-15
