@@ -72,20 +72,43 @@ public enum RadarGeo {
     }
 }
 
-/// Which way the phone is going, from its own track: the bearing between fixes at least
-/// `minMoveM` apart. Nil until it has moved that far; kept while standing still.
+/// Which way the phone is going. At speed, the GPS course (CoreLocation's own direction of
+/// travel, smoothed by the chip) is used as it comes. Otherwise the bearing between fixes,
+/// but only over a stretch longer than the fixes' uncertainty: a phone standing still
+/// wanders 10–30 m in GPS noise, and a bearing taken across that noise points anywhere,
+/// which spun the map and the radar while parked. When standing still the last heading is
+/// kept. Nil until the phone has really moved.
 public struct HeadingTracker: Sendable {
     public static let minMoveM = 15.0
+    /// From this speed on (≈ 9 km/h) the GPS course is trusted.
+    public static let courseSpeedMps = 2.5
+    /// Below this speed (≈ 2 km/h) nothing changes the heading: that is GPS noise.
+    public static let standMps = 0.5
+    public static let maxCourseAccDeg = 45.0
     private var anchor: LatLon?
+    private var anchorAcc = 0.0
     public private(set) var heading: Double?
 
     public init() {}
 
-    public mutating func feed(_ p: LatLon) {
-        guard let a = anchor else { anchor = p; return }
-        guard RadarGeo.distanceM(a, p) >= Self.minMoveM else { return }
+    /// A fix. `course` and `speedMps` are CoreLocation's (negative or nil = unknown),
+    /// `courseAccDeg` its course accuracy (negative or nil = unknown), `accM` the
+    /// horizontal accuracy.
+    public mutating func feed(_ p: LatLon, accM: Double = 0, speedMps: Double? = nil,
+                              course: Double? = nil, courseAccDeg: Double? = nil) {
+        let speed = speedMps.flatMap { $0 >= 0 ? $0 : nil }
+        if let v = speed, v >= Self.courseSpeedMps, let c = course, c >= 0, c < 360,
+           (courseAccDeg ?? -1) < 0 || courseAccDeg! <= Self.maxCourseAccDeg {
+            heading = c
+            anchor = p; anchorAcc = accM
+            return
+        }
+        if let v = speed, v < Self.standMps { return }
+        guard let a = anchor else { anchor = p; anchorAcc = accM; return }
+        let need = max(Self.minMoveM, 2 * max(accM, anchorAcc))
+        guard RadarGeo.distanceM(a, p) >= need else { return }
         heading = RadarGeo.bearing(a, p)
-        anchor = p
+        anchor = p; anchorAcc = accM
     }
 
     public mutating func reset() { self = HeadingTracker() }

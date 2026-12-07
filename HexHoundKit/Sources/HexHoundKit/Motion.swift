@@ -8,11 +8,20 @@ public struct Fix: Equatable, Sendable {
     public var lon: Double
     public var accM: Double
     public var at: Millis?
-    public init(lat: Double, lon: Double, accM: Double, at: Millis? = nil) {
+    /// CoreLocation's speed (m/s), course (° from true north) and course accuracy (°);
+    /// nil when unknown. Used for the direction of travel only.
+    public var speedMps: Double?
+    public var course: Double?
+    public var courseAccDeg: Double?
+    public init(lat: Double, lon: Double, accM: Double, at: Millis? = nil,
+                speedMps: Double? = nil, course: Double? = nil, courseAccDeg: Double? = nil) {
         self.lat = lat
         self.lon = lon
         self.accM = accM
         self.at = at
+        self.speedMps = speedMps
+        self.course = course
+        self.courseAccDeg = courseAccDeg
     }
 }
 

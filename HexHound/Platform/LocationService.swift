@@ -143,10 +143,13 @@ extension LocationService: CLLocationManagerDelegate {
         guard let loc = locations.last, loc.horizontalAccuracy >= 0 else { return }
         let loc2 = loc
         let lat = loc.coordinate.latitude, lon = loc.coordinate.longitude, acc = loc.horizontalAccuracy
+        let speed = loc.speed, course = loc.course, courseAcc = loc.courseAccuracy
         MainActor.assumeIsolated {
             // `at` is when the fix ARRIVED (Date.now() in gps-native.js), which is what
             // usableFix's staleness rule measures.
-            let f = Fix(lat: lat, lon: lon, accM: acc, at: nowMs())
+            let f = Fix(lat: lat, lon: lon, accM: acc, at: nowMs(),
+                        speedMps: speed >= 0 ? speed : nil, course: course >= 0 ? course : nil,
+                        courseAccDeg: courseAcc >= 0 ? courseAcc : nil)
             lastFix = f
             lastLocation = loc2
             fixCount += 1

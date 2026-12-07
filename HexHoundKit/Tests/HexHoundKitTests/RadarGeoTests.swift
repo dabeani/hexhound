@@ -80,6 +80,34 @@ struct RadarGeoTests {
         #expect(abs(h.heading! - 90) < 1)
     }
 
+    @Test func headingTakesTheGPSCourseAtSpeed() {
+        var h = HeadingTracker()
+        h.feed(vienna, accM: 5, speedMps: 14, course: 215, courseAccDeg: 8)
+        #expect(h.heading == 215)
+        // A course with poor accuracy, or one given while crawling, is not taken.
+        h.feed(vienna, accM: 5, speedMps: 14, course: 30, courseAccDeg: 90)
+        #expect(h.heading == 215)
+        h.feed(vienna, accM: 5, speedMps: 1, course: 30, courseAccDeg: 8)
+        #expect(h.heading == 215)
+    }
+
+    @Test func gpsNoiseWhileParkedDoesNotTurnIt() {
+        var h = HeadingTracker()
+        h.feed(vienna, accM: 5, speedMps: 14, course: 0, courseAccDeg: 5)
+        #expect(h.heading == 0)
+        // Parked: fixes wander 20 m about with 15 m accuracy and speed ~0.
+        let east = LatLon(lat: vienna.lat, lon: vienna.lon + 20 / 75_000.0)
+        h.feed(east, accM: 15, speedMps: 0.2)
+        h.feed(vienna, accM: 15, speedMps: 0.3)
+        #expect(h.heading == 0)
+        // Same wandering without a speed reading: under 2 × accuracy, so still kept.
+        h.feed(east, accM: 15)
+        #expect(h.heading == 0)
+        // Really moving off southwards without a course: taken from the track.
+        h.feed(LatLon(lat: vienna.lat - 60 / 111_195.0, lon: vienna.lon), accM: 10, speedMps: 1.5)
+        #expect(abs(h.heading! - 180) < 25)
+    }
+
     @Test func demoNodesStandAroundTheLoop() {
         let d = DemoDrive(baseLat: 48.2, baseLon: 16.37)
         for i in 0..<DemoDrive.nodes.count {

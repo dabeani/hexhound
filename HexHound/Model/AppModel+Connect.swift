@@ -241,8 +241,9 @@ extension AppModel {
         gpsPausedForLink = false
         gps.start { [weak self] fix in
             guard let self else { return }
+            // Heading first, so the map turns with this fix and not the one before.
+            if !self.demoRunning { self.radarFix(LatLon(lat: fix.lat, lon: fix.lon), fix: fix) }
             self.liveMap.setPosition(lat: fix.lat, lon: fix.lon)
-            if !self.demoRunning { self.radarFix(LatLon(lat: fix.lat, lon: fix.lon)) }
             if self.autoDriveMode, self.connected, !self.showDriveMode,
                self.driveGate.fix(lat: fix.lat, lon: fix.lon, at: fix.at ?? nowMs()) {
                 self.dbg("moving: drive mode opened", .st)

@@ -96,7 +96,6 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     private var flashRenderers: [ObjectIdentifier: MKPolygonRenderer] = [:]
     /// Heading-up: while following, the map turns so the direction of travel points up.
     var headingUp = false { didSet { if !headingUp { turn(to: 0) } else if let h = heading { turn(to: h) } } }
-    private var headingFrom: CLLocationCoordinate2D?
     private var heading: CLLocationDirection?
     var onFollowChange: ((Bool) -> Void)?
     /// The visible area changed (pan or zoom settled): CoverageLayer loads that view.
@@ -286,22 +285,9 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         view.setCamera(cam, animated: true)
     }
 
-    /// The direction of travel from the last point at least 15 m back.
-    private func noteMove(_ c: CLLocationCoordinate2D) {
-        guard let from = headingFrom else { headingFrom = c; return }
-        let a = CLLocation(latitude: from.latitude, longitude: from.longitude)
-        let b = CLLocation(latitude: c.latitude, longitude: c.longitude)
-        guard b.distance(from: a) >= 15 else { return }
-        heading = Self.bearing(from, c)
-        headingFrom = c
-    }
-
-    static func bearing(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> CLLocationDirection {
-        let f1 = a.latitude * .pi / 180, f2 = b.latitude * .pi / 180, dl = (b.longitude - a.longitude) * .pi / 180
-        let y = sin(dl) * cos(f2), x = cos(f1) * sin(f2) - sin(f1) * cos(f2) * cos(dl)
-        let deg = atan2(y, x) * 180 / .pi
-        return deg < 0 ? deg + 360 : deg
-    }
+    /// The direction of travel, from AppModel's HeadingTracker (the same one the radar
+    /// uses). Applied with the next position while following.
+    func setHeading(_ h: CLLocationDirection?) { heading = h }
 
     // MARK: Trail
 
@@ -338,7 +324,6 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     func setPosition(lat: Double, lon: Double) {
         me.coordinate = CLLocationCoordinate2D(latitude: lat, longitude: lon)
         if !meAdded { view.addAnnotation(me); meAdded = true }
-        noteMove(me.coordinate)
         if !centered {
             centered = true
             view.setRegion(MKCoordinateRegion(center: me.coordinate, latitudinalMeters: 1500, longitudinalMeters: 1500), animated: false)

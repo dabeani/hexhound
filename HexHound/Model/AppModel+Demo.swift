@@ -25,7 +25,7 @@ extension AppModel {
         renderCounters(); renderLastHeard()
         // The made-up nodes stand around the loop, so the radar shows real bearings.
         for (i, k) in DemoDrive.nodes.enumerated() { nodePos[k] = drive.nodePosition(i) }
-        headingTracker.reset(); radarHeading = nil
+        headingTracker.reset(); radarHeading = nil; liveMap.setHeading(nil)
         demoRunning = true
         tab = .home
         dbg("demo drive started (screen only: nothing is queued or uploaded)", .st)
@@ -50,7 +50,7 @@ extension AppModel {
         }
         demoSaved = nil
         for k in DemoDrive.nodes { nodePos[k] = nil }
-        headingTracker.reset(); radarHeading = nil
+        headingTracker.reset(); radarHeading = nil; liveMap.setHeading(nil)
         radarMe = gps.latest().map { LatLon(lat: $0.lat, lon: $0.lon) }
         snrValue = nil; snrBarPct = 0; snrPeakPct = 0
         renderCounters(); renderLastHeard()
@@ -60,8 +60,8 @@ extension AppModel {
 
     private func demoStep(_ drive: DemoDrive, _ step: Int) {
         let p = drive.position(step)
-        liveMap.setPosition(lat: p.lat, lon: p.lon)
         radarFix(LatLon(lat: p.lat, lon: p.lon))
+        liveMap.setPosition(lat: p.lat, lon: p.lon)
         guard let e = drive.event(step) else { return }
         let now = nowMs()
         recent = Recent.upsertHeard(recent, Reception(key: e.key, keylen: 8, snr: e.snr, rssi: nil, src: .rxlog, now: now), max: Self.recentMax)

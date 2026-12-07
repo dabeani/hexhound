@@ -176,10 +176,13 @@ extension AppModel {
         return out
     }
 
-    func radarFix(_ p: LatLon) {
+    /// A position for the radar and the map's heading-up: both turn with the same heading.
+    func radarFix(_ p: LatLon, fix: Fix? = nil) {
         radarMe = p
-        headingTracker.feed(p)
+        headingTracker.feed(p, accM: fix?.accM ?? 0, speedMps: fix?.speedMps,
+                            course: fix?.course, courseAccDeg: fix?.courseAccDeg)
         if radarHeading != headingTracker.heading { radarHeading = headingTracker.heading }
+        liveMap.setHeading(headingTracker.heading)
     }
 
     func renderRecent() { /* SwiftUI renders `recent` directly */ }
