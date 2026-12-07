@@ -35,7 +35,7 @@ CoreScope's ingestor reads; changing them is a breaking change.
 
 | Path | What |
 |---|---|
-| `HexHound/` | the app: SwiftUI views, the app model (wiring, timers), CoreBluetooth, CoreLocation, MapLibre (Map tab, OpenFreeMap dark + 3D), MapKit (drive history) |
+| `HexHound/` | the app: SwiftUI views, the app model (wiring, timers), CoreBluetooth, CoreLocation, MapLibre (flat map: OpenFreeMap, dark or light), MapKit (3D view with elevation, drive history) |
 | `HexHoundWidgets/` | the Live Activity (lock screen + Dynamic Island), the Home Screen widget, the Control Center control |
 | `HexHoundTests/` | app-layer tests (map layers, URLs, widget state), run on a simulator |
 | `Shared/` | types compiled into both targets |

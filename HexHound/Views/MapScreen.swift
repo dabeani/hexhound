@@ -19,7 +19,15 @@ private struct MapContent: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            LiveMapView(map: model.liveMap).ignoresSafeArea(edges: .top)
+            LiveMapView(map: model.liveMap, is3D: model.map3D.on).ignoresSafeArea(edges: .top)
+            if !model.map3D.dark {
+                // The app's status bar is light: a shade behind it keeps it readable on the light map.
+                LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 70)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .ignoresSafeArea(edges: .top)
+                    .allowsHitTesting(false)
+            }
             VStack(alignment: .trailing, spacing: 8) {
                 Button { model.liveMap.followNow() } label: {
                     Image(systemName: model.mapFollow ? "location.fill" : "location")
@@ -54,14 +62,16 @@ private struct MapContent: View {
         .onChange(of: phase) { p in if p == .active { coverage.scheduleLoad(delayMs: 0) } }
     }
 
-    /// 3D view: a tap switches it; a long press opens its options.
+    /// 3D view (Apple's map, mountains raised): a tap switches it; a long press opens the
+    /// options (3D buildings, dark or light map).
     private var view3DMenu: some View {
         Menu {
             Toggle(tr("map.3d"), isOn: $model.map3D.on)
-            Section(tr("map.3d.shows")) {
-                Toggle(isOn: $model.map3D.buildings) { Label(tr("map.3d.buildings"), systemImage: "building.2") }
-                Toggle(isOn: $model.map3D.relief) { Label(tr("map.3d.relief"), systemImage: "mountain.2") }
-                Toggle(isOn: $model.map3D.columns) { Label(tr("map.3d.columns"), systemImage: "chart.bar.fill") }
+            Toggle(isOn: $model.map3D.buildings) { Label(tr("map.3d.buildings"), systemImage: "building.2") }
+                .disabled(!model.map3D.on)
+            Picker(tr("map.look"), selection: $model.map3D.dark) {
+                Label(tr("map.dark"), systemImage: "moon.fill").tag(true)
+                Label(tr("map.light"), systemImage: "sun.max.fill").tag(false)
             }
         } label: {
             Text("3D")

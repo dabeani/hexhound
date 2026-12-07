@@ -3,13 +3,6 @@
 // shared as GPX (route + receptions as waypoints) or GeoJSON.
 import HexHoundKit
 import MapKit
-
-/// A past drive's hexes per SNR band, and its route (the history map stays on MapKit).
-final class LiveBandOverlay: MKMultiPolygon {
-    var band = 0
-}
-
-final class TrailOverlay: MKPolyline {}
 import SwiftUI
 
 enum DriveFormat {

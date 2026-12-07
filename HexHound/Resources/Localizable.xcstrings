@@ -9718,84 +9718,43 @@
         }
       }
     },
-    "map.3d.columns": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hexy jako sloupce (výška = signál)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hexe als Säulen (Höhe = Signal)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hexes as columns (height = signal)"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hexek oszlopként (magasság = jel)"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hexen als zuilen (hoogte = signaal)"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hexy ako stĺpce (výška = signál)"
-          }
-        }
-      }
-    },
     "map.3d.hint": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klepnutím přepnete. Podržením vyberete, co ukazuje. Naklánějte dvěma prsty."
+            "value": "Klepnutím přepnete. Podržením budovy a tmavá či světlá. Naklánějte dvěma prsty."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippen schaltet um. Halten zeigt, was zu sehen ist. Mit zwei Fingern neigen."
+            "value": "Tippen schaltet um. Halten für Gebäude und dunkel oder hell. Mit zwei Fingern neigen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap to switch. Touch and hold for what it shows. Tilt with two fingers."
+            "value": "Tap to switch. Touch and hold for buildings and dark or light. Tilt with two fingers."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koppintás: váltás. Nyomva tartás: mit mutasson. Döntés két ujjal."
+            "value": "Koppintás: váltás. Nyomva tartás: épületek, sötét vagy világos. Döntés két ujjal."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tik om te wisselen. Houd vast voor wat het toont. Kantel met twee vingers."
+            "value": "Tik om te wisselen. Houd vast voor gebouwen en donker of licht. Kantel met twee vingers."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ťuknutím prepnete. Podržaním vyberiete, čo ukazuje. Nakláňajte dvoma prstami."
+            "value": "Ťuknutím prepnete. Podržaním budovy a tmavá či svetlá. Nakláňajte dvoma prstami."
           }
         }
       }
@@ -9841,84 +9800,43 @@
         }
       }
     },
-    "map.3d.relief": {
+    "map.dark": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stínování reliéfu"
+            "value": "Tmavá"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reliefschattierung"
+            "value": "Dunkel"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Relief shading"
+            "value": "Dark"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Domborzatárnyékolás"
+            "value": "Sötét"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reliëfschaduw"
+            "value": "Donker"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tieňovanie reliéfu"
-          }
-        }
-      }
-    },
-    "map.3d.shows": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ve 3D"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 3D"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 3D"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3D-ben"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 3D"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "V 3D"
+            "value": "Tmavá"
           }
         }
       }
@@ -10087,6 +10005,47 @@
         }
       }
     },
+    "map.light": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Světlá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hell"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Világos"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licht"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svetlá"
+          }
+        }
+      }
+    },
     "map.live": {
       "extractionState": "manual",
       "localizations": {
@@ -10124,6 +10083,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Živé pokrytie (táto relácia)"
+          }
+        }
+      }
+    },
+    "map.look": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Térkép"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaart"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa"
           }
         }
       }

@@ -134,14 +134,13 @@ final class AppModel: ObservableObject {
     var headingTracker = HeadingTracker()
     @Published var radarHeadingUp = false { didSet { store.setBool("hexhound.radarHeadingUp", radarHeadingUp) } }
     @Published var mapHeadingUp = false { didSet { liveMap.headingUp = mapHeadingUp; store.setBool("hexhound.headingUp", mapHeadingUp) } }
-    /// The Map tab's 3D view and what it shows (buildings, relief, hex columns).
+    /// The Map tab's look: 3D (Apple's map with elevation), 3D buildings, dark or light.
     @Published var map3D = Map3D() {
         didSet {
-            liveMap.set3D(map3D)
+            liveMap.setLook(map3D)
             store.setBool("hexhound.map3d", map3D.on)
             store.setBool("hexhound.map3d.buildings", map3D.buildings)
-            store.setBool("hexhound.map3d.relief", map3D.relief)
-            store.setBool("hexhound.map3d.columns", map3D.columns)
+            store.setBool("hexhound.map.dark", map3D.dark)
         }
     }
     @Published var nerd = NerdStats()
@@ -340,10 +339,10 @@ final class AppModel: ObservableObject {
         radarHeadingUp = store.bool("hexhound.radarHeadingUp")
         func on(_ k: String) -> Bool { store.getItem(k) != "0" }   // on unless switched off
         map3D = Map3D(on: store.bool("hexhound.map3d"), buildings: on("hexhound.map3d.buildings"),
-                      relief: on("hexhound.map3d.relief"), columns: on("hexhound.map3d.columns"))
+                      dark: on("hexhound.map.dark"))
         // (didSet does not run inside init: hand the loaded values to the map here)
         liveMap.headingUp = mapHeadingUp
-        liveMap.set3D(map3D, animated: false)
+        liveMap.setLook(map3D, animated: false)
         autoDriveMode = store.getItem("hexhound.autoDriveMode") != "0"
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")
@@ -382,6 +381,11 @@ final class AppModel: ObservableObject {
             startDemoDrive()
             if let t = UserDefaults.standard.string(forKey: "startTab") { tab = ["home": .home, "map": .map, "nerd": .nerd][t] ?? tab }
             if UserDefaults.standard.bool(forKey: "driveMode") { showDriveMode = true }
+        }
+        // -mapCenter "lat,lon": put the map (and "you") there, on the Map tab (3D checks).
+        if let c = UserDefaults.standard.string(forKey: "mapCenter")?.split(separator: ",").compactMap({ Double($0) }), c.count == 2 {
+            tab = .map
+            liveMap.setPosition(lat: c[0], lon: c[1])
         }
         // -demoCard YES: write a drive card for a made-up drive to tmp/card.png (layout check).
         if UserDefaults.standard.bool(forKey: "demoCard") {
