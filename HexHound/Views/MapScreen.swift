@@ -100,7 +100,9 @@ private struct MapContent: View {
         }
         .sheet(item: $coverage.selectedNode) { n in
             NodeSheet(node: n, me: model.radarMe, coverage: coverage, is3D: model.map3D.on)
-                .presentationDetents(Self.debugTall ? [.large] : [.height(320), .medium])
+                // opens small; drag up to half, then to full screen for the tabs' charts and tables
+                .presentationDetents(Self.debugTall ? [.large] : [.height(320), .medium, .large])
+                .presentationDragIndicator(.visible)
                 .mapStaysUsable()
         }
         .onAppear {
@@ -402,7 +404,8 @@ private extension View {
     }
 
     /// The map behind a sheet stays usable (iOS 16.4+): the neighbour lines can be seen and
-    /// another node tapped without closing it. Sheets go up to half the screen, never over it.
+    /// another node tapped without closing it (up to half the screen; a node sheet pulled up to
+    /// full screen covers the map).
     @ViewBuilder func mapStaysUsable() -> some View {
         if #available(iOS 16.4, *) { presentationBackgroundInteraction(.enabled(upThrough: .medium)) } else { self }
     }
