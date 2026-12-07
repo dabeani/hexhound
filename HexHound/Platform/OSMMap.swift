@@ -517,7 +517,7 @@ final class OSMMap: NSObject {
     // MARK: Live packets
 
     /// A packet travelling its route, slow enough to follow with the eye: a big glowing head
-    /// with a short trail runs hop by hop, the route it has taken stays as a line behind it,
+    /// runs hop by hop, the route it has taken follows as a solid line fading out behind it,
     /// each node it reaches pulses, and a ring marks where it arrives. A whole flight lasts
     /// about 1.6–3.2 s (0.8 s a hop, less on long routes) and fades 0.9 s after arrival, and
     /// only a few fly at once, so the map does not fill with lines.
@@ -582,9 +582,10 @@ final class OSMMap: NSObject {
                 f.attributes = ["k": kind, "c": a.color, "o": o]
                 feats.append(f)
             }
-            // the route flown, fading out behind the head in short pieces
+            // the route flown: one solid line fading out behind the head, drawn in short
+            // pieces end to end (butt caps, so no piece overlaps the next)
             if s > 0 {
-                let step = 0.125
+                let step = 0.05
                 var x = max(0, s - Self.tailS / a.hop)
                 while x < s {
                     let to = min(s, x + step)
@@ -599,7 +600,6 @@ final class OSMMap: NSObject {
                 if since < 0.5 { point(a.pts[i], "ring", a.color, o: 1 - since / 0.5, r: 6 + 16 * since / 0.5) }
             }
             if s < segs {
-                line(max(0, s - 0.25), s, "trail", 1)
                 point(Self.at(a.pts, s), "halo", a.color, o: 0.45)
                 point(Self.at(a.pts, s), "head", a.color, o: 1)
             } else {
@@ -878,25 +878,18 @@ final class OSMMap: NSObject {
         casing.predicate = NSPredicate(format: "k == 'path'")
         casing.lineColor = NSExpression(forConstantValue: dark ? UIColor.black : UIColor.white)
         casing.lineOpacity = NSExpression(mglJSONObject: ["*", 0.6, ["get", "o"]])
-        casing.lineWidth = NSExpression(forConstantValue: 5)
-        casing.lineCap = NSExpression(forConstantValue: "round")
+        casing.lineWidth = NSExpression(forConstantValue: 5.5)
+        casing.lineCap = NSExpression(forConstantValue: "butt")
         casing.lineJoin = NSExpression(forConstantValue: "round")
         style.addLayer(casing)
         let path = MLNLineStyleLayer(identifier: "hh-pkt-path", source: pkt)
         path.predicate = NSPredicate(format: "k == 'path'")
         path.lineColor = pktColor
         path.lineOpacity = NSExpression(mglJSONObject: ["get", "o"])
-        path.lineWidth = NSExpression(forConstantValue: 2.5)
-        path.lineCap = NSExpression(forConstantValue: "round")
+        path.lineWidth = NSExpression(forConstantValue: 3)
+        path.lineCap = NSExpression(forConstantValue: "butt")
         path.lineJoin = NSExpression(forConstantValue: "round")
         style.addLayer(path)
-        let trail = MLNLineStyleLayer(identifier: "hh-pkt-trail", source: pkt)
-        trail.predicate = NSPredicate(format: "k == 'trail'")
-        trail.lineColor = pktColor
-        trail.lineWidth = NSExpression(forConstantValue: 7)
-        trail.lineBlur = NSExpression(forConstantValue: 2)
-        trail.lineCap = NSExpression(forConstantValue: "round")
-        style.addLayer(trail)
         // pulses on the nodes passed, and the ring where it arrives
         let ring = MLNCircleStyleLayer(identifier: "hh-pkt-ring", source: pkt)
         ring.predicate = NSPredicate(format: "k == 'ring'")

@@ -597,7 +597,7 @@
   // Drawn as additive point sprites by a WebGL2 layer that shares the map's depth, so a
   // mountain in front hides the part behind it.
   const LIVE = (() => {
-    const FADE_MS = 1100, FLASH_MS = 700, MAX = 12, TAIL = 18;
+    const FADE_MS = 1100, FLASH_MS = 700, MAX = 12, TAIL = 18, LINE_PX = 4, LINE_GAP = 1.25;
     const hopMs = n => Math.max(350, Math.min(800, 3200 / Math.max(1, n)));
     let gl = null, prog, vao, buf, U = {};
     let anims = [];
@@ -606,14 +606,17 @@
       layout(location = 1) in vec4 a_col;   // rgb, alpha
       layout(location = 2) in float a_size;
       uniform mat4 u_matrix; uniform float u_ratio;
-      out vec4 v_col;
-      void main() { v_col = a_col; gl_Position = u_matrix * vec4(a_pos, 1.0); gl_PointSize = a_size * u_ratio; }`;
+      out vec4 v_col; out float v_solid;
+      // a negative size: a flat disc (the route line), else a glowing point
+      void main() { v_col = a_col; v_solid = a_size < 0.0 ? 1.0 : 0.0;
+        gl_Position = u_matrix * vec4(a_pos, 1.0); gl_PointSize = abs(a_size) * u_ratio; }`;
     const FS = `#version 300 es
       precision highp float;
-      in vec4 v_col; out vec4 o;
+      in vec4 v_col; in float v_solid; out vec4 o;
       void main() {
         float r = length(gl_PointCoord - 0.5) * 2.0;
         if (r > 1.0) discard;
+        if (v_solid > 0.5) { float a = v_col.a * smoothstep(1.0, 0.75, r); o = vec4(v_col.rgb * a, a); return; }
         float glow = pow(1.0 - r, 1.6), core = smoothstep(0.45, 0.0, r);
         vec3 c = mix(v_col.rgb, vec3(1.0), core * 0.7);
         float a = v_col.a * (glow * 0.85 + core * 0.6);
@@ -670,22 +673,23 @@
       anims = anims.filter(a => now - a.start < a.segs.length * a.hop + FADE_MS);
       if (!anims.length) return;
       const ref = maplibregl.MercatorCoordinate.fromLngLat(map.getCenter(), 0);
-      const v = [];
-      const put = (p, c, alpha, size) => v.push(p[0] - ref.x, p[1] - ref.y, p[2], c[0], c[1], c[2], alpha, size);
+      const v = [], lv = [];     // glowing points; the solid line discs (drawn first, not additive)
+      const put = (p, c, alpha, size) => (size < 0 ? lv : v).push(p[0] - ref.x, p[1] - ref.y, p[2], c[0], c[1], c[2], alpha, size);
       for (const a of anims) {
         const n = a.segs.length, s = Math.min(n, (now - a.start) / a.hop);
         const fade = s >= n ? Math.max(0, 1 - (now - a.start - n * a.hop) / FLASH_MS) : 1;
-        // the line flown so far: particles close enough to merge into a solid line (about every
-        // 2 px on screen), each fading out within 1.1 s after the head passed it (squared: a comet tail)
-        const pxPerUnit = 512 * Math.pow(2, map.getZoom());
+        // the line flown so far: flat discs every LINE_GAP px merge into one solid line, fading
+        // out within 1.1 s after the head passed (squared: a comet tail). About LINE_PX / LINE_GAP
+        // discs cover each pixel, so each gets the alpha that adds up to the wanted one.
+        const pxPerUnit = 512 * Math.pow(2, map.getZoom()), cover = LINE_PX / LINE_GAP;
         for (let i = 0; i < n && i < s; i++) {
           const sg = a.segs[i], upto = Math.min(1, s - i);
           const len = Math.hypot(sg.b.x - sg.a.x, sg.b.y - sg.a.y, sg.h * 2) * pxPerUnit;
-          const steps = Math.max(16, Math.min(500, Math.round(len / 2)));
+          const steps = Math.max(24, Math.min(900, Math.round(len / LINE_GAP)));
           for (let k = 0; k <= steps * upto; k++) {
             const t = k / steps, age = (s - i - t) * a.hop;
-            const f = Math.max(0, 1 - age / FADE_MS), al = f * f;      // bright behind the head, then gone fast
-            if (al > 0.02) put(at(sg, t), a.col, 0.8 * al, 6.5);
+            const f = Math.max(0, 1 - age / FADE_MS), al = 0.9 * f * f;    // bright behind the head, then gone fast
+            if (al > 0.02) put(at(sg, t), a.col, 1 - Math.pow(1 - al, 1 / cover), -LINE_PX);
           }
         }
         // a pulse on every node reached (the start too)
@@ -713,7 +717,8 @@
           put([end.x, end.y, end.z], [1, 1, 1], fade, 10);
         }
       }
-      const data = new Float32Array(v);
+      const data = new Float32Array(lv.length + v.length);
+      data.set(lv); data.set(v, lv.length);
       const M = args.defaultProjectionData.mainMatrix, T = [1,0,0,0, 0,1,0,0, 0,0,1,0, ref.x,ref.y,0,1];
       const out = new Float32Array(16);
       for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
@@ -727,8 +732,11 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);      // additive: they glow
-      gl.drawArrays(gl.POINTS, 0, data.length / 8);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);           // the line: solid, its own colour
+      if (lv.length) gl.drawArrays(gl.POINTS, 0, lv.length / 8);
+      gl.blendFunc(gl.ONE, gl.ONE);                           // additive: heads and pulses glow
+      if (v.length) gl.drawArrays(gl.POINTS, lv.length / 8, v.length / 8);
       gl.depthMask(true);
       gl.bindVertexArray(null);
       map.triggerRepaint();                                    // keep moving while any fly

@@ -57,9 +57,13 @@ struct TVMap: View {
             ForEach(model.lines) { l in
                 MapPolyline(coordinates: [l.a, l.b]).stroke(l.color, lineWidth: l.width)
             }
+            // live routes: solid, on a dark casing like the phone's, fading out together
             ForEach(model.livePaths) { p in
+                let o = TVMapModel.liveOpacity(age: model.liveTick.timeIntervalSince(p.at))
                 MapPolyline(coordinates: p.points)
-                    .stroke(p.color.opacity(TVMapModel.liveOpacity(age: model.liveTick.timeIntervalSince(p.at))), lineWidth: 5)
+                    .stroke(Color.black.opacity(0.6 * o), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: p.points)
+                    .stroke(p.color.opacity(o), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
             }
             ForEach(model.pins, id: \.pubkey) { n in
                 Annotation("", coordinate: CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon), anchor: .center) {
