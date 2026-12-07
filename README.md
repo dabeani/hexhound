@@ -19,7 +19,9 @@ they become a hex coverage map.
 - Map: this session's hexes and route over the coverage CoreScope already knows, and optionally
   CoreScope's nodes (dots in their role's colour, tap for details), its live packets moving
   between them (arcs above the terrain in 3D), a tapped node's direct neighbours and the
-  network's most important links, ranked the way CoreScope ranks them.
+  network's most important links, ranked the way CoreScope ranks them. Tap a line to name its two
+  nodes (in 3D with the line of sight over the terrain), tap it again to see both; find a node by
+  name or hash; a node in a coverage cell opens with a tap.
 - On a Mac with Apple silicon (the iPad app, "Designed for iPad"): a CoreScope map viewer with the
   whole Map tab, flat and 3D, set up with just the CoreScope address. Capture, GPS and MQTT are
   off there ([HexHound/Platform/Viewer.swift](HexHound/Platform/Viewer.swift)).

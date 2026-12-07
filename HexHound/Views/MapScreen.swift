@@ -50,6 +50,14 @@ private struct MapContent: View {
                 .accessibilityLabel(tr("map.headingUp"))
                 .accessibilityValue(model.mapHeadingUp ? tr("map.headingUp.on") : tr("map.headingUp.off"))
                 }
+                Button { searching = true } label: {
+                    Image(systemName: "magnifyingglass")
+                        .font(.title3)
+                        .frame(width: 22, height: 22)
+                        .padding(10)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .accessibilityLabel(tr("search.title"))
                 view3DMenu
                 layerMenu
             }
@@ -67,12 +75,21 @@ private struct MapContent: View {
         // A tapped link: both names, what CoreScope knows of it, and a button to see both.
         .overlay(alignment: .topLeading) {
             if let l = coverage.selectedLink {
-                LinkCard(link: l, fit: { coverage.fitLink() }, close: { coverage.clearLink() })
+                LinkCard(link: l, is3D: model.map3D.on, fit: { coverage.fitLink() }, close: { coverage.clearLink() },
+                         open: { coverage.open($0) })
                     .padding(.leading, 12).padding(.trailing, 76).padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .animation(.easeInOut(duration: 0.2), value: coverage.selectedLink)
+        .sheet(isPresented: $searching) {
+            NodeSearch(coverage: coverage) { n in
+                searching = false
+                coverage.selected = nil
+                coverage.open(n, afterSheet: true)
+            }
+            .presentationDetents([.medium, .large])
+        }
         // Box off: an error still shows, for a few seconds.
         .onChange(of: coverage.status) { st in if coverage.statusIsError { showFlash(st) } }
         .onChange(of: coverage.nodesStatus) { st in if coverage.nodesStatusIsError { showFlash(st) } }
@@ -86,7 +103,12 @@ private struct MapContent: View {
                 .presentationDetents([.height(320), .medium])
                 .mapStaysUsable()
         }
-        .onAppear { coverage.visible = true; model.updateMapLocator() }
+        .onAppear {
+            coverage.visible = true; model.updateMapLocator()
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "mapSearch") != nil { searching = true }
+            #endif
+        }
         .onDisappear { coverage.visible = false; model.saveViewerCamera(); model.updateMapLocator() }
         .onChange(of: phase) { p in
             if p == .active { coverage.scheduleLoad(delayMs: 0); coverage.loadNodes(); coverage.updateLive(); model.updateMapLocator() }
@@ -210,6 +232,7 @@ private struct MapContent: View {
     private func needsNodes<V: View>(_ v: V) -> some View { v.disabled(!coverage.nodes) }
 
     @State private var flash: String?
+    @State private var searching = false
     @State private var flashTask: Task<Void, Never>?
 
     private func showFlash(_ text: String) {
@@ -305,7 +328,7 @@ private struct NodeSheet: View {
                 }
                 if coverage.neighbors && coverage.neighborsOf == node { neighborSection }
             }}
-            .radarList()
+            .radarList().compactTop()
             .navigationTitle(node.name.isEmpty ? tr("node.unnamed") : node.name)
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -350,6 +373,11 @@ extension NodeSheet {
 }
 
 private extension View {
+    /// A list in a small sheet starts right under the title (no empty band on top).
+    @ViewBuilder func compactTop() -> some View {
+        if #available(iOS 17.0, *) { contentMargins(.top, 4, for: .scrollContent).listSectionSpacing(.compact) } else { self }
+    }
+
     /// The map behind a sheet stays usable (iOS 16.4+): the neighbour lines can be seen and
     /// another node tapped without closing it. Sheets go up to half the screen, never over it.
     @ViewBuilder func mapStaysUsable() -> some View {
@@ -378,13 +406,17 @@ private struct CellSheet: View {
                 } footer: {
                     Text(tr("cov.legend.fmt", days))
                 }
-                Section(tr("cell.nodes")) {
+                Section {
                     ForEach(Array(cell.nodes.enumerated()), id: \.offset) { _, n in
                         // a tap opens the node on the map
                         Button { coverage.jump(to: n) } label: {
                             HStack {
                                 Rectangle().fill(Theme.snr(n.snr)).frame(width: 7, height: 7)
                                 Text(n.label).lineLimit(1).truncationMode(.middle)
+                                if let m = coverage.node(for: n), coverage.isNeighbor(m) {
+                                    Image(systemName: "point.3.connected.trianglepath.dotted").font(.caption).foregroundStyle(Theme.accent)
+                                        .accessibilityLabel(tr("cell.neighbor"))
+                                }
                                 Spacer()
                                 Text(n.snr.map { String(format: "%.2f dB", $0) } ?? tr("cell.noSig")).font(.caption.monospacedDigit()).foregroundStyle(Theme.snr(n.snr))
                                 Text("×\(n.count)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
@@ -396,30 +428,38 @@ private struct CellSheet: View {
                         .disabled(!coverage.nodeList.isEmpty && coverage.node(for: n) == nil)
                     }
                     if cell.nodesTruncated { Text(tr("cell.more")).font(.footnote).foregroundStyle(Theme.muted) }
+                } header: {
+                    Text(tr("cell.nodes"))
+                } footer: {
+                    if let c = coverage.neighborsOf, coverage.neighborList?.isEmpty == false,
+                       cell.nodes.contains(where: { coverage.node(for: $0).map(coverage.isNeighbor) ?? false }) {
+                        Label(tr("cell.neighbor.fmt", c.name.isEmpty ? c.hash : c.name), systemImage: "point.3.connected.trianglepath.dotted")
+                    }
                 }
             }}
-.radarList()
+            .radarList().compactTop()
             .navigationTitle(tr("cell.title"))
             .navigationBarTitleDisplayMode(.inline)
         }
     }
 }
 
-/// The card for a tapped link line: both nodes, the distance and what CoreScope says.
+/// The card for a tapped link line: both nodes (a tap opens one), the distance, what
+/// CoreScope says, and in 3D whether the terrain is in the way.
 private struct LinkCard: View {
     let link: CoverageLayer.LinkPick
+    let is3D: Bool
     let fit: () -> Void
     let close: () -> Void
+    let open: (MeshNode) -> Void
+    static let pink = Color(red: 1, green: 0.24, blue: 0.94)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(name(link.a)).font(.subheadline.bold()).lineLimit(1)
-                    Label { Text(name(link.b)).font(.subheadline.bold()).lineLimit(1) } icon: {
-                        Image(systemName: "arrow.left.and.right").font(.caption)
-                    }
-                    .labelStyle(.titleAndIcon)
+                    nodeButton(link.a, icon: nil)
+                    nodeButton(link.b, icon: "arrow.left.and.right")
                 }
                 Spacer(minLength: 4)
                 Button(action: close) { Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(.secondary) }
@@ -427,28 +467,102 @@ private struct LinkCard: View {
                     .accessibilityLabel(tr("link.close"))
             }
             Text(facts).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            losLine
             HStack {
                 Button(action: fit) { Label(tr("link.fit"), systemImage: "arrow.up.left.and.arrow.down.right") }
                     .buttonStyle(.borderedProminent).controlSize(.small)
-                    .tint(Color(red: 1, green: 0.24, blue: 0.94))
+                    .tint(Self.pink)
                 Text(tr("link.hint")).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
             }
         }
         .padding(12)
         .frame(maxWidth: 420, alignment: .leading)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color(red: 1, green: 0.24, blue: 0.94).opacity(0.7), lineWidth: 1.5))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Self.pink.opacity(0.7), lineWidth: 1.5))
     }
 
-    private func name(_ n: MeshNode) -> String { n.name.isEmpty ? n.hash : n.name }
+    private func nodeButton(_ n: MeshNode, icon: String?) -> some View {
+        Button { open(n) } label: {
+            HStack(spacing: 6) {
+                if let icon { Image(systemName: icon).font(.caption) }
+                Text(n.name.isEmpty ? n.hash : n.name).font(.subheadline.bold()).lineLimit(1)
+                Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(tr("link.open"))
+    }
+
+    @ViewBuilder private var losLine: some View {
+        if !is3D {
+            Label(tr("link.los.flat"), systemImage: "mountain.2").font(.caption).foregroundStyle(.secondary)
+        } else if let l = link.los, !l.pending {
+            if l.clear {
+                Label(tr("link.los.clear.fmt", String(l.clearanceM)), systemImage: "checkmark.circle.fill")
+                    .font(.caption.bold()).foregroundStyle(Theme.accent)
+            } else {
+                Label(tr("link.los.blocked.fmt", String(-l.clearanceM), String(format: "%.1f", l.atKm)), systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption.bold()).foregroundStyle(Color(red: 1, green: 0.35, blue: 0.4))
+            }
+        } else {
+            Label(tr("link.los.pending"), systemImage: "mountain.2").font(.caption).foregroundStyle(.secondary)
+        }
+    }
 
     private var facts: String {
         var f = [RadarGeo.formatDistance(link.distanceKm * 1000)]
-        if let nb = link.neighbor {
-            f.append(tr("link.seen.fmt", String(nb.count)))
-            f.append(tr("link.affinity.fmt", String(format: "%.2f", nb.score)))
-        }
+        if let nb = link.neighbor { f.append(tr("link.seen.fmt", String(nb.count))) }
+        if let sc = link.neighbor?.score ?? link.edgeScore { f.append(tr("link.affinity.fmt", String(format: "%.2f", sc))) }
         if let w = link.weight { f.append(tr("link.importance.fmt", String(Int((w * 100).rounded())))) }
         return f.joined(separator: " · ")
+    }
+}
+
+/// Find a node by name or hash; a tap opens it on the map.
+private struct NodeSearch: View {
+    @ObservedObject var coverage: CoverageLayer
+    let pick: (MeshNode) -> Void
+    @State private var text = ""
+
+    var body: some View {
+        NavigationStack {
+            List { RadarRows {
+                if coverage.nodeList.isEmpty {
+                    Text(coverage.nodesStatus.isEmpty ? tr("search.loading") : coverage.nodesStatus)
+                        .font(.footnote).foregroundStyle(Theme.muted)
+                } else if text.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Text(tr("search.hint.fmt", coverage.nodeList.count)).font(.footnote).foregroundStyle(Theme.muted)
+                } else {
+                    let hits = coverage.search(text)
+                    if hits.isEmpty { Text(tr("search.none")).font(.footnote).foregroundStyle(Theme.muted) }
+                    ForEach(hits, id: \.pubkey) { n in
+                        Button { pick(n) } label: {
+                            HStack(spacing: 8) {
+                                Circle().fill(Color(uiColor: NodeLayer.uiColor(role: n.role))).frame(width: 9, height: 9)
+                                Text(n.name.isEmpty ? tr("node.unnamed") : n.name).lineLimit(1).truncationMode(.middle)
+                                Spacer()
+                                Text(n.hash).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }}
+            .radarList()
+            .compactTop()
+            .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("search.prompt"))
+            .autocorrectionDisabled()
+            .textInputAutocapitalization(.never)
+            .navigationTitle(tr("search.title"))
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        // the nodes are what is searched: they come on with the search
+        .onAppear {
+            if !coverage.nodes { coverage.nodes = true }
+            #if DEBUG
+            if let q = UserDefaults.standard.string(forKey: "mapSearch") { text = q }
+            #endif
+        }
     }
 }

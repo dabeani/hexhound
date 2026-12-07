@@ -395,7 +395,7 @@ final class OSMMap: NSObject {
 
     func setSelectedLink(_ a: MeshNode?, _ b: MeshNode?) {
         if let a, let b { selectedLink = (a, b) } else { selectedLink = nil }
-        source("hh-sel")?.shape = selShape()
+        applySel()
     }
 
     /// Both points in view above `bottom` points; following stops.
@@ -409,12 +409,26 @@ final class OSMMap: NSObject {
 
     func setSelected(_ n: MeshNode?) {
         selectedNode = n
-        source("hh-sel")?.shape = selShape()
+        applySel()
     }
 
     func setSelectedCell(_ c: CoverageCell?) {
         selectedCell = c
+        applySel()
+    }
+
+    /// The selection drawn; a pinned node's own label hides (the pin carries its name).
+    private func applySel() {
         source("hh-sel")?.shape = selShape()
+        guard let names = view.style?.layer(withIdentifier: "hh-nodes-label") as? MLNSymbolStyleLayer else { return }
+        let keys = pinnedKeys
+        names.predicate = keys.isEmpty ? nil : NSPredicate(format: "NOT (pk IN %@)", keys)
+    }
+
+    private var pinnedKeys: [String] {
+        var k: [String] = []
+        for n in [selectedNode, selectedLink?.a, selectedLink?.b].compactMap({ $0 }) where !k.contains(n.pubkey) { k.append(n.pubkey) }
+        return k
     }
 
     private func selShape() -> MLNShape {
@@ -431,7 +445,7 @@ final class OSMMap: NSObject {
             guard pinned.insert(n.pubkey).inserted else { return }
             let p = MLNPointFeature()
             p.coordinate = CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon)
-            p.attributes = ["k": "node", "name": n.name.isEmpty ? n.hash : n.name]
+            p.attributes = ["k": "node", "name": n.name.isEmpty ? n.hash : n.name, "pk": n.pubkey]
             shapes.append(p)
         }
         if let l = selectedLink {
@@ -692,6 +706,8 @@ final class OSMMap: NSObject {
         names.textHaloColor = NSExpression(forConstantValue: dark ? UIColor(white: 0, alpha: 0.85) : UIColor(white: 1, alpha: 0.95))
         names.textHaloWidth = NSExpression(mglJSONObject: NodeLayer.haloWidth)
         names.symbolSortKey = NSExpression(mglJSONObject: NodeLayer.sortKey)
+        let pins = pinnedKeys
+        if !pins.isEmpty { names.predicate = NSPredicate(format: "NOT (pk IN %@)", pins) }
         style.addLayer(names)
 
         // The selected node: a soft white halo, a thick white ring and a cyan ring outside it,

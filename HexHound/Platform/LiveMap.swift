@@ -155,6 +155,8 @@ final class LiveMap {
     var onEmptyTap: (() -> Void)?
     /// A tap on a link line: the keys of its two nodes.
     var onLinkTap: ((String, String) -> Void)?
+    /// The 3D map's line-of-sight answer for the selected link.
+    var onLinkLos: ((String, String, LinkLos) -> Void)?
     /// The map on screen was turned by hand while heading-up (it is now off on that map).
     var onUserRotate: (() -> Void)?
 
@@ -170,6 +172,7 @@ final class LiveMap {
         osm.onEmptyTap = { [weak self] in self?.onEmptyTap?() }
         osm.onLinkTap = { [weak self] a, b in self?.onLinkTap?(a, b) }
         web.onLinkTap = { [weak self] a, b in self?.onLinkTap?(a, b) }
+        web.onLinkLos = { [weak self] a, b, l in self?.onLinkLos?(a, b, l) }
         osm.onUserRotate = { [weak self] in self?.onUserRotate?() }
         web.onUserRotate = { [weak self] in self?.onUserRotate?() }
         web.onEmptyTap = { [weak self] in self?.onEmptyTap?() }
@@ -274,4 +277,18 @@ private struct MapHost: UIViewRepresentable {
     let view: UIView
     func makeUIView(context: Context) -> UIView { view }
     func updateUIView(_ v: UIView, context: Context) {}
+}
+
+/// Line of sight over the terrain between two 10 m masts (from the 3D map's heights).
+struct LinkLos: Equatable {
+    /// The heights along the line are not loaded yet.
+    var pending: Bool
+    /// The least clearance between the line and the ground, in metres (negative: blocked).
+    var clearanceM = 0
+    /// Where that is, from the first node.
+    var atKm = 0.0
+    /// The share of the line that is under ground (0–1).
+    var blockedShare = 0.0
+    static let pending = LinkLos(pending: true)
+    var clear: Bool { !pending && clearanceM >= 0 }
 }

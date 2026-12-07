@@ -337,6 +337,22 @@ struct NodeSwitchTests {
         c.clearSelection()
         #expect(c.selectedLink == nil)
     }
+
+    @Test func searchFindsByNameOrHashAndListsAToZ() {
+        let c = layer(MemoryStore())
+        c.setNodeList([MeshNode(pubkey: "a1" + String(repeating: "0", count: 62), name: "Gent-Zuid", role: "", lat: 51, lon: 3.7),
+                       MeshNode(pubkey: "b2" + String(repeating: "0", count: 62), name: "Antwerpen", role: "", lat: 51.2, lon: 4.4),
+                       MeshNode(pubkey: "c3" + String(repeating: "0", count: 62), name: "gent-noord", role: "", lat: 51.1, lon: 3.7)])
+        #expect(c.search("GENT").map(\.name) == ["gent-noord", "Gent-Zuid"])
+        #expect(c.search("b2").map(\.name) == ["Antwerpen"])
+        #expect(c.search("  ").isEmpty && c.search("xyz").isEmpty)
+    }
+
+    @Test func lineOfSightIsClearOnlyWhenKnownAndAboveGround() {
+        #expect(!LinkLos.pending.clear)
+        #expect(LinkLos(pending: false, clearanceM: 0).clear)
+        #expect(!LinkLos(pending: false, clearanceM: -12, atKm: 1.2).clear)
+    }
 }
 
 @Suite("Mac viewer")

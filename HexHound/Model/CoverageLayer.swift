@@ -89,11 +89,17 @@ final class CoverageLayer: ObservableObject {
         var neighbor: MeshNeighbor?
         /// Importance relative to the top link (0–1) when it is an important link.
         var weight: Double?
+        /// CoreScope's affinity for the pair from the neighbour graph (when the graph is loaded).
+        var edgeScore: Double?
+        /// Line of sight over the terrain (3D only; nil on the flat map).
+        var los: LinkLos?
         var distanceKm: Double { RadarGeo.distanceM(a.position, b.position) / 1000 }
         func joins(_ x: String, _ y: String) -> Bool { (a.pubkey == x && b.pubkey == y) || (a.pubkey == y && b.pubkey == x) }
     }
     @Published private(set) var selectedLink: LinkPick? {
-        didSet { if selectedLink != oldValue { map.setSelectedLink(selectedLink?.a, selectedLink?.b) } }
+        didSet {
+            if selectedLink?.a != oldValue?.a || selectedLink?.b != oldValue?.b { map.setSelectedLink(selectedLink?.a, selectedLink?.b) }
+        }
     }
     /// The important links drawn last (for the card of a tapped one).
     private var drawnTop: [RankedLink] = []
@@ -109,6 +115,7 @@ final class CoverageLayer: ObservableObject {
             pick.neighbor = neighborList?.first { $0.pubkey == other }
         }
         pick.weight = drawnTop.first { ($0.a.pubkey == x && $0.b.pubkey == y) || ($0.a.pubkey == y && $0.b.pubkey == x) }?.weight
+        pick.edgeScore = graph?.edges.first { ($0.a == x && $0.b == y) || ($0.a == y && $0.b == x) }?.score
         selectedLink = pick
     }
 
@@ -120,6 +127,29 @@ final class CoverageLayer: ObservableObject {
 
     func clearLink() { selectedLink = nil }
 
+    /// Opens a node from a list (search, cell sheet, link card): its sheet, centred on the map,
+    /// with its neighbours when those are on. `afterSheet`: another sheet is closing first.
+    func open(_ n: MeshNode, afterSheet: Bool = false) {
+        Task { @MainActor [weak self] in
+            // (one sheet goes before the next comes, or SwiftUI drops the second)
+            if afterSheet { try? await Task.sleep(nanoseconds: 450_000_000) }
+            guard let self else { return }
+            self.selectedNode = n
+            if self.neighbors { self.loadNeighbors(n) }
+        }
+    }
+
+    /// Nodes for the search: name or hash contains the text, at most `limit`, names A–Z.
+    func search(_ text: String, limit: Int = 100) -> [MeshNode] {
+        let q = text.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else { return [] }
+        let hits = nodeList.filter { $0.name.lowercased().contains(q) || $0.pubkey.hasPrefix(q) || $0.hash.lowercased() == q }
+        return Array(hits.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }.prefix(limit))
+    }
+
+    /// Whether a node is a direct neighbour of the node whose neighbours are shown.
+    func isNeighbor(_ n: MeshNode) -> Bool { neighborList?.contains { $0.pubkey == n.pubkey } ?? false }
+
     /// The node a row of the cell sheet stands for, when the node list has it.
     func node(for info: CoverageNodeInfo) -> MeshNode? { info.match(in: nodeList) }
 
@@ -130,13 +160,7 @@ final class CoverageLayer: ObservableObject {
         if let n = node(for: info) {
             let wasOpen = selected != nil
             selected = nil
-            // (one sheet goes before the next comes, or SwiftUI drops the second)
-            Task { @MainActor [weak self] in
-                if wasOpen { try? await Task.sleep(nanoseconds: 450_000_000) }
-                guard let self else { return }
-                self.selectedNode = n
-                if self.neighbors { self.loadNeighbors(n) }
-            }
+            open(n, afterSheet: wasOpen)
             return
         }
         guard nodeList.isEmpty || !nodes else {
@@ -222,6 +246,11 @@ final class CoverageLayer: ObservableObject {
         // A tap on empty map: back to the normal view (nothing selected, no neighbour lines).
         map.onEmptyTap = { [weak self] in self?.clearSelection() }
         map.onLinkTap = { [weak self] a, b in self?.linkTapped(a, b) }
+        map.onLinkLos = { [weak self] a, b, los in
+            guard let self, var s = self.selectedLink, s.joins(a, b) else { return }
+            s.los = los
+            self.selectedLink = s
+        }
         map.onCellTap = { [weak self] c in self?.selected = c }
     }
 

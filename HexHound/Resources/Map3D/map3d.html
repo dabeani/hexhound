@@ -321,6 +321,12 @@
   // it, the path is blocked: that part of the curtain and the line turn red, and the blocked
   // line shows through the hill. Everything is drawn in the terrain's exaggerated heights
   // (EXAG), so what the eye sees and what is marked agree.
+  // Nodes with a pin show their name on the pin only (not twice).
+  function pinFilter() {
+    const keys = ((S.data.sel || {}).features || []).filter(f => f.properties.k === 'node' && f.properties.pk).map(f => f.properties.pk);
+    return ['!', ['in', ['get', 'pk'], ['literal', keys]]];
+  }
+
   const SIGHT = (() => {
     const N = 120, MAST = 10, EXAG = 1.5, R = 6371000, K = 4 / 3;
     const CLEAR = [0.0, 0.9, 1.0], BLOCKED = [1.0, 0.2, 0.3], SELECTED = [1.0, 0.24, 0.94];
@@ -328,6 +334,8 @@
     let links = [];        // { c: [[lonA, latA], [lonB, latB]], a, b }
     let sel = null;        // the selected link's keys "a|b" (drawn magenta, larger)
     let last = null;       // the last frame's matrix and reference point, for picking
+    let selAB = null;      // the selected link: keys and both ends, for its line-of-sight answer
+    let lastLos = '';      // the answer last sent (sent again only when it changes)
     let geo = null;        // { tri: [...abs mercator + rgba], pts: [...], pending }
 
     const VT = `#version 300 es
@@ -383,6 +391,33 @@
       const r = Math.PI / 180, dLat = (b[1] - a[1]) * r, dLon = (b[0] - a[0]) * r;
       const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLon / 2) ** 2;
       return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    // The selected link's line of sight between two 10 m masts (earth's curve, k = 4/3): the
+    // least clearance over the terrain and where, or that the heights are not in yet. Sent
+    // to the app as {t:'los'}; terrain is only known for what has loaded, so it is checked
+    // again whenever the map is idle.
+    function checkLos() {
+      if (!selAB || !map.getTerrain()) return;
+      const { a, b, A, B } = selAB, D = metres(A, B);
+      let minC = Infinity, at = 0, pending = false, blocked = 0;
+      const h0 = map.queryTerrainElevation(A), h1 = map.queryTerrainElevation(B);
+      if (h0 == null || h1 == null) pending = true;
+      else {
+        const topA = h0 / EXAG + MAST, topB = h1 / EXAG + MAST;
+        for (let i = 1; i < N; i++) {
+          const t = i / N, h = map.queryTerrainElevation([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]);
+          if (h == null) { pending = true; break; }
+          const d1 = D * t, line = topA + (topB - topA) * t - d1 * (D - d1) / (2 * K * R);
+          const c = line - h / EXAG;
+          if (c < 0) blocked++;
+          if (c < minC) { minC = c; at = d1; }
+        }
+      }
+      const msg = pending ? { t: 'los', a, b, pending: true }
+                          : { t: 'los', a, b, clearance: Math.round(minC), atKm: +(at / 1000).toFixed(1), blocked: blocked / (N - 1) };
+      const k = JSON.stringify(msg);
+      if (k !== lastLos) { lastLos = k; post(msg); }
     }
 
     // The curtains and lines in absolute mercator units (rebuilt when heights come in).
@@ -506,7 +541,11 @@
         geo = null;
         map.triggerRepaint();
       },
-      select(a, b) { sel = a && b ? a + '|' + b : null; geo = null; map.triggerRepaint(); },
+      select(a, b, A, B) {
+        sel = a && b ? a + '|' + b : null; selAB = sel ? { a, b, A, B } : null; lastLos = '';
+        geo = null; map.triggerRepaint(); checkLos();
+      },
+      checkLos,
       // The sight line nearest to a screen point (within 16 px), as its two keys.
       pick(px, py) {
         if (!geo || !last || !geo.tops) return null;
@@ -777,7 +816,7 @@
       paint: { ...onGround, 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': selR(6), 'circle-stroke-color': '#00e5ff', 'circle-stroke-width': 2 } });
     // Names: repeaters from zoom 9, the rest from 11; faint and small far out, growing and
     // getting solid as you zoom in (as on the flat map).
-    map.addLayer({ id: 'hh-nodes-label', type: 'symbol', source: 'hh-nodes', minzoom: 9,
+    map.addLayer({ id: 'hh-nodes-label', type: 'symbol', source: 'hh-nodes', minzoom: 9, filter: pinFilter(),
       layout: { 'text-field': ['step', ['zoom'], ['case', ['==', role, 'repeater'], ['get', 'label'], ''], 11, ['get', 'label']],
                 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 9, 12, 11.5, 15, 14, 18, 17], 'text-max-width': 16, 'text-anchor': 'top', 'text-offset': [0, 0.7],
                 'symbol-sort-key': ['case', ['==', role, 'repeater'], 0, 1] },
@@ -851,6 +890,7 @@
   // turned by hand (not by the app's own camera moves): heading-up goes off
   map.on('rotatestart', e => { if (e.originalEvent) post({ t: 'rotate' }); });
   // A node under the finger comes first, else the coverage cell there.
+  map.on('idle', () => SIGHT.checkLos());
   map.on('click', e => {
     const p = e.point;
     const f = map.getLayer('hh-nodes') && map.queryRenderedFeatures([[p.x - 16, p.y - 16], [p.x + 16, p.y + 16]], { layers: ['hh-nodes'] })[0];
@@ -883,6 +923,7 @@
       map.getSource('hh-' + name)?.setData(gj);
       if (name === 'nodes') DOME.set(gj);
       if (name === 'links') SIGHT.set(gj);
+      if (name === 'sel' && map.getLayer('hh-nodes-label')) map.setFilter('hh-nodes-label', pinFilter());
     },
     // Jump (handing over from the flat map) or ease (following); bearing null keeps it.
     camera(c) {
@@ -900,7 +941,7 @@
       map.easeTo({ center: [lon, lat], duration: 450 });
       return true;
     },
-    selectLink(a, b) { SIGHT.select(a, b); },
+    selectLink(a, b, lonA, latA, lonB, latB) { SIGHT.select(a, b, a ? [lonA, latA] : null, a ? [lonB, latB] : null); },
     // Both corners in view, above `bottom` px (a sheet), keeping the tilt and the bearing.
     fit(w, s, e, n, bottom) {
       map.fitBounds([[w, s], [e, n]], { padding: { top: 300, left: 70, right: 100, bottom }, duration: 800,

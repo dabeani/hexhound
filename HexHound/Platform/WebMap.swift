@@ -65,6 +65,7 @@ final class WebMap: NSObject {
     /// A tap on neither a node nor a cell.
     var onEmptyTap: (() -> Void)?
     var onLinkTap: ((String, String) -> Void)?
+    var onLinkLos: ((String, String, LinkLos) -> Void)?
     private var nodes: [MeshNode] = []
     private var nodeByKey: [String: MeshNode] = [:]
     var nodeLabel = NodeLabelMode.name { didSet { if nodeLabel != oldValue { mark("nodes") } } }
@@ -249,7 +250,12 @@ final class WebMap: NSObject {
     func setSelectedLink(_ a: MeshNode?, _ b: MeshNode?) {
         if let a, let b { selectedLink = (a, b) } else { selectedLink = nil }
         mark("sel")
-        if ready { run(selectedLink.map { "hh.selectLink('\($0.a.pubkey)','\($0.b.pubkey)')" } ?? "hh.selectLink(null,null)") }
+        if ready { runSelectLink() }
+    }
+
+    private func runSelectLink() {
+        run(selectedLink.map { "hh.selectLink('\($0.a.pubkey)','\($0.b.pubkey)',\($0.a.lon),\($0.a.lat),\($0.b.lon),\($0.b.lat))" }
+            ?? "hh.selectLink(null,null)")
     }
 
     /// Both points in view above `bottom` points; following stops.
@@ -348,7 +354,7 @@ final class WebMap: NSObject {
             }
             var pinned = Set<String>()
             for n in [selectedNode, selectedLink?.a, selectedLink?.b].compactMap({ $0 }) where pinned.insert(n.pubkey).inserted {
-                features.append(["type": "Feature", "properties": ["k": "node", "name": n.name.isEmpty ? n.hash : n.name],
+                features.append(["type": "Feature", "properties": ["k": "node", "name": n.name.isEmpty ? n.hash : n.name, "pk": n.pubkey],
                                  "geometry": ["type": "Point", "coordinates": [n.lon, n.lat]]])
             }
         case "links":
@@ -378,6 +384,7 @@ final class WebMap: NSObject {
             if !showJSON.isEmpty { run(showJSON) }
             dirty = ["live", "server", "gaps", "trail", "me", "nodes", "links", "sel"]
             push()
+            if selectedLink != nil { runSelectLink() }
         case "region":
             func d(_ k: String) -> Double? { (m[k] as? NSNumber)?.doubleValue }
             if let lat = d("lat"), let lon = d("lon") { center = CLLocationCoordinate2D(latitude: lat, longitude: lon) }
@@ -389,6 +396,13 @@ final class WebMap: NSObject {
             regionChanged()
         case "link":
             if let a = m["a"] as? String, let b = m["b"] as? String { onLinkTap?(a, b) }
+        case "los":
+            if let a = m["a"] as? String, let b = m["b"] as? String {
+                func d(_ k: String) -> Double? { (m[k] as? NSNumber)?.doubleValue }
+                let los = m["pending"] as? Bool == true ? LinkLos.pending
+                    : LinkLos(pending: false, clearanceM: Int(d("clearance") ?? 0), atKm: d("atKm") ?? 0, blockedShare: d("blocked") ?? 0)
+                onLinkLos?(a, b, los)
+            }
         case "rotate":
             if headingUp { keepBearing = true; headingUp = false; onUserRotate?() }
         case "drag":
