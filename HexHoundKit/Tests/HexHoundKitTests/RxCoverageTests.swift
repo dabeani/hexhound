@@ -88,6 +88,16 @@ struct RxCoverageTests {
      "gaps":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[3.74,51.04],[3.75,51.04],[3.75,51.05],[3.74,51.04]]]},"properties":{"cell":"13:5:2","samples":7}}]}
     """#
 
+    @Test func aCellRowFindsItsNode() {
+        func n(_ pk: String, _ name: String) -> MeshNode { MeshNode(pubkey: pk + String(repeating: "0", count: 64 - pk.count), name: name, role: "", lat: 50, lon: 4) }
+        let all = [n("a1b2", "Gent-Noord"), n("a1b3", "Other"), n("c3d4", "Gent-Noord"), n("ee", "Solo")]
+        #expect(CoverageNodeInfo(label: "", snr: nil, count: 1, prefix: "a1b2").match(in: all) == all[0])
+        #expect(CoverageNodeInfo(label: "", snr: nil, count: 1, prefix: "a1").match(in: all) == nil)          // two keys fit
+        #expect(CoverageNodeInfo(label: "", snr: nil, count: 1, prefix: "a1", name: "Other").match(in: all) == all[1])
+        #expect(CoverageNodeInfo(label: "", snr: nil, count: 1, name: "Solo").match(in: all) == all[3])
+        #expect(CoverageNodeInfo(label: "", snr: nil, count: 1, name: "Gent-Noord").match(in: all) == nil)    // two names fit
+    }
+
     @Test func parsesCellsNodesAndGaps() throws {
         let a = try RxCoverage.parse(try JSONValue.parse(Self.answer))
         #expect(a.truncated)
@@ -95,7 +105,8 @@ struct RxCoverageTests {
         let c = a.cells[0]
         #expect(c.cell == "13:1:2" && c.count == 12 && c.bestSnr == 4.25 && c.hasSig && c.nodesTruncated)
         #expect(c.ring.first == LatLon(lat: 51.04, lon: 3.70)) // GeoJSON is [lon, lat]
-        #expect(c.nodes == [CoverageNodeInfo(label: "Gent-Noord", snr: 4.25, count: 9), CoverageNodeInfo(label: "c3d4", snr: nil, count: 3)])
+        #expect(c.nodes == [CoverageNodeInfo(label: "Gent-Noord", snr: 4.25, count: 9, prefix: "a1b2", name: "Gent-Noord"),
+                            CoverageNodeInfo(label: "c3d4", snr: nil, count: 3, prefix: "c3d4")])
         #expect(a.cells[1].bestSnr == nil && !a.cells[1].hasSig)
         #expect(a.gaps == [CoverageGapCell(cell: "13:5:2", ring: a.gaps[0].ring, samples: 7)])
     }

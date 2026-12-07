@@ -1682,6 +1682,47 @@
         }
       }
     },
+    "cell.node.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento uzel není na mapě CoreScope (bez polohy nebo 30 dní neslyšen)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Node ist nicht auf der CoreScope-Karte (keine Position oder seit 30 Tagen nicht gehört)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This node is not on the CoreScope map (no position, or not heard for 30 days)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a node nincs a CoreScope térképen (nincs pozíció, vagy 30 napja nem hallották)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze node staat niet op de CoreScope-kaart (geen positie, of 30 dagen niet gehoord)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento uzol nie je na mape CoreScope (bez polohy alebo 30 dní nepočutý)"
+          }
+        }
+      }
+    },
     "cell.nodes": {
       "extractionState": "manual",
       "localizations": {

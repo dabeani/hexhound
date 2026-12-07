@@ -75,7 +75,7 @@ final class CoverageLayer: ObservableObject {
     static let graphRefreshS: TimeInterval = 30 * 60
     private let socket = LiveSocket()
     private var dedupe = LiveDeduper()
-    private var nodeList: [MeshNode] = []
+    private(set) var nodeList: [MeshNode] = []
     private var nodeIndex: [String: MeshNode] = [:]
     private var observerIndex: [String: MeshNode] = [:]   // by the first 16 hex of the key
     @Published private(set) var nodesStatus = ""
@@ -119,6 +119,34 @@ final class CoverageLayer: ObservableObject {
     }
 
     func clearLink() { selectedLink = nil }
+
+    /// The node a row of the cell sheet stands for, when the node list has it.
+    func node(for info: CoverageNodeInfo) -> MeshNode? { info.match(in: nodeList) }
+
+    /// A node row in the cell sheet was tapped: the cell closes and the node opens (centred,
+    /// with its neighbours when those are on). With the nodes off they are switched on first
+    /// and the jump follows once the list is in.
+    func jump(to info: CoverageNodeInfo) {
+        if let n = node(for: info) {
+            let wasOpen = selected != nil
+            selected = nil
+            // (one sheet goes before the next comes, or SwiftUI drops the second)
+            Task { @MainActor [weak self] in
+                if wasOpen { try? await Task.sleep(nanoseconds: 450_000_000) }
+                guard let self else { return }
+                self.selectedNode = n
+                if self.neighbors { self.loadNeighbors(n) }
+            }
+            return
+        }
+        guard nodeList.isEmpty || !nodes else {
+            nodesStatusIsError = true; nodesStatus = tr("cell.node.unknown")
+            return
+        }
+        pendingJump = info
+        if !nodes { nodes = true }
+    }
+    private var pendingJump: CoverageNodeInfo?
 
     @Published var selectedNode: MeshNode? { didSet { if selectedNode != oldValue { map.setSelected(selectedNode) } } }
     /// What node labels show: name, path hash, or both.
@@ -254,6 +282,10 @@ final class CoverageLayer: ObservableObject {
         observerIndex = Dictionary(list.map { (String($0.pubkey.prefix(16)), $0) }, uniquingKeysWith: { a, _ in a })
         map.setNodes(nodes ? list : [])
         if links { loadGraph() }
+        if let j = pendingJump, !list.isEmpty {
+            pendingJump = nil
+            if node(for: j) != nil { jump(to: j) } else { nodesStatusIsError = true; nodesStatus = tr("cell.node.unknown") }
+        }
         drawLinks()
         if !list.isEmpty, let f = onFirstNodes {
             onFirstNodes = nil
@@ -437,6 +469,10 @@ final class CoverageLayer: ObservableObject {
             if selected == nil, UserDefaults.standard.bool(forKey: "mapTapCell") {
                 let c = LatLon(lat: (view.minLat + view.maxLat) / 2, lon: (view.minLon + view.maxLon) / 2)
                 selected = a.cells.min { abs($0.ring[0].lat - c.lat) + abs($0.ring[0].lon - c.lon) < abs($1.ring[0].lat - c.lat) + abs($1.ring[0].lon - c.lon) }
+                // `-mapTapCellNode 1`: then its first node row, 3 s later
+                if UserDefaults.standard.bool(forKey: "mapTapCellNode"), let row = selected?.nodes.first {
+                    Task { @MainActor [weak self] in try? await Task.sleep(nanoseconds: 3_000_000_000); self?.jump(to: row) }
+                }
             }
             #endif
             statusIsError = false

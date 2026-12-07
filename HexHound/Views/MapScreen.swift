@@ -77,7 +77,7 @@ private struct MapContent: View {
         .onChange(of: coverage.status) { st in if coverage.statusIsError { showFlash(st) } }
         .onChange(of: coverage.nodesStatus) { st in if coverage.nodesStatusIsError { showFlash(st) } }
         .sheet(item: Binding(get: { coverage.selected.map(SelectedCell.init) }, set: { coverage.selected = $0?.cell })) { s in
-            CellSheet(cell: s.cell, days: coverage.days)
+            CellSheet(cell: s.cell, days: coverage.days, coverage: coverage)
                 .presentationDetents([.height(320), .medium])
                 .mapStaysUsable()
         }
@@ -366,6 +366,7 @@ private struct SelectedCell: Identifiable {
 private struct CellSheet: View {
     let cell: CoverageCell
     let days: Int
+    @ObservedObject var coverage: CoverageLayer
 
     var body: some View {
         NavigationStack {
@@ -379,13 +380,20 @@ private struct CellSheet: View {
                 }
                 Section(tr("cell.nodes")) {
                     ForEach(Array(cell.nodes.enumerated()), id: \.offset) { _, n in
-                        HStack {
-                            Rectangle().fill(Theme.snr(n.snr)).frame(width: 7, height: 7)
-                            Text(n.label).lineLimit(1).truncationMode(.middle)
-                            Spacer()
-                            Text(n.snr.map { String(format: "%.2f dB", $0) } ?? tr("cell.noSig")).font(.caption.monospacedDigit()).foregroundStyle(Theme.snr(n.snr))
-                            Text("×\(n.count)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        // a tap opens the node on the map
+                        Button { coverage.jump(to: n) } label: {
+                            HStack {
+                                Rectangle().fill(Theme.snr(n.snr)).frame(width: 7, height: 7)
+                                Text(n.label).lineLimit(1).truncationMode(.middle)
+                                Spacer()
+                                Text(n.snr.map { String(format: "%.2f dB", $0) } ?? tr("cell.noSig")).font(.caption.monospacedDigit()).foregroundStyle(Theme.snr(n.snr))
+                                Text("×\(n.count)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                                Image(systemName: "chevron.right").font(.caption2).foregroundStyle(Theme.muted)
+                            }
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .disabled(!coverage.nodeList.isEmpty && coverage.node(for: n) == nil)
                     }
                     if cell.nodesTruncated { Text(tr("cell.more")).font(.footnote).foregroundStyle(Theme.muted) }
                 }

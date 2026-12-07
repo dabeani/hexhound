@@ -14,6 +14,27 @@ public struct CoverageNodeInfo: Equatable, Sendable {
     public let label: String   // the node's name, else its heard key
     public let snr: Double?
     public let count: Int
+    /// The heard key prefix (hex, lowercased), "" when the server gives none.
+    public var prefix: String = ""
+    /// The node's name as the server gives it ("" when unknown).
+    public var name: String = ""
+
+    public init(label: String, snr: Double?, count: Int, prefix: String = "", name: String = "") {
+        self.label = label; self.snr = snr; self.count = count; self.prefix = prefix; self.name = name
+    }
+
+    /// The node on the map this row stands for: the one whose key starts with the prefix (when
+    /// only one does, and its name agrees if both have one), else the only one with that name.
+    public func match(in nodes: [MeshNode]) -> MeshNode? {
+        if prefix.count >= 2 {
+            var hits = nodes.filter { $0.pubkey.hasPrefix(prefix) }
+            if hits.count > 1, !name.isEmpty { hits = hits.filter { $0.name == name } }
+            if hits.count == 1 { return hits[0] }
+        }
+        guard !name.isEmpty else { return nil }
+        let named = nodes.filter { $0.name == name }
+        return named.count == 1 ? named[0] : nil
+    }
 }
 
 public struct CoverageCell: Equatable, Sendable {
@@ -114,8 +135,10 @@ public enum RxCoverage {
             guard let ring = ring(f["geometry"]), let p = f["properties"] else { continue }
             let nodes = (p["nodes"]?.array ?? []).map { n -> CoverageNodeInfo in
                 let name = n["name"]?.string ?? ""
+                let prefix = (n["prefix"]?.string ?? "").lowercased()
                 return CoverageNodeInfo(label: name.isEmpty ? (n["prefix"]?.string ?? "?") : name,
-                                        snr: n["snr"]?.double, count: n["count"]?.int ?? 0)
+                                        snr: n["snr"]?.double, count: n["count"]?.int ?? 0,
+                                        prefix: prefix.allSatisfy(\.isHexDigit) ? prefix : "", name: name)
             }
             cells.append(CoverageCell(cell: p["cell"]?.string ?? "", ring: ring, count: p["count"]?.int ?? 0,
                                       bestSnr: p["best_snr"]?.double, hasSig: p["has_sig"]?.bool ?? (p["best_snr"]?.double != nil),
