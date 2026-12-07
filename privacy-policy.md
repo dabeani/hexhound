@@ -43,6 +43,9 @@ Ask them about their own policy.
   tapping a node asks your CoreScope for that node's neighbours; with "Important links" on, the
   app downloads your CoreScope's public link graph (a few megabytes, at most every 30 minutes).
   Both requests carry nothing about you or your position.
+- **A node's card:** its Details, Analytics and Reach tabs read that node's public page data
+  from your CoreScope when you open them; nothing about you is sent. Favourite nodes are kept
+  on your phone only. "Open in CoreScope" opens the page in your browser.
 
 With `mqtts://`, `wss://` and `https://` addresses this travels encrypted. With `mqtt://` or
 `ws://` it does not, and the broker password is sent in clear text; the app says so in Settings.
