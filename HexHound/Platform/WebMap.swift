@@ -54,6 +54,7 @@ final class WebMap: NSObject {
     var onNodeTap: ((MeshNode) -> Void)?
     private var nodes: [MeshNode] = []
     private var nodeByKey: [String: MeshNode] = [:]
+    var nodeLabel = NodeLabelMode.name { didSet { if nodeLabel != oldValue { mark("nodes") } } }
 
     private func makeView() -> WKWebView {
         let cfg = WKWebViewConfiguration()
@@ -266,7 +267,7 @@ final class WebMap: NSObject {
             if let me { features = [["type": "Feature", "properties": [:] as [String: Any], "geometry": ["type": "Point", "coordinates": [me.lon, me.lat]]]] }
         case "nodes":
             features = nodes.map { n in
-                ["type": "Feature", "properties": ["pk": n.pubkey, "name": n.name, "role": n.role],
+                ["type": "Feature", "properties": ["pk": n.pubkey, "label": n.label(nodeLabel), "role": n.role],
                  "geometry": ["type": "Point", "coordinates": [n.lon, n.lat]]]
             }
         default: break

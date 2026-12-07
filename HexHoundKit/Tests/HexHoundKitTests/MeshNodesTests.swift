@@ -26,6 +26,15 @@ struct MeshNodesTests {
                             MeshNode(pubkey: pk("d"), name: "Nd", role: "", lat: 47.26, lon: 11.39)])
     }
 
+    @Test func hashFollowsTheNodesHashSize() throws {
+        let j = try JSONValue.parse(#"{"nodes":[{"public_key":"A6703AFF\#(String(repeating: "0", count: 56))","name":"Hill","role":"repeater","lat":48.2,"lon":16.37,"hash_size":2},{"public_key":"\#(pk("b"))","name":"","role":"companion","lat":48.2,"lon":16.38,"hash_size":null}]}"#)
+        let n = MeshNodes.parse(j).nodes
+        #expect(n[0].hash == "A670" && n[1].hash == "BB")
+        #expect(n[0].label(.name) == "Hill" && n[0].label(.hash) == "A670" && n[0].label(.both) == "Hill\nA670")
+        #expect(n[1].label(.name) == "BB" && n[1].label(.both) == "BB")      // no name: the hash
+        #expect(MeshNode(pubkey: pk("c"), name: "", role: "", lat: 1, lon: 1, hashSize: 9).hash == "CCCCCC")
+    }
+
     @Test func followsHasMoreNotThePageLength() async throws {
         let http = FakeHTTP()
         // Page 1 is short (the server filtered rows out) but says more follow.

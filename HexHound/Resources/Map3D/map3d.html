@@ -142,8 +142,8 @@
                                  11, ['match', role, 'repeater', 4.5, 3.5], 16, ['match', role, 'repeater', 7, 5.5]],
                'circle-stroke-color': S.dark ? 'rgba(0,0,0,0.85)' : '#fff', 'circle-stroke-width': 1.5 } });
     map.addLayer({ id: 'hh-nodes-label', type: 'symbol', source: 'hh-nodes', minzoom: 11,
-      layout: { 'text-field': ['step', ['zoom'], ['case', ['==', role, 'repeater'], ['get', 'name'], ''], 13, ['get', 'name']],
-                'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-anchor': 'top', 'text-offset': [0, 0.7],
+      layout: { 'text-field': ['step', ['zoom'], ['case', ['==', role, 'repeater'], ['get', 'label'], ''], 13, ['get', 'label']],
+                'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-max-width': 16, 'text-anchor': 'top', 'text-offset': [0, 0.7],
                 'symbol-sort-key': ['case', ['==', role, 'repeater'], 0, 1] },
       paint: { 'text-color': S.dark ? '#e0e0e0' : '#262626', 'text-halo-color': S.dark ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.95)',
                'text-halo-width': 1.2 } });

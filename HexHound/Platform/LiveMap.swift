@@ -76,7 +76,7 @@ enum PeakLayer {
 }
 
 /// CoreScope's nodes on the map (both maps; the 3D page has the same values): a dot in the
-/// role's colour (CoreScope's own colours), repeaters a little larger. Names: repeaters
+/// role's colour (CoreScope's own colours), repeaters a little larger. Labels: repeaters
 /// from zoom 11, the rest from 13, repeaters placed first.
 enum NodeLayer {
     static let colors: [(role: String, hex: String)] = [
@@ -94,7 +94,7 @@ enum NodeLayer {
         return ["interpolate", ["linear"], ["zoom"], 6, r(2.5, 2), 11, r(4.5, 3.5), 16, r(7, 5.5)]
     }
     static var label: [Any] {
-        ["step", ["zoom"], ["case", ["==", ["get", "role"], "repeater"], ["get", "name"], ""], 13, ["get", "name"]]
+        ["step", ["zoom"], ["case", ["==", ["get", "role"], "repeater"], ["get", "label"], ""], 13, ["get", "label"]]
     }
     static var sortKey: [Any] { ["case", ["==", ["get", "role"], "repeater"], 0, 1] }
     static let labelMinZoom = 11.0
@@ -170,6 +170,8 @@ final class LiveMap {
     func setServerCoverage(_ a: CoverageAnswer?) { osm.setServerCoverage(a); web.setServerCoverage(a) }
     /// CoreScope's nodes (empty: none shown).
     func setNodes(_ n: [MeshNode]) { osm.setNodes(n); web.setNodes(n) }
+    /// What a node's label shows: name, hash, or both.
+    func setNodeLabel(_ m: NodeLabelMode) { osm.nodeLabel = m; web.nodeLabel = m }
 
     var trailPointCount: Int { osm.trailPointCount }
     var summary: (live: Int, server: Int) { look.on ? web.summary : osm.summary }

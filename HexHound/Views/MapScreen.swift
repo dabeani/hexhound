@@ -52,7 +52,7 @@ private struct MapContent: View {
             }
             .padding()
         }
-        .overlay(alignment: .bottom) { statusBar.padding(.bottom, 12) }
+        .overlay(alignment: .bottom) { if coverage.infoBar { statusBar.padding(.bottom, 12) } }
         .sheet(item: Binding(get: { coverage.selected.map(SelectedCell.init) }, set: { coverage.selected = $0?.cell })) { s in
             CellSheet(cell: s.cell, days: coverage.days)
                 .presentationDetents([.medium, .large])
@@ -108,11 +108,20 @@ private struct MapContent: View {
             }
             Toggle(tr("cov.gaps"), isOn: $coverage.gaps)
             Toggle(isOn: $coverage.nodes) { Label(tr("map.nodes"), systemImage: "antenna.radiowaves.left.and.right") }
+            if coverage.nodes {
+                Picker(selection: $coverage.nodeLabel) {
+                    Text(tr("map.nodes.label.name")).tag(NodeLabelMode.name)
+                    Text(tr("map.nodes.label.hash")).tag(NodeLabelMode.hash)
+                    Text(tr("map.nodes.label.both")).tag(NodeLabelMode.both)
+                } label: { Label(tr("map.nodes.label"), systemImage: "tag") }
+                .pickerStyle(.menu)
+            }
             Section(tr("map.show")) {
                 Toggle(isOn: $model.mapShow.peaks) { Label(tr("map.show.peaks"), systemImage: "mountain.2") }
                 Toggle(isOn: $model.mapShow.places) { Label(tr("map.show.places"), systemImage: "character.textbox") }
                 Toggle(isOn: $model.mapShow.roads) { Label(tr("map.show.roads"), systemImage: "road.lanes") }
                 Toggle(isOn: $model.mapShow.borders) { Label(tr("map.show.borders"), systemImage: "square.dashed") }
+                Toggle(isOn: $coverage.infoBar) { Label(tr("map.show.infoBar"), systemImage: "text.below.photo") }
             }
         } label: {
             Image(systemName: coverage.loading ? "arrow.triangle.2.circlepath" : "square.3.layers.3d")
@@ -172,6 +181,8 @@ private struct NodeSheet: View {
                         LabeledContent(tr("node.distance"),
                                        value: RadarGeo.formatDistance(RadarGeo.distanceM(me, p)) + " " + RadarGeo.compass(RadarGeo.bearing(me, p)))
                     }
+                    LabeledContent(tr("node.hash"), value: node.hash + (node.hashSize.map { "  (" + ($0 == 1 ? tr("node.hash.byte") : tr("node.hash.bytes.fmt", $0)) + ")" } ?? ""))
+                        .font(.callout.monospaced())
                     LabeledContent(tr("node.key"), value: String(node.pubkey.prefix(16)) + "…").font(.caption.monospaced())
                 } footer: {
                     Text(tr("node.footer"))

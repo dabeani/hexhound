@@ -63,6 +63,7 @@ final class OSMMap: NSObject {
     var onNodeTap: ((MeshNode) -> Void)?
     private var nodes: [MeshNode] = []
     private var nodeByKey: [String: MeshNode] = [:]
+    var nodeLabel = NodeLabelMode.name { didSet { if nodeLabel != oldValue { source("hh-nodes")?.shape = nodesShape() } } }
 
     override init() {
         super.init()
@@ -351,7 +352,7 @@ final class OSMMap: NSObject {
         MLNShapeCollectionFeature(shapes: nodes.map { n in
             let p = MLNPointFeature()
             p.coordinate = CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon)
-            p.attributes = ["pk": n.pubkey, "name": n.name, "role": n.role]
+            p.attributes = ["pk": n.pubkey, "label": n.label(nodeLabel), "role": n.role]
             return p
         })
     }
@@ -444,6 +445,7 @@ final class OSMMap: NSObject {
         names.text = NSExpression(mglJSONObject: NodeLayer.label)
         names.textFontNames = NSExpression(forConstantValue: ["Noto Sans Regular"])
         names.textFontSize = NSExpression(forConstantValue: 10)
+        names.maximumTextWidth = NSExpression(forConstantValue: 16)   // ems: a name stays on one line
         names.textAnchor = NSExpression(forConstantValue: "top")
         names.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 0.7)))
         names.textColor = NSExpression(forConstantValue: dark ? UIColor(white: 0.88, alpha: 1) : UIColor(white: 0.15, alpha: 1))

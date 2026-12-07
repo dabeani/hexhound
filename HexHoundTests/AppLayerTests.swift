@@ -184,7 +184,10 @@ struct WebMapTests {
         let feats = try #require(try json(m.web.geoJSON("nodes"))["features"] as? [[String: Any]])
         #expect(feats.count == 2)
         let p = try #require(feats.first?["properties"] as? [String: Any])
-        #expect(p["pk"] as? String == pk && p["role"] as? String == "repeater" && p["name"] as? String == "BE-Test")
+        #expect(p["pk"] as? String == pk && p["role"] as? String == "repeater" && p["label"] as? String == "BE-Test")
+        m.setNodeLabel(.both)
+        let p2 = try #require((try json(m.web.geoJSON("nodes"))["features"] as? [[String: Any]])?.first?["properties"] as? [String: Any])
+        #expect(p2["label"] as? String == "BE-Test\nAB")
         #expect((feats.first?["geometry"] as? [String: Any])?["coordinates"] as? [Double] == [4.35, 50.85])   // [lon, lat]
         m.setNodes([])
         #expect(m.osm.nodeCount == 0)

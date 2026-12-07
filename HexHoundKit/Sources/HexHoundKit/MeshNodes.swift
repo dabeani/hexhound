@@ -12,10 +12,31 @@ public struct MeshNode: Equatable, Sendable {
     public let role: String
     public let lat: Double
     public let lon: Double
+    /// Bytes of the key this node puts in a path (1–3), nil when CoreScope does not know.
+    public let hashSize: Int?
 
-    public init(pubkey: String, name: String, role: String, lat: Double, lon: Double) {
+    public init(pubkey: String, name: String, role: String, lat: Double, lon: Double, hashSize: Int? = nil) {
         self.pubkey = pubkey; self.name = name; self.role = role; self.lat = lat; self.lon = lon
+        self.hashSize = hashSize.map { min(3, max(1, $0)) }
     }
+
+    /// The path hash: the first 1–3 key bytes in hex ("A6", "A670", "A6703A"), one byte when
+    /// the size is unknown.
+    public var hash: String { String(pubkey.prefix(2 * (hashSize ?? 1))).uppercased() }
+
+    /// The map label for a choice: name, hash, or both (the hash on a line under the name).
+    /// A node without a name shows its hash.
+    public func label(_ mode: NodeLabelMode) -> String {
+        switch mode {
+        case .hash: return hash
+        case .name: return name.isEmpty ? hash : name
+        case .both: return name.isEmpty ? hash : name + "\n" + hash
+        }
+    }
+}
+
+public enum NodeLabelMode: String, CaseIterable, Sendable {
+    case name, hash, both
 }
 
 public enum MeshNodes {
@@ -39,7 +60,7 @@ public enum MeshNodes {
                   RadarGeo.valid(LatLon(lat: lat, lon: lon)) else { continue }
             let role = (n["role"]?.string ?? "").lowercased()
             out.append(MeshNode(pubkey: pk.lowercased(), name: n["name"]?.string ?? "",
-                                role: roles.contains(role) ? role : "", lat: lat, lon: lon))
+                                role: roles.contains(role) ? role : "", lat: lat, lon: lon, hashSize: n["hash_size"]?.int))
         }
         return (out, rows.count, j["has_more"]?.bool)
     }
