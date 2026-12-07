@@ -2,7 +2,6 @@
 // hexhound:// URLs and the widget state. Run hosted in the app: npm run test:app
 import Foundation
 import CoreLocation
-import MapKit
 import Testing
 @testable import HexHound
 import HexHoundKit
@@ -55,7 +54,6 @@ struct LiveMapTests {
     func phoneMap() -> LiveMap {
         let m = LiveMap()
         m.osm.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
-        m.apple.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
         m.osm.view.setCenter(CLLocationCoordinate2D(latitude: 51.2, longitude: 3.9), zoomLevel: 11, animated: false)
         m.osm.regionChanged()
         return m
@@ -85,98 +83,82 @@ struct LiveMapTests {
         m.addPoint(lat: 51.0, lon: 3.7, snr: 6)
         for i in 0..<5 { m.addTrail(lat: 51.0 + Double(i) * 0.0002, lon: 3.7) }
         await settle()
-        #expect(m.osm.summary.live == 1 && m.apple.summary.live == 1)
-        #expect(m.osm.trailPointCount == 5 && m.apple.trailPointCount == 5)
+        #expect(m.osm.summary.live == 1 && m.web.summary.live == 1)
+        #expect(m.osm.trailPointCount == 5 && m.web.trailPointCount == 5)
         let id = ScreenHexGrid.cellAt(lat: 51.05, lon: 3.72, res: 12)
         let cell = CoverageCell(cell: id, ring: ScreenHexGrid.boundary(id)!, count: 3, bestSnr: 2, hasSig: true, nodes: [], nodesTruncated: false)
         m.setServerCoverage(CoverageAnswer(cells: [cell], gaps: [], truncated: false))
-        #expect(m.osm.serverBands == [2: 1] && m.apple.summary.server == 1)
+        #expect(m.osm.serverBands == [2: 1] && m.web.summary.server == 1)
     }
 
-    @Test func threeDHandsTheCameraToApplesMapTilted() {
+    @Test func threeDHandsTheCameraToTheWebMap() {
         let m = phoneMap()
         var regions = 0
         m.onRegionChange = { _, _ in regions += 1 }
         m.setLook(Map3D(on: true), animated: false)
-        #expect(m.osm.view.isHidden && !m.apple.view.isHidden)
-        #expect(m.apple.view.camera.pitch > 20)   // MapKit allows less tilt from far out
-        let c = m.apple.view.centerCoordinate
-        #expect(abs(c.latitude - 51.2) < 0.01 && abs(c.longitude - 3.9) < 0.01)
-        #expect(regions >= 1)   // the map on screen asks for coverage (debounced there)
+        #expect(m.osm.view.isHidden && m.web.active)
+        #expect(abs(m.web.center.latitude - 51.2) < 0.01 && abs(m.web.zoomGL - 11) < 0.01)
+        #expect(m.zoom() == 12)
+        #expect(regions >= 1)   // the map on screen asks for coverage
         m.setLook(Map3D(on: false), animated: false)
-        #expect(!m.osm.view.isHidden && m.apple.view.isHidden)
-        #expect(abs(m.osm.view.centerCoordinate.latitude - 51.2) < 0.01)
+        #expect(!m.osm.view.isHidden && !m.web.active)
+        #expect(abs(m.osm.view.centerCoordinate.latitude - 51.2) < 0.01 && abs(m.osm.view.zoomLevel - 11) < 0.01)
     }
 
     @Test func lightAndDark() {
         let m = phoneMap()
         m.setLook(Map3D(dark: false), animated: false)
-        #expect(m.apple.view.overrideUserInterfaceStyle == .light && !m.osm.dark)
+        #expect(!m.osm.dark)
         #expect(OSMMap.styleURL(dark: false).absoluteString.hasSuffix("/liberty"))
         m.setLook(Map3D(dark: true), animated: false)
-        #expect(m.apple.view.overrideUserInterfaceStyle == .dark && m.osm.dark)
+        #expect(m.osm.dark)
     }
 }
 
 @MainActor
-@Suite("Apple 3D map")
-struct AppleMapTests {
-    func overlays<T>(_ m: AppleMap, _ t: T.Type) -> [T] { m.view.overlays.compactMap { $0 as? T } }
-
-    /// Lets the coalesced band redraw (DispatchQueue.main.async) run.
-    func settle() async { try? await Task.sleep(nanoseconds: 50_000_000) }
-
-    /// A map the size of a phone screen, zoomed to a town (res ~12), as on screen.
-    func phoneMap() -> AppleMap {
-        let m = AppleMap()
-        m.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
-        m.view.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.2, longitude: 3.9),
-                                            span: MKCoordinateSpan(latitudeDelta: 0.1, longitudeDelta: 0.1)), animated: false)
-        m.mapView(m.view, regionDidChangeAnimated: false)
-        return m
+@Suite("3D web map")
+struct WebMapTests {
+    func json(_ s: String) throws -> [String: Any] {
+        try #require(try JSONSerialization.jsonObject(with: Data(s.utf8)) as? [String: Any])
     }
 
-    @Test func liveHexesAreOneOverlayPerBand() async {
-        let m = phoneMap()
-        m.addPoint(lat: 51.0, lon: 3.7, snr: 6)       // band 1
-        m.addPoint(lat: 51.0, lon: 3.7, snr: -20)     // same cell, worse: no change
-        m.addPoint(lat: 51.2, lon: 3.9, snr: -5)      // band 3
-        m.addPoint(lat: 51.4, lon: 4.1, snr: nil)     // band 0
-        await settle()
-        #expect(m.summary.live == 3)
-        let bands = overlays(m, LiveBandOverlay.self)
-        #expect(Set(bands.map(\.band)) == [0, 1, 3])
-        #expect(bands.allSatisfy { $0.polygons.count == 1 })
-        // A better SNR moves the cell to another band: still one overlay per band.
-        m.addPoint(lat: 51.2, lon: 3.9, snr: 7)
-        await settle()
-        let after = overlays(m, LiveBandOverlay.self)
-        #expect(Set(after.map(\.band)) == [0, 1])
-        #expect(after.first { $0.band == 1 }?.polygons.count == 2)
+    @Test func hexesGoToThePageAsClosedRingsWithTheirBand() throws {
+        let w = WebMap()
+        w.addPoint(lat: 51.0, lon: 3.7, snr: 6)
+        w.addPoint(lat: 51.0, lon: 3.7, snr: -20)   // same cell, worse: no change
+        w.addPoint(lat: 51.2, lon: 3.9, snr: -5)
+        #expect(w.liveBands == [1: 1, 3: 1])
+        let fc = try json(w.geoJSON("live"))
+        let feats = try #require(fc["features"] as? [[String: Any]])
+        #expect(feats.count == 2)
+        let geom = try #require(feats.first?["geometry"] as? [String: Any])
+        let ring = try #require((geom["coordinates"] as? [[[Double]]])?.first)
+        #expect(ring.count == 7 && ring.first == ring.last)          // a hexagon, closed
+        #expect(abs(ring[0][0] - 3.7) < 0.2 && abs(ring[0][1] - 51.0) < 0.2)   // [lon, lat]
     }
 
-    @Test func trailIsCutIntoPiecesAndCleared() {
-        let m = AppleMap()
-        m.addTrail(lat: 51.0, lon: 3.7)
-        #expect(overlays(m, TrailOverlay.self).isEmpty)   // one point is no line yet
-        for i in 1..<450 { m.addTrail(lat: 51.0 + Double(i) * 0.0002, lon: 3.7) }
-        #expect(m.trailPointCount == 450)
-        // two finished pieces of 200 points + the open one
-        #expect(overlays(m, TrailOverlay.self).count == 3)
-        m.clearTrail()
-        #expect(overlays(m, TrailOverlay.self).isEmpty && m.trailPointCount == 0)
-    }
-
-    @Test func coverageTapsFindTheCellByGrid() {
-        let m = AppleMap()
+    @Test func trailAndPositionAndServerCells() throws {
+        let w = WebMap()
+        #expect((try json(w.geoJSON("trail"))["features"] as? [Any])?.isEmpty == true)
+        w.addTrail(lat: 51.0, lon: 3.7); w.addTrail(lat: 51.001, lon: 3.7)
+        let line = try #require((try json(w.geoJSON("trail"))["features"] as? [[String: Any]])?.first?["geometry"] as? [String: Any])
+        #expect(line["type"] as? String == "LineString")
+        w.setPosition(lat: 51.0, lon: 3.7)
+        #expect((try json(w.geoJSON("me"))["features"] as? [Any])?.count == 1)
         let id = ScreenHexGrid.cellAt(lat: 51.05, lon: 3.72, res: 12)
-        let ring = ScreenHexGrid.boundary(id)!
-        let cell = CoverageCell(cell: id, ring: ring, count: 3, bestSnr: 2, hasSig: true, nodes: [], nodesTruncated: false)
-        m.setServerCoverage(CoverageAnswer(cells: [cell], gaps: [], truncated: false))
-        #expect(m.summary.server == 1)
-        #expect(overlays(m, ServerBandOverlay.self).map(\.band) == [2])
-        m.setServerCoverage(nil)
-        #expect(m.summary.server == 0 && overlays(m, ServerBandOverlay.self).isEmpty)
+        let cell = CoverageCell(cell: id, ring: ScreenHexGrid.boundary(id)!, count: 3, bestSnr: 2, hasSig: true, nodes: [], nodesTruncated: false)
+        w.setServerCoverage(CoverageAnswer(cells: [cell], gaps: [], truncated: false))
+        let f = try #require((try json(w.geoJSON("server"))["features"] as? [[String: Any]])?.first)
+        #expect((f["properties"] as? [String: Any])?["band"] as? Int == 2)
+        w.clearLive()
+        #expect(w.summary.live == 0 && w.trailPointCount == 0)
+    }
+
+    @Test func coverageAreaStaysAroundTheCentre() {
+        let w = WebMap()
+        w.jump(to: CLLocationCoordinate2D(latitude: 47.27, longitude: 11.4), zoomGL: 13, bearing: 0)
+        let b = w.visibleBBox()
+        #expect(b.minLat < 47.27 && b.maxLat > 47.27 && b.maxLon - b.minLon < 0.2)
     }
 }
 

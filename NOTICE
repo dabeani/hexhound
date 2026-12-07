@@ -13,5 +13,7 @@ Ported and modified in November 2026.
 
 The Map tab uses MapLibre Native (https://github.com/maplibre/maplibre-native), BSD-2-Clause,
 Copyright (c) 2021 MapLibre contributors. Map tiles: OpenFreeMap (https://openfreemap.org),
-© OpenMapTiles, data © OpenStreetMap contributors (ODbL). The map's (i) button shows
-these credits. The 3D view is Apple Maps.
+© OpenMapTiles, data © OpenStreetMap contributors (ODbL). The 3D view uses MapLibre GL JS
+(https://github.com/maplibre/maplibre-gl-js), BSD-3-Clause, Copyright (c) 2023 MapLibre
+contributors, bundled unmodified in HexHound/Resources/Map3D with its licence; terrain from
+Mapterhorn (https://mapterhorn.com/attribution). The maps' (i) buttons show these credits.

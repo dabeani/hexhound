@@ -62,12 +62,14 @@ private struct MapContent: View {
         .onChange(of: phase) { p in if p == .active { coverage.scheduleLoad(delayMs: 0) } }
     }
 
-    /// 3D view (Apple's map, mountains raised): a tap switches it; a long press opens the
-    /// options (3D buildings, dark or light map).
+    /// 3D view (terrain raised, as on map.meshcore.io): a tap switches it; a long press opens
+    /// the options (3D buildings, hex columns, dark or light map).
     private var view3DMenu: some View {
         Menu {
             Toggle(tr("map.3d"), isOn: $model.map3D.on)
             Toggle(isOn: $model.map3D.buildings) { Label(tr("map.3d.buildings"), systemImage: "building.2") }
+                .disabled(!model.map3D.on)
+            Toggle(isOn: $model.map3D.columns) { Label(tr("map.3d.columns"), systemImage: "chart.bar.fill") }
                 .disabled(!model.map3D.on)
             Picker(tr("map.look"), selection: $model.map3D.dark) {
                 Label(tr("map.dark"), systemImage: "moon.fill").tag(true)

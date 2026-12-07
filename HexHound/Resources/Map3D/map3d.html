@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!--
+  HexHound's 3D map: MapLibre GL JS (bundled, maplibre-gl.js) with OpenFreeMap's dark or light
+  OpenStreetMap style, Mapterhorn terrain raised 1.5x, hill shading, haze towards the horizon,
+  3D buildings and this session's hexes as columns (height = signal). The app (WebMap.swift)
+  sends the data and the camera through window.hh and gets moves and taps back through
+  webkit.messageHandlers.hh. Nothing here talks to any other server.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+  html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #05080a; }
+  body.light, body.light #map { background: #eceff1; }
+  /* Credits: a small (i) at the top left, under the status bar, clear of the app's boxes. */
+  .maplibregl-ctrl-attrib { font: 10px -apple-system, sans-serif; }
+  .maplibregl-ctrl-top-left { top: max(env(safe-area-inset-top), 50px); left: 4px; }
+</style>
+<script src="maplibre-gl.js"></script>
+</head>
+<body>
+<div id="map"></div>
+<script>
+(() => {
+  const post = m => { try { webkit.messageHandlers.hh.postMessage(m); } catch (e) {} };
+  const empty = () => ({ type: 'FeatureCollection', features: [] });
+  // Data and look, kept here so a new style (dark <-> light) gets everything again.
+  const S = { dark: true, buildings: true, columns: true,
+              data: { live: empty(), server: empty(), gaps: empty(), trail: empty(), me: empty() } };
+  const styleURL = dark => 'https://tiles.openfreemap.org/styles/' + (dark ? 'dark' : 'liberty');
+  const offlineStyle = dark => ({ version: 8, sources: {},
+    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': dark ? '#05080a' : '#eceff1' } }] });
+
+  // SNR bands: 0 no signal, 1 strong, 2 good, 3 weak, 4 faint (the app's colours).
+  const BAND = ['#4a5a60', '#00e5ff', '#a6ff3d', '#ffb300', '#ff2e63'];
+  const bandColor = ['match', ['get', 'band'], 1, BAND[1], 2, BAND[2], 3, BAND[3], 4, BAND[4], BAND[0]];
+  const COLUMN_M = ['match', ['get', 'band'], 1, 160, 2, 110, 3, 65, 4, 35, 15];
+
+  const DEM = { type: 'raster-dem', tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],
+    encoding: 'terrarium', tileSize: 512, maxzoom: 12,
+    attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>' };
+  const SKY = {
+    dark: { 'sky-color': '#061018', 'horizon-color': '#12303b', 'fog-color': '#0b1b22',
+            'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.75, 'atmosphere-blend': 0.5 },
+    light: { 'sky-color': '#8fc1ea', 'horizon-color': '#e4eef6', 'fog-color': '#e4eef6',
+             'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.7, 'atmosphere-blend': 0.6 },
+  };
+
+  const map = new maplibregl.Map({
+    container: 'map', style: styleURL(S.dark), center: [4.5, 50.85], zoom: 6,
+    pitch: 60, maxPitch: 80, attributionControl: false, fadeDuration: 0,
+  });
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left');
+  // Compact credits start open; close them once, the (i) opens them.
+  map.once('load', () => document.querySelectorAll('.maplibregl-ctrl-attrib').forEach(e => e.classList.remove('maplibregl-compact-show')));
+  map.touchPitch.enable();
+  map.touchZoomRotate.enableRotation();
+
+  let offline = false, readySent = false;
+  map.on('error', e => {
+    // No network for the style: a plain page, so the hexes still show.
+    if (!offline && !map.isStyleLoaded() && String(e?.error?.message || '').match(/style|fetch|network|load/i)) {
+      offline = true;
+      map.setStyle(offlineStyle(S.dark));
+    }
+  });
+
+  function meImage() {
+    const n = 28, c = document.createElement('canvas'); c.width = c.height = n;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, n, n);
+    g.fillStyle = '#000'; g.fillRect(6, 6, n - 12, n - 12);
+    g.fillStyle = '#fff'; g.fillRect(11, 11, n - 22, n - 22);
+    return g.getImageData(0, 0, n, n);
+  }
+
+  function install() {
+    const layers = map.getStyle().layers || [];
+    // Overlays go over every area and line of the base map, under the place names.
+    let last = -1;
+    layers.forEach((l, i) => { if (l.type !== 'symbol') last = i; });
+    const anchor = layers[last + 1]?.id;
+    const firstLabel = layers.find(l => l.type === 'symbol')?.id;
+    const add = (l, before = anchor) => map.addLayer(l, before);
+
+    if (!offline) {
+      map.addSource('hh-dem', DEM);
+      map.setTerrain({ source: 'hh-dem', exaggeration: 1.5 });
+      map.addLayer({ id: 'hh-relief', type: 'hillshade', source: 'hh-dem',
+        paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': 'rgba(0,0,0,0.5)' } }, firstLabel);
+      // The style's own 3D buildings (light style) give way to ours, coloured for the look.
+      layers.filter(l => l.type === 'fill-extrusion').forEach(l => map.setLayoutProperty(l.id, 'visibility', 'none'));
+      if (map.getSource('openmaptiles')) {
+        add({ id: 'hh-buildings', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 13,
+          paint: { 'fill-extrusion-color': S.dark ? '#18232a' : '#dcd8d0',
+                   'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
+                   'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+                   'fill-extrusion-opacity': 0.9 } });
+      }
+    }
+    map.setSky(S.dark ? SKY.dark : SKY.light);
+
+    for (const k of Object.keys(S.data)) map.addSource('hh-' + k, { type: 'geojson', data: S.data[k] });
+    add({ id: 'hh-gaps-fill', type: 'fill', source: 'hh-gaps', paint: { 'fill-color': 'rgba(128,128,128,0.18)' } });
+    add({ id: 'hh-gaps-line', type: 'line', source: 'hh-gaps',
+      paint: { 'line-color': 'rgba(255,46,99,0.55)', 'line-width': 1, 'line-dasharray': [3, 3] } });
+    add({ id: 'hh-server-fill', type: 'fill', source: 'hh-server', paint: { 'fill-color': bandColor, 'fill-opacity': 0.32 } });
+    add({ id: 'hh-server-line', type: 'line', source: 'hh-server',
+      paint: { 'line-color': S.dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.18)', 'line-width': 0.5 } });
+    add({ id: 'hh-live-fill', type: 'fill', source: 'hh-live', paint: { 'fill-color': bandColor, 'fill-opacity': 0.7 } });
+    add({ id: 'hh-live-line', type: 'line', source: 'hh-live', paint: { 'line-color': 'rgba(0,0,0,0.55)', 'line-width': 1 } });
+    map.addLayer({ id: 'hh-live-columns', type: 'fill-extrusion', source: 'hh-live',
+      paint: { 'fill-extrusion-color': bandColor, 'fill-extrusion-height': COLUMN_M, 'fill-extrusion-opacity': 0.8 } });
+    map.addLayer({ id: 'hh-trail', type: 'line', source: 'hh-trail', layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': S.dark ? 'rgba(255,255,255,0.85)' : 'rgba(25,25,25,0.8)', 'line-width': 3 } });
+    if (!map.hasImage('hh-me')) map.addImage('hh-me', meImage(), { pixelRatio: 2 });
+    map.addLayer({ id: 'hh-me', type: 'symbol', source: 'hh-me',
+      layout: { 'icon-image': 'hh-me', 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+                'icon-pitch-alignment': 'viewport' } });
+    applyLook();
+  }
+
+  function applyLook() {
+    const vis = (id, on) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+    vis('hh-buildings', S.buildings);
+    vis('hh-live-columns', S.columns);
+    vis('hh-live-fill', !S.columns);
+  }
+
+  map.on('style.load', () => {
+    install();
+    if (!readySent) { readySent = true; post({ t: 'ready' }); }
+    report();
+  });
+
+  function report() {
+    const c = map.getCenter(), b = map.getBounds();
+    post({ t: 'region', zoom: map.getZoom(), lat: c.lat, lon: c.lng, bearing: map.getBearing(), pitch: map.getPitch(),
+           south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() });
+  }
+  map.on('moveend', report);
+  // Only a finger on the map stops following (camera moves from the app do not fire these).
+  map.on('dragstart', () => post({ t: 'drag' }));
+  map.on('click', e => post({ t: 'tap', lat: e.lngLat.lat, lon: e.lngLat.lng }));
+
+  window.hh = {
+    setLook(l) {
+      const styleChange = l.dark !== S.dark;
+      S.dark = l.dark; S.buildings = l.buildings; S.columns = l.columns;
+      document.body.className = S.dark ? '' : 'light';
+      if (styleChange) { offline = false; map.setStyle(styleURL(S.dark), { diff: false }); }
+      else if (map.isStyleLoaded()) applyLook();
+    },
+    setData(name, gj) {
+      S.data[name] = gj;
+      map.getSource('hh-' + name)?.setData(gj);
+    },
+    // Jump (handing over from the flat map) or ease (following); bearing null keeps it.
+    camera(c) {
+      const o = { center: [c.lon, c.lat] };
+      if (c.zoom != null) o.zoom = c.zoom;
+      if (c.bearing != null) o.bearing = c.bearing;
+      if (c.pitch != null) o.pitch = c.pitch;
+      if (c.duration) map.easeTo({ ...o, duration: c.duration, easing: t => 1 - (1 - t) * (1 - t) });
+      else map.jumpTo(o);
+    },
+    resize() { map.resize(); },
+  };
+})();
+</script>
+</body>
+</html>
