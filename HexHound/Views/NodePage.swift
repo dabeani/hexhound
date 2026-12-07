@@ -71,14 +71,14 @@ struct ScoreBar: View {
 
 /// The status of a tab's read: loading, an error with a retry, or nothing.
 struct PageStatus: View {
-    @ObservedObject var coverage: CoverageLayer
+    @ObservedObject var page: NodePageModel
     var body: some View {
-        if let e = coverage.pageError {
+        if let e = page.error {
             Section {
                 Text(e).font(.footnote).foregroundStyle(Theme.amber)
-                Button(tr("page.retry")) { coverage.loadPage() }
+                Button(tr("page.retry")) { page.load() }
             }
-        } else if coverage.pageLoading {
+        } else if page.loading {
             Section { HStack { ProgressView(); Text(tr("page.loading")).font(.footnote).foregroundStyle(Theme.muted) } }
         }
     }
@@ -201,7 +201,7 @@ struct RecentRow: View {
 // MARK: Analytics
 
 struct NodeAnalyticsView: View {
-    @ObservedObject var coverage: CoverageLayer
+    @ObservedObject var page: NodePageModel
     /// The activity bar tapped (its values show above the chart).
     @State private var picked: NodeAnalytics.Bucket?
     static let certainColor = Color(red: 0.29, green: 0.62, blue: 1)
@@ -209,13 +209,13 @@ struct NodeAnalyticsView: View {
 
     var body: some View {
         Section {
-            Picker("", selection: $coverage.analyticsDays) {
+            Picker("", selection: $page.analyticsDays) {
                 ForEach(NodeDetails.analyticsDays, id: \.self) { d in Text(d == 365 ? tr("a.all") : d == 1 ? "24h" : "\(d)d").tag(d) }
             }
             .pickerStyle(.segmented).labelsHidden()
         }
-        PageStatus(coverage: coverage)
-        if let a = coverage.analytics, a.days == coverage.analyticsDays {
+        PageStatus(page: page)
+        if let a = page.analytics, a.days == page.analyticsDays {
             Section {
                 TileGrid {
                     StatTile(title: tr("a.avail"), value: a.availabilityPct.map { String(format: "%.0f %%", $0) } ?? "–", note: tr("a.avail.note"))
@@ -249,7 +249,9 @@ struct NodeAnalyticsView: View {
 
     private func timeline(_ a: NodeAnalytics) -> some View {
         Section {
+            #if os(iOS)
             Text(pickedText(a)).font(.caption.monospacedDigit()).foregroundStyle(picked == nil ? Theme.muted : .primary)
+            #endif
             Chart {
                 ForEach(Array(a.timeline.enumerated()), id: \.offset) { _, b in
                     BarMark(x: .value("t", b.at), y: .value("n", b.certain))
@@ -263,6 +265,7 @@ struct NodeAnalyticsView: View {
             }
             .chartForegroundStyleScale([tr("a.certain"): Self.certainColor, tr("a.uncertain"): Self.uncertainColor])
             .chartLegend(position: .bottom)
+            #if os(iOS)
             // a tap or a drag on the chart picks the bar under the finger
             .chartOverlay { proxy in
                 GeometryReader { g in
@@ -274,6 +277,7 @@ struct NodeAnalyticsView: View {
                         })
                 }
             }
+            #endif
             .frame(height: 170)
         } header: {
             Text(tr("a.timeline"))
@@ -403,17 +407,17 @@ struct SnrRange: View {
 // MARK: Reach
 
 struct NodeReachView: View {
-    @ObservedObject var coverage: CoverageLayer
+    @ObservedObject var page: NodePageModel
 
     var body: some View {
         Section {
-            Picker("", selection: $coverage.reachDays) {
+            Picker("", selection: $page.reachDays) {
                 ForEach(NodeDetails.reachDays, id: \.self) { d in Text(d == 1 ? "24h" : "\(d)d").tag(d) }
             }
             .pickerStyle(.segmented).labelsHidden()
         }
-        PageStatus(coverage: coverage)
-        if let r = coverage.reach, r.days == coverage.reachDays {
+        PageStatus(page: page)
+        if let r = page.reach, r.days == page.reachDays {
             Section {
                 TileGrid {
                     StatTile(title: tr("r.neighbours"), value: countText(r.neighbours), note: tr("r.neighbours.note"))
@@ -427,7 +431,7 @@ struct NodeReachView: View {
                 .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             }
             Section {
-                Toggle(tr("r.oneWay"), isOn: $coverage.reachOneWay)
+                Toggle(tr("r.oneWay"), isOn: $page.reachOneWay)
                 legend
             } footer: {
                 Text(tr("r.mapNote"))
@@ -448,7 +452,7 @@ struct NodeReachView: View {
     }
 
     private func linkTable(_ r: NodeReach) -> some View {
-        let shown = r.links.filter { coverage.reachOneWay || $0.twoWay }
+        let shown = r.links.filter { page.reachOneWay || $0.twoWay }
         return Section {
             if shown.isEmpty { Text(tr("r.none")).font(.footnote).foregroundStyle(Theme.muted) }
             HStack {
@@ -459,7 +463,7 @@ struct NodeReachView: View {
             .font(.caption2).foregroundStyle(Theme.muted)
             ForEach(Array(shown.enumerated()), id: \.offset) { i, l in
                 Button {
-                    if let n = coverage.node(l.pubkey) { coverage.open(n) }
+                    if let n = page.lookup(l.pubkey) { page.open(n) }
                 } label: {
                     HStack(spacing: 6) {
                         Text("\(i + 1)").font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted).frame(width: 20, alignment: .trailing)
@@ -478,7 +482,7 @@ struct NodeReachView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(coverage.node(l.pubkey) == nil)
+                .disabled(page.lookup(l.pubkey) == nil)
             }
         } header: {
             Text(tr("r.table"))

@@ -2,6 +2,8 @@
 //
 //   node scripts/testflight-upload.mjs            archive + upload
 //   node scripts/testflight-upload.mjs --export   archive + write the signed .ipa to build/export only
+//   node scripts/testflight-upload.mjs --tv       the same for the Apple TV app (scheme HexHoundTV);
+//                                                 it lands in the same app record, platform tvOS
 //
 // Prerequisites (once): Xcode signed in to the developer account of team YU2Z29VEKY, XcodeGen,
 // and an app record in App Store Connect with bundle ID at.1tld.hexhound.
@@ -57,23 +59,25 @@ function run(cmd, args, cwd = ios) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const upload = !process.argv.includes('--export');
+  const tv = process.argv.includes('--tv');
   const bn = buildNumber();
-  const archive = join(build, 'HexHound.xcarchive');
+  const archive = join(build, tv ? 'HexHoundTV.xcarchive' : 'HexHound.xcarchive');
+  const exportDir = join(build, tv ? 'export-tv' : 'export');
   rmSync(archive, { recursive: true, force: true });
   mkdirSync(build, { recursive: true });
 
   run('python3', ['l10n/build.py']);
   run('xcodegen', ['generate', '-q']);
-  run('xcodebuild', ['-project', 'HexHound.xcodeproj', '-scheme', 'HexHound', '-configuration', 'Release',
-    '-destination', 'generic/platform=iOS', '-archivePath', archive, '-allowProvisioningUpdates', ...authArgs(),
+  run('xcodebuild', ['-project', 'HexHound.xcodeproj', '-scheme', tv ? 'HexHoundTV' : 'HexHound', '-configuration', 'Release',
+    '-destination', tv ? 'generic/platform=tvOS' : 'generic/platform=iOS', '-archivePath', archive, '-allowProvisioningUpdates', ...authArgs(),
     'CURRENT_PROJECT_VERSION=' + bn, 'archive', '-quiet']);
 
   const opts = join(build, 'ExportOptions.plist');
   writeFileSync(opts, exportOptions(upload));
-  run('xcodebuild', ['-exportArchive', '-archivePath', archive, '-exportPath', join(build, 'export'),
+  run('xcodebuild', ['-exportArchive', '-archivePath', archive, '-exportPath', exportDir,
     '-exportOptionsPlist', opts, '-allowProvisioningUpdates', ...authArgs()]);
 
   console.log(upload
     ? `\nUploaded build ${bn}. It appears in App Store Connect › TestFlight after processing (usually 5–30 min).`
-    : `\nWrote build/export/HexHound.ipa (build ${bn}).`);
+    : `\nWrote ${exportDir}/HexHound.ipa (build ${bn}).`);
 }

@@ -1092,6 +1092,21 @@ S = {
     "la.w.counts2.fmt": ["hex %d · nodes %d", "Hex %d · Nodes %d", "hex %d · nodes %d", "hex %d · uzly %d", "hex %d · csom. %d", "hex %d · uzly %d"],
     "la.w.controlName": ["HexHound capture", "HexHound-Erfassung", "HexHound vastleggen", "Zaznamenávanie HexHound", "HexHound rögzítés", "Záznam HexHound"],
     "la.w.controlDesc": ["Starts or stops capture with the companion used last.", "Startet oder stoppt die Erfassung mit dem zuletzt verwendeten Companion.", "Start of stopt vastleggen met de laatst gebruikte companion.", "Spustí alebo zastaví zaznamenávanie s naposledy použitým companionom.", "Elindítja vagy leállítja a rögzítést a legutóbb használt companionnal.", "Spustí nebo zastaví záznam s naposledy použitým companionem."],
+
+    # Apple TV
+    "tv.noServer": ["Enter your CoreScope address in Settings to see the map.", "Trage deine CoreScope-Adresse unter Einstellungen ein, um die Karte zu sehen.",
+                    "Vul je CoreScope-adres in bij Instellingen om de kaart te zien.", "Zadajte adresu CoreScope v Nastaveniach, aby ste videli mapu.",
+                    "Add meg a CoreScope címét a Beállításokban a térkép megjelenítéséhez.", "Zadejte adresu CoreScope v Nastavení, abyste viděli mapu."],
+    "tv.about": ["On Apple TV, HexHound shows CoreScope's map: coverage, nodes, neighbours, reach and live packets. Nothing is captured; capture needs the iPhone app.",
+                 "Auf dem Apple TV zeigt HexHound die Karte von CoreScope: Abdeckung, Nodes, Nachbarn, Reichweite und Live-Pakete. Es wird nichts erfasst; dafür braucht es die iPhone-App.",
+                 "Op Apple TV toont HexHound de kaart van CoreScope: dekking, nodes, buren, bereik en live-pakketten. Er wordt niets vastgelegd; daarvoor is de iPhone-app nodig.",
+                 "Na Apple TV HexHound zobrazuje mapu CoreScope: pokrytie, uzly, susedov, dosah a živé pakety. Nič sa nezaznamenáva; na to slúži aplikácia pre iPhone.",
+                 "Apple TV-n a HexHound a CoreScope térképét mutatja: lefedettség, csomópontok, szomszédok, hatótáv és élő csomagok. Nem rögzít semmit; ehhez az iPhone-alkalmazás kell.",
+                 "Na Apple TV HexHound zobrazuje mapu CoreScope: pokrytí, uzly, sousedy, dosah a živé pakety. Nic se nezaznamenává; k tomu slouží aplikace pro iPhone."],
+    "tv.move": ["Move the map", "Karte bewegen", "Kaart verschuiven", "Posunúť mapu", "Térkép mozgatása", "Posunout mapu"],
+    "tv.layers": ["Layers", "Ebenen", "Lagen", "Vrstvy", "Rétegek", "Vrstvy"],
+    "tv.inView.fmt": ["Nodes in view: %d", "Nodes im Bild: %d", "Nodes in beeld: %d", "Uzly v zábere: %d", "Látható csomópontok: %d", "Uzly v záběru: %d"],
+    "tv.close": ["Close", "Schließen", "Sluiten", "Zavrieť", "Bezárás", "Zavřít"],
 }
 
 # Info.plist: the permission prompts iOS shows.

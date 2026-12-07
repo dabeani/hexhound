@@ -13,6 +13,7 @@ from strings import LANGS, S, INFOPLIST  # noqa: E402
 
 APP = os.path.join(HERE, "..", "HexHound")
 WIDGETS = os.path.join(HERE, "..", "HexHoundWidgets")
+TV = os.path.join(HERE, "..", "HexHoundTV")
 SPEC = re.compile(r"%(?:\d+\$)?[@dlfs]|%lld|%%")
 
 
@@ -32,7 +33,7 @@ def catalog(table):
 
 def used_keys():
     keys = set()
-    for root, _, files in [w for d in (APP, WIDGETS) for w in os.walk(d)]:
+    for root, _, files in [w for d in (APP, WIDGETS, TV) for w in os.walk(d)]:
         for f in files:
             if f.endswith(".swift"):
                 keys |= set(re.findall(r'\bw?tr\("([a-zA-Z0-9_.]+)"', open(os.path.join(root, f)).read()))

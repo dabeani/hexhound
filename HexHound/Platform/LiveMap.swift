@@ -12,22 +12,6 @@ import WebKit
 import SwiftUI
 import UIKit
 
-/// The SNR colour band: 0 no signal, 1 ≥ 5 dB, 2 ≥ -3, 3 ≥ -10, 4 below.
-func snrBand(_ snr: Double?) -> Int {
-    guard let s = snr else { return 0 }
-    return s >= 5 ? 1 : s >= -3 ? 2 : s >= -10 ? 3 : 4
-}
-
-let bandColors = [
-    UIColor(red: 0.290, green: 0.353, blue: 0.376, alpha: 1),   // #4a5a60 no signal
-    UIColor(red: 0.000, green: 0.898, blue: 1.000, alpha: 1),   // #00e5ff strong, scope cyan
-    UIColor(red: 0.651, green: 1.000, blue: 0.239, alpha: 1),   // #a6ff3d good, lime
-    UIColor(red: 1.000, green: 0.702, blue: 0.000, alpha: 1),   // #ffb300 weak, amber
-    UIColor(red: 1.000, green: 0.180, blue: 0.388, alpha: 1),   // #ff2e63 faint, hot red
-]
-
-func snrColor(_ snr: Double?) -> UIColor { bandColors[snrBand(snr)] }
-func snrBandColor(_ band: Int) -> UIColor { bandColors[max(0, min(bandColors.count - 1, band))] }
 
 /// How the Map tab looks. Stored by AppModel.
 struct Map3D: Equatable {
@@ -80,10 +64,8 @@ enum PeakLayer {
 /// from zoom 9, the rest from 11, repeaters placed first; faint and small far out, growing
 /// and getting solid as you zoom in.
 enum NodeLayer {
-    static let colors: [(role: String, hex: String)] = [
-        ("repeater", "#D55E00"), ("companion", "#56B4E9"), ("room", "#009E73"), ("sensor", "#F0E442"),
-    ]
-    static let otherHex = "#9E9E9E"
+    static let colors = Theme.roleColors
+    static let otherHex = Theme.otherRoleHex
     static var color: [Any] {
         var m: [Any] = ["match", ["get", "role"]]
         for c in colors { m += [c.role, c.hex] }
@@ -105,11 +87,7 @@ enum NodeLayer {
     static let labelMinZoom = 9.0
 
     /// The dot colour of a role, for the app's own views.
-    static func uiColor(role: String) -> UIColor {
-        let hex = colors.first { $0.role == role }?.hex ?? otherHex
-        let v = UInt32(hex.dropFirst(), radix: 16) ?? 0
-        return UIColor(red: CGFloat(v >> 16 & 0xff) / 255, green: CGFloat(v >> 8 & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: 1)
-    }
+    static func uiColor(role: String) -> UIColor { Theme.roleUIColor(role) }
 }
 
 /// A line between two nodes: an important link (CoreScope's accent blue, thicker and

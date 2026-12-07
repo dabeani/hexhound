@@ -27,6 +27,10 @@ they become a hex coverage map.
 - On a Mac with Apple silicon (the iPad app, "Designed for iPad"): a CoreScope map viewer with the
   whole Map tab, flat and 3D, set up with just the CoreScope address. Capture, GPS and MQTT are
   off there ([HexHound/Platform/Viewer.swift](HexHound/Platform/Viewer.swift)).
+- On Apple TV (tvOS 17): a CoreScope map viewer for the big screen, on Apple's map: coverage
+  cells, nodes, live packets, a node's neighbours and reach lines, search, favourites, and the
+  node card with its details, analytics and reach tabs. No 3D (tvOS has no WebKit) and nothing
+  captured ([HexHoundTV/](HexHoundTV/), same App Store record as the phone app).
 - Drive history on the phone, each drive exportable as GPX or GeoJSON.
 - Shortcuts actions *Start capture* / *Stop capture* (e.g. an automation on the car's Bluetooth),
   optional auto-connect at launch, a Home Screen widget, a Control Center control (iOS 18) and a

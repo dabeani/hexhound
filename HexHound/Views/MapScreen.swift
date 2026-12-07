@@ -99,7 +99,7 @@ private struct MapContent: View {
                 .mapStaysUsable()
         }
         .sheet(item: $coverage.selectedNode) { n in
-            NodeSheet(node: n, me: model.radarMe, coverage: coverage, is3D: model.map3D.on)
+            NodeSheet(node: n, me: model.radarMe, coverage: coverage, page: coverage.page, is3D: model.map3D.on)
                 // opens small; drag up to half, then to full screen for the tabs' charts and tables
                 .presentationDetents(Self.debugTall ? [.large] : [.height(320), .medium, .large])
                 .presentationDragIndicator(.visible)
@@ -308,6 +308,7 @@ private struct NodeSheet: View {
     let node: MeshNode
     let me: LatLon?
     @ObservedObject var coverage: CoverageLayer
+    @ObservedObject var page: NodePageModel
     let is3D: Bool
 
     var body: some View {
@@ -315,17 +316,17 @@ private struct NodeSheet: View {
             List { RadarRows {
                 // like CoreScope's node page: details, analytics, reach
                 Section {
-                    Picker("", selection: $coverage.nodeTab) {
-                        ForEach(CoverageLayer.NodeTab.allCases, id: \.self) { t in Text(t.title).tag(t) }
+                    Picker("", selection: $page.tab) {
+                        ForEach(NodePageModel.Tab.allCases, id: \.self) { t in Text(t.title).tag(t) }
                     }
                     .pickerStyle(.segmented).labelsHidden()
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                switch coverage.nodeTab {
+                switch page.tab {
                 case .details: details
-                case .analytics: NodeAnalyticsView(coverage: coverage)
-                case .reach: NodeReachView(coverage: coverage)
+                case .analytics: NodeAnalyticsView(page: page)
+                case .reach: NodeReachView(page: page)
                 }
             }}
             .radarList().compactTop()
@@ -371,7 +372,7 @@ private struct NodeSheet: View {
                 } footer: {
                     Text(tr("node.footer"))
                 }
-                if let d = coverage.detail { NodeDetailRows(d: d, base: coverage.webBase) } else { PageStatus(coverage: coverage) }
+                if let d = page.detail { NodeDetailRows(d: d, base: page.webBase) } else { PageStatus(page: page) }
                 if coverage.neighbors && coverage.neighborsOf == node { neighborSection }
     }
 }

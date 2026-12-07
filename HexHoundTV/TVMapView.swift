@@ -1,0 +1,271 @@
+// The Apple TV screen: a sidebar (search, layers, moving the map, favourites, the nodes in
+// view, settings) beside the map. Picking a node centres it and opens its card with the
+// phone's tabs (details, analytics, reach). The remote moves focus between the sidebar,
+// the map (swipe to pan it) and the card.
+import HexHoundKit
+import MapKit
+import SwiftUI
+
+struct TVRootView: View {
+    @ObservedObject var model: TVMapModel
+
+    var body: some View {
+        HStack(spacing: 0) {
+            // The sidebar steps aside while a node's card is open: the map gets the room.
+            if model.selected == nil {
+                NavigationStack { TVSidebar(model: model) }
+                    .frame(width: TVMapModel.sidebarWidth)
+                    .transition(.move(edge: .leading))
+            }
+            ZStack(alignment: .topTrailing) {
+                TVMap(model: model)
+                if let n = model.selected {
+                    TVNodeCard(model: model, page: model.page, node: n)
+                        .frame(width: TVMapModel.cardWidth)
+                        .padding(.vertical, 40).padding(.trailing, 40)
+                        .transition(.move(edge: .trailing))
+                }
+                if !model.status.isEmpty {
+                    Text(model.status)
+                        .font(.caption).foregroundStyle(model.statusIsError ? Theme.amber : Theme.muted)
+                        .padding(.horizontal, 20).padding(.vertical, 10)
+                        .background(.black.opacity(0.7), in: Capsule())
+                        .padding(30)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                        .allowsHitTesting(false)
+                }
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: model.selected?.pubkey)
+        .background(Theme.bg)
+        .ignoresSafeArea()
+    }
+}
+
+// MARK: Map
+
+struct TVMap: View {
+    @ObservedObject var model: TVMapModel
+
+    var body: some View {
+        Map(position: $model.camera) {
+            ForEach(model.cells, id: \.cell) { c in
+                MapPolygon(coordinates: c.ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) })
+                    .foregroundStyle(Theme.snr(c.hasSig ? c.bestSnr : nil).opacity(0.33))
+                    .stroke(Theme.snr(c.hasSig ? c.bestSnr : nil).opacity(0.7), lineWidth: 1)
+            }
+            ForEach(model.lines) { l in
+                MapPolyline(coordinates: [l.a, l.b]).stroke(l.color, lineWidth: l.width)
+            }
+            ForEach(model.livePaths) { p in
+                MapPolyline(coordinates: p.points)
+                    .stroke(p.color.opacity(TVMapModel.liveOpacity(age: model.liveTick.timeIntervalSince(p.at))), lineWidth: 5)
+            }
+            ForEach(model.pins, id: \.pubkey) { n in
+                Annotation("", coordinate: CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon), anchor: .center) {
+                    TVPin(node: n, selected: n.pubkey == model.selected?.pubkey, favorite: model.isFavorite(n),
+                          label: showLabel(n))
+                }
+            }
+        }
+        .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
+        .onMapCameraChange(frequency: .onEnd) { ctx in model.cameraChanged(ctx.region) }
+    }
+
+    private func showLabel(_ n: MeshNode) -> Bool {
+        n.pubkey == model.selected?.pubkey || model.isFavorite(n)
+            || (model.region.map { $0.span.longitudeDelta < 0.25 } ?? false && n.role == "repeater")
+    }
+}
+
+struct TVPin: View {
+    let node: MeshNode
+    let selected: Bool
+    let favorite: Bool
+    let label: Bool
+
+    var body: some View {
+        VStack(spacing: 4) {
+            ZStack {
+                if selected { Circle().stroke(Theme.accent, lineWidth: 4).frame(width: 40, height: 40) }
+                Circle().fill(Theme.role(node.role)).frame(width: size, height: size)
+                    .overlay(Circle().stroke(.black.opacity(0.6), lineWidth: 2))
+                if favorite { Image(systemName: "star.fill").font(.system(size: 12)).foregroundStyle(.yellow).offset(x: 14, y: -14) }
+            }
+            if label {
+                Text(node.label(.name)).font(.system(size: 18, weight: .semibold)).foregroundStyle(.white)
+                    .shadow(color: .black, radius: 3).lineLimit(1).fixedSize()
+            }
+        }
+    }
+
+    private var size: CGFloat { selected ? 24 : node.role == "repeater" ? 16 : 12 }
+}
+
+// MARK: Sidebar
+
+struct TVSidebar: View {
+    @ObservedObject var model: TVMapModel
+
+    var body: some View {
+        List {
+            Section {
+                NavigationLink { TVSearchView(model: model) } label: { TVFocusLabel(title: tr("search.title"), icon: "magnifyingglass") }
+                NavigationLink { TVSettingsView(model: model) } label: { TVFocusLabel(title: tr("tab.settings"), icon: "gearshape") }
+            }
+            Section(tr("tv.move")) {
+                HStack(spacing: 20) {
+                    pad("plus.magnifyingglass") { model.zoom(0.5) }
+                    pad("minus.magnifyingglass") { model.zoom(2) }
+                    pad("arrow.up") { model.pan(dx: 0, dy: 0.3) }
+                }
+                HStack(spacing: 20) {
+                    pad("arrow.left") { model.pan(dx: -0.3, dy: 0) }
+                    pad("arrow.down") { model.pan(dx: 0, dy: -0.3) }
+                    pad("arrow.right") { model.pan(dx: 0.3, dy: 0) }
+                }
+            }
+            .listRowBackground(Color.clear)
+            Section(tr("tv.layers")) {
+                Toggle(tr("cov.title"), isOn: $model.showCoverage)
+                if model.showCoverage {
+                    Picker(tr("cov.period"), selection: $model.coverageDays) {
+                        Text(tr("cov.days1")).tag(1); Text(tr("cov.days7")).tag(7); Text(tr("cov.days30")).tag(30)
+                    }
+                }
+                Toggle(tr("map.nodes"), isOn: $model.showNodes)
+                Toggle(tr("map.neighbors"), isOn: $model.showNeighbors)
+                Toggle(tr("map.livePackets"), isOn: $model.showLive)
+            }
+            if !model.favoriteNodes.isEmpty {
+                Section(tr("fav.title")) {
+                    ForEach(model.favoriteNodes, id: \.pubkey) { n in TVNodeRow(node: n) { model.open(n) } }
+                }
+            }
+            let inView = model.nodesInView
+            if !inView.isEmpty {
+                Section(tr("tv.inView.fmt", inView.count)) {
+                    ForEach(inView.prefix(60), id: \.pubkey) { n in TVNodeRow(node: n) { model.open(n) } }
+                }
+            }
+        }
+        .navigationTitle("HexHound")
+    }
+
+    private func pad(_ icon: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: icon).frame(width: 90) }.buttonStyle(.bordered)
+    }
+}
+
+/// A sidebar link: dark on the white platter while it has the focus (the dark interface
+/// would otherwise keep it white).
+struct TVFocusLabel: View {
+    let title: String
+    let icon: String
+    @Environment(\.isFocused) private var focused
+
+    var body: some View {
+        Label(title, systemImage: icon).foregroundStyle(focused ? Color.black : Color.white)
+    }
+}
+
+struct TVNodeRow: View {
+    let node: MeshNode
+    var note: String?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Circle().fill(Theme.role(node.role)).frame(width: 14, height: 14)
+                Text(node.name.isEmpty ? tr("node.unnamed") : node.name).lineLimit(1)
+                Spacer()
+                Text(note ?? node.hash).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+            }
+        }
+    }
+}
+
+struct TVSearchView: View {
+    @ObservedObject var model: TVMapModel
+    @State private var query = ""
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        List {
+            let hits = model.search(query)
+            if query.isEmpty {
+                Text(model.nodes.isEmpty ? tr("search.loading") : tr("search.hint.fmt", model.nodes.count)).foregroundStyle(Theme.muted)
+            } else if hits.isEmpty {
+                Text(tr("search.none")).foregroundStyle(Theme.muted)
+            }
+            ForEach(hits, id: \.pubkey) { n in TVNodeRow(node: n) { model.open(n); dismiss() } }
+        }
+        .searchable(text: $query, prompt: tr("search.prompt"))
+        .navigationTitle(tr("search.title"))
+    }
+}
+
+// MARK: Node card
+
+struct TVNodeCard: View {
+    @ObservedObject var model: TVMapModel
+    @ObservedObject var page: NodePageModel
+    let node: MeshNode
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 16) {
+                Circle().fill(Theme.role(node.role)).frame(width: 18, height: 18)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(node.name.isEmpty ? tr("node.unnamed") : node.name).font(.title3.bold()).lineLimit(1)
+                    Text(tr(node.role.isEmpty ? "role.unknown" : "role." + node.role) + " · " + node.hash)
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+                Spacer()
+                Button { model.toggleFavorite(node) } label: {
+                    Image(systemName: model.isFavorite(node) ? "star.fill" : "star")
+                        .foregroundStyle(model.isFavorite(node) ? Color.yellow : Theme.muted)
+                }
+                .accessibilityLabel(model.isFavorite(node) ? tr("fav.remove") : tr("fav.add"))
+                Button { model.selected = nil } label: { Image(systemName: "xmark") }
+                    .accessibilityLabel(tr("tv.close"))
+            }
+            Picker("", selection: $page.tab) {
+                ForEach(NodePageModel.Tab.allCases, id: \.self) { t in Text(t.title).tag(t) }
+            }
+            .pickerStyle(.segmented)
+            List {
+                switch page.tab {
+                case .details: details
+                case .analytics: NodeAnalyticsView(page: page)
+                case .reach: NodeReachView(page: page)
+                }
+            }
+        }
+        .padding(30)
+        .background(Theme.card.opacity(0.96), in: RoundedRectangle(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Theme.line, lineWidth: 1))
+        .onExitCommand { model.selected = nil }
+    }
+
+    @ViewBuilder private var details: some View {
+        Section {
+            LabeledContent(tr("node.position"), value: String(format: "%.5f, %.5f", node.lat, node.lon))
+            LabeledContent(tr("node.hash"), value: node.hash + (node.hashSize.map { "  (" + ($0 == 1 ? tr("node.hash.byte") : tr("node.hash.bytes.fmt", $0)) + ")" } ?? ""))
+            LabeledContent(tr("node.key"), value: String(node.pubkey.prefix(16)) + "…")
+        }
+        if let d = page.detail { NodeDetailRows(d: d) } else { PageStatus(page: page) }
+        if model.showNeighbors, let list = model.neighbors, !list.isEmpty {
+            Section(tr("map.neighbors")) {
+                ForEach(list.prefix(30), id: \.pubkey) { nb in
+                    if let n = model.node(nb.pubkey) {
+                        TVNodeRow(node: n, note: nb.distanceKm.map { String(format: "%.1f km", $0) }) { model.open(n) }
+                    } else {
+                        LabeledContent(nb.name.isEmpty ? String(nb.pubkey.prefix(8)) : nb.name, value: "×\(nb.count)")
+                    }
+                }
+            }
+        }
+    }
+}

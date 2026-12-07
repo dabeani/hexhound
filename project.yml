@@ -8,6 +8,7 @@ options:
   bundleIdPrefix: at.1tld
   deploymentTarget:
     iOS: "16.0"
+    tvOS: "17.0"
   createIntermediateGroups: true
   developmentLanguage: en
   xcodeVersion: "16.0"
@@ -142,6 +143,64 @@ targets:
         CFBundleLocalizations: [en, de, nl, sk, hu, cs]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  # Apple TV: a CoreScope map viewer (HexHoundTV/), sharing the node card, theme and
+  # translations with the phone app. Same bundle ID: one App Store record, universal purchase.
+  HexHoundTV:
+    type: application
+    platform: tvOS
+    sources:
+      - path: HexHoundTV
+        excludes:
+          - "Info.plist"
+      - path: HexHound/App/Theme.swift
+      - path: HexHound/App/L10n.swift
+      - path: HexHound/Platform/LiveSocket.swift
+      - path: HexHound/Model/NodePageModel.swift
+      - path: HexHound/Views/NodePage.swift
+      - path: HexHound/Resources/Localizable.xcstrings
+      - path: HexHound/Resources/PrivacyInfo.xcprivacy
+    dependencies:
+      - package: HexHoundKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: at.1tld.hexhound
+        PRODUCT_NAME: HexHound
+        TARGETED_DEVICE_FAMILY: "3"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: "App Icon & Top Shelf Image"
+        INFOPLIST_FILE: HexHoundTV/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: HexHoundTV/Info.plist
+      properties:
+        CFBundleDisplayName: HexHound
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, de, nl, sk, hu, cs]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        ITSAppUsesNonExemptEncryption: false
+        UIRequiredDeviceCapabilities: [arm64]
+        UIUserInterfaceStyle: Dark
+        UILaunchScreen: {}
+        NSLocalNetworkUsageDescription: HexHound connects to the CoreScope server you entered, which can be on your local network.
+        # CoreScope is self-hosted and entered by the user, sometimes on a LAN address.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+  HexHoundTVTests:
+    type: bundle.unit-test
+    platform: tvOS
+    sources:
+      - path: HexHoundTVTests
+    dependencies:
+      - target: HexHoundTV
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: at.1tld.hexhound.tvtests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/HexHound.app/HexHound
+        BUNDLE_LOADER: $(TEST_HOST)
   # App-layer tests (map layers, URLs, widget state…), hosted in the app on a simulator:
   #   npm run test:app
   HexHoundTests:
@@ -170,5 +229,17 @@ schemes:
       config: Debug
       targets:
         - HexHoundTests
+    archive:
+      config: Release
+  HexHoundTV:
+    build:
+      targets:
+        HexHoundTV: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - HexHoundTVTests
     archive:
       config: Release

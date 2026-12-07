@@ -71,8 +71,10 @@ Outside capture, the Map tab's follow and heading-up buttons show where you are 
 with the compass. That runs only while the Map is on screen and the app is in front; the position
 is only drawn on the map, never stored or sent.
 
-On a Mac, HexHound is a CoreScope map viewer only: it uses no location, no Bluetooth and no MQTT
-broker, records nothing and sends nothing but the map requests to your CoreScope.
+On a Mac and on Apple TV, HexHound is a CoreScope map viewer only: it uses no location, no
+Bluetooth and no MQTT broker, records nothing and sends nothing but the map requests to your
+CoreScope. On Apple TV the CoreScope address, the layer switches, favourites and the last map view
+are kept on the Apple TV itself.
 
 ## Lock screen and Dynamic Island
 

@@ -24,46 +24,6 @@ struct HexHoundApp: App {
 }
 
 /// HexHound's look: a radar scope at night. Pure black, thin cyan outlines, monospaced type.
-enum Theme {
-    static func hex(_ v: UInt32, _ a: Double = 1) -> Color {
-        Color(.sRGB, red: Double(v >> 16 & 0xff) / 255, green: Double(v >> 8 & 0xff) / 255, blue: Double(v & 0xff) / 255, opacity: a)
-    }
-    static let bg = Color.black
-    static let card = hex(0x03090C)                 // panel fill, a hint of cyan in the black
-    static let accent = hex(0x00E5FF)               // scope cyan
-    static let line = hex(0x00E5FF, 0.30)           // panel outlines
-    static let muted = hex(0x6F8C96)                // phosphor grey
-    static let ok = hex(0xA6FF3D)                   // lime
-    static let amber = hex(0xFFB300)
-    static let red = hex(0xFF2E63)
-    static let blue = hex(0x8C7CFF)                 // info, violet
-
-    static func snr(_ s: Double?) -> Color { Color(uiColor: snrColor(s)) }
-
-    /// Navigation and tab bars in the same style, set once at launch.
-    static func applyBars() {
-        let cyan = UIColor(accent), grey = UIColor(muted)
-        func mono(_ style: UIFont.TextStyle, _ w: UIFont.Weight) -> UIFont {
-            UIFont.monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: style).pointSize, weight: w)
-        }
-        // Titles only: a custom bar appearance hides the large title on iOS 26.
-        UINavigationBar.appearance().titleTextAttributes = [.foregroundColor: cyan, .font: mono(.headline, .semibold)]
-        UINavigationBar.appearance().largeTitleTextAttributes = [.foregroundColor: cyan, .font: mono(.largeTitle, .bold)]
-
-        let tab = UITabBarAppearance()
-        tab.configureWithOpaqueBackground()
-        tab.backgroundColor = .black
-        tab.shadowColor = UIColor(line)
-        for item in [tab.stackedLayoutAppearance, tab.inlineLayoutAppearance, tab.compactInlineLayoutAppearance] {
-            item.normal.iconColor = grey
-            item.normal.titleTextAttributes = [.foregroundColor: grey, .font: mono(.caption2, .regular)]
-            item.selected.iconColor = cyan
-            item.selected.titleTextAttributes = [.foregroundColor: cyan, .font: mono(.caption2, .semibold)]
-        }
-        UITabBar.appearance().standardAppearance = tab
-        UITabBar.appearance().scrollEdgeAppearance = tab
-    }
-}
 
 /// A scope panel: near-black fill, a hairline cyan outline and corner ticks.
 struct RadarPanel: ViewModifier {
