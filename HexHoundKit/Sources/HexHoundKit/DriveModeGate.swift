@@ -1,6 +1,6 @@
 // When drive mode (big numbers, screen kept on) opens by itself: after moving at 15 km/h
-// or more for 10 s during a session. Once per session: if the driver closes it, it stays
-// closed until the next session.
+// or more for 10 s. Once per leg: if the driver closes it, it stays closed until the next
+// session or until the car has been parked (capture paused) and drives off again.
 import Foundation
 
 public struct DriveModeGate: Sendable {

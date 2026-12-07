@@ -383,6 +383,9 @@ extension AppModel {
         paused = p
         pauseChip = p
         dbg(p ? "stationary — capture/upload paused" : "moving again — capture/upload resumed", p ? .no : .ok)
+        // Driving off after a stop is a new leg: drive mode may open by itself again,
+        // even if it was opened or closed by hand before the stop.
+        if !p { driveGate.reset() }
         if !p, rfTask != nil, let delay = RfStats.resumeDelay(dueAt: rfDueAt, now: nowMs()) {
             scheduleRf(delay: delay)
         }

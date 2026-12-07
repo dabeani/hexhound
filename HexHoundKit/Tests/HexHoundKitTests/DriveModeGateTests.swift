@@ -37,6 +37,15 @@ struct DriveModeGateTests {
         #expect(feed(&g, kmh: 50, seconds: 30).contains(true))
     }
 
+    @Test func drivingOffAfterAStopOpensItAgain() {
+        var g = DriveModeGate()
+        #expect(feed(&g, kmh: 50, seconds: 15).contains(true))        // first leg: opened
+        #expect(!feed(&g, kmh: 50, seconds: 30, from: 20_000).contains(true))   // same leg: not again
+        g.reset()                                                      // parked, then moving again
+        let r = feed(&g, kmh: 50, seconds: 15, from: 400_000, lat0: 48.3)
+        #expect(r.firstIndex(of: true) == 10)
+    }
+
     @Test func speed() {
         let v = DriveModeGate.kmh((48.2, 16.37, 0), (48.2 + 10 / 111_195.0, 16.37, 1000))!
         #expect(abs(v - 36) < 0.01)
