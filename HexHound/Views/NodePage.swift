@@ -89,6 +89,10 @@ struct PageStatus: View {
 /// CoreScope's figures for the details tab (the rows above come from the node list).
 struct NodeDetailRows: View {
     let d: NodeDetail
+    /// CoreScope's address: a packet row opens its page there.
+    var base = ""
+    @State private var allAdverts = false
+    @State private var allPackets = false
 
     var body: some View {
         Section {
@@ -144,6 +148,53 @@ struct NodeDetailRows: View {
                 Text(tr("d.observers"))
             }
         }
+        if !d.recentAdverts.isEmpty {
+            recentSection(d.recentAdverts, title: tr("d.adverts.fmt", d.recentAdverts.count), all: $allAdverts)
+        }
+        if !d.recentPackets.isEmpty {
+            recentSection(d.recentPackets, title: tr("d.packetsRecent.fmt", d.recentPackets.count), all: $allPackets)
+        }
+    }
+
+    private func recentSection(_ list: [RecentPacket], title: String, all: Binding<Bool>) -> some View {
+        Section {
+            ForEach(Array((all.wrappedValue ? list : Array(list.prefix(5))).enumerated()), id: \.offset) { _, p in
+                RecentRow(p: p, url: base.isEmpty || p.hash.isEmpty ? nil : NodeDetails.webURL(base: base, packet: p.hash))
+            }
+            if list.count > 5 {
+                Button(all.wrappedValue ? tr("d.less") : tr("d.more.fmt", list.count - 5)) { all.wrappedValue.toggle() }
+                    .font(.footnote)
+            }
+        } header: {
+            Text(title)
+        } footer: {
+            Text(tr("d.recent.note"))
+        }
+    }
+}
+
+/// One packet: type, when, from which observer with what signal, hops and how often seen.
+struct RecentRow: View {
+    let p: RecentPacket
+    let url: URL?
+    var body: some View {
+        let content = VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Text(p.type).font(.caption.bold().monospaced()).foregroundStyle(Color(hex: LiveFeed.color(p.type)))
+                if !p.kind.isEmpty { Text(p.kind).font(.caption2).foregroundStyle(Theme.muted) }
+                Spacer()
+                Text(agoText(p.at)).font(.caption2).foregroundStyle(Theme.muted)
+                if url != nil { Image(systemName: "arrow.up.right.square").font(.caption2).foregroundStyle(Theme.muted) }
+            }
+            HStack(spacing: 6) {
+                Text(p.observer.isEmpty ? "–" : p.observer).font(.caption).lineLimit(1).truncationMode(.middle)
+                Spacer()
+                if let s = p.snr { Text(String(format: "%.1f dB", s)).font(.caption2.monospacedDigit()).foregroundStyle(Theme.snr(s)) }
+                if let r = p.rssi { Text(String(format: "%.0f dBm", r)).font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted) }
+                Text(tr("d.hopsSeen.fmt", p.hops, p.seen)).font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+            }
+        }
+        if let url { Link(destination: url) { content.contentShape(Rectangle()) }.buttonStyle(.plain) } else { content }
     }
 }
 
@@ -151,6 +202,8 @@ struct NodeDetailRows: View {
 
 struct NodeAnalyticsView: View {
     @ObservedObject var coverage: CoverageLayer
+    /// The activity bar tapped (its values show above the chart).
+    @State private var picked: NodeAnalytics.Bucket?
     static let certainColor = Color(red: 0.29, green: 0.62, blue: 1)
     static let uncertainColor = Color(white: 0.42)
 
@@ -196,6 +249,7 @@ struct NodeAnalyticsView: View {
 
     private func timeline(_ a: NodeAnalytics) -> some View {
         Section {
+            Text(pickedText(a)).font(.caption.monospacedDigit()).foregroundStyle(picked == nil ? Theme.muted : .primary)
             Chart {
                 ForEach(Array(a.timeline.enumerated()), id: \.offset) { _, b in
                     BarMark(x: .value("t", b.at), y: .value("n", b.certain))
@@ -203,9 +257,23 @@ struct NodeAnalyticsView: View {
                     BarMark(x: .value("t", b.at), y: .value("n", b.uncertain))
                         .foregroundStyle(by: .value("k", tr("a.uncertain")))
                 }
+                if let p = picked {
+                    RuleMark(x: .value("t", p.at)).foregroundStyle(.white.opacity(0.6)).lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                }
             }
             .chartForegroundStyleScale([tr("a.certain"): Self.certainColor, tr("a.uncertain"): Self.uncertainColor])
             .chartLegend(position: .bottom)
+            // a tap or a drag on the chart picks the bar under the finger
+            .chartOverlay { proxy in
+                GeometryReader { g in
+                    Rectangle().fill(.clear).contentShape(Rectangle())
+                        .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+                            let x = v.location.x - g[proxy.plotAreaFrame].origin.x
+                            guard let d: Date = proxy.value(atX: x) else { return }
+                            picked = a.timeline.min { abs($0.at.timeIntervalSince(d)) < abs($1.at.timeIntervalSince(d)) }
+                        })
+                }
+            }
             .frame(height: 170)
         } header: {
             Text(tr("a.timeline"))
@@ -234,6 +302,13 @@ struct NodeAnalyticsView: View {
         } footer: {
             Text(tr("a.heardBy.note"))
         }
+    }
+
+    private func pickedText(_ a: NodeAnalytics) -> String {
+        guard let p = picked, a.timeline.contains(p) else { return tr("a.pick") }
+        let f = DateFormatter()
+        f.dateFormat = a.days <= 7 ? "EEE d MMM HH:mm" : "EEE d MMM"
+        return tr("a.picked.fmt", f.string(from: p.at), p.total, p.certain, p.uncertain)
     }
 
     private func changeText(_ c: Double?) -> String {

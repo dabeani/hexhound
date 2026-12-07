@@ -232,6 +232,9 @@ final class WebMap: NSObject {
     }
 
     /// CoreScope's nodes (empty: none).
+    /// Nodes grouped when zoomed out.
+    var cluster = true { didSet { if cluster != oldValue, ready { run("hh.setCluster(\(cluster))") } } }
+
     func setNodes(_ n: [MeshNode]) {
         nodes = n
         nodeByKey = Dictionary(n.map { ($0.pubkey, $0) }, uniquingKeysWith: { a, _ in a })
@@ -385,6 +388,7 @@ final class WebMap: NSObject {
             dirty = ["live", "server", "gaps", "trail", "me", "nodes", "links", "sel"]
             push()
             if selectedLink != nil { runSelectLink() }
+            run("hh.setCluster(\(cluster))")
         case "region":
             func d(_ k: String) -> Double? { (m[k] as? NSNumber)?.doubleValue }
             if let lat = d("lat"), let lon = d("lon") { center = CLLocationCoordinate2D(latitude: lat, longitude: lon) }

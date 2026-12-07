@@ -77,6 +77,8 @@ final class OSMMap: NSObject {
     private var nodes: [MeshNode] = []
     private var nodeByKey: [String: MeshNode] = [:]
     var nodeLabel = NodeLabelMode.name { didSet { if nodeLabel != oldValue { source("hh-nodes")?.shape = nodesShape() } } }
+    /// Nodes grouped into numbered circles when zoomed out (below `NodeLayer.clusterZoom`).
+    var cluster = true { didSet { if cluster != oldValue { applyCluster() } } }
 
     override init() {
         super.init()
@@ -114,7 +116,12 @@ final class OSMMap: NSObject {
         let pt = g.location(in: view)
         if !nodes.isEmpty {
             let box = CGRect(x: pt.x - 16, y: pt.y - 16, width: 32, height: 32)
-            if let f = view.visibleFeatures(in: box, styleLayerIdentifiers: ["hh-nodes"]).first,
+            // a group: zoom in on it
+            if cluster, let f = view.visibleFeatures(in: box, styleLayerIdentifiers: ["hh-cl"]).first {
+                view.setCenter(f.coordinate, zoomLevel: min(Double(NodeLayer.clusterZoom) + 0.5, view.zoomLevel + 2), animated: true)
+                return
+            }
+            if let f = view.visibleFeatures(in: box, styleLayerIdentifiers: ["hh-nodes", "hh-cl-dots"]).first,
                let pk = f.attribute(forKey: "pk") as? String, let n = nodeByKey[pk] { onNodeTap?(n); return }
         }
         if !linkList.isEmpty {
@@ -373,10 +380,20 @@ final class OSMMap: NSObject {
     func setNodes(_ n: [MeshNode]) {
         nodes = n
         nodeByKey = Dictionary(n.map { ($0.pubkey, $0) }, uniquingKeysWith: { a, _ in a })
-        source("hh-nodes")?.shape = nodesShape()
+        let shape = nodesShape()
+        source("hh-nodes")?.shape = shape
+        source("hh-nodes-cl")?.shape = shape
     }
 
     var nodeCount: Int { nodes.count }
+
+    /// Clustering on: the plain dots start at the cluster zoom and the groups show below it.
+    private func applyCluster() {
+        guard let style = view.style else { return }
+        let z = Float(NodeLayer.clusterZoom)
+        for id in ["hh-nodes-glow", "hh-nodes"] { (style.layer(withIdentifier: id) as? MLNStyleLayer)?.minimumZoomLevel = cluster ? z : 0 }
+        for id in ["hh-cl", "hh-cl-count", "hh-cl-dots"] { style.layer(withIdentifier: id)?.isVisible = cluster }
+    }
 
     private func nodesShape() -> MLNShape {
         MLNShapeCollectionFeature(shapes: nodes.map { n in
@@ -712,6 +729,39 @@ final class OSMMap: NSObject {
         dots.circleStrokeColor = NSExpression(forConstantValue: dark ? UIColor(white: 0, alpha: 0.85) : UIColor.white)
         dots.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
         style.addLayer(dots)
+        // Zoomed out: the nodes grouped into circles with their count (switchable).
+        let clSrc = MLNShapeSource(identifier: "hh-nodes-cl", shape: nodesShape(),
+                                   options: [.clustered: true, .clusterRadius: NodeLayer.clusterRadius,
+                                             .maximumZoomLevelForClustering: NodeLayer.clusterZoom - 1])
+        style.addSource(clSrc)
+        let isCl = NSPredicate(format: "cluster == YES")
+        let clCircle = MLNCircleStyleLayer(identifier: "hh-cl", source: clSrc)
+        clCircle.predicate = isCl
+        clCircle.maximumZoomLevel = Float(NodeLayer.clusterZoom)
+        clCircle.circleColor = NSExpression(mglJSONObject: NodeLayer.clusterFill)
+        clCircle.circleRadius = NSExpression(mglJSONObject: NodeLayer.clusterRadiusExpr)
+        clCircle.circleStrokeColor = NSExpression(forConstantValue: UIColor(red: 1, green: 0.55, blue: 0.1, alpha: 0.95))
+        clCircle.circleStrokeWidth = NSExpression(forConstantValue: 2)
+        clCircle.circleOpacity = NSExpression(forConstantValue: 0.85)
+        style.addLayer(clCircle)
+        let clCount = MLNSymbolStyleLayer(identifier: "hh-cl-count", source: clSrc)
+        clCount.predicate = isCl
+        clCount.maximumZoomLevel = Float(NodeLayer.clusterZoom)
+        clCount.text = NSExpression(mglJSONObject: ["to-string", ["get", "point_count"]])
+        clCount.textFontNames = NSExpression(forConstantValue: [NodeLayer.font])
+        clCount.textFontSize = NSExpression(forConstantValue: 12)
+        clCount.textColor = NSExpression(forConstantValue: UIColor.white)
+        clCount.textAllowsOverlap = NSExpression(forConstantValue: true)
+        style.addLayer(clCount)
+        let clDots = MLNCircleStyleLayer(identifier: "hh-cl-dots", source: clSrc)
+        clDots.predicate = NSPredicate(format: "cluster != YES")
+        clDots.maximumZoomLevel = Float(NodeLayer.clusterZoom)
+        clDots.circleColor = NSExpression(mglJSONObject: NodeLayer.color)
+        clDots.circleRadius = NSExpression(mglJSONObject: NodeLayer.radius(scale: 1))
+        clDots.circleStrokeColor = NSExpression(forConstantValue: dark ? UIColor(white: 0, alpha: 0.85) : UIColor.white)
+        clDots.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
+        style.addLayer(clDots)
+        applyCluster()
         let names = MLNSymbolStyleLayer(identifier: "hh-nodes-label", source: nodesSrc)
         names.minimumZoomLevel = Float(NodeLayer.labelMinZoom)
         names.text = NSExpression(mglJSONObject: NodeLayer.label)

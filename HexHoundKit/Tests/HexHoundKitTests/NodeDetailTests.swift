@@ -20,6 +20,17 @@ struct NodeDetailTests {
         #expect(NodeDetails.parseDetail(node: node, health: nil).totalPackets == nil)
     }
 
+    @Test func recentAdvertsAndPacketsNewestFirst() throws {
+        let node = try JSONValue.parse(#"{"node":{},"recentAdverts":[{"hash":"aa","timestamp":"2026-12-07T20:00:00Z","payload_type":4,"advert_kind":"flood","observer_name":"O1","snr":11.8,"rssi":-90,"path_json":"[\"BF49\",\"CB80\"]","observation_count":30},{"hash":"bb","timestamp":"2026-12-07T21:00:00Z","payload_type":4,"advert_kind":"direct","path_json":"[]"}]}"#)
+        let health = try JSONValue.parse(#"{"recentPackets":[{"hash":"cc","timestamp":"2026-12-07T21:57:44Z","payload_type":1,"route_type":0,"observer_name":"O2","snr":5,"_parsedPath":["a","b","c"],"observation_count":67}]}"#)
+        let d = NodeDetails.parseDetail(node: node, health: health)
+        #expect(d.recentAdverts.map(\.hash) == ["bb", "aa"])
+        #expect(d.recentAdverts[1].hops == 2 && d.recentAdverts[1].seen == 30 && d.recentAdverts[1].kind == "flood" && d.recentAdverts[1].type == "ADVERT")
+        #expect(d.recentPackets.count == 1 && d.recentPackets[0].hops == 3 && d.recentPackets[0].type == "RESPONSE" && d.recentPackets[0].kind == "flood")
+        #expect(NodeDetails.webURL(base: base, pubkey: pk)?.absoluteString == base + "/#/nodes/" + pk)
+        #expect(NodeDetails.webURL(base: base, packet: "cc")?.absoluteString == base + "/#/packets/cc")
+    }
+
     @Test func analyticsReadTilesTimelineObserversAndHeatmap() throws {
         let j = try JSONValue.parse(#"""
         {"computedStats":{"availabilityPct":100,"signalGrade":"D","avgPacketsPerDay":1160.6,"uniqueObservers":2,"relayPct":100,"longestSilenceMs":3600000,"totalPackets":8124},

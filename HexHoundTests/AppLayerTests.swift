@@ -354,6 +354,22 @@ struct NodeSwitchTests {
         #expect(c.search("  ").isEmpty && c.search("xyz").isEmpty)
     }
 
+    @Test func favouritesAndGroupingAreRemembered() {
+        let store = MemoryStore()
+        let c = layer(store)
+        #expect(c.cluster)                                       // grouping on by default
+        let a = MeshNode(pubkey: String(repeating: "a", count: 64), name: "Zulu", role: "", lat: 50, lon: 4)
+        let b = MeshNode(pubkey: String(repeating: "b", count: 64), name: "Alpha", role: "", lat: 50.1, lon: 4.1)
+        c.setNodeList([a, b])
+        c.toggleFavorite(a); c.toggleFavorite(b); c.cluster = false
+        #expect(c.favoriteNodes.map(\.name) == ["Alpha", "Zulu"])
+        let again = layer(store)
+        again.setNodeList([a, b])
+        #expect(again.isFavorite(a) && again.isFavorite(b) && !again.cluster)
+        again.toggleFavorite(a)
+        #expect(!again.isFavorite(a) && again.favoriteNodes.count == 1)
+    }
+
     @Test func lineOfSightIsClearOnlyWhenKnownAndAboveGround() {
         #expect(!LinkLos.pending.clear)
         #expect(LinkLos(pending: false, clearanceM: 0).clear)

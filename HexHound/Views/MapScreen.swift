@@ -181,6 +181,7 @@ private struct MapContent: View {
                         Text(tr("map.nodes.label.both")).tag(NodeLabelMode.both)
                     } label: { Label(tr("map.nodes.label"), systemImage: "tag") }
                     .pickerStyle(.menu)
+                    Toggle(isOn: $coverage.cluster) { menuLabel(tr("map.cluster"), tr("map.cluster.sub"), "circle.grid.3x3.circle") }
                 }
                 needsNodes(Toggle(isOn: $coverage.live) {
                     menuLabel(tr("map.livePackets"), coverage.nodes ? nil : tr("map.needsNodes"), "point.3.connected.trianglepath.dotted")
@@ -330,6 +331,21 @@ private struct NodeSheet: View {
             .radarList().compactTop()
             .navigationTitle(node.name.isEmpty ? tr("node.unnamed") : node.name)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { coverage.toggleFavorite(node) } label: {
+                        Image(systemName: coverage.isFavorite(node) ? "star.fill" : "star")
+                            .foregroundStyle(coverage.isFavorite(node) ? Color.yellow : Theme.muted)
+                    }
+                    .accessibilityLabel(coverage.isFavorite(node) ? tr("fav.remove") : tr("fav.add"))
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    if let u = NodeDetails.webURL(base: coverage.webBase, pubkey: node.pubkey), !coverage.webBase.isEmpty {
+                        Link(destination: u) { Image(systemName: "safari") }
+                            .accessibilityLabel(tr("node.openWeb"))
+                    }
+                }
+            }
         }
     }
 
@@ -355,7 +371,7 @@ private struct NodeSheet: View {
                 } footer: {
                     Text(tr("node.footer"))
                 }
-                if let d = coverage.detail { NodeDetailRows(d: d) } else { PageStatus(coverage: coverage) }
+                if let d = coverage.detail { NodeDetailRows(d: d, base: coverage.webBase) } else { PageStatus(coverage: coverage) }
                 if coverage.neighbors && coverage.neighborsOf == node { neighborSection }
     }
 }
@@ -545,11 +561,25 @@ private struct LinkCard: View {
     }
 }
 
-/// Find a node by name or hash; a tap opens it on the map.
+/// Find a node by name or hash; a tap opens it on the map. Empty: the starred nodes.
 private struct NodeSearch: View {
     @ObservedObject var coverage: CoverageLayer
     let pick: (MeshNode) -> Void
     @State private var text = ""
+
+    private func row(_ n: MeshNode) -> some View {
+        Button { pick(n) } label: {
+            HStack(spacing: 8) {
+                Circle().fill(Color(uiColor: NodeLayer.uiColor(role: n.role))).frame(width: 9, height: 9)
+                Text(n.name.isEmpty ? tr("node.unnamed") : n.name).lineLimit(1).truncationMode(.middle)
+                if coverage.isFavorite(n) { Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow) }
+                Spacer()
+                Text(n.hash).font(.caption.monospaced()).foregroundStyle(Theme.muted)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
 
     var body: some View {
         NavigationStack {
@@ -558,22 +588,17 @@ private struct NodeSearch: View {
                     Text(coverage.nodesStatus.isEmpty ? tr("search.loading") : coverage.nodesStatus)
                         .font(.footnote).foregroundStyle(Theme.muted)
                 } else if text.trimmingCharacters(in: .whitespaces).isEmpty {
-                    Text(tr("search.hint.fmt", coverage.nodeList.count)).font(.footnote).foregroundStyle(Theme.muted)
+                    let favs = coverage.favoriteNodes
+                    if favs.isEmpty {
+                        Text(tr("search.hint.fmt", coverage.nodeList.count)).font(.footnote).foregroundStyle(Theme.muted)
+                        Text(tr("fav.hint")).font(.footnote).foregroundStyle(Theme.muted)
+                    } else {
+                        Section(tr("fav.title")) { ForEach(favs, id: \.pubkey) { row($0) } }
+                    }
                 } else {
                     let hits = coverage.search(text)
                     if hits.isEmpty { Text(tr("search.none")).font(.footnote).foregroundStyle(Theme.muted) }
-                    ForEach(hits, id: \.pubkey) { n in
-                        Button { pick(n) } label: {
-                            HStack(spacing: 8) {
-                                Circle().fill(Color(uiColor: NodeLayer.uiColor(role: n.role))).frame(width: 9, height: 9)
-                                Text(n.name.isEmpty ? tr("node.unnamed") : n.name).lineLimit(1).truncationMode(.middle)
-                                Spacer()
-                                Text(n.hash).font(.caption.monospaced()).foregroundStyle(Theme.muted)
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    ForEach(hits, id: \.pubkey) { row($0) }
                 }
             }}
             .radarList()

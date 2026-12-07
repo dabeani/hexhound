@@ -69,6 +69,26 @@ final class CoverageLayer: ObservableObject {
         }
     }
     @Published var linkRank: LinkRank { didSet { store.setItem("hexhound.map.links.rank", linkRank.rawValue); drawLinks() } }
+    /// Nodes grouped into numbered circles when zoomed out (on by default).
+    @Published var cluster: Bool { didSet { store.setItem("hexhound.map.cluster", cluster ? "1" : "0"); map.setCluster(cluster) } }
+    /// Starred nodes (keys), for the search's quick list.
+    @Published private(set) var favorites: Set<String> = []
+
+    func isFavorite(_ n: MeshNode) -> Bool { favorites.contains(n.pubkey) }
+
+    func toggleFavorite(_ n: MeshNode) {
+        if !favorites.insert(n.pubkey).inserted { favorites.remove(n.pubkey) }
+        store.setItem("hexhound.map.favorites", favorites.sorted().joined(separator: ","))
+    }
+
+    /// The starred nodes the node list has, names A–Z.
+    var favoriteNodes: [MeshNode] {
+        favorites.compactMap { nodeIndex[$0] }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    /// CoreScope's address (for opening its pages in the browser); "" without one.
+    var webBase: String { base() }
+
     @Published var linkTop: Int { didSet { store.setItem("hexhound.map.links.top", String(linkTop)); drawLinks() } }
     private var graph: (base: String, at: Date, edges: [MeshEdge])?
     private var graphTask: Task<Void, Never>?
@@ -321,8 +341,11 @@ final class CoverageLayer: ObservableObject {
         linkRank = LinkRank(rawValue: store.getItem("hexhound.map.links.rank") ?? "") ?? .usefulness
         linkTop = Int(store.getItem("hexhound.map.links.top") ?? "").map { min(MeshLinks.topRange.upperBound, max(MeshLinks.topRange.lowerBound, $0)) } ?? MeshLinks.topDefault
         nodeLabel = NodeLabelMode(rawValue: store.getItem("hexhound.map.nodes.label") ?? "") ?? .name
+        cluster = store.getItem("hexhound.map.cluster") != "0"
+        favorites = Set((store.getItem("hexhound.map.favorites") ?? "").split(separator: ",").map(String.init).filter { !$0.isEmpty })
         infoBar = store.getItem("hexhound.map.infoBar") == "1"
         map.setNodeLabel(nodeLabel)   // (didSet does not run in init)
+        map.setCluster(cluster)
         #if DEBUG
         if let t = UserDefaults.standard.string(forKey: "nodeTab").flatMap(NodeTab.init(rawValue:)) { nodeTab = t }
         #endif

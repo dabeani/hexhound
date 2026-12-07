@@ -129,6 +129,17 @@ struct MapLink: Equatable {
 }
 
 /// The links layer's look, as style-spec JSON (both maps; the 3D page has the same values).
+extension NodeLayer {
+    /// Below this zoom the nodes are grouped (when switched on).
+    static let clusterZoom = 8
+    static let clusterRadius = 45
+    /// Bigger and warmer circles for bigger groups.
+    static var clusterRadiusExpr: [Any] { ["step", ["get", "point_count"], 13, 10, 16, 50, 20, 200, 25] }
+    static var clusterFill: [Any] {
+        ["step", ["get", "point_count"], "#9A4A0C", 10, "#C2560A", 50, "#DD5A06", 200, "#F04A00"]
+    }
+}
+
 enum LinkLayer {
     static let importantHex = "#4a9eff"   // CoreScope's accent
     static let neighborHex = "#00e5ff"
@@ -246,6 +257,9 @@ final class LiveMap {
                           lon: c.ring.map(\.lon).reduce(0, +) / Double(c.ring.count)))
         }
     }
+    /// Nodes grouped into numbered circles when zoomed out.
+    func setCluster(_ on: Bool) { osm.cluster = on; web.cluster = on }
+
     /// A tapped link: the line stands out and both nodes get a pin (nil: none).
     func setSelectedLink(_ a: MeshNode?, _ b: MeshNode?) { osm.setSelectedLink(a, b); web.setSelectedLink(a, b) }
 

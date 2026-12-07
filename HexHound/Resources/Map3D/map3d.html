@@ -29,7 +29,7 @@
   window.addEventListener('error', e => post({ t: 'log', m: String(e.message) }));
   const empty = () => ({ type: 'FeatureCollection', features: [] });
   // Data and look, kept here so a new style (dark <-> light) gets everything again.
-  const S = { dark: true, buildings: true, columns: true,
+  const S = { dark: true, buildings: true, columns: true, cluster: true,
               show: { peaks: true, places: true, roads: true, borders: true },
               data: { live: empty(), server: empty(), gaps: empty(), trail: empty(), me: empty(), nodes: empty(), links: empty(), sel: empty() } };
   const styleURL = dark => 'https://tiles.openfreemap.org/styles/' + (dark ? 'dark' : 'liberty');
@@ -321,11 +321,21 @@
   // it, the path is blocked: that part of the curtain and the line turn red, and the blocked
   // line shows through the hill. Everything is drawn in the terrain's exaggerated heights
   // (EXAG), so what the eye sees and what is marked agree.
+  // Grouping on: the plain dots start at CLUSTER_Z and the groups show below it.
+  const CLUSTER_Z = 8;
+  function applyCluster() {
+    for (const id of ['hh-nodes-glow', 'hh-nodes']) if (map.getLayer(id)) map.setLayerZoomRange(id, S.cluster ? CLUSTER_Z : 0, 24);
+    for (const id of ['hh-cl', 'hh-cl-count', 'hh-cl-dots']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', S.cluster ? 'visible' : 'none');
+  }
+
   // Nodes with a pin show their name on the pin only (not twice).
   function pinFilter() {
     const keys = ((S.data.sel || {}).features || []).filter(f => f.properties.k === 'node' && f.properties.pk).map(f => f.properties.pk);
     return ['!', ['in', ['get', 'pk'], ['literal', keys]]];
   }
+
+  const hexRGB = h => { const v = parseInt(String(h || '#888888').slice(1), 16) || 0x888888;
+                        return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
 
   const SIGHT = (() => {
     const N = 120, MAST = 10, EXAG = 1.5, R = 6371000, K = 4 / 3;
@@ -453,7 +463,8 @@
         tops.push({ a: L.a, b: L.b, pts: pick });
         for (let i = 0; i < N; i++) {
           const a = g[i], b = g[i + 1];
-          const ca = a.blocked ? BLOCKED : CLEAR, cb = b.blocked ? BLOCKED : CLEAR;
+          const own = L.col || CLEAR;            // a reach line keeps its bottleneck colour
+          const ca = a.blocked ? BLOCKED : own, cb = b.blocked ? BLOCKED : own;
           const at = a.blocked ? 0.5 : 0.2, bt = b.blocked ? 0.5 : 0.2, ab = 0.03;
           const v = (s, z, c, al) => T.push(s.x, s.y, z, c[0], c[1], c[2], al);
           v(a, a.zt, ca, at); v(a, a.zb, ca, ab); v(b, b.zt, cb, bt);
@@ -467,9 +478,11 @@
           const steps = Math.max(2, Math.min(60, Math.round(Math.hypot(b.x - a.x, b.y - a.y) * pxPerUnit / 2)));
           for (let k = 0; k < steps; k++) {
             const f = k / steps, bl = f < 0.5 ? a.blocked : b.blocked;
-            const c = isSel ? SELECTED : bl ? BLOCKED : CLEAR;
+            // a reach line: its own colour, dimmer where the terrain hides it (red means weak there)
+            const c = isSel ? SELECTED : L.col ? L.col : bl ? BLOCKED : CLEAR;
+            const al = isSel ? 1 : L.col ? (bl ? 0.45 : 0.95) : bl ? 1 : 0.9;
             P.push(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, a.zt + (b.zt - a.zt) * f,
-                   c[0], c[1], c[2], bl || isSel ? 1 : 0.9, isSel ? 8 : bl ? 5.5 : 4, bl || isSel ? 1 : 0);
+                   c[0], c[1], c[2], al, isSel ? 8 : bl && !L.col ? 5.5 : 4, bl || isSel ? 1 : 0);
           }
         }
       }
@@ -536,8 +549,9 @@
     return {
       layer: { id: 'hh-sight', type: 'custom', renderingMode: '3d', onAdd, render },
       set(gj) {
-        links = (gj.features || []).filter(f => f.properties.k === 'nb' && f.geometry.type === 'LineString')
-          .map(f => ({ c: f.geometry.coordinates, a: f.properties.a, b: f.properties.b }));
+        links = (gj.features || []).filter(f => (f.properties.k === 'nb' || f.properties.k === 'rch') && f.geometry.type === 'LineString')
+          .map(f => ({ c: f.geometry.coordinates, a: f.properties.a, b: f.properties.b,
+                       col: f.properties.k === 'rch' ? hexRGB(f.properties.c) : null }));
         geo = null;
         map.triggerRepaint();
       },
@@ -753,6 +767,8 @@
     map.setSky(S.dark ? SKY.dark : SKY.light);
 
     for (const k of Object.keys(S.data)) map.addSource('hh-' + k, { type: 'geojson', data: S.data[k] });
+    // the nodes again, grouped when zoomed out (CLUSTER_Z and below)
+    map.addSource('hh-nodes-cl', { type: 'geojson', data: S.data.nodes, cluster: true, clusterRadius: 45, clusterMaxZoom: CLUSTER_Z - 1 });
     add({ id: 'hh-gaps-fill', type: 'fill', source: 'hh-gaps', paint: { 'fill-color': 'rgba(128,128,128,0.18)' } });
     add({ id: 'hh-gaps-line', type: 'line', source: 'hh-gaps',
       paint: { 'line-color': 'rgba(255,46,99,0.55)', 'line-width': 1, 'line-dasharray': [3, 3] } });
@@ -791,6 +807,18 @@
     map.addLayer({ id: 'hh-nodes', type: 'circle', source: 'hh-nodes',
       paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(1.6),
                'circle-stroke-color': S.dark ? 'rgba(0,0,0,0.85)' : '#fff', 'circle-stroke-width': 2 } });
+    const isCl = ['has', 'point_count'];
+    map.addLayer({ id: 'hh-cl', type: 'circle', source: 'hh-nodes-cl', filter: isCl, maxzoom: CLUSTER_Z,
+      paint: { ...onGround, 'circle-color': ['step', ['get', 'point_count'], '#9A4A0C', 10, '#C2560A', 50, '#DD5A06', 200, '#F04A00'],
+               'circle-opacity': 0.85, 'circle-radius': ['step', ['get', 'point_count'], 13, 10, 16, 50, 20, 200, 25],
+               'circle-stroke-color': 'rgba(255,140,25,0.95)', 'circle-stroke-width': 2 } });
+    map.addLayer({ id: 'hh-cl-count', type: 'symbol', source: 'hh-nodes-cl', filter: isCl, maxzoom: CLUSTER_Z,
+      layout: { 'text-field': ['to-string', ['get', 'point_count']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true },
+      paint: { 'text-color': '#fff' } });
+    map.addLayer({ id: 'hh-cl-dots', type: 'circle', source: 'hh-nodes-cl', filter: ['!', isCl], maxzoom: CLUSTER_Z,
+      paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(1.6),
+               'circle-stroke-color': S.dark ? 'rgba(0,0,0,0.85)' : '#fff', 'circle-stroke-width': 2 } });
+    applyCluster();
     map.addLayer(SIGHT.layer);
     map.addLayer(DOME.layer);
     map.addLayer(LIVE.layer);
@@ -893,7 +921,11 @@
   map.on('idle', () => SIGHT.checkLos());
   map.on('click', e => {
     const p = e.point;
-    const f = map.getLayer('hh-nodes') && map.queryRenderedFeatures([[p.x - 16, p.y - 16], [p.x + 16, p.y + 16]], { layers: ['hh-nodes'] })[0];
+    const box = [[p.x - 16, p.y - 16], [p.x + 16, p.y + 16]];
+    // a group: zoom in on it
+    const cl = S.cluster && map.getLayer('hh-cl') && map.queryRenderedFeatures(box, { layers: ['hh-cl'] })[0];
+    if (cl) { map.easeTo({ center: cl.geometry.coordinates, zoom: Math.min(CLUSTER_Z + 0.5, map.getZoom() + 2), duration: 600 }); return; }
+    const f = map.getLayer('hh-nodes') && map.queryRenderedFeatures(box, { layers: ['hh-nodes', 'hh-cl-dots'].filter(id => map.getLayer(id)) })[0];
     if (f) { post({ t: 'node', pk: f.properties.pk }); return; }
     // a link: the raised sight line of a neighbour, or a line on the ground
     const sl = SIGHT.pick(p.x, p.y);
@@ -921,7 +953,7 @@
     setData(name, gj) {
       S.data[name] = gj;
       map.getSource('hh-' + name)?.setData(gj);
-      if (name === 'nodes') DOME.set(gj);
+      if (name === 'nodes') { DOME.set(gj); map.getSource('hh-nodes-cl')?.setData(gj); }
       if (name === 'links') SIGHT.set(gj);
       if (name === 'sel' && map.getLayer('hh-nodes-label')) map.setFilter('hh-nodes-label', pinFilter());
     },
@@ -947,6 +979,7 @@
       map.fitBounds([[w, s], [e, n]], { padding: { top: 300, left: 70, right: 100, bottom }, duration: 800,
                                         pitch: map.getPitch(), bearing: map.getBearing(), maxZoom: 15 });
     },
+    setCluster(on) { S.cluster = !!on; applyCluster(); },
     resize() { map.resize(); },
   };
 })();

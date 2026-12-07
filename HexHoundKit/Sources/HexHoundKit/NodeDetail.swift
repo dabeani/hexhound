@@ -39,11 +39,33 @@ public struct NodeDetail: Equatable, Sendable {
     public var hopsMedian: Double?
     public var hopsP90: Double?
     public var observers: [DetailObserver] = []
+    /// Its own adverts, newest first (from the node record).
+    public var recentAdverts: [RecentPacket] = []
+    /// Packets it was in, as sender or relay, newest first (from /health).
+    public var recentPackets: [RecentPacket] = []
 
     public init() {}
 
     /// Active: heard in the last 24 hours (CoreScope's own rule for the green dot).
     public func active(now: Date = Date()) -> Bool { lastHeard.map { now.timeIntervalSince($0) < 86_400 } ?? false }
+}
+
+/// One packet in the node page's lists.
+public struct RecentPacket: Equatable, Sendable {
+    public let hash: String
+    public let at: Date?
+    /// ADVERT, GRP_TXT, …
+    public let type: String
+    /// flood or direct (adverts), "" when not said.
+    public let kind: String
+    /// The observer that reported this copy.
+    public let observer: String
+    public let snr: Double?
+    public let rssi: Double?
+    /// Hops in the path it arrived with.
+    public let hops: Int
+    /// How many observers heard it.
+    public let seen: Int
 }
 
 public struct DetailObserver: Equatable, Sendable {
@@ -177,9 +199,26 @@ public enum NodeDetails {
             d.observers = (h["observers"]?.array ?? []).map {
                 DetailObserver(name: $0["observer_name"]?.string ?? "?", avgSnr: $0["avgSnr"]?.double, packets: $0["packetCount"]?.int ?? 0)
             }.sorted { $0.packets > $1.packets }
+            d.recentPackets = recent(h["recentPackets"])
         }
+        d.recentAdverts = recent(j["recentAdverts"])
         return d
     }
+
+    static func recent(_ v: JSONValue?) -> [RecentPacket] {
+        (v?.array ?? []).map { p in
+            let hops = (p["path_json"]?.string).flatMap { try? JSONValue.parse($0) }?.array?.count ?? p["_parsedPath"]?.array?.count ?? 0
+            let kind = p["advert_kind"]?.string ?? (p["route_type"]?.int).map { $0 == 2 || $0 == 3 ? "direct" : "flood" } ?? ""
+            return RecentPacket(hash: p["hash"]?.string ?? "", at: CSDate.parse(p["timestamp"]?.string ?? p["first_seen"]?.string),
+                                type: p["payload_type"]?.int.map(payloadName) ?? "?", kind: kind,
+                                observer: p["observer_name"]?.string ?? "", snr: p["snr"]?.double, rssi: p["rssi"]?.double,
+                                hops: hops, seen: p["observation_count"]?.int ?? 1)
+        }.sorted { ($0.at ?? .distantPast) > ($1.at ?? .distantPast) }
+    }
+
+    /// CoreScope's own pages for a node and a packet (opened in the browser).
+    public static func webURL(base: String, pubkey: String) -> URL? { URL(string: base + "/#/nodes/" + enc(pubkey)) }
+    public static func webURL(base: String, packet hash: String) -> URL? { URL(string: base + "/#/packets/" + enc(hash)) }
 
     public static func parseAnalytics(_ j: JSONValue, days: Int) -> NodeAnalytics {
         var a = NodeAnalytics()
