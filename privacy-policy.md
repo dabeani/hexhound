@@ -1,6 +1,6 @@
 # HexHound privacy policy
 
-Last updated: 2026-11-28
+Last updated: 2026-12-07
 
 HexHound is an iPhone and iPad app for mapping MeshCore radio coverage. It connects over
 Bluetooth to a MeshCore companion radio, records which MeshCore nodes that radio hears directly
@@ -60,8 +60,16 @@ in the Dynamic Island. It is produced on the device and is not sent anywhere.
 
 ## Other services the app contacts
 
-- **Apple Maps** for the map on the Map tab. Apple sees which map area is loaded, under Apple's
-  own privacy policy.
+- **OpenFreeMap** (tiles.openfreemap.org) for the map on the Map tab: OpenStreetMap map tiles,
+  fonts and symbols. It sees your IP address and which map area is loaded, no account and no
+  identifier of yours.
+- **Mapterhorn** (tiles.mapterhorn.com) for the relief shading in the Map tab's 3D view, only
+  while the 3D view with relief is on. It sees the same: your IP address and the area loaded.
+- **Apple Maps** for the map of a past drive in the drive history. Apple sees which map area is
+  loaded, under Apple's own privacy policy.
+
+The map shows your own position, but the app does not send it to these services: they only see
+which map tiles are requested, as any map would.
 
 ## What the app does not do
 

@@ -1,5 +1,6 @@
 // Map: this session's live hexes over the coverage CoreScope already knows, with the
-// follow-GPS button, the coverage layer menu, its status and a detail sheet per cell.
+// follow-GPS and heading-up buttons, the 3D view (tap: on/off, hold: what it shows), the
+// coverage layer menu, its status and a detail sheet per cell.
 import HexHoundKit
 import SwiftUI
 
@@ -38,6 +39,7 @@ private struct MapContent: View {
                 }
                 .accessibilityLabel(tr("map.headingUp"))
                 .accessibilityValue(model.mapHeadingUp ? tr("map.headingUp.on") : tr("map.headingUp.off"))
+                view3DMenu
                 layerMenu
             }
             .padding()
@@ -50,6 +52,30 @@ private struct MapContent: View {
         .onAppear { coverage.visible = true }
         .onDisappear { coverage.visible = false }
         .onChange(of: phase) { p in if p == .active { coverage.scheduleLoad(delayMs: 0) } }
+    }
+
+    /// 3D view: a tap switches it; a long press opens its options.
+    private var view3DMenu: some View {
+        Menu {
+            Toggle(tr("map.3d"), isOn: $model.map3D.on)
+            Section(tr("map.3d.shows")) {
+                Toggle(isOn: $model.map3D.buildings) { Label(tr("map.3d.buildings"), systemImage: "building.2") }
+                Toggle(isOn: $model.map3D.relief) { Label(tr("map.3d.relief"), systemImage: "mountain.2") }
+                Toggle(isOn: $model.map3D.columns) { Label(tr("map.3d.columns"), systemImage: "chart.bar.fill") }
+            }
+        } label: {
+            Text("3D")
+                .font(.system(.callout, design: .monospaced).weight(.heavy))
+                .frame(width: 22, height: 22)
+                .padding(10)
+                .background(.ultraThinMaterial, in: Circle())
+                .foregroundStyle(model.map3D.on ? Theme.accent : .primary)
+        } primaryAction: {
+            model.map3D.on.toggle()
+        }
+        .accessibilityLabel(tr("map.3d"))
+        .accessibilityValue(model.map3D.on ? tr("map.headingUp.on") : tr("map.3d.off"))
+        .accessibilityHint(tr("map.3d.hint"))
     }
 
     private var layerMenu: some View {

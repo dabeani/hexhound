@@ -10,3 +10,8 @@ CoreDrive RX (https://github.com/efiten/coredrive-rx), licensed GPL-3.0-or-later
 that name a `*.js` file, and the reference vectors in
 HexHoundKit/Tests/HexHoundKitTests/Fixtures/golden.json, refer to that implementation.
 Ported and modified in November 2026.
+
+The Map tab uses MapLibre Native (https://github.com/maplibre/maplibre-native), BSD-2-Clause,
+Copyright (c) 2021 MapLibre contributors. Map tiles: OpenFreeMap (https://openfreemap.org),
+© OpenMapTiles, data © OpenStreetMap contributors (ODbL). Elevation for the 3D relief:
+Mapterhorn (https://mapterhorn.com/attribution). The map's (i) button shows these credits.

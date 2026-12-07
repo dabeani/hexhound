@@ -1,7 +1,7 @@
 // Tests for the app layer (what HexHoundKit does not cover): the map layers, the
 // hexhound:// URLs and the widget state. Run hosted in the app: npm run test:app
 import Foundation
-import MapKit
+import CoreLocation
 import Testing
 @testable import HexHound
 import HexHoundKit
@@ -47,22 +47,24 @@ struct SnrBandTests {
 @MainActor
 @Suite("live map")
 struct LiveMapTests {
-    func overlays<T>(_ m: LiveMap, _ t: T.Type) -> [T] { m.view.overlays.compactMap { $0 as? T } }
-
-    /// Lets the coalesced band redraw (DispatchQueue.main.async) run.
+    /// Lets the coalesced live redraw (DispatchQueue.main.async) run.
     func settle() async { try? await Task.sleep(nanoseconds: 50_000_000) }
 
     /// A map the size of a phone screen, zoomed to a town (res ~12), as on screen.
     func phoneMap() -> LiveMap {
         let m = LiveMap()
         m.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
-        m.view.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.2, longitude: 3.9),
-                                            span: MKCoordinateSpan(latitudeDelta: 0.1, longitudeDelta: 0.1)), animated: false)
-        m.mapView(m.view, regionDidChangeAnimated: false)
+        m.view.setCenter(CLLocationCoordinate2D(latitude: 51.2, longitude: 3.9), zoomLevel: 11, animated: false)
+        m.regionChanged()
         return m
     }
 
-    @Test func liveHexesAreOneOverlayPerBand() async {
+    @Test func zoomCountsOn256PixelTiles() {
+        let m = phoneMap()
+        #expect(m.zoom() == 12)   // MapLibre's 11 on 512 px tiles
+    }
+
+    @Test func liveHexesKeepTheirBestBand() async {
         let m = phoneMap()
         m.addPoint(lat: 51.0, lon: 3.7, snr: 6)       // band 1
         m.addPoint(lat: 51.0, lon: 3.7, snr: -20)     // same cell, worse: no change
@@ -70,27 +72,19 @@ struct LiveMapTests {
         m.addPoint(lat: 51.4, lon: 4.1, snr: nil)     // band 0
         await settle()
         #expect(m.summary.live == 3)
-        let bands = overlays(m, LiveBandOverlay.self)
-        #expect(Set(bands.map(\.band)) == [0, 1, 3])
-        #expect(bands.allSatisfy { $0.polygons.count == 1 })
-        // A better SNR moves the cell to another band: still one overlay per band.
-        m.addPoint(lat: 51.2, lon: 3.9, snr: 7)
-        await settle()
-        let after = overlays(m, LiveBandOverlay.self)
-        #expect(Set(after.map(\.band)) == [0, 1])
-        #expect(after.first { $0.band == 1 }?.polygons.count == 2)
+        #expect(m.liveBands == [0: 1, 1: 1, 3: 1])
+        m.addPoint(lat: 51.2, lon: 3.9, snr: 7)       // better: moves to band 1
+        #expect(m.liveBands == [0: 1, 1: 2])
+        m.clearLive()
+        #expect(m.summary.live == 0 && m.trailPointCount == 0)
     }
 
-    @Test func trailIsCutIntoPiecesAndCleared() {
+    @Test func trailGrowsAndIsCleared() {
         let m = LiveMap()
-        m.addTrail(lat: 51.0, lon: 3.7)
-        #expect(overlays(m, TrailOverlay.self).isEmpty)   // one point is no line yet
-        for i in 1..<450 { m.addTrail(lat: 51.0 + Double(i) * 0.0002, lon: 3.7) }
+        for i in 0..<450 { m.addTrail(lat: 51.0 + Double(i) * 0.0002, lon: 3.7) }
         #expect(m.trailPointCount == 450)
-        // two finished pieces of 200 points + the open one
-        #expect(overlays(m, TrailOverlay.self).count == 3)
         m.clearTrail()
-        #expect(overlays(m, TrailOverlay.self).isEmpty && m.trailPointCount == 0)
+        #expect(m.trailPointCount == 0)
     }
 
     @Test func coverageTapsFindTheCellByGrid() {
@@ -100,9 +94,21 @@ struct LiveMapTests {
         let cell = CoverageCell(cell: id, ring: ring, count: 3, bestSnr: 2, hasSig: true, nodes: [], nodesTruncated: false)
         m.setServerCoverage(CoverageAnswer(cells: [cell], gaps: [], truncated: false))
         #expect(m.summary.server == 1)
-        #expect(overlays(m, ServerBandOverlay.self).map(\.band) == [2])
+        #expect(m.serverBands == [2: 1])
         m.setServerCoverage(nil)
-        #expect(m.summary.server == 0 && overlays(m, ServerBandOverlay.self).isEmpty)
+        #expect(m.summary.server == 0 && m.serverBands.isEmpty)
+    }
+
+    @Test func tiltedViewLoadsOnlyAroundTheCentre() {
+        let m = phoneMap()
+        let flat = m.visibleBBox()
+        m.set3D(Map3D(on: true), animated: false)
+        #expect(m.view.camera.pitch > 50)
+        #expect(abs(m.view.zoomLevel - 11) < 0.01)   // tilting does not zoom out
+        let tilted = m.visibleBBox()
+        #expect(tilted.maxLat - tilted.minLat <= 3 * (flat.maxLon - flat.minLon) + 1e-9, "\(flat) \(tilted)")
+        m.set3D(Map3D(on: false), animated: false)
+        #expect(m.view.camera.pitch < 1)
     }
 }
 

@@ -134,6 +134,16 @@ final class AppModel: ObservableObject {
     var headingTracker = HeadingTracker()
     @Published var radarHeadingUp = false { didSet { store.setBool("hexhound.radarHeadingUp", radarHeadingUp) } }
     @Published var mapHeadingUp = false { didSet { liveMap.headingUp = mapHeadingUp; store.setBool("hexhound.headingUp", mapHeadingUp) } }
+    /// The Map tab's 3D view and what it shows (buildings, relief, hex columns).
+    @Published var map3D = Map3D() {
+        didSet {
+            liveMap.set3D(map3D)
+            store.setBool("hexhound.map3d", map3D.on)
+            store.setBool("hexhound.map3d.buildings", map3D.buildings)
+            store.setBool("hexhound.map3d.relief", map3D.relief)
+            store.setBool("hexhound.map3d.columns", map3D.columns)
+        }
+    }
     @Published var nerd = NerdStats()
     // Drive history, queue size, auto-connect, first-launch setup
     @Published var driveSummaries: [DriveSummary] = []
@@ -328,6 +338,12 @@ final class AppModel: ObservableObject {
         haptics = store.getItem("hexhound.haptics") == nil ? true : store.bool("hexhound.haptics")
         mapHeadingUp = store.bool("hexhound.headingUp")
         radarHeadingUp = store.bool("hexhound.radarHeadingUp")
+        func on(_ k: String) -> Bool { store.getItem(k) != "0" }   // on unless switched off
+        map3D = Map3D(on: store.bool("hexhound.map3d"), buildings: on("hexhound.map3d.buildings"),
+                      relief: on("hexhound.map3d.relief"), columns: on("hexhound.map3d.columns"))
+        // (didSet does not run inside init: hand the loaded values to the map here)
+        liveMap.headingUp = mapHeadingUp
+        liveMap.set3D(map3D, animated: false)
         autoDriveMode = store.getItem("hexhound.autoDriveMode") != "0"
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")

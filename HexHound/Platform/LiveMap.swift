@@ -1,14 +1,20 @@
-// The Map tab on MapKit, two layers in CoreScope's coverage grid (ScreenHexGrid: a hex is
-// ~28 px at every zoom, resolution = zoom):
+// The Map tab on MapLibre: OpenStreetMap vector tiles in OpenFreeMap's dark style, and an
+// optional 3D view (tilted camera, 3D buildings, relief shading from Mapterhorn elevation,
+// this session's hexes as columns by signal). On top, in CoreScope's coverage grid
+// (ScreenHexGrid: a hex is ~28 px at every zoom, resolution = zoom):
 //   - known coverage from CoreScope (/api/rx-coverage, CoverageLayer), pale, underneath;
 //     cells driven without hearing anything ("dead spots") dashed grey
 //   - this session's receptions, live and bright, on top
 // Both use the same cells, so a live hex sits exactly on the CoreScope hex it adds to.
 // Tapping a CoreScope cell shows what was heard there.
 //
+// What is drawn lives here (cells, trail, position); the style only shows it. The style
+// loads over the network, so everything is put into it once it has loaded, and without a
+// network a plain black style still shows the hexes.
+//
 // One LiveMap lives for the whole app run, so the hexes survive switching tabs.
 import HexHoundKit
-import MapKit
+@preconcurrency import MapLibre
 import SwiftUI
 import UIKit
 
@@ -29,74 +35,48 @@ let bandColors = [
 func snrColor(_ snr: Double?) -> UIColor { bandColors[snrBand(snr)] }
 func snrBandColor(_ band: Int) -> UIColor { bandColors[max(0, min(bandColors.count - 1, band))] }
 
-/// The live layer: one overlay per SNR band holding all of this session's hexes in that
-/// band. A reception that adds a hex or raises one to a better band redraws only that band.
-final class LiveBandOverlay: MKMultiPolygon {
-    var band = 0
-}
-
-/// The route driven this session: a thin line over the hexes.
-final class TrailOverlay: MKPolyline {}
-
-/// A short glow over a hex that just appeared (cyan) or was never covered before (lime,
-/// pulsing). Removed when its animation ends.
-final class FlashOverlay: MKPolygon {
-    var color: UIColor = .white
-    var pulses = 1
-}
-
-/// One live hex: its outline, best SNR so far, and which batch of its band draws it.
-private struct LiveCell {
-    let poly: MKPolygon
-    var best: Double?
-    var band: Int { snrBand(best) }
-    var chunk = 0
-}
-
-/// A band's batch of cells: drawn as one overlay. Only a batch that changed is redrawn,
-/// so a new cell on a long drive redraws ≤ chunkSize hexes, not every hex of its colour.
-private struct ChunkKey: Hashable {
-    let band: Int
-    let index: Int
-}
-
-/// The CoreScope layer: one overlay per colour band (and one for dead spots) holding all
-/// its hexes, so thousands of cells cost a handful of renderers instead of one each.
-final class ServerBandOverlay: MKMultiPolygon {
-    var band = 0          // snrBand, or -1 for dead spots
+/// The 3D view and what it shows. Stored by AppModel.
+struct Map3D: Equatable {
+    var on = false
+    var buildings = true
+    var relief = true
+    var columns = true
 }
 
 @MainActor
-final class LiveMap: NSObject, MKMapViewDelegate {
+final class LiveMap: NSObject {
     static let pointCap = 5000
+    /// OpenStreetMap as vector tiles, OpenFreeMap's dark style (no key, no account).
+    static let styleURL = URL(string: "https://tiles.openfreemap.org/styles/dark")!
+    /// Elevation for the relief shading (Terrarium-encoded, 512 px, up to z12).
+    static let demTiles = "https://tiles.mapterhorn.com/{z}/{x}/{y}.webp"
+    static let pitch3D: CGFloat = 60
+    /// Column height per SNR band in metres (no signal, strong, good, weak, faint).
+    static let columnM: [Double] = [15, 160, 110, 65, 35]
 
-    let view = MKMapView()
+    let view = MLNMapView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
     private var points: [(lat: Double, lon: Double, snr: Double?)] = []
-    private var cells: [String: LiveCell] = [:]
-    static let chunkSize = 300
-    private var chunks: [ChunkKey: [String]] = [:]        // cell ids per batch
-    private var chunkCount: [Int: Int] = [:]              // batches per band
-    private var liveBands: [ChunkKey: LiveBandOverlay] = [:]
-    private var dirtyBands: Set<ChunkKey> = []
+    private var cells: [String: (ring: [CLLocationCoordinate2D], best: Double?)] = [:]
+    private var liveDirty = false
     private var flushQueued = false
-    // The trail: finished pieces of `trailPiece` points stay as they are; only the piece
-    // being driven is redrawn when a point is added.
-    static let trailPiece = 200
-    private var trailDone: [TrailOverlay] = []
-    private var trailOpen: [CLLocationCoordinate2D] = []
-    private var trailOpenOverlay: TrailOverlay?
-    private var serverOverlays: [MKOverlay] = []
+    private var replaying = false
+    private var trail: [CLLocationCoordinate2D] = []
+    private var serverAnswer: CoverageAnswer?
     private var serverCells: [String: CoverageCell] = [:]   // by cell id, for taps
     private var serverRes: Int?
     private var res = 10
     private var centered = false
     private(set) var follow = true
-    private let me = MKPointAnnotation()
-    private var meAdded = false
-    private var flashRenderers: [ObjectIdentifier: MKPolygonRenderer] = [:]
+    private var me: CLLocationCoordinate2D?
+    private var flashes: [(id: Int, ring: [CLLocationCoordinate2D], color: Int, pulses: Int, frame: Int)] = []
+    private var flashSeq = 0
+    private var flashTask: Task<Void, Never>?
+    private var style: MLNStyle?
+    private var fallbackStyle = false
     /// Heading-up: while following, the map turns so the direction of travel points up.
     var headingUp = false { didSet { if !headingUp { turn(to: 0) } else if let h = heading { turn(to: h) } } }
     private var heading: CLLocationDirection?
+    private(set) var view3D = Map3D()
     var onFollowChange: ((Bool) -> Void)?
     /// The visible area changed (pan or zoom settled): CoverageLayer loads that view.
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
@@ -105,15 +85,19 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     override init() {
         super.init()
         view.delegate = self
-        view.showsCompass = true
+        view.styleURL = Self.styleURL
         view.showsScale = true
-        view.pointOfInterestFilter = .excludingAll
-        // Muted dark base map, so the scope colours of the hexes carry the picture.
-        let cfg = MKStandardMapConfiguration(emphasisStyle: .muted)
-        cfg.pointOfInterestFilter = .excludingAll
-        view.preferredConfiguration = cfg
-        view.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 50.85, longitude: 4.5),
-                                          span: MKCoordinateSpan(latitudeDelta: 2.5, longitudeDelta: 2.5)), animated: false)
+        view.scaleBarPosition = .topLeft
+        view.scaleBarMargins = CGPoint(x: 12, y: 62)
+        view.compassViewPosition = .topLeft
+        view.compassViewMargins = CGPoint(x: 12, y: 92)
+        view.logoView.isHidden = true
+        view.attributionButtonPosition = .bottomLeft
+        view.attributionButtonMargins = CGPoint(x: 8, y: 8)
+        view.attributionButton.tintColor = UIColor(white: 1, alpha: 0.5)
+        view.isPitchEnabled = false
+        view.maximumPitch = 75
+        view.setCenter(CLLocationCoordinate2D(latitude: 50.85, longitude: 4.5), zoomLevel: 7, animated: false)
         res = ScreenHexGrid.resForZoom(zoom())
         // Dragging stops following, so the trail can be inspected; the follow button
         // turns it back on (the 📍 control of the web map).
@@ -139,22 +123,29 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     func followNow() {
         follow = true
         onFollowChange?(true)
-        if meAdded { view.setCenter(me.coordinate, animated: true) }
+        if let me { move(to: me) }
     }
 
-    /// Web-Mercator zoom level of the visible region (Leaflet's getZoom()).
-    func zoom() -> Int {
-        let width = max(Double(view.bounds.width), 320)
-        let lonDelta = max(view.region.span.longitudeDelta, 1e-9)
-        return Int(log2(360 * width / (lonDelta * 256)).rounded(.down))
-    }
+    /// Web-Mercator zoom level on 256 px tiles (Leaflet's getZoom()); MapLibre counts on
+    /// 512 px tiles, one lower at the same scale.
+    func zoom() -> Int { Int((view.zoomLevel + 1).rounded(.down)) }
 
+    /// The area to load CoreScope cells for. Tilted, the view reaches to the horizon, so it
+    /// is held to a few screen widths around the centre (cells far off are specks anyway).
     func visibleBBox() -> CoverageBBox {
-        let r = view.region
-        return CoverageBBox(minLat: max(-ScreenHexGrid.maxLat, r.center.latitude - r.span.latitudeDelta / 2),
-                            minLon: max(-180, r.center.longitude - r.span.longitudeDelta / 2),
-                            maxLat: min(ScreenHexGrid.maxLat, r.center.latitude + r.span.latitudeDelta / 2),
-                            maxLon: min(180, r.center.longitude + r.span.longitudeDelta / 2))
+        var b = view.visibleCoordinateBounds
+        if view.camera.pitch > 1 {
+            let c = view.centerCoordinate
+            let degPerPt = 360 / (512 * pow(2, view.zoomLevel))
+            let halfLon = Double(max(view.bounds.width, 320)) * degPerPt * 1.5
+            let halfLat = halfLon * cos(c.latitude * .pi / 180)
+            b.sw.latitude = max(b.sw.latitude, c.latitude - halfLat)
+            b.ne.latitude = min(b.ne.latitude, c.latitude + halfLat)
+            b.sw.longitude = max(b.sw.longitude, c.longitude - halfLon)
+            b.ne.longitude = min(b.ne.longitude, c.longitude + halfLon)
+        }
+        return CoverageBBox(minLat: max(-ScreenHexGrid.maxLat, b.sw.latitude), minLon: max(-180, b.sw.longitude),
+                            maxLat: min(ScreenHexGrid.maxLat, b.ne.latitude), maxLon: min(180, b.ne.longitude))
     }
 
     // MARK: Live layer
@@ -163,45 +154,24 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         let id = ScreenHexGrid.cellAt(lat: lat, lon: lon, res: res)
         if var c = cells[id] {
             guard let s = snr, c.best == nil || s > c.best! else { return }
-            let before = c.band
+            let before = snrBand(c.best)
             c.best = s
-            if c.band != before {
-                // Moves to the better band's open batch.
-                let old = ChunkKey(band: before, index: c.chunk)
-                chunks[old]?.removeAll { $0 == id }
-                dirtyBands.insert(old)
-                c.chunk = place(id, band: c.band)
-            }
             cells[id] = c
+            if snrBand(s) != before { liveDirty = true }
         } else {
             guard let ring = ScreenHexGrid.boundary(id) else { return }
             let coords = ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
-            var c = LiveCell(poly: MKPolygon(coordinates: coords, count: coords.count), best: snr)
-            c.chunk = place(id, band: c.band)
-            cells[id] = c
-            if !replaying { flash(coords, color: UIColor(red: 0, green: 0.898, blue: 1, alpha: 1), pulses: 1) }
+            cells[id] = (coords, snr)
+            liveDirty = true
+            if !replaying { flash(coords, color: 1, pulses: 1) }
         }
         scheduleFlush()
     }
 
-    /// Puts a cell into its band's open batch (a new one when full); returns the batch.
-    private func place(_ id: String, band: Int) -> Int {
-        var n = chunkCount[band] ?? 0
-        if n == 0 || (chunks[ChunkKey(band: band, index: n - 1)]?.count ?? 0) >= Self.chunkSize {
-            chunks[ChunkKey(band: band, index: n)] = []
-            n += 1
-            chunkCount[band] = n
-        }
-        let k = ChunkKey(band: band, index: n - 1)
-        chunks[k, default: []].append(id)
-        dirtyBands.insert(k)
-        return k.index
-    }
-
-    /// Redraws the changed bands once per run-loop turn (a zoom change replays thousands
-    /// of points; they cost one redraw, not one each).
+    /// Redraws the live hexes once per run-loop turn (a zoom change replays thousands of
+    /// points; they cost one redraw, not one each).
     private func scheduleFlush() {
-        guard !flushQueued else { return }
+        guard liveDirty, !flushQueued else { return }
         flushQueued = true
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated { self?.flush() }
@@ -210,31 +180,27 @@ final class LiveMap: NSObject, MKMapViewDelegate {
 
     private func flush() {
         flushQueued = false
-        let dirty = dirtyBands
-        dirtyBands = []
-        for k in dirty {
-            if let old = liveBands.removeValue(forKey: k) { view.removeOverlay(old) }
-            let polys = (chunks[k] ?? []).compactMap { cells[$0]?.poly }
-            guard !polys.isEmpty else { continue }
-            let o = LiveBandOverlay(polys)
-            o.band = k.band
-            liveBands[k] = o
-            view.addOverlay(o, level: .aboveRoads)   // on top of the CoreScope layer
-        }
+        guard liveDirty else { return }
+        liveDirty = false
+        source("hh-live")?.shape = liveShape()
     }
 
-    private var replaying = false
+    private func liveShape() -> MLNShape {
+        MLNShapeCollectionFeature(shapes: cells.values.map { c in
+            let f = MLNPolygonFeature(coordinates: c.ring, count: UInt(c.ring.count))
+            let band = snrBand(c.best)
+            f.attributes = ["band": band, "h": Self.columnM[band]]
+            return f
+        })
+    }
 
     private func rebuild() {
-        view.removeOverlays(Array(liveBands.values))
-        liveBands = [:]
         cells = [:]
-        chunks = [:]
-        chunkCount = [:]
-        dirtyBands = []
         replaying = true
         for p in points { upsert(p.lat, p.lon, p.snr) }
         replaying = false
+        liveDirty = true
+        flush()
     }
 
     /// Empties the live layer and the trail (after a demo drive).
@@ -244,43 +210,44 @@ final class LiveMap: NSObject, MKMapViewDelegate {
         clearTrail()
     }
 
+    /// Live hexes per SNR band (tests, VoiceOver).
+    var liveBands: [Int: Int] { cells.values.reduce(into: [:]) { $0[snrBand($1.best), default: 0] += 1 } }
+
     // MARK: Glow
 
     /// A first-ever cell (nobody covered it before): three lime pulses over its hex.
     func pulseFresh(lat: Double, lon: Double) {
         let id = ScreenHexGrid.cellAt(lat: lat, lon: lon, res: res)
         guard let ring = ScreenHexGrid.boundary(id) else { return }
-        flash(ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) },
-              color: UIColor(red: 0.651, green: 1, blue: 0.239, alpha: 1), pulses: 3)
+        flash(ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }, color: 2, pulses: 3)
     }
 
-    private func flash(_ coords: [CLLocationCoordinate2D], color: UIColor, pulses: Int) {
-        let o = FlashOverlay(coordinates: coords, count: coords.count)
-        o.color = color
-        o.pulses = pulses
-        view.addOverlay(o, level: .aboveLabels)
-        let frames = 24 * pulses, key = ObjectIdentifier(o)
-        Task { @MainActor [weak self] in
-            for f in 1..<frames {
-                try? await Task.sleep(nanoseconds: 41_666_667)   // 24 frames a second
-                guard let self else { return }
-                // Each pulse: bright, then fading out.
-                let k = Double(f % 24) / 24
-                if let r = self.flashRenderers[key] {
-                    r.alpha = CGFloat(1 - k)
-                    r.lineWidth = CGFloat(2 + 6 * k)
-                    r.setNeedsDisplay()
-                }
+    /// A short glow over a hex that just appeared (cyan) or was never covered before (lime,
+    /// pulsing): one source for all glows, redrawn 24 times a second while any is on.
+    private func flash(_ ring: [CLLocationCoordinate2D], color: Int, pulses: Int) {
+        flashSeq += 1
+        flashes.append((flashSeq, ring, color, pulses, 0))
+        guard flashTask == nil else { return }
+        flashTask = Task { @MainActor [weak self] in
+            while let self, !self.flashes.isEmpty {
+                self.source("hh-flash")?.shape = MLNShapeCollectionFeature(shapes: self.flashes.map { f in
+                    let p = MLNPolygonFeature(coordinates: f.ring, count: UInt(f.ring.count))
+                    p.attributes = ["c": f.color, "k": Double(f.frame % 24) / 24]
+                    return p
+                })
+                for i in self.flashes.indices { self.flashes[i].frame += 1 }
+                self.flashes.removeAll { $0.frame >= 24 * $0.pulses }
+                try? await Task.sleep(nanoseconds: 41_666_667)
             }
-            self?.view.removeOverlay(o)
-            self?.flashRenderers[key] = nil
+            self?.source("hh-flash")?.shape = MLNShapeCollectionFeature(shapes: [])
+            self?.flashTask = nil
         }
     }
 
-    // MARK: Heading-up
+    // MARK: Heading-up and 3D
 
     private func turn(to h: CLLocationDirection) {
-        let cam = view.camera.copy() as! MKMapCamera
+        let cam = view.camera
         cam.heading = h
         view.setCamera(cam, animated: true)
     }
@@ -289,54 +256,93 @@ final class LiveMap: NSObject, MKMapViewDelegate {
     /// uses). Applied with the next position while following.
     func setHeading(_ h: CLLocationDirection?) { heading = h }
 
+    /// Centres on `c` (and turns with the heading when heading-up), keeping zoom and tilt.
+    private func move(to c: CLLocationCoordinate2D) {
+        let cam = view.camera
+        cam.centerCoordinate = c
+        if headingUp, let h = heading { cam.heading = h }
+        view.setCamera(cam, withDuration: 0.6, animationTimingFunction: CAMediaTimingFunction(name: .easeOut))
+    }
+
+    /// 3D view on or off, and what it shows.
+    func set3D(_ v: Map3D, animated: Bool = true) {
+        let tilt = v.on != view3D.on
+        view3D = v
+        view.isPitchEnabled = v.on
+        applyLayers()
+        guard tilt else { return }
+        applyTilt(animated: animated)
+    }
+
+    /// Tilts to the 3D pitch, or back flat, about the centre at the same zoom: the distance
+    /// to the centre is kept (MapLibre keeps the altitude otherwise, which zooms out).
+    private func applyTilt(animated: Bool) {
+        let cam = view.camera
+        let distance = cam.viewingDistance
+        cam.pitch = view3D.on ? Self.pitch3D : 0
+        cam.viewingDistance = distance
+        if !view3D.on && !headingUp { cam.heading = 0 }
+        if animated {
+            view.setCamera(cam, withDuration: 0.8, animationTimingFunction: CAMediaTimingFunction(name: .easeInEaseOut))
+        } else {
+            view.camera = cam
+        }
+    }
+
+    /// Shows the layers that go with the 3D settings.
+    private func applyLayers() {
+        guard let style else { return }
+        func show(_ id: String, _ on: Bool) { style.layer(withIdentifier: id)?.isVisible = on }
+        let v = view3D
+        show("hh-buildings", v.on && v.buildings)
+        show("hh-relief", v.on && v.relief)
+        show("hh-live-columns", v.on && v.columns)
+        show("hh-live-fill", !(v.on && v.columns))
+    }
+
     // MARK: Trail
 
     /// A kept track point (SessionRecorder thins them to ≥ 15 m apart).
     func addTrail(lat: Double, lon: Double) {
-        trailOpen.append(CLLocationCoordinate2D(latitude: lat, longitude: lon))
-        if let o = trailOpenOverlay { view.removeOverlay(o); trailOpenOverlay = nil }
-        guard trailOpen.count >= 2 else { return }
-        let o = TrailOverlay(coordinates: trailOpen, count: trailOpen.count)
-        if trailOpen.count >= Self.trailPiece {
-            trailDone.append(o)
-            trailOpen = [trailOpen.last!]   // the next piece starts where this one ends
-        } else {
-            trailOpenOverlay = o
-        }
-        view.addOverlay(o, level: .aboveLabels)
+        trail.append(CLLocationCoordinate2D(latitude: lat, longitude: lon))
+        source("hh-trail")?.shape = trailShape()
+    }
+
+    private func trailShape() -> MLNShape? {
+        guard trail.count >= 2 else { return MLNShapeCollectionFeature(shapes: []) }
+        return MLNPolylineFeature(coordinates: trail, count: UInt(trail.count))
     }
 
     /// A new session starts a new trail.
     func clearTrail() {
-        view.removeOverlays(trailDone)
-        if let o = trailOpenOverlay { view.removeOverlay(o) }
-        trailDone = []
-        trailOpen = []
-        trailOpenOverlay = nil
+        trail = []
+        source("hh-trail")?.shape = trailShape()
     }
 
-    var trailPointCount: Int { trailDone.reduce(0) { $0 + $1.pointCount - 1 } + trailOpen.count }
+    var trailPointCount: Int { trail.count }
 
     /// Live hexes and CoreScope cells on screen (for VoiceOver).
     var summary: (live: Int, server: Int) { (cells.count, serverCells.count) }
 
-    /// Live GPS: moves the "you are here" dot and keeps it centred while following.
+    /// Live GPS: moves the "you are here" mark and keeps it centred while following.
     func setPosition(lat: Double, lon: Double) {
-        me.coordinate = CLLocationCoordinate2D(latitude: lat, longitude: lon)
-        if !meAdded { view.addAnnotation(me); meAdded = true }
+        let c = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        me = c
+        source("hh-me")?.shape = meShape()
         if !centered {
             centered = true
-            view.setRegion(MKCoordinateRegion(center: me.coordinate, latitudinalMeters: 1500, longitudinalMeters: 1500), animated: false)
+            view.setCenter(c, zoomLevel: 14, animated: false)   // ~1.5 km across a phone
+            if view3D.on { applyTilt(animated: false) }          // the jump resets the tilt
         } else if follow {
-            if headingUp, let h = heading {
-                let cam = view.camera.copy() as! MKMapCamera
-                cam.centerCoordinate = me.coordinate
-                cam.heading = h
-                view.setCamera(cam, animated: true)
-            } else {
-                view.setCenter(me.coordinate, animated: true)
-            }
+            move(to: c)
         }
+    }
+
+    private func meShape() -> MLNShape {
+        guard let me else { return MLNShapeCollectionFeature(shapes: []) }
+        let p = MLNPointFeature()
+        p.coordinate = me
+        return p
     }
 
     /// A mapped reception: a hex, and the position synced.
@@ -349,87 +355,160 @@ final class LiveMap: NSObject, MKMapViewDelegate {
 
     // MARK: CoreScope layer
 
-    /// Replaces the known-coverage layer (nil clears it). Added below the live hexes.
+    /// Replaces the known-coverage layer (nil clears it). Drawn below the live hexes.
     func setServerCoverage(_ a: CoverageAnswer?) {
-        view.removeOverlays(serverOverlays)
-        serverOverlays = []
+        serverAnswer = a
         serverCells = [:]
         serverRes = nil
-        guard let a else { return }
-        func poly(_ ring: [LatLon]) -> MKPolygon {
+        if let a {
+            for c in a.cells { serverCells[c.cell] = c }
+            serverRes = a.cells.first.flatMap { Int($0.cell.split(separator: ":").first ?? "") }
+        }
+        let (cellsShape, gapsShape) = serverShapes()
+        source("hh-server")?.shape = cellsShape
+        source("hh-gaps")?.shape = gapsShape
+    }
+
+    /// CoreScope cells per SNR band (tests).
+    var serverBands: [Int: Int] {
+        (serverAnswer?.cells ?? []).reduce(into: [:]) { $0[snrBand($1.hasSig ? $1.bestSnr : nil), default: 0] += 1 }
+    }
+
+    private func serverShapes() -> (MLNShape, MLNShape) {
+        func poly(_ ring: [LatLon], band: Int) -> MLNPolygonFeature {
             let coords = ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
-            return MKPolygon(coordinates: coords, count: coords.count)
+            let f = MLNPolygonFeature(coordinates: coords, count: UInt(coords.count))
+            f.attributes = ["band": band]
+            return f
         }
-        var bands: [Int: [MKPolygon]] = [:]
-        if !a.gaps.isEmpty { bands[-1] = a.gaps.map { poly($0.ring) } }
-        for c in a.cells {
-            bands[snrBand(c.hasSig ? c.bestSnr : nil), default: []].append(poly(c.ring))
-            serverCells[c.cell] = c
-        }
-        serverRes = a.cells.first.flatMap { Int($0.cell.split(separator: ":").first ?? "") }
-        let add: [MKOverlay] = bands.keys.sorted().map { b in
-            let o = ServerBandOverlay(bands[b]!)
-            o.band = b
-            return o
-        }
-        serverOverlays = add
-        // .aboveRoads, inserted under the first live hex so the session stays on top.
-        if let firstLive = view.overlays(in: .aboveRoads).first(where: { $0 is LiveBandOverlay }) {
-            for o in add { view.insertOverlay(o, below: firstLive) }
-        } else {
-            view.addOverlays(add, level: .aboveRoads)
-        }
+        let a = serverAnswer
+        return (MLNShapeCollectionFeature(shapes: (a?.cells ?? []).map { poly($0.ring, band: snrBand($0.hasSig ? $0.bestSnr : nil)) }),
+                MLNShapeCollectionFeature(shapes: (a?.gaps ?? []).map { poly($0.ring, band: -1) }))
     }
 
-    // MARK: MKMapViewDelegate
+    // MARK: Style
 
-    func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
-        if let h = overlay as? LiveBandOverlay {
-            let r = MKMultiPolygonRenderer(multiPolygon: h)
-            r.fillColor = bandColors[h.band].withAlphaComponent(0.7)
-            r.strokeColor = UIColor.black.withAlphaComponent(0.55)
-            r.lineWidth = 1
-            return r
-        }
-        if let f = overlay as? FlashOverlay {
-            let r = MKPolygonRenderer(polygon: f)
-            r.fillColor = f.color.withAlphaComponent(0.35)
-            r.strokeColor = f.color
-            r.lineWidth = 2
-            flashRenderers[ObjectIdentifier(f)] = r
-            return r
-        }
-        if let t = overlay as? TrailOverlay {
-            let r = MKPolylineRenderer(polyline: t)
-            r.strokeColor = UIColor.white.withAlphaComponent(0.85) // the route, white like the "you" marker
-            r.lineWidth = 3
-            r.lineCap = .round
-            r.lineJoin = .round
-            return r
-        }
-        if let s = overlay as? ServerBandOverlay {
-            let r = MKMultiPolygonRenderer(multiPolygon: s)
-            if s.band < 0 {   // dead spots
-                r.fillColor = UIColor.gray.withAlphaComponent(0.18)
-                r.strokeColor = UIColor(red: 1.000, green: 0.180, blue: 0.388, alpha: 0.55)
-                r.lineWidth = 1
-                r.lineDashPattern = [3, 3]
-            } else {
-                r.fillColor = bandColors[s.band].withAlphaComponent(0.32)
-                r.strokeColor = UIColor.white.withAlphaComponent(0.18)
-                r.lineWidth = 0.5
+    private func source(_ id: String) -> MLNShapeSource? { style?.source(withIdentifier: id) as? MLNShapeSource }
+
+    private static func bandColor(alpha: CGFloat) -> NSExpression {
+        var m: [NSExpression: NSExpression] = [:]
+        for (i, c) in bandColors.enumerated() { m[NSExpression(forConstantValue: i)] = NSExpression(forConstantValue: c.withAlphaComponent(alpha)) }
+        return NSExpression(forMLNMatchingKey: NSExpression(forKeyPath: "band"), in: m,
+                            default: NSExpression(forConstantValue: bandColors[0].withAlphaComponent(alpha)))
+    }
+
+    /// Our sources and layers, put into the style once it has loaded: relief and buildings
+    /// with the base map, the coverage under the labels, trail and position on top.
+    private func install(_ style: MLNStyle) {
+        self.style = style
+        // Coverage and 3D buildings go over every area and line of the base map (buildings
+        // and roads come after its first labels), under the place names; the relief goes
+        // under the buildings' footprints.
+        let base = style.layers
+        let lastShape = base.lastIndex { !($0 is MLNSymbolStyleLayer) }
+        let anchor = lastShape.flatMap { $0 + 1 < base.count ? base[$0 + 1] : nil }
+        func below(_ l: MLNStyleLayer) { if let anchor { style.insertLayer(l, below: anchor) } else { style.addLayer(l) } }
+        let footprints = style.layer(withIdentifier: "building") ?? base.first { $0 is MLNSymbolStyleLayer }
+
+        if !fallbackStyle {
+            let dem = MLNRasterDEMSource(identifier: "hh-dem", tileURLTemplates: [Self.demTiles], options: [
+                .tileSize: 512, .maximumZoomLevel: 12,
+                .demEncoding: MLNDEMEncoding.terrarium.rawValue,
+                .attributionHTMLString: "Elevation: <a href=\"https://mapterhorn.com/attribution\">© Mapterhorn</a>",
+            ])
+            style.addSource(dem)
+            let relief = MLNHillshadeStyleLayer(identifier: "hh-relief", source: dem)
+            relief.hillshadeExaggeration = NSExpression(forConstantValue: 0.55)
+            // (shadow and highlight take one colour per light direction)
+            relief.hillshadeShadowColor = NSExpression(forConstantValue: [UIColor(white: 0, alpha: 0.65)])
+            relief.hillshadeHighlightColor = NSExpression(forConstantValue: [UIColor(white: 1, alpha: 0.10)])
+            relief.hillshadeAccentColor = NSExpression(forConstantValue: UIColor(red: 0, green: 0.2, blue: 0.25, alpha: 0.3))
+            if let footprints { style.insertLayer(relief, below: footprints) } else { below(relief) }
+            if let omt = style.source(withIdentifier: "openmaptiles") {
+                let b = MLNFillExtrusionStyleLayer(identifier: "hh-buildings", source: omt)
+                b.sourceLayerIdentifier = "building"
+                b.minimumZoomLevel = 13
+                b.fillExtrusionColor = NSExpression(forConstantValue: UIColor(red: 0.09, green: 0.12, blue: 0.14, alpha: 1))
+                b.fillExtrusionHeight = NSExpression(forKeyPath: "render_height")
+                b.fillExtrusionBase = NSExpression(forKeyPath: "render_min_height")
+                b.fillExtrusionOpacity = NSExpression(forConstantValue: 0.9)
+                below(b)
             }
-            return r
         }
-        return MKOverlayRenderer(overlay: overlay)
+
+        let (cellsShape, gapsShape) = serverShapes()
+        let server = MLNShapeSource(identifier: "hh-server", shape: cellsShape)
+        let gaps = MLNShapeSource(identifier: "hh-gaps", shape: gapsShape)
+        let live = MLNShapeSource(identifier: "hh-live", shape: liveShape())
+        let flashSrc = MLNShapeSource(identifier: "hh-flash", shape: MLNShapeCollectionFeature(shapes: []))
+        let trailSrc = MLNShapeSource(identifier: "hh-trail", shape: trailShape())
+        let meSrc = MLNShapeSource(identifier: "hh-me", shape: meShape())
+        for s in [server, gaps, live, flashSrc, trailSrc, meSrc] { style.addSource(s) }
+
+        let gapFill = MLNFillStyleLayer(identifier: "hh-gaps-fill", source: gaps)
+        gapFill.fillColor = NSExpression(forConstantValue: UIColor.gray.withAlphaComponent(0.18))
+        below(gapFill)
+        let gapLine = MLNLineStyleLayer(identifier: "hh-gaps-line", source: gaps)
+        gapLine.lineColor = NSExpression(forConstantValue: UIColor(red: 1, green: 0.18, blue: 0.388, alpha: 0.55))
+        gapLine.lineWidth = NSExpression(forConstantValue: 1)
+        gapLine.lineDashPattern = NSExpression(forConstantValue: [3, 3])
+        below(gapLine)
+        let serverFill = MLNFillStyleLayer(identifier: "hh-server-fill", source: server)
+        serverFill.fillColor = Self.bandColor(alpha: 0.32)
+        below(serverFill)
+        let serverLine = MLNLineStyleLayer(identifier: "hh-server-line", source: server)
+        serverLine.lineColor = NSExpression(forConstantValue: UIColor(white: 1, alpha: 0.18))
+        serverLine.lineWidth = NSExpression(forConstantValue: 0.5)
+        below(serverLine)
+        let liveFill = MLNFillStyleLayer(identifier: "hh-live-fill", source: live)
+        liveFill.fillColor = Self.bandColor(alpha: 0.7)
+        below(liveFill)
+        let liveLine = MLNLineStyleLayer(identifier: "hh-live-line", source: live)
+        liveLine.lineColor = NSExpression(forConstantValue: UIColor(white: 0, alpha: 0.55))
+        liveLine.lineWidth = NSExpression(forConstantValue: 1)
+        below(liveLine)
+        // 3D: this session's hexes stand up as columns, taller the better the signal.
+        let columns = MLNFillExtrusionStyleLayer(identifier: "hh-live-columns", source: live)
+        columns.fillExtrusionColor = Self.bandColor(alpha: 1)
+        columns.fillExtrusionHeight = NSExpression(forKeyPath: "h")
+        columns.fillExtrusionOpacity = NSExpression(forConstantValue: 0.8)
+        style.addLayer(columns)
+
+        let flashFill = MLNFillStyleLayer(identifier: "hh-flash-fill", source: flashSrc)
+        let flashColor = NSExpression(forMLNMatchingKey: NSExpression(forKeyPath: "c"),
+                                      in: [NSExpression(forConstantValue: 2): NSExpression(forConstantValue: bandColors[2])],
+                                      default: NSExpression(forConstantValue: bandColors[1]))
+        flashFill.fillColor = flashColor
+        flashFill.fillOpacity = NSExpression(format: "0.35 * (1 - k)")
+        style.addLayer(flashFill)
+        let flashLine = MLNLineStyleLayer(identifier: "hh-flash-line", source: flashSrc)
+        flashLine.lineColor = flashColor
+        flashLine.lineOpacity = NSExpression(format: "1 - k")
+        flashLine.lineWidth = NSExpression(format: "2 + 6 * k")
+        style.addLayer(flashLine)
+
+        let trailLine = MLNLineStyleLayer(identifier: "hh-trail-line", source: trailSrc)
+        trailLine.lineColor = NSExpression(forConstantValue: UIColor(white: 1, alpha: 0.85))   // white like the "you" mark
+        trailLine.lineWidth = NSExpression(forConstantValue: 3)
+        trailLine.lineCap = NSExpression(forConstantValue: "round")
+        trailLine.lineJoin = NSExpression(forConstantValue: "round")
+        style.addLayer(trailLine)
+
+        style.setImage(Self.meImage(), forName: "hh-me")
+        let meLayer = MLNSymbolStyleLayer(identifier: "hh-me", source: meSrc)
+        meLayer.iconImageName = NSExpression(forConstantValue: "hh-me")
+        meLayer.iconAllowsOverlap = NSExpression(forConstantValue: true)
+        meLayer.iconIgnoresPlacement = NSExpression(forConstantValue: true)
+        meLayer.iconPitchAlignment = NSExpression(forConstantValue: "viewport")
+        style.addLayer(meLayer)
+
+        applyLayers()
     }
 
-    func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
-        guard annotation === me else { return nil }
-        let v = mapView.dequeueReusableAnnotationView(withIdentifier: "me") ?? MKAnnotationView(annotation: annotation, reuseIdentifier: "me")
+    /// A white square reticle with a black core: "you", apart from every band colour.
+    private static func meImage() -> UIImage {
         let size: CGFloat = 14
-        v.image = UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
-            // A white square reticle with a black core: "you", apart from every band colour.
+        return UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
             UIColor.white.setFill()
             ctx.cgContext.fill(CGRect(x: 0, y: 0, width: size, height: size))
             UIColor.black.setFill()
@@ -437,11 +516,25 @@ final class LiveMap: NSObject, MKMapViewDelegate {
             UIColor.white.setFill()
             ctx.cgContext.fill(CGRect(x: 5.5, y: 5.5, width: size - 11, height: size - 11))
         }
-        v.annotation = annotation
-        return v
     }
 
-    func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+    /// No network for the base map: a black page, so the hexes still show.
+    static let offlineStyle = ##"{"version":8,"sources":{},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#05080a"}}]}"##
+}
+
+extension LiveMap: @preconcurrency MLNMapViewDelegate {
+    func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) { install(style) }
+
+    func mapViewDidFailLoadingMap(_ mapView: MLNMapView, withError error: Error) {
+        guard !fallbackStyle else { return }
+        fallbackStyle = true
+        mapView.styleJSON = Self.offlineStyle
+    }
+
+    func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) { regionChanged() }
+
+    /// Also called by tests (no style, no rendering there).
+    func regionChanged() {
         let z = zoom()
         let nr = ScreenHexGrid.resForZoom(z)
         if nr != res { res = nr; rebuild() }
@@ -455,6 +548,6 @@ extension LiveMap: UIGestureRecognizerDelegate {
 
 struct LiveMapView: UIViewRepresentable {
     let map: LiveMap
-    func makeUIView(context: Context) -> MKMapView { map.view }
-    func updateUIView(_ v: MKMapView, context: Context) {}
+    func makeUIView(context: Context) -> MLNMapView { map.view }
+    func updateUIView(_ v: MLNMapView, context: Context) {}
 }

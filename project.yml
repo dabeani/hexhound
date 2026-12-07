@@ -14,6 +14,10 @@ options:
 packages:
   HexHoundKit:
     path: HexHoundKit
+  # The Map tab: OpenStreetMap vector tiles (OpenFreeMap, dark), relief and 3D buildings.
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    from: 7.1.0
 settings:
   base:
     DEVELOPMENT_TEAM: YU2Z29VEKY
@@ -34,6 +38,7 @@ targets:
       - path: Shared
     dependencies:
       - package: HexHoundKit
+      - package: MapLibre
       - target: HexHoundWidgets
         embed: true
     settings:
