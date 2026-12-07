@@ -323,9 +323,11 @@
   // (EXAG), so what the eye sees and what is marked agree.
   const SIGHT = (() => {
     const N = 120, MAST = 10, EXAG = 1.5, R = 6371000, K = 4 / 3;
-    const CLEAR = [0.0, 0.9, 1.0], BLOCKED = [1.0, 0.2, 0.3];
+    const CLEAR = [0.0, 0.9, 1.0], BLOCKED = [1.0, 0.2, 0.3], SELECTED = [1.0, 0.24, 0.94];
     let gl = null, tri, pts, vaoT, vaoP, bufT, bufP, UT = {}, UP = {};
-    let links = [];        // [[lonA, latA], [lonB, latB]]
+    let links = [];        // { c: [[lonA, latA], [lonB, latB]], a, b }
+    let sel = null;        // the selected link's keys "a|b" (drawn magenta, larger)
+    let last = null;       // the last frame's matrix and reference point, for picking
     let geo = null;        // { tri: [...abs mercator + rgba], pts: [...], pending }
 
     const VT = `#version 300 es
@@ -387,7 +389,10 @@
     function build() {
       const T = [], P = [];
       let pending = false;
-      for (const [A, B] of links) {
+      const tops = [];
+      for (const L of links) {
+        const [A, B] = L.c;
+        const isSel = sel && (sel === L.a + '|' + L.b || sel === L.b + '|' + L.a);
         const D = metres(A, B);
         const g = [];
         for (let i = 0; i <= N; i++) {
@@ -398,6 +403,7 @@
         }
         if (g[0].h == null || g[N].h == null) continue;
         const topA = g[0].h / EXAG + MAST, topB = g[N].h / EXAG + MAST;     // real metres
+        const pick = [];
         const col = [];
         for (const s of g) {
           const d1 = D * s.t, d2 = D - d1;
@@ -407,7 +413,9 @@
           const mc = maplibregl.MercatorCoordinate.fromLngLat(s.ll, s.top);
           const gr = maplibregl.MercatorCoordinate.fromLngLat(s.ll, s.h == null ? s.top : Math.min(s.h, s.top));
           s.x = mc.x; s.y = mc.y; s.zt = mc.z; s.zb = gr.z;
+          pick.push([s.x, s.y, s.zt]);
         }
+        tops.push({ a: L.a, b: L.b, pts: pick });
         for (let i = 0; i < N; i++) {
           const a = g[i], b = g[i + 1];
           const ca = a.blocked ? BLOCKED : CLEAR, cb = b.blocked ? BLOCKED : CLEAR;
@@ -424,13 +432,13 @@
           const steps = Math.max(2, Math.min(60, Math.round(Math.hypot(b.x - a.x, b.y - a.y) * pxPerUnit / 2)));
           for (let k = 0; k < steps; k++) {
             const f = k / steps, bl = f < 0.5 ? a.blocked : b.blocked;
-            const c = bl ? BLOCKED : CLEAR;
+            const c = isSel ? SELECTED : bl ? BLOCKED : CLEAR;
             P.push(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, a.zt + (b.zt - a.zt) * f,
-                   c[0], c[1], c[2], bl ? 1 : 0.9, bl ? 5.5 : 4, bl ? 1 : 0);
+                   c[0], c[1], c[2], bl || isSel ? 1 : 0.9, isSel ? 8 : bl ? 5.5 : 4, bl || isSel ? 1 : 0);
           }
         }
       }
-      return { T, P, pending };
+      return { T, P, pending, tops };
     }
 
     function render(g, args) {
@@ -455,6 +463,7 @@
         let x = 0; for (let i = 0; i < 4; i++) x += M[i * 4 + r] * TR[c * 4 + i];
         out[c * 4 + r] = x;
       }
+      last = { m: out, ref };
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
       gl.disable(gl.CULL_FACE);
@@ -493,9 +502,35 @@
       layer: { id: 'hh-sight', type: 'custom', renderingMode: '3d', onAdd, render },
       set(gj) {
         links = (gj.features || []).filter(f => f.properties.k === 'nb' && f.geometry.type === 'LineString')
-          .map(f => f.geometry.coordinates);
+          .map(f => ({ c: f.geometry.coordinates, a: f.properties.a, b: f.properties.b }));
         geo = null;
         map.triggerRepaint();
+      },
+      select(a, b) { sel = a && b ? a + '|' + b : null; geo = null; map.triggerRepaint(); },
+      // The sight line nearest to a screen point (within 16 px), as its two keys.
+      pick(px, py) {
+        if (!geo || !last || !geo.tops) return null;
+        const w = map.getContainer().clientWidth, h = map.getContainer().clientHeight, M = last.m;
+        let best = null, bestD = 16;
+        for (const t of geo.tops) {
+          let prev = null;
+          for (let i = 0; i < t.pts.length; i += 2) {
+            const [x, y, z] = t.pts[i], X = x - last.ref.x, Y = y - last.ref.y;
+            const cw = M[3] * X + M[7] * Y + M[11] * z + M[15];
+            if (cw <= 0) { prev = null; continue; }
+            const sx = ((M[0] * X + M[4] * Y + M[8] * z + M[12]) / cw + 1) / 2 * w;
+            const sy = (1 - (M[1] * X + M[5] * Y + M[9] * z + M[13]) / cw) / 2 * h;
+            if (prev) {
+              // distance from the point to this little segment
+              const dx = sx - prev[0], dy = sy - prev[1], L2 = dx * dx + dy * dy;
+              const u = L2 > 0 ? Math.max(0, Math.min(1, ((px - prev[0]) * dx + (py - prev[1]) * dy) / L2)) : 0;
+              const d = Math.hypot(px - (prev[0] + u * dx), py - (prev[1] + u * dy));
+              if (d < bestD) { bestD = d; best = t; }
+            }
+            prev = [sx, sy];
+          }
+        }
+        return best ? { a: best.a, b: best.b } : null;
       },
     };
   })();
@@ -722,6 +757,11 @@
     map.addLayer(LIVE.layer);
     // The selected node: a white halo, a thick white ring and a cyan ring outside it.
     const isSelNode = ['==', ['get', 'k'], 'node'], isSelCell = ['==', ['get', 'k'], 'cell'];
+    // a selected link on the ground: magenta on a glow
+    map.addLayer({ id: 'hh-sel-link-glow', type: 'line', source: 'hh-sel', filter: ['==', ['get', 'k'], 'link'],
+      layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff3df0', 'line-width': 12, 'line-blur': 5, 'line-opacity': 0.55 } });
+    map.addLayer({ id: 'hh-sel-link', type: 'line', source: 'hh-sel', filter: ['==', ['get', 'k'], 'link'],
+      layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff3df0', 'line-width': 4.5 } });
     map.addLayer({ id: 'hh-sel-cell-fill', type: 'fill', source: 'hh-sel', filter: isSelCell,
       paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.25 } });
     map.addLayer({ id: 'hh-sel-cell-glow', type: 'line', source: 'hh-sel', filter: isSelCell, layout: { 'line-join': 'round' },
@@ -814,7 +854,14 @@
   map.on('click', e => {
     const p = e.point;
     const f = map.getLayer('hh-nodes') && map.queryRenderedFeatures([[p.x - 16, p.y - 16], [p.x + 16, p.y + 16]], { layers: ['hh-nodes'] })[0];
-    post(f ? { t: 'node', pk: f.properties.pk } : { t: 'tap', lat: e.lngLat.lat, lon: e.lngLat.lng });
+    if (f) { post({ t: 'node', pk: f.properties.pk }); return; }
+    // a link: the raised sight line of a neighbour, or a line on the ground
+    const sl = SIGHT.pick(p.x, p.y);
+    if (sl) { post({ t: 'link', a: sl.a, b: sl.b }); return; }
+    const lf = map.getLayer('hh-links-line') && map.queryRenderedFeatures([[p.x - 14, p.y - 14], [p.x + 14, p.y + 14]], { layers: ['hh-links-line'] })
+      .find(x => x.properties.a);
+    if (lf) { post({ t: 'link', a: lf.properties.a, b: lf.properties.b }); return; }
+    post({ t: 'tap', lat: e.lngLat.lat, lon: e.lngLat.lng });
   });
 
   window.hh = {
@@ -852,6 +899,12 @@
       if (!(p.y > h - cover || p.y < 60 || p.x < 0 || p.x > w)) return false;
       map.easeTo({ center: [lon, lat], duration: 450 });
       return true;
+    },
+    selectLink(a, b) { SIGHT.select(a, b); },
+    // Both corners in view, above `bottom` px (a sheet), keeping the tilt and the bearing.
+    fit(w, s, e, n, bottom) {
+      map.fitBounds([[w, s], [e, n]], { padding: { top: 300, left: 70, right: 100, bottom }, duration: 800,
+                                        pitch: map.getPitch(), bearing: map.getBearing(), maxZoom: 15 });
     },
     resize() { map.resize(); },
   };

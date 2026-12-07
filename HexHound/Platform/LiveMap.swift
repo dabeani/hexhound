@@ -121,6 +121,9 @@ struct MapLink: Equatable {
     /// 0–1, relative to the strongest shown.
     let weight: Double
     let kind: Kind
+    /// The two nodes' keys (a tap on the line names them).
+    var aKey = ""
+    var bKey = ""
 }
 
 /// The links layer's look, as style-spec JSON (both maps; the 3D page has the same values).
@@ -150,6 +153,8 @@ final class LiveMap {
     var onCellTap: ((CoverageCell) -> Void)?
     var onNodeTap: ((MeshNode) -> Void)?
     var onEmptyTap: (() -> Void)?
+    /// A tap on a link line: the keys of its two nodes.
+    var onLinkTap: ((String, String) -> Void)?
     /// The map on screen was turned by hand while heading-up (it is now off on that map).
     var onUserRotate: (() -> Void)?
 
@@ -163,6 +168,8 @@ final class LiveMap {
         osm.onNodeTap = { [weak self] n in self?.onNodeTap?(n) }
         web.onNodeTap = { [weak self] n in self?.onNodeTap?(n) }
         osm.onEmptyTap = { [weak self] in self?.onEmptyTap?() }
+        osm.onLinkTap = { [weak self] a, b in self?.onLinkTap?(a, b) }
+        web.onLinkTap = { [weak self] a, b in self?.onLinkTap?(a, b) }
         osm.onUserRotate = { [weak self] in self?.onUserRotate?() }
         web.onUserRotate = { [weak self] in self?.onUserRotate?() }
         web.onEmptyTap = { [weak self] in self?.onEmptyTap?() }
@@ -234,6 +241,12 @@ final class LiveMap {
                           lon: c.ring.map(\.lon).reduce(0, +) / Double(c.ring.count)))
         }
     }
+    /// A tapped link: the line stands out and both nodes get a pin (nil: none).
+    func setSelectedLink(_ a: MeshNode?, _ b: MeshNode?) { osm.setSelectedLink(a, b); web.setSelectedLink(a, b) }
+
+    /// Both points in view, above `bottom` points (a sheet) and clear of the buttons.
+    func fit(_ a: LatLon, _ b: LatLon, bottom: CGFloat) { look.on ? web.fit(a, b, bottom: bottom) : osm.fit(a, b, bottom: bottom) }
+
     /// The sheet for a tapped node or cell covers the bottom of the map: what it is about
     /// moves to the middle when it would be hidden under it (following GPS stops).
     static let sheetCover: CGFloat = 340

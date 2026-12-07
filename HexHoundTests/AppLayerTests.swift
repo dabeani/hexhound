@@ -321,6 +321,22 @@ struct NodeSwitchTests {
         let c = layer(s)
         #expect(!c.live && !c.links && c.linkTop == 200 && c.linkRank == .usefulness)
     }
+
+    @Test func aLineTappedTwiceKeepsItsPickAndTheEmptyMapClearsIt() {
+        let c = layer(MemoryStore())
+        let a = MeshNode(pubkey: String(repeating: "a", count: 64), name: "A", role: "repeater", lat: 50.85, lon: 4.35)
+        let b = MeshNode(pubkey: String(repeating: "b", count: 64), name: "B", role: "repeater", lat: 51.05, lon: 3.72)
+        c.setNodeList([a, b])
+        c.linkTapped(b.pubkey, a.pubkey)
+        #expect(c.selectedLink?.joins(a.pubkey, b.pubkey) == true)
+        #expect(abs((c.selectedLink?.distanceKm ?? 0) - 49) < 2)
+        c.linkTapped(a.pubkey, b.pubkey)                 // the same line again: still that pick (and the map fits it)
+        #expect(c.selectedLink?.a == b)
+        c.linkTapped(a.pubkey, String(repeating: "f", count: 64))   // an unknown node: nothing changes
+        #expect(c.selectedLink?.a == b)
+        c.clearSelection()
+        #expect(c.selectedLink == nil)
+    }
 }
 
 @Suite("Mac viewer")

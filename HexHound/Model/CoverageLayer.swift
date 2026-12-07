@@ -81,6 +81,45 @@ final class CoverageLayer: ObservableObject {
     @Published private(set) var nodesStatus = ""
     @Published private(set) var nodesStatusIsError = false
     /// The node tapped: its sheet is open and it is marked on the map.
+    /// A tapped link line: its two nodes and what CoreScope says about the pair.
+    struct LinkPick: Equatable {
+        let a: MeshNode
+        let b: MeshNode
+        /// From the neighbour list when the line is a neighbour line.
+        var neighbor: MeshNeighbor?
+        /// Importance relative to the top link (0–1) when it is an important link.
+        var weight: Double?
+        var distanceKm: Double { RadarGeo.distanceM(a.position, b.position) / 1000 }
+        func joins(_ x: String, _ y: String) -> Bool { (a.pubkey == x && b.pubkey == y) || (a.pubkey == y && b.pubkey == x) }
+    }
+    @Published private(set) var selectedLink: LinkPick? {
+        didSet { if selectedLink != oldValue { map.setSelectedLink(selectedLink?.a, selectedLink?.b) } }
+    }
+    /// The important links drawn last (for the card of a tapped one).
+    private var drawnTop: [RankedLink] = []
+
+    /// A line was tapped: the first tap marks it and names both nodes; the same line again
+    /// brings both nodes into view.
+    func linkTapped(_ x: String, _ y: String) {
+        if let s = selectedLink, s.joins(x, y) { fitLink(); return }
+        guard let a = nodeIndex[x], let b = nodeIndex[y] else { return }
+        var pick = LinkPick(a: a, b: b)
+        if let c = neighborsOf, c.pubkey == x || c.pubkey == y {
+            let other = c.pubkey == x ? y : x
+            pick.neighbor = neighborList?.first { $0.pubkey == other }
+        }
+        pick.weight = drawnTop.first { ($0.a.pubkey == x && $0.b.pubkey == y) || ($0.a.pubkey == y && $0.b.pubkey == x) }?.weight
+        selectedLink = pick
+    }
+
+    /// Both nodes of the tapped line in view (above the node sheet when it is open).
+    func fitLink() {
+        guard let s = selectedLink else { return }
+        map.fit(s.a.position, s.b.position, bottom: selectedNode != nil ? LiveMap.sheetCover + 30 : 70)
+    }
+
+    func clearLink() { selectedLink = nil }
+
     @Published var selectedNode: MeshNode? { didSet { if selectedNode != oldValue { map.setSelected(selectedNode) } } }
     /// What node labels show: name, path hash, or both.
     @Published var nodeLabel: NodeLabelMode { didSet { store.setItem("hexhound.map.nodes.label", nodeLabel.rawValue); map.setNodeLabel(nodeLabel) } }
@@ -154,6 +193,7 @@ final class CoverageLayer: ObservableObject {
         map.onRegionChange = { [weak self] _, _ in self?.scheduleLoad() }
         // A tap on empty map: back to the normal view (nothing selected, no neighbour lines).
         map.onEmptyTap = { [weak self] in self?.clearSelection() }
+        map.onLinkTap = { [weak self] a, b in self?.linkTapped(a, b) }
         map.onCellTap = { [weak self] c in self?.selected = c }
     }
 
@@ -208,7 +248,7 @@ final class CoverageLayer: ObservableObject {
         }
     }
 
-    private func setNodeList(_ list: [MeshNode]) {
+    func setNodeList(_ list: [MeshNode]) {
         nodeList = list
         nodeIndex = Dictionary(list.map { ($0.pubkey, $0) }, uniquingKeysWith: { a, _ in a })
         observerIndex = Dictionary(list.map { (String($0.pubkey.prefix(16)), $0) }, uniquingKeysWith: { a, _ in a })
@@ -234,6 +274,7 @@ final class CoverageLayer: ObservableObject {
     func clearSelection() {
         selectedNode = nil
         selected = nil
+        selectedLink = nil
         neighborsTask?.cancel()
         if neighborsOf != nil { neighborsOf = nil; neighborList = nil; drawLinks() }
     }
@@ -262,6 +303,13 @@ final class CoverageLayer: ObservableObject {
                 self.neighborsError = tr("node.neighbors.error.fmt", (error as? CoverageError)?.description ?? "\(error)")
             }
             self?.drawLinks()
+            #if DEBUG
+            // -mapTapLink 1: the strongest neighbour line tapped (2: tapped twice)
+            if let self, let t = UserDefaults.standard.string(forKey: "mapTapLink"), let o = self.neighborList?.first?.pubkey {
+                self.linkTapped(n.pubkey, o)
+                if t == "2" { try? await Task.sleep(nanoseconds: 1_500_000_000); self.linkTapped(o, n.pubkey) }
+            }
+            #endif
         }
     }
 
@@ -291,9 +339,11 @@ final class CoverageLayer: ObservableObject {
     /// lines from the tapped node to its neighbours.
     private func drawLinks() {
         var out: [MapLink] = []
+        drawnTop = []
         if links, nodes, let g = graph {
             let top = MeshLinks.top(g.edges, nodes: nodeIndex, rank: linkRank, top: linkTop)
-            out += top.map { MapLink(a: $0.a.position, b: $0.b.position, weight: $0.weight, kind: .important) }
+            drawnTop = top
+            out += top.map { MapLink(a: $0.a.position, b: $0.b.position, weight: $0.weight, kind: .important, aKey: $0.a.pubkey, bKey: $0.b.pubkey) }
             if top.isEmpty, !g.edges.isEmpty || !nodeList.isEmpty { nodesStatusIsError = true; nodesStatus = tr("map.links.none") }
         }
         var ring: [LatLon] = []
@@ -301,12 +351,17 @@ final class CoverageLayer: ObservableObject {
             let best = list.map(\.score).max() ?? 1
             for nb in list {
                 guard let n = nodeIndex[nb.pubkey] else { continue }
-                out.append(MapLink(a: c.position, b: n.position, weight: best > 0 ? nb.score / best : 0, kind: .neighbor))
+                out.append(MapLink(a: c.position, b: n.position, weight: best > 0 ? nb.score / best : 0, kind: .neighbor,
+                                   aKey: c.pubkey, bKey: n.pubkey))
                 ring.append(n.position)
             }
             ring.append(c.position)
         }
         map.setLinks(out, rings: ring)
+        // a marked line that is no longer drawn: unmarked
+        if let s = selectedLink, !out.contains(where: { ($0.aKey == s.a.pubkey && $0.bKey == s.b.pubkey) || ($0.aKey == s.b.pubkey && $0.bKey == s.a.pubkey) }) {
+            selectedLink = nil
+        }
     }
 
     // MARK: Live packets

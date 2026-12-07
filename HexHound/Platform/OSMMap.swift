@@ -73,6 +73,7 @@ final class OSMMap: NSObject {
     var onNodeTap: ((MeshNode) -> Void)?
     /// A tap on neither a node nor a cell.
     var onEmptyTap: (() -> Void)?
+    var onLinkTap: ((String, String) -> Void)?
     private var nodes: [MeshNode] = []
     private var nodeByKey: [String: MeshNode] = [:]
     var nodeLabel = NodeLabelMode.name { didSet { if nodeLabel != oldValue { source("hh-nodes")?.shape = nodesShape() } } }
@@ -115,6 +116,14 @@ final class OSMMap: NSObject {
             let box = CGRect(x: pt.x - 16, y: pt.y - 16, width: 32, height: 32)
             if let f = view.visibleFeatures(in: box, styleLayerIdentifiers: ["hh-nodes"]).first,
                let pk = f.attribute(forKey: "pk") as? String, let n = nodeByKey[pk] { onNodeTap?(n); return }
+        }
+        if !linkList.isEmpty {
+            let box = CGRect(x: pt.x - 14, y: pt.y - 14, width: 28, height: 28)
+            for f in view.visibleFeatures(in: box, styleLayerIdentifiers: ["hh-links-line"]) {
+                if let a = f.attribute(forKey: "a") as? String, let b = f.attribute(forKey: "b") as? String, !a.isEmpty {
+                    onLinkTap?(a, b); return
+                }
+            }
         }
         let c = view.convert(pt, toCoordinateFrom: view)
         if let res = serverRes, let cell = serverCells[ScreenHexGrid.cellAt(lat: c.latitude, lon: c.longitude, res: res)] {
@@ -382,6 +391,21 @@ final class OSMMap: NSObject {
 
     private var selectedNode: MeshNode?
     private var selectedCell: CoverageCell?
+    private var selectedLink: (a: MeshNode, b: MeshNode)?
+
+    func setSelectedLink(_ a: MeshNode?, _ b: MeshNode?) {
+        if let a, let b { selectedLink = (a, b) } else { selectedLink = nil }
+        source("hh-sel")?.shape = selShape()
+    }
+
+    /// Both points in view above `bottom` points; following stops.
+    func fit(_ a: LatLon, _ b: LatLon, bottom: CGFloat) {
+        if follow { follow = false; onFollowChange?(false) }
+        let sw = CLLocationCoordinate2D(latitude: min(a.lat, b.lat), longitude: min(a.lon, b.lon))
+        let ne = CLLocationCoordinate2D(latitude: max(a.lat, b.lat), longitude: max(a.lon, b.lon))
+        view.setVisibleCoordinateBounds(MLNCoordinateBounds(sw: sw, ne: ne),
+                                        edgePadding: UIEdgeInsets(top: 300, left: 70, bottom: bottom, right: 100), animated: true) {}
+    }
 
     func setSelected(_ n: MeshNode?) {
         selectedNode = n
@@ -402,12 +426,22 @@ final class OSMMap: NSObject {
             p.attributes = ["k": "cell"]
             shapes.append(p)
         }
-        if let n = selectedNode {
+        var pinned = Set<String>()
+        func pin(_ n: MeshNode) {
+            guard pinned.insert(n.pubkey).inserted else { return }
             let p = MLNPointFeature()
             p.coordinate = CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon)
             p.attributes = ["k": "node", "name": n.name.isEmpty ? n.hash : n.name]
             shapes.append(p)
         }
+        if let l = selectedLink {
+            var c = [CLLocationCoordinate2D(latitude: l.a.lat, longitude: l.a.lon), CLLocationCoordinate2D(latitude: l.b.lat, longitude: l.b.lon)]
+            let f = MLNPolylineFeature(coordinates: &c, count: 2)
+            f.attributes = ["k": "link"]
+            shapes.append(f)
+        }
+        if let n = selectedNode { pin(n) }
+        if let l = selectedLink { pin(l.a); pin(l.b) }
         return MLNShapeCollectionFeature(shapes: shapes)
     }
 
@@ -437,7 +471,7 @@ final class OSMMap: NSObject {
         var shapes: [MLNShape] = linkList.map { l in
             var c = [CLLocationCoordinate2D(latitude: l.a.lat, longitude: l.a.lon), CLLocationCoordinate2D(latitude: l.b.lat, longitude: l.b.lon)]
             let f = MLNPolylineFeature(coordinates: &c, count: 2)
-            f.attributes = ["k": l.kind.rawValue, "w": l.weight]
+            f.attributes = ["k": l.kind.rawValue, "w": l.weight, "a": l.aKey, "b": l.bKey]
             return f
         }
         shapes += ringList.map { r in
@@ -688,6 +722,22 @@ final class OSMMap: NSObject {
         cellLine.lineWidth = NSExpression(forConstantValue: 3)
         cellLine.lineJoin = NSExpression(forConstantValue: "round")
         style.addLayer(cellLine)
+        // A selected link: a magenta line on a glow, over the other links.
+        let isLink = NSPredicate(format: "k == 'link'")
+        let linkGlow = MLNLineStyleLayer(identifier: "hh-sel-link-glow", source: selSrc)
+        linkGlow.predicate = isLink
+        linkGlow.lineColor = NSExpression(forConstantValue: Self.selColor)
+        linkGlow.lineWidth = NSExpression(forConstantValue: 12)
+        linkGlow.lineBlur = NSExpression(forConstantValue: 5)
+        linkGlow.lineOpacity = NSExpression(forConstantValue: 0.55)
+        linkGlow.lineCap = NSExpression(forConstantValue: "round")
+        style.addLayer(linkGlow)
+        let selLinkLine = MLNLineStyleLayer(identifier: "hh-sel-link", source: selSrc)
+        selLinkLine.predicate = isLink
+        selLinkLine.lineColor = NSExpression(forConstantValue: Self.selColor)
+        selLinkLine.lineWidth = NSExpression(forConstantValue: 4.5)
+        selLinkLine.lineCap = NSExpression(forConstantValue: "round")
+        style.addLayer(selLinkLine)
         let selHalo = MLNCircleStyleLayer(identifier: "hh-sel-halo", source: selSrc)
         selHalo.predicate = isNode
         selHalo.circleColor = NSExpression(forConstantValue: UIColor.white)

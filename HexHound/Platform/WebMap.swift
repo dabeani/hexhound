@@ -64,6 +64,7 @@ final class WebMap: NSObject {
     var onNodeTap: ((MeshNode) -> Void)?
     /// A tap on neither a node nor a cell.
     var onEmptyTap: (() -> Void)?
+    var onLinkTap: ((String, String) -> Void)?
     private var nodes: [MeshNode] = []
     private var nodeByKey: [String: MeshNode] = [:]
     var nodeLabel = NodeLabelMode.name { didSet { if nodeLabel != oldValue { mark("nodes") } } }
@@ -243,6 +244,20 @@ final class WebMap: NSObject {
     /// The tapped node, marked on the page.
     func setSelected(_ n: MeshNode?) { selectedNode = n; mark("sel") }
     private var selectedCell: CoverageCell?
+    private var selectedLink: (a: MeshNode, b: MeshNode)?
+
+    func setSelectedLink(_ a: MeshNode?, _ b: MeshNode?) {
+        if let a, let b { selectedLink = (a, b) } else { selectedLink = nil }
+        mark("sel")
+        if ready { run(selectedLink.map { "hh.selectLink('\($0.a.pubkey)','\($0.b.pubkey)')" } ?? "hh.selectLink(null,null)") }
+    }
+
+    /// Both points in view above `bottom` points; following stops.
+    func fit(_ a: LatLon, _ b: LatLon, bottom: CGFloat) {
+        guard ready, active else { return }
+        if follow { follow = false; onFollowChange?(false) }
+        run("hh.fit(\(min(a.lon, b.lon)),\(min(a.lat, b.lat)),\(max(a.lon, b.lon)),\(max(a.lat, b.lat)),\(Double(bottom)))")
+    }
 
     /// Centres on `p` when it is under the bottom `cover` points (a sheet) or off screen.
     func reveal(_ p: LatLon, cover: CGFloat) {
@@ -327,13 +342,18 @@ final class WebMap: NSObject {
             if let c = selectedCell, c.ring.count >= 3 {
                 features.append(["type": "Feature", "properties": ["k": "cell"], "geometry": ["type": "Polygon", "coordinates": [ring(c.ring)]]])
             }
-            if let n = selectedNode {
+            if let l = selectedLink {
+                features.append(["type": "Feature", "properties": ["k": "link"],
+                                 "geometry": ["type": "LineString", "coordinates": [[l.a.lon, l.a.lat], [l.b.lon, l.b.lat]]]])
+            }
+            var pinned = Set<String>()
+            for n in [selectedNode, selectedLink?.a, selectedLink?.b].compactMap({ $0 }) where pinned.insert(n.pubkey).inserted {
                 features.append(["type": "Feature", "properties": ["k": "node", "name": n.name.isEmpty ? n.hash : n.name],
                                  "geometry": ["type": "Point", "coordinates": [n.lon, n.lat]]])
             }
         case "links":
             features = linkList.map { l in
-                ["type": "Feature", "properties": ["k": l.kind.rawValue, "w": l.weight] as [String: Any],
+                ["type": "Feature", "properties": ["k": l.kind.rawValue, "w": l.weight, "a": l.aKey, "b": l.bKey] as [String: Any],
                  "geometry": ["type": "LineString", "coordinates": [[l.a.lon, l.a.lat], [l.b.lon, l.b.lat]]]]
             } + ringList.map { r in
                 ["type": "Feature", "properties": ["k": "ring"], "geometry": ["type": "Point", "coordinates": [r.lon, r.lat]]]
@@ -367,6 +387,8 @@ final class WebMap: NSObject {
                 bounds = CoverageBBox(minLat: s, minLon: w, maxLat: n, maxLon: e)
             }
             regionChanged()
+        case "link":
+            if let a = m["a"] as? String, let b = m["b"] as? String { onLinkTap?(a, b) }
         case "rotate":
             if headingUp { keepBearing = true; headingUp = false; onUserRotate?() }
         case "drag":

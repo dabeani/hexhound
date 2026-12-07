@@ -64,6 +64,15 @@ private struct MapContent: View {
             .animation(.easeInOut(duration: 0.25), value: coverage.infoBar)
             .animation(.easeInOut(duration: 0.25), value: flash)
         }
+        // A tapped link: both names, what CoreScope knows of it, and a button to see both.
+        .overlay(alignment: .topLeading) {
+            if let l = coverage.selectedLink {
+                LinkCard(link: l, fit: { coverage.fitLink() }, close: { coverage.clearLink() })
+                    .padding(.leading, 12).padding(.trailing, 76).padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: coverage.selectedLink)
         // Box off: an error still shows, for a few seconds.
         .onChange(of: coverage.status) { st in if coverage.statusIsError { showFlash(st) } }
         .onChange(of: coverage.nodesStatus) { st in if coverage.nodesStatusIsError { showFlash(st) } }
@@ -385,5 +394,53 @@ private struct CellSheet: View {
             .navigationTitle(tr("cell.title"))
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+}
+
+/// The card for a tapped link line: both nodes, the distance and what CoreScope says.
+private struct LinkCard: View {
+    let link: CoverageLayer.LinkPick
+    let fit: () -> Void
+    let close: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name(link.a)).font(.subheadline.bold()).lineLimit(1)
+                    Label { Text(name(link.b)).font(.subheadline.bold()).lineLimit(1) } icon: {
+                        Image(systemName: "arrow.left.and.right").font(.caption)
+                    }
+                    .labelStyle(.titleAndIcon)
+                }
+                Spacer(minLength: 4)
+                Button(action: close) { Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(.secondary) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(tr("link.close"))
+            }
+            Text(facts).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            HStack {
+                Button(action: fit) { Label(tr("link.fit"), systemImage: "arrow.up.left.and.arrow.down.right") }
+                    .buttonStyle(.borderedProminent).controlSize(.small)
+                    .tint(Color(red: 1, green: 0.24, blue: 0.94))
+                Text(tr("link.hint")).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: 420, alignment: .leading)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color(red: 1, green: 0.24, blue: 0.94).opacity(0.7), lineWidth: 1.5))
+    }
+
+    private func name(_ n: MeshNode) -> String { n.name.isEmpty ? n.hash : n.name }
+
+    private var facts: String {
+        var f = [RadarGeo.formatDistance(link.distanceKm * 1000)]
+        if let nb = link.neighbor {
+            f.append(tr("link.seen.fmt", String(nb.count)))
+            f.append(tr("link.affinity.fmt", String(format: "%.2f", nb.score)))
+        }
+        if let w = link.weight { f.append(tr("link.importance.fmt", String(Int((w * 100).rounded())))) }
+        return f.joined(separator: " · ")
     }
 }
