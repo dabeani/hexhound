@@ -110,6 +110,185 @@
     return g.getImageData(0, 0, n, n);
   }
 
+
+  // ---- Node domes ------------------------------------------------------------------------
+  // A glass half-bubble over each CoreScope node: a real hemisphere drawn by a WebGL2 layer
+  // inside the map, standing on the terrain and sharing its depth (a building or a ridge in
+  // front hides it). Tinted in the role's colour, with a bright fresnel rim, a highlight from
+  // the sky, faint latitude rings and its back wall seen through the front. It keeps about the
+  // same size on screen at every zoom; from zoom 11 in, where a node is a place, not a dot.
+  const DOME = (() => {
+    const RINGS = 12, SEGS = 32, MAX = 800, MINZOOM = 11;
+    const RGB = { repeater: [0.835, 0.369, 0.0], companion: [0.337, 0.706, 0.914],
+                  room: [0.0, 0.62, 0.451], sensor: [0.941, 0.894, 0.259] };
+    const OTHER = [0.62, 0.62, 0.62];
+    let gl = null, prog, vao, instBuf, nIdx, U = {};
+    let nodes = [];                 // { pk, lon, lat, role }
+    const elev = new Map();         // pk -> metres (terrain, exaggerated as drawn)
+
+    const VS = `#version 300 es
+      layout(location = 0) in vec3 a_pos;
+      layout(location = 1) in vec4 a_inst;   // dx, dy, dz from the reference point, radius (mercator units)
+      layout(location = 2) in vec3 a_col;
+      uniform mat4 u_matrix;
+      out vec3 v_n; out vec3 v_col; out float v_h;
+      void main() {
+        v_n = a_pos; v_col = a_col; v_h = a_pos.z;
+        vec3 w = a_inst.xyz + a_pos * a_inst.w;
+        gl_Position = u_matrix * vec4(w, 1.0);
+      }`;
+    const FS = `#version 300 es
+      precision highp float;
+      in vec3 v_n; in vec3 v_col; in float v_h;
+      uniform vec3 u_view; uniform float u_dark;
+      out vec4 o;
+      void main() {
+        // The near side faces the camera; the far wall is seen from inside, through the glass.
+        vec3 N = normalize(v_n);
+        float back = dot(N, u_view) < 0.0 ? 1.0 : 0.0;
+        if (back > 0.5) N = -N;
+        float ndv = clamp(dot(N, u_view), 0.0, 1.0);
+        float rim = pow(1.0 - ndv, 2.4);
+        vec3 L = normalize(vec3(-0.45, -0.55, 0.7));          // sky light from the north-west
+        float diff = 0.5 + 0.5 * max(dot(N, L), 0.0);
+        float spec = pow(max(dot(N, normalize(L + u_view)), 0.0), 60.0);
+        float ring = smoothstep(0.86, 1.0, abs(fract(v_h * 5.0) - 0.5) * 2.0) * (1.0 - v_h) * 0.35;
+        float base = smoothstep(0.12, 0.0, v_h);              // bright where it meets the ground
+        vec3 c = v_col * diff * 0.75 + mix(v_col, vec3(1.0), 0.45) * rim * 1.15
+               + vec3(1.0) * spec * 0.9 + v_col * (ring + base * 0.8);
+        float a = 0.16 + 0.55 * rim + spec * 0.7 + ring * 0.6 + base * 0.45;
+        if (back > 0.5) { c *= 0.55; a *= 0.45; }             // the far wall, dimmer
+        a = clamp(a * (u_dark > 0.5 ? 1.0 : 1.15), 0.0, 0.92);
+        o = vec4(c * a, a);
+      }`;
+
+    function compile(type, src) {
+      const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      return sh;
+    }
+    function onAdd(m, g) {
+      gl = (typeof WebGL2RenderingContext !== 'undefined' && g instanceof WebGL2RenderingContext) ? g : null;
+      if (!gl) return;
+      try {
+        prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      } catch (e) { post({ t: 'log', m: 'dome shader: ' + e.message }); gl = null; return; }
+      for (const k of ['u_matrix', 'u_view', 'u_dark']) U[k] = gl.getUniformLocation(prog, k);
+      // unit hemisphere, z up
+      const pos = [], idx = [];
+      for (let r = 0; r <= RINGS; r++) {
+        const phi = r / RINGS * Math.PI / 2, z = Math.sin(phi), rr = Math.cos(phi);
+        for (let sg = 0; sg <= SEGS; sg++) {
+          const th = sg / SEGS * 2 * Math.PI;
+          pos.push(rr * Math.cos(th), rr * Math.sin(th), z);
+        }
+      }
+      for (let r = 0; r < RINGS; r++) for (let sg = 0; sg < SEGS; sg++) {
+        const a = r * (SEGS + 1) + sg, b = a + SEGS + 1;
+        idx.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+      nIdx = idx.length;
+      vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+      const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+      const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+      instBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, MAX * 7 * 4, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 0); gl.vertexAttribDivisor(1, 1);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 28, 16); gl.vertexAttribDivisor(2, 1);
+      gl.bindVertexArray(null);
+    }
+
+    // The terrain height under a node; asked for a few per frame, kept until the view
+    // changes zoom (finer terrain tiles then give a better answer).
+    function height(n, budget) {
+      if (elev.has(n.pk)) return elev.get(n.pk);
+      if (budget.left <= 0) { budget.pending = true; return null; }
+      budget.left--;
+      const h = map.queryTerrainElevation([n.lon, n.lat]);
+      if (h == null) { budget.pending = true; return 0; }
+      elev.set(n.pk, h);
+      return h;
+    }
+
+    function render(g, args) {
+      if (!gl || !nodes.length || !map.getLayer('hh-nodes')) return;
+      if (map.getLayoutProperty('hh-nodes', 'visibility') === 'none') return;
+      const z = map.getZoom();
+      if (z < MINZOOM) return;
+      const ctr = map.getCenter(), b = map.getBounds();
+      const padLat = (b.getNorth() - b.getSouth()) * 0.15, padLon = (b.getEast() - b.getWest()) * 0.15;
+      const ref = maplibregl.MercatorCoordinate.fromLngLat(ctr, 0);
+      // about 18 px (repeaters) / 13 px in radius on screen, never under 14 m
+      const mpp = 40075016.686 * Math.cos(ctr.lat * Math.PI / 180) / (512 * Math.pow(2, z));
+      const unit = ref.meterInMercatorCoordinateUnits();
+      const data = new Float32Array(MAX * 7);
+      const budget = { left: 80, pending: false };
+      let k = 0;
+      for (const n of nodes) {
+        if (k >= MAX) break;
+        if (n.lat < b.getSouth() - padLat || n.lat > b.getNorth() + padLat ||
+            n.lon < b.getWest() - padLon || n.lon > b.getEast() + padLon) continue;
+        const h = height(n, budget);
+        if (h == null) continue;
+        const mc = maplibregl.MercatorCoordinate.fromLngLat([n.lon, n.lat], h);
+        const rM = Math.max((n.role === 'repeater' ? 18 : 13) * mpp, 14);
+        const c = RGB[n.role] || OTHER, o = k * 7;
+        data[o] = mc.x - ref.x; data[o + 1] = mc.y - ref.y; data[o + 2] = mc.z;
+        data[o + 3] = rM * unit; data[o + 4] = c[0]; data[o + 5] = c[1]; data[o + 6] = c[2];
+        k++;
+      }
+      if (budget.pending) map.triggerRepaint();
+      if (!k) return;
+      // u_matrix = projection × translate(reference point), in double precision here
+      const M = args.defaultProjectionData.mainMatrix, T = [1,0,0,0, 0,1,0,0, 0,0,1,0, ref.x,ref.y,0,1];
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+        let v = 0; for (let i = 0; i < 4; i++) v += M[i * 4 + r] * T[c * 4 + i];
+        out[c * 4 + r] = v;
+      }
+      const p = map.getPitch() * Math.PI / 180, br = map.getBearing() * Math.PI / 180;
+      gl.useProgram(prog);
+      gl.uniformMatrix4fv(U.u_matrix, false, out);
+      gl.uniform3f(U.u_view, -Math.sin(p) * Math.sin(br), Math.sin(p) * Math.cos(br), Math.cos(p));
+      gl.uniform1f(U.u_dark, S.dark ? 1 : 0);
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, k * 7);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.disable(gl.CULL_FACE);
+      gl.drawElementsInstanced(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0, k);
+      gl.depthMask(true);
+      gl.bindVertexArray(null);
+    }
+
+    map.on('zoomend', () => elev.clear());
+    // Terrain tiles arriving give better heights (a node asked before its tile came got 0).
+    let refresh = null;
+    map.on('data', e => {
+      if (e.sourceId !== 'hh-dem' || refresh) return;
+      refresh = setTimeout(() => { refresh = null; elev.clear(); map.triggerRepaint(); }, 400);
+    });
+    return {
+      layer: { id: 'hh-node-domes', type: 'custom', renderingMode: '3d', onAdd, render },
+      set(gj) {
+        nodes = (gj.features || []).map(f => ({ pk: f.properties.pk, role: f.properties.role,
+                                               lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }));
+        // repeaters first when there are more than fit
+        nodes.sort((a, b) => (a.role === 'repeater' ? 0 : 1) - (b.role === 'repeater' ? 0 : 1));
+        elev.clear();
+        map.triggerRepaint();
+      },
+      clearHeights() { elev.clear(); },
+    };
+  })();
+
   function install() {
     const layers = map.getStyle().layers || [];
     // Overlays go over every area and line of the base map, under the place names.
@@ -163,6 +342,7 @@
     map.addLayer({ id: 'hh-nodes', type: 'circle', source: 'hh-nodes',
       paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(1.6),
                'circle-stroke-color': S.dark ? 'rgba(0,0,0,0.85)' : '#fff', 'circle-stroke-width': 2 } });
+    map.addLayer(DOME.layer);
     map.addLayer({ id: 'hh-nodes-label', type: 'symbol', source: 'hh-nodes', minzoom: 11,
       layout: { 'text-field': ['step', ['zoom'], ['case', ['==', role, 'repeater'], ['get', 'label'], ''], 13, ['get', 'label']],
                 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-max-width': 16, 'text-anchor': 'top', 'text-offset': [0, 0.7],
@@ -247,6 +427,7 @@
     setData(name, gj) {
       S.data[name] = gj;
       map.getSource('hh-' + name)?.setData(gj);
+      if (name === 'nodes') DOME.set(gj);
     },
     // Jump (handing over from the flat map) or ease (following); bearing null keeps it.
     camera(c) {
