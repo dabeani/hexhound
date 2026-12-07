@@ -116,9 +116,10 @@
   // inside the map, standing on the terrain and sharing its depth (a building or a ridge in
   // front hides it). Tinted in the role's colour, with a bright fresnel rim, a highlight from
   // the sky, faint latitude rings and its back wall seen through the front. It keeps about the
-  // same size on screen at every zoom; from zoom 11 in, where a node is a place, not a dot.
+  // same size on screen from zoom 11 in; from zoom 8.5 to 11 it fades in and grows to that
+  // size, so the bubbles are there before you are close.
   const DOME = (() => {
-    const RINGS = 12, SEGS = 32, MAX = 800, MINZOOM = 11;
+    const RINGS = 12, SEGS = 32, MAX = 1500, MINZOOM = 8.5, FULLZOOM = 11;
     const RGB = { repeater: [0.835, 0.369, 0.0], companion: [0.337, 0.706, 0.914],
                   room: [0.0, 0.62, 0.451], sensor: [0.941, 0.894, 0.259] };
     const OTHER = [0.62, 0.62, 0.62];
@@ -140,7 +141,7 @@
     const FS = `#version 300 es
       precision highp float;
       in vec3 v_n; in vec3 v_col; in float v_h;
-      uniform vec3 u_view; uniform float u_dark;
+      uniform vec3 u_view; uniform float u_dark; uniform float u_fade;
       out vec4 o;
       void main() {
         // The near side faces the camera; the far wall is seen from inside, through the glass.
@@ -158,7 +159,7 @@
                + vec3(1.0) * spec * 0.9 + v_col * (ring + base * 0.8);
         float a = 0.16 + 0.55 * rim + spec * 0.7 + ring * 0.6 + base * 0.45;
         if (back > 0.5) { c *= 0.55; a *= 0.45; }             // the far wall, dimmer
-        a = clamp(a * (u_dark > 0.5 ? 1.0 : 1.15), 0.0, 0.92);
+        a = clamp(a * (u_dark > 0.5 ? 1.0 : 1.15), 0.0, 0.92) * u_fade;
         o = vec4(c * a, a);
       }`;
 
@@ -176,7 +177,7 @@
         gl.linkProgram(prog);
         if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
       } catch (e) { post({ t: 'log', m: 'dome shader: ' + e.message }); gl = null; return; }
-      for (const k of ['u_matrix', 'u_view', 'u_dark']) U[k] = gl.getUniformLocation(prog, k);
+      for (const k of ['u_matrix', 'u_view', 'u_dark', 'u_fade']) U[k] = gl.getUniformLocation(prog, k);
       // unit hemisphere, z up
       const pos = [], idx = [];
       for (let r = 0; r <= RINGS; r++) {
@@ -224,7 +225,10 @@
       const ctr = map.getCenter(), b = map.getBounds();
       const padLat = (b.getNorth() - b.getSouth()) * 0.15, padLon = (b.getEast() - b.getWest()) * 0.15;
       const ref = maplibregl.MercatorCoordinate.fromLngLat(ctr, 0);
-      // about 18 px (repeaters) / 13 px in radius on screen, never under 14 m
+      // about 18 px (repeaters) / 13 px in radius on screen, never under 14 m; further out
+      // smaller (down to 45 %) and fainter
+      const grow = Math.min(1, (z - MINZOOM) / (FULLZOOM - MINZOOM));
+      const scale = 0.45 + 0.55 * grow, fade = Math.min(1, 0.35 + 0.65 * grow);
       const mpp = 40075016.686 * Math.cos(ctr.lat * Math.PI / 180) / (512 * Math.pow(2, z));
       const unit = ref.meterInMercatorCoordinateUnits();
       const data = new Float32Array(MAX * 7);
@@ -237,7 +241,7 @@
         const h = height(n, budget);
         if (h == null) continue;
         const mc = maplibregl.MercatorCoordinate.fromLngLat([n.lon, n.lat], h);
-        const rM = Math.max((n.role === 'repeater' ? 18 : 13) * mpp, 14);
+        const rM = Math.max((n.role === 'repeater' ? 18 : 13) * scale * mpp, 14);
         const c = RGB[n.role] || OTHER, o = k * 7;
         data[o] = mc.x - ref.x; data[o + 1] = mc.y - ref.y; data[o + 2] = mc.z;
         data[o + 3] = rM * unit; data[o + 4] = c[0]; data[o + 5] = c[1]; data[o + 6] = c[2];
@@ -257,6 +261,7 @@
       gl.uniformMatrix4fv(U.u_matrix, false, out);
       gl.uniform3f(U.u_view, -Math.sin(p) * Math.sin(br), Math.sin(p) * Math.cos(br), Math.cos(p));
       gl.uniform1f(U.u_dark, S.dark ? 1 : 0);
+      gl.uniform1f(U.u_fade, fade);
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, k * 7);
@@ -293,13 +298,13 @@
   // ---- Live packets (3D) --------------------------------------------------------------------
   // CoreScope's live feed as comets: each packet flies from node to node along an arc above the
   // terrain (higher for a longer hop), slow enough to follow: a big bright head with a short
-  // glowing tail, the arcs it has flown stay as a dotted track, every node it reaches pulses,
-  // and a flash marks where it arrives. A flight lasts about 1.6–3.2 s (0.8 s a hop, less on
-  // long routes), fades 0.9 s after arrival, and only a few fly at once.
+  // glowing tail, drawing a solid line behind it that fades 1.4 s after the head has passed,
+  // every node it reaches pulses, and a flash marks where it arrives. A flight lasts about
+  // 1.6–3.2 s (0.8 s a hop, less on long routes), and only a few fly at once.
   // Drawn as additive point sprites by a WebGL2 layer that shares the map's depth, so a
   // mountain in front hides the part behind it.
   const LIVE = (() => {
-    const FADE_MS = 900, MAX = 12, TRACK = 30, TAIL = 18;
+    const FADE_MS = 1400, FLASH_MS = 700, MAX = 12, TAIL = 18;
     const hopMs = n => Math.max(350, Math.min(800, 3200 / Math.max(1, n)));
     let gl = null, prog, vao, buf, U = {};
     let anims = [];
@@ -376,11 +381,19 @@
       const put = (p, c, alpha, size) => v.push(p[0] - ref.x, p[1] - ref.y, p[2], c[0], c[1], c[2], alpha, size);
       for (const a of anims) {
         const n = a.segs.length, s = Math.min(n, (now - a.start) / a.hop);
-        const fade = s >= n ? Math.max(0, 1 - (now - a.start - n * a.hop) / FADE_MS) : 1;
-        // the dotted track flown so far
+        const fade = s >= n ? Math.max(0, 1 - (now - a.start - n * a.hop) / FLASH_MS) : 1;
+        // the line flown so far: particles close enough to merge into a solid line (about every
+        // 2 px on screen), each fading 1.4 s after the head passed it
+        const pxPerUnit = 512 * Math.pow(2, map.getZoom());
         for (let i = 0; i < n && i < s; i++) {
-          const upto = Math.min(1, s - i);
-          for (let k = 0; k <= TRACK * upto; k++) put(at(a.segs[i], k / TRACK), a.col, 0.6 * fade, 4.5);
+          const sg = a.segs[i], upto = Math.min(1, s - i);
+          const len = Math.hypot(sg.b.x - sg.a.x, sg.b.y - sg.a.y, sg.h * 2) * pxPerUnit;
+          const steps = Math.max(16, Math.min(500, Math.round(len / 2)));
+          for (let k = 0; k <= steps * upto; k++) {
+            const t = k / steps, age = (s - i - t) * a.hop;
+            const al = Math.max(0, 1 - age / FADE_MS);
+            if (al > 0) put(at(sg, t), a.col, 0.7 * al, 6.5);
+          }
         }
         // a pulse on every node reached (the start too)
         for (let i = 0; i <= Math.min(n, Math.floor(s)); i++) {
