@@ -14,11 +14,17 @@ public struct MeshNode: Equatable, Sendable {
     public let lon: Double
     /// Bytes of the key this node puts in a path (1–3), nil when CoreScope does not know.
     public let hashSize: Int?
+    /// CoreScope's repeater scores (0–1), for ranking the important links.
+    public let scores: NodeScores
 
-    public init(pubkey: String, name: String, role: String, lat: Double, lon: Double, hashSize: Int? = nil) {
+    public init(pubkey: String, name: String, role: String, lat: Double, lon: Double, hashSize: Int? = nil,
+                scores: NodeScores = NodeScores()) {
         self.pubkey = pubkey; self.name = name; self.role = role; self.lat = lat; self.lon = lon
         self.hashSize = hashSize.map { min(3, max(1, $0)) }
+        self.scores = scores
     }
+
+    public var position: LatLon { LatLon(lat: lat, lon: lon) }
 
     /// The path hash: the first 1–3 key bytes in hex ("A6", "A670", "A6703A"), one byte when
     /// the size is unknown.
@@ -32,6 +38,14 @@ public struct MeshNode: Equatable, Sendable {
         case .name: return name.isEmpty ? hash : name
         case .both: return name.isEmpty ? hash : name + "\n" + hash
         }
+    }
+}
+
+/// How useful CoreScope rates a repeater, on each of its axes (0 where it gives none).
+public struct NodeScores: Equatable, Sendable {
+    public var usefulness = 0.0, bridge = 0.0, redundancy = 0.0, traffic = 0.0
+    public init(usefulness: Double = 0, bridge: Double = 0, redundancy: Double = 0, traffic: Double = 0) {
+        self.usefulness = usefulness; self.bridge = bridge; self.redundancy = redundancy; self.traffic = traffic
     }
 }
 
@@ -60,7 +74,9 @@ public enum MeshNodes {
                   RadarGeo.valid(LatLon(lat: lat, lon: lon)) else { continue }
             let role = (n["role"]?.string ?? "").lowercased()
             out.append(MeshNode(pubkey: pk.lowercased(), name: n["name"]?.string ?? "",
-                                role: roles.contains(role) ? role : "", lat: lat, lon: lon, hashSize: n["hash_size"]?.int))
+                                role: roles.contains(role) ? role : "", lat: lat, lon: lon, hashSize: n["hash_size"]?.int,
+                                scores: NodeScores(usefulness: n["usefulness_score"]?.double ?? 0, bridge: n["bridge_score"]?.double ?? 0,
+                                                   redundancy: n["redundancy_score"]?.double ?? 0, traffic: n["traffic_share_score"]?.double ?? 0)))
         }
         return (out, rows.count, j["has_more"]?.bool)
     }

@@ -31,7 +31,7 @@
   // Data and look, kept here so a new style (dark <-> light) gets everything again.
   const S = { dark: true, buildings: true, columns: true,
               show: { peaks: true, places: true, roads: true, borders: true },
-              data: { live: empty(), server: empty(), gaps: empty(), trail: empty(), me: empty(), nodes: empty() } };
+              data: { live: empty(), server: empty(), gaps: empty(), trail: empty(), me: empty(), nodes: empty(), links: empty(), sel: empty() } };
   const styleURL = dark => 'https://tiles.openfreemap.org/styles/' + (dark ? 'dark' : 'liberty');
   const offlineStyle = dark => ({ version: 8, sources: {},
     layers: [{ id: 'bg', type: 'background', paint: { 'background-color': dark ? '#05080a' : '#eceff1' } }] });
@@ -481,6 +481,18 @@
     const nodeRadius = k => ['interpolate', ['linear'], ['zoom'], 6, ['match', role, 'repeater', 2.5 * k, 2 * k],
                              11, ['match', role, 'repeater', 4.5 * k, 3.5 * k], 16, ['match', role, 'repeater', 7 * k, 5.5 * k]];
     const onGround = { 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map' };
+    // Links between nodes on the ground, under the nodes (same look as the flat map): the
+    // important links in CoreScope's accent blue, a tapped node's neighbours in cyan, rings
+    // round the nodes of a neighbour view.
+    const isImp = ['==', ['get', 'k'], 'imp'];
+    map.addLayer({ id: 'hh-links-line', type: 'line', source: 'hh-links', filter: ['!=', ['get', 'k'], 'ring'],
+      layout: { 'line-cap': 'round' },
+      paint: { 'line-color': ['case', isImp, '#4a9eff', '#00e5ff'],
+               'line-width': ['case', isImp, ['+', 1, ['*', 6, ['get', 'w']]], ['+', 2, ['*', 3, ['get', 'w']]]],
+               'line-opacity': ['case', isImp, ['+', 0.25, ['*', 0.55, ['get', 'w']]], ['+', 0.6, ['*', 0.4, ['get', 'w']]]] } });
+    map.addLayer({ id: 'hh-links-ring', type: 'circle', source: 'hh-links', filter: ['==', ['get', 'k'], 'ring'],
+      paint: { ...onGround, 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 8, 11, 13, 16, 18],
+               'circle-stroke-color': '#00e5ff', 'circle-stroke-width': 2 } });
     map.addLayer({ id: 'hh-nodes-glow', type: 'circle', source: 'hh-nodes',
       paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(4.2), 'circle-opacity': 0.45, 'circle-blur': 0.75 } });
     // Seen at a slant a ground dot is foreshortened: a bit larger than the flat map's.
@@ -489,12 +501,30 @@
                'circle-stroke-color': S.dark ? 'rgba(0,0,0,0.85)' : '#fff', 'circle-stroke-width': 2 } });
     map.addLayer(DOME.layer);
     map.addLayer(LIVE.layer);
-    map.addLayer({ id: 'hh-nodes-label', type: 'symbol', source: 'hh-nodes', minzoom: 11,
-      layout: { 'text-field': ['step', ['zoom'], ['case', ['==', role, 'repeater'], ['get', 'label'], ''], 13, ['get', 'label']],
-                'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-max-width': 16, 'text-anchor': 'top', 'text-offset': [0, 0.7],
+    // The selected node: a white halo, a thick white ring and a cyan ring outside it.
+    const isSelNode = ['==', ['get', 'k'], 'node'], isSelCell = ['==', ['get', 'k'], 'cell'];
+    map.addLayer({ id: 'hh-sel-cell-fill', type: 'fill', source: 'hh-sel', filter: isSelCell,
+      paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.25 } });
+    map.addLayer({ id: 'hh-sel-cell-glow', type: 'line', source: 'hh-sel', filter: isSelCell, layout: { 'line-join': 'round' },
+      paint: { 'line-color': '#00e5ff', 'line-width': 8, 'line-blur': 3, 'line-opacity': 0.8 } });
+    map.addLayer({ id: 'hh-sel-cell-line', type: 'line', source: 'hh-sel', filter: isSelCell, layout: { 'line-join': 'round' },
+      paint: { 'line-color': '#ffffff', 'line-width': 3 } });
+    const selR = add => ['interpolate', ['linear'], ['zoom'], 6, 10 + add, 11, 15 + add, 16, 21 + add];
+    map.addLayer({ id: 'hh-sel-halo', type: 'circle', source: 'hh-sel', filter: isSelNode,
+      paint: { ...onGround, 'circle-color': '#ffffff', 'circle-opacity': 0.22, 'circle-blur': 0.6, 'circle-radius': selR(16) } });
+    map.addLayer({ id: 'hh-sel-ring', type: 'circle', source: 'hh-sel', filter: isSelNode,
+      paint: { ...onGround, 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': selR(0), 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3.5 } });
+    map.addLayer({ id: 'hh-sel-outer', type: 'circle', source: 'hh-sel', filter: isSelNode,
+      paint: { ...onGround, 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': selR(6), 'circle-stroke-color': '#00e5ff', 'circle-stroke-width': 2 } });
+    // Names: repeaters from zoom 9, the rest from 11; faint and small far out, growing and
+    // getting solid as you zoom in (as on the flat map).
+    map.addLayer({ id: 'hh-nodes-label', type: 'symbol', source: 'hh-nodes', minzoom: 9,
+      layout: { 'text-field': ['step', ['zoom'], ['case', ['==', role, 'repeater'], ['get', 'label'], ''], 11, ['get', 'label']],
+                'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 9, 12, 11.5, 15, 14, 18, 17], 'text-max-width': 16, 'text-anchor': 'top', 'text-offset': [0, 0.7],
                 'symbol-sort-key': ['case', ['==', role, 'repeater'], 0, 1] },
       paint: { 'text-color': S.dark ? '#e0e0e0' : '#262626', 'text-halo-color': S.dark ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.95)',
-               'text-halo-width': 1.2 } });
+               'text-halo-width': ['interpolate', ['linear'], ['zoom'], 9, 1, 14, 1.8],
+               'text-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.45, 11, 0.75, 12.5, 1] } });
     if (!map.hasImage('hh-me')) map.addImage('hh-me', meImage(), { pixelRatio: 2 });
     map.addLayer({ id: 'hh-me', type: 'symbol', source: 'hh-me',
       layout: { 'icon-image': 'hh-me', 'icon-allow-overlap': true, 'icon-ignore-placement': true,
@@ -585,6 +615,13 @@
       if (c.pitch != null) o.pitch = c.pitch;
       if (c.duration) map.easeTo({ ...o, duration: c.duration, easing: t => 1 - (1 - t) * (1 - t) });
       else map.jumpTo(o);
+    },
+    // Centre on a point hidden under the bottom `cover` px (a sheet) or off screen; true if moved.
+    reveal(lon, lat, cover) {
+      const p = map.project([lon, lat]), h = map.getContainer().clientHeight, w = map.getContainer().clientWidth;
+      if (!(p.y > h - cover || p.y < 60 || p.x < 0 || p.x > w)) return false;
+      map.easeTo({ center: [lon, lat], duration: 450 });
+      return true;
     },
     resize() { map.resize(); },
   };

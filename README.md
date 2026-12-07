@@ -17,8 +17,9 @@ they become a hex coverage map.
   (kept at most 12 hours).
 - First-launch setup with a connection test for the broker and CoreScope.
 - Map: this session's hexes and route over the coverage CoreScope already knows, and optionally
-  CoreScope's nodes (dots in their role's colour, tap for details) and its live packets moving
-  between them (arcs above the terrain in 3D).
+  CoreScope's nodes (dots in their role's colour, tap for details), its live packets moving
+  between them (arcs above the terrain in 3D), a tapped node's direct neighbours and the
+  network's most important links, ranked the way CoreScope ranks them.
 - Drive history on the phone, each drive exportable as GPX or GeoJSON.
 - Shortcuts actions *Start capture* / *Stop capture* (e.g. an automation on the car's Bluetooth),
   optional auto-connect at launch, a Home Screen widget, a Control Center control (iOS 18) and a

@@ -77,7 +77,8 @@ enum PeakLayer {
 
 /// CoreScope's nodes on the map (both maps; the 3D page has the same values): a dot in the
 /// role's colour (CoreScope's own colours), repeaters a little larger. Labels: repeaters
-/// from zoom 11, the rest from 13, repeaters placed first.
+/// from zoom 9, the rest from 11, repeaters placed first; faint and small far out, growing
+/// and getting solid as you zoom in.
 enum NodeLayer {
     static let colors: [(role: String, hex: String)] = [
         ("repeater", "#D55E00"), ("companion", "#56B4E9"), ("room", "#009E73"), ("sensor", "#F0E442"),
@@ -94,10 +95,14 @@ enum NodeLayer {
         return ["interpolate", ["linear"], ["zoom"], 6, r(2.5, 2), 11, r(4.5, 3.5), 16, r(7, 5.5)]
     }
     static var label: [Any] {
-        ["step", ["zoom"], ["case", ["==", ["get", "role"], "repeater"], ["get", "label"], ""], 13, ["get", "label"]]
+        ["step", ["zoom"], ["case", ["==", ["get", "role"], "repeater"], ["get", "label"], ""], 11, ["get", "label"]]
     }
+    static var textSize: [Any] { ["interpolate", ["linear"], ["zoom"], 9, 9, 12, 11.5, 15, 14, 18, 17] }
+    static var textOpacity: [Any] { ["interpolate", ["linear"], ["zoom"], 9, 0.45, 11, 0.75, 12.5, 1] }
+    static var haloWidth: [Any] { ["interpolate", ["linear"], ["zoom"], 9, 1, 14, 1.8] }
+    static let font = "Noto Sans Bold"
     static var sortKey: [Any] { ["case", ["==", ["get", "role"], "repeater"], 0, 1] }
-    static let labelMinZoom = 11.0
+    static let labelMinZoom = 9.0
 
     /// The dot colour of a role, for the app's own views.
     static func uiColor(role: String) -> UIColor {
@@ -105,6 +110,30 @@ enum NodeLayer {
         let v = UInt32(hex.dropFirst(), radix: 16) ?? 0
         return UIColor(red: CGFloat(v >> 16 & 0xff) / 255, green: CGFloat(v >> 8 & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: 1)
     }
+}
+
+/// A line between two nodes: an important link (CoreScope's accent blue, thicker and
+/// stronger the more important) or a tapped node's direct neighbour (cyan, by affinity).
+struct MapLink: Equatable {
+    enum Kind: String { case important = "imp", neighbor = "nb" }
+    let a: LatLon
+    let b: LatLon
+    /// 0–1, relative to the strongest shown.
+    let weight: Double
+    let kind: Kind
+}
+
+/// The links layer's look, as style-spec JSON (both maps; the 3D page has the same values).
+enum LinkLayer {
+    static let importantHex = "#4a9eff"   // CoreScope's accent
+    static let neighborHex = "#00e5ff"
+    static var width: [Any] {
+        ["case", ["==", ["get", "k"], "imp"], ["+", 1, ["*", 6, ["get", "w"]]], ["+", 2, ["*", 3, ["get", "w"]]]]
+    }
+    static var opacity: [Any] {
+        ["case", ["==", ["get", "k"], "imp"], ["+", 0.25, ["*", 0.55, ["get", "w"]]], ["+", 0.6, ["*", 0.4, ["get", "w"]]]]
+    }
+    static var color: [Any] { ["match", ["get", "k"], "imp", importantHex, neighborHex] }
 }
 
 @MainActor
@@ -173,6 +202,26 @@ final class LiveMap {
     /// A live packet's route, animated on the map on screen (colour: "#rrggbb").
     func addLivePath(_ pts: [LatLon], color: String) { look.on ? web.addLivePath(pts, color: color) : osm.addLivePath(pts, color: color) }
     func clearLivePaths() { osm.clearLivePaths(); web.clearLivePaths() }
+    /// Lines between nodes (important links, a node's neighbours) and rings round the nodes
+    /// a neighbour view involves.
+    func setLinks(_ l: [MapLink], rings: [LatLon]) { osm.setLinks(l, rings: rings); web.setLinks(l, rings: rings) }
+    /// The tapped node, marked so it stands out (nil: none).
+    func setSelected(_ n: MeshNode?) {
+        osm.setSelected(n); web.setSelected(n)
+        if let n { reveal(n.position) }
+    }
+    /// The tapped coverage cell, outlined so it stands out (nil: none).
+    func setSelectedCell(_ c: CoverageCell?) {
+        osm.setSelectedCell(c); web.setSelectedCell(c)
+        if let c, !c.ring.isEmpty {
+            reveal(LatLon(lat: c.ring.map(\.lat).reduce(0, +) / Double(c.ring.count),
+                          lon: c.ring.map(\.lon).reduce(0, +) / Double(c.ring.count)))
+        }
+    }
+    /// The sheet for a tapped node or cell covers the bottom of the map: what it is about
+    /// moves to the middle when it would be hidden under it (following GPS stops).
+    static let sheetCover: CGFloat = 340
+    private func reveal(_ p: LatLon) { look.on ? web.reveal(p, cover: Self.sheetCover) : osm.reveal(p, cover: Self.sheetCover) }
     /// What a node's label shows: name, hash, or both.
     func setNodeLabel(_ m: NodeLabelMode) { osm.nodeLabel = m; web.nodeLabel = m }
 

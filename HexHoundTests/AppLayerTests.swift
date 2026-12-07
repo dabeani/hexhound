@@ -290,3 +290,35 @@ struct LivePacketPaceTests {
         #expect(OSMMap.maxAnims <= 12)
     }
 }
+
+private struct NoHTTP: HTTPClient {
+    func send(method: String, url: String, headers: [String: String], body: Data?, timeout: TimeInterval) async throws -> HTTPResponse {
+        throw URLError(.notConnectedToInternet)
+    }
+}
+
+@Suite("Map switches that build on the nodes")
+@MainActor
+struct NodeSwitchTests {
+    func layer(_ store: MemoryStore) -> CoverageLayer {
+        CoverageLayer(map: LiveMap(), store: store, http: NoHTTP(), base: { "" }, companion: { nil })
+    }
+
+    @Test func liveNeighboursAndLinksNeedTheNodes() {
+        let c = layer(MemoryStore())
+        c.live = true; c.neighbors = true; c.links = true
+        #expect(!c.live && !c.neighbors && !c.links)          // nodes off: they stay off
+        c.nodes = true
+        c.live = true; c.neighbors = true; c.links = true
+        #expect(c.live && c.neighbors && c.links)
+        c.nodes = false
+        #expect(!c.live && !c.neighbors && !c.links)          // nodes off: they go off too
+    }
+
+    @Test func aStoredSwitchWithoutNodesStartsOff() {
+        let s = MemoryStore()
+        s.setItem("hexhound.map.live", "1"); s.setItem("hexhound.map.links", "1"); s.setItem("hexhound.map.links.top", "999")
+        let c = layer(s)
+        #expect(!c.live && !c.links && c.linkTop == 200 && c.linkRank == .usefulness)
+    }
+}

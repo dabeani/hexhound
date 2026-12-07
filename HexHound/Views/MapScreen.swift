@@ -66,11 +66,13 @@ private struct MapContent: View {
         .onChange(of: coverage.nodesStatus) { st in if coverage.nodesStatusIsError { showFlash(st) } }
         .sheet(item: Binding(get: { coverage.selected.map(SelectedCell.init) }, set: { coverage.selected = $0?.cell })) { s in
             CellSheet(cell: s.cell, days: coverage.days)
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.height(320), .medium, .large])
+                .mapStaysUsable()
         }
         .sheet(item: $coverage.selectedNode) { n in
-            NodeSheet(node: n, me: model.radarMe)
-                .presentationDetents([.height(320), .medium])
+            NodeSheet(node: n, me: model.radarMe, coverage: coverage)
+                .presentationDetents(coverage.neighbors ? [.height(320), .medium, .large] : [.height(320), .medium])
+                .mapStaysUsable()
         }
         .onAppear { coverage.visible = true }
         .onDisappear { coverage.visible = false }
@@ -108,28 +110,57 @@ private struct MapContent: View {
         .accessibilityHint(tr("map.3d.hint"))
     }
 
+    /// The layers menu, in titled sections so it says what is what: CoreScope's coverage
+    /// cells, its nodes with what builds on them (greyed out while the nodes are off), and
+    /// what the base map shows.
     private var layerMenu: some View {
         Menu {
-            Picker(tr("cov.title"), selection: $coverage.source) {
-                Text(tr("cov.off")).tag(CoverageLayer.Source.off)
-                Text(tr("cov.all")).tag(CoverageLayer.Source.all)
-                Text(tr("cov.mine")).tag(CoverageLayer.Source.mine)
-            }
-            Picker(tr("cov.period"), selection: $coverage.days) {
-                Text(tr("cov.days1")).tag(1)
-                Text(tr("cov.days7")).tag(7)
-                Text(tr("cov.days30")).tag(30)
-            }
-            Toggle(tr("cov.gaps"), isOn: $coverage.gaps)
-            Toggle(isOn: $coverage.nodes) { Label(tr("map.nodes"), systemImage: "antenna.radiowaves.left.and.right") }
-            Toggle(isOn: $coverage.live) { Label(tr("map.livePackets"), systemImage: "point.3.connected.trianglepath.dotted") }
-            if coverage.nodes {
-                Picker(selection: $coverage.nodeLabel) {
-                    Text(tr("map.nodes.label.name")).tag(NodeLabelMode.name)
-                    Text(tr("map.nodes.label.hash")).tag(NodeLabelMode.hash)
-                    Text(tr("map.nodes.label.both")).tag(NodeLabelMode.both)
-                } label: { Label(tr("map.nodes.label"), systemImage: "tag") }
+            Section(tr("map.sec.coverage")) {
+                Picker(selection: $coverage.source) {
+                    Label(tr("cov.src.off"), systemImage: "eye.slash").tag(CoverageLayer.Source.off)
+                    Label(tr("cov.src.all"), systemImage: "person.3").tag(CoverageLayer.Source.all)
+                    Label(tr("cov.src.mine"), systemImage: "person").tag(CoverageLayer.Source.mine)
+                } label: { Label(tr("cov.src"), systemImage: "hexagon") }
                 .pickerStyle(.menu)
+                Picker(selection: $coverage.days) {
+                    Text(tr("cov.days1")).tag(1)
+                    Text(tr("cov.days7")).tag(7)
+                    Text(tr("cov.days30")).tag(30)
+                } label: { Label(tr("cov.period"), systemImage: "calendar") }
+                .pickerStyle(.menu)
+                .disabled(coverage.source == .off)
+                Toggle(isOn: $coverage.gaps) { Label(tr("cov.gaps.long"), systemImage: "circle.dashed") }
+                    .disabled(coverage.source == .off)
+            }
+            Section(tr("map.sec.nodes")) {
+                Toggle(isOn: $coverage.nodes) { Label(tr("map.nodes"), systemImage: "antenna.radiowaves.left.and.right") }
+                if coverage.nodes {
+                    Picker(selection: $coverage.nodeLabel) {
+                        Text(tr("map.nodes.label.name")).tag(NodeLabelMode.name)
+                        Text(tr("map.nodes.label.hash")).tag(NodeLabelMode.hash)
+                        Text(tr("map.nodes.label.both")).tag(NodeLabelMode.both)
+                    } label: { Label(tr("map.nodes.label"), systemImage: "tag") }
+                    .pickerStyle(.menu)
+                }
+                needsNodes(Toggle(isOn: $coverage.live) {
+                    menuLabel(tr("map.livePackets"), coverage.nodes ? nil : tr("map.needsNodes"), "point.3.connected.trianglepath.dotted")
+                })
+                needsNodes(Toggle(isOn: $coverage.neighbors) {
+                    menuLabel(tr("map.neighbors"), coverage.nodes ? tr("map.neighbors.hint") : tr("map.needsNodes"), "point.topleft.down.to.point.bottomright.curvepath")
+                })
+                needsNodes(Toggle(isOn: $coverage.links) {
+                    menuLabel(tr("map.links"), coverage.nodes ? nil : tr("map.needsNodes"), "point.3.filled.connected.trianglepath.dotted")
+                })
+                if coverage.links {
+                    Picker(selection: $coverage.linkRank) {
+                        ForEach(LinkRank.allCases, id: \.self) { r in Text(tr("map.links.rank." + r.rawValue)).tag(r) }
+                    } label: { Label(tr("map.links.rank"), systemImage: "arrow.up.arrow.down") }
+                    .pickerStyle(.menu)
+                    Picker(selection: $coverage.linkTop) {
+                        ForEach([10, 20, 30, 50, 75, 100, 150, 200], id: \.self) { n in Text(tr("map.links.top.fmt", n)).tag(n) }
+                    } label: { Label(tr("map.links.top"), systemImage: "number") }
+                    .pickerStyle(.menu)
+                }
             }
             Section(tr("map.show")) {
                 Toggle(isOn: $model.mapShow.peaks) { Label(tr("map.show.peaks"), systemImage: "mountain.2") }
@@ -147,6 +178,16 @@ private struct MapContent: View {
         }
         .accessibilityLabel(tr("cov.title"))
     }
+
+    /// A menu entry with a second line (what it needs, or how to use it).
+    private func menuLabel(_ title: String, _ sub: String?, _ icon: String) -> some View {
+        Label {
+            Text(title)
+            if let sub { Text(sub) }
+        } icon: { Image(systemName: icon) }
+    }
+
+    private func needsNodes<V: View>(_ v: V) -> some View { v.disabled(!coverage.nodes) }
 
     @State private var flash: String?
     @State private var flashTask: Task<Void, Never>?
@@ -215,6 +256,7 @@ extension MeshNode: @retroactive Identifiable {
 private struct NodeSheet: View {
     let node: MeshNode
     let me: LatLon?
+    @ObservedObject var coverage: CoverageLayer
 
     var body: some View {
         NavigationStack {
@@ -240,11 +282,54 @@ private struct NodeSheet: View {
                 } footer: {
                     Text(tr("node.footer"))
                 }
+                if coverage.neighbors && coverage.neighborsOf == node { neighborSection }
             }}
             .radarList()
             .navigationTitle(node.name.isEmpty ? tr("node.unnamed") : node.name)
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+}
+
+extension NodeSheet {
+    /// The node's direct neighbours, strongest first; a row with a known node opens it.
+    @ViewBuilder var neighborSection: some View {
+        Section {
+            if let list = coverage.neighborList {
+                if let e = coverage.neighborsError { Text(e).font(.footnote).foregroundStyle(Theme.amber) }
+                else if list.isEmpty { Text(tr("node.neighbors.none")).font(.footnote).foregroundStyle(Theme.muted) }
+                ForEach(list, id: \.pubkey) { nb in
+                    Button {
+                        if let n = coverage.node(nb.pubkey) { coverage.selectedNode = n; coverage.loadNeighbors(n) }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Circle().fill(Color(uiColor: NodeLayer.uiColor(role: nb.role))).frame(width: 9, height: 9)
+                            Text((nb.name.isEmpty ? String(nb.pubkey.prefix(8)).uppercased() : nb.name) + (nb.ambiguous ? " ?" : ""))
+                                .lineLimit(1).truncationMode(.middle)
+                            Spacer()
+                            if let km = nb.distanceKm { Text(RadarGeo.formatDistance(km * 1000)).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted) }
+                            Text("×\(nb.count)").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                    .disabled(coverage.node(nb.pubkey) == nil)
+                }
+            } else {
+                HStack { ProgressView(); Text(tr("node.neighbors.loading")).foregroundStyle(Theme.muted) }
+            }
+        } header: {
+            Text(tr("node.neighbors"))
+        } footer: {
+            Text(tr("node.neighbors.footer"))
+        }
+    }
+}
+
+private extension View {
+    /// The map behind a small sheet stays usable (iOS 16.4+): the neighbour lines can be
+    /// seen and another node tapped without closing it.
+    @ViewBuilder func mapStaysUsable() -> some View {
+        if #available(iOS 16.4, *) { presentationBackgroundInteraction(.enabled(upThrough: .height(320))) } else { self }
     }
 }
 

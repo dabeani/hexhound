@@ -29,9 +29,50 @@ final class CoverageLayer: ObservableObject {
     @Published private(set) var status = ""
     @Published private(set) var statusIsError = false
     @Published private(set) var loading = false
-    @Published var selected: CoverageCell?
-    @Published var nodes: Bool { didSet { store.setItem("hexhound.map.nodes", nodes ? "1" : "0"); nodesLoaded = nil; loadNodes() } }
-    @Published var live: Bool { didSet { store.setItem("hexhound.map.live", live ? "1" : "0"); loadNodes(); updateLive() } }
+    /// The cell tapped: its sheet is open and it is marked on the map.
+    @Published var selected: CoverageCell? { didSet { if selected != oldValue { map.setSelectedCell(selected) } } }
+    /// CoreScope's nodes on the map. Live packets, neighbours and important links build on
+    /// them: switching the nodes off switches those off too.
+    @Published var nodes: Bool {
+        didSet {
+            store.setItem("hexhound.map.nodes", nodes ? "1" : "0")
+            if !nodes { live = false; neighbors = false; links = false }
+            nodesLoaded = nil; loadNodes()
+        }
+    }
+    @Published var live: Bool {
+        didSet {
+            if live && !nodes { live = false; return }
+            store.setItem("hexhound.map.live", live ? "1" : "0"); loadNodes(); updateLive()
+        }
+    }
+    /// Tap a node: lines to its direct neighbours, and the list in its sheet.
+    @Published var neighbors: Bool {
+        didSet {
+            if neighbors && !nodes { neighbors = false; return }
+            store.setItem("hexhound.map.neighbors", neighbors ? "1" : "0")
+            if !neighbors { neighborsTask?.cancel(); neighborsOf = nil; neighborList = nil; drawLinks() }
+            else if let n = selectedNode { loadNeighbors(n) }
+        }
+    }
+    /// The node whose neighbours are drawn, and them (nil: loading or none asked for).
+    @Published private(set) var neighborsOf: MeshNode?
+    @Published private(set) var neighborList: [MeshNeighbor]?
+    @Published private(set) var neighborsError: String?
+    private var neighborsTask: Task<Void, Never>?
+    /// The most important links of the network (CoreScope's "Show important links").
+    @Published var links: Bool {
+        didSet {
+            if links && !nodes { links = false; return }
+            store.setItem("hexhound.map.links", links ? "1" : "0")
+            if links { loadGraph() } else { graphTask?.cancel(); graphTask = nil; drawLinks() }
+        }
+    }
+    @Published var linkRank: LinkRank { didSet { store.setItem("hexhound.map.links.rank", linkRank.rawValue); drawLinks() } }
+    @Published var linkTop: Int { didSet { store.setItem("hexhound.map.links.top", String(linkTop)); drawLinks() } }
+    private var graph: (base: String, at: Date, edges: [MeshEdge])?
+    private var graphTask: Task<Void, Never>?
+    static let graphRefreshS: TimeInterval = 30 * 60
     private let socket = LiveSocket()
     private var dedupe = LiveDeduper()
     private var nodeList: [MeshNode] = []
@@ -39,7 +80,8 @@ final class CoverageLayer: ObservableObject {
     private var observerIndex: [String: MeshNode] = [:]   // by the first 16 hex of the key
     @Published private(set) var nodesStatus = ""
     @Published private(set) var nodesStatusIsError = false
-    @Published var selectedNode: MeshNode?
+    /// The node tapped: its sheet is open and it is marked on the map.
+    @Published var selectedNode: MeshNode? { didSet { if selectedNode != oldValue { map.setSelected(selectedNode) } } }
     /// What node labels show: name, path hash, or both.
     @Published var nodeLabel: NodeLabelMode { didSet { store.setItem("hexhound.map.nodes.label", nodeLabel.rawValue); map.setNodeLabel(nodeLabel) } }
     /// The info box at the bottom of the map (status and legend). Off unless switched on;
@@ -51,7 +93,7 @@ final class CoverageLayer: ObservableObject {
     static let nodesRefreshS: TimeInterval = 10 * 60
 
     private let map: LiveMap
-    private let store: AppStore
+    private let store: KeyValueStore
     private let http: HTTPClient
     private let base: () -> String          // CoreScope origin, "" when none set
     private let companion: () -> String?    // the companion connected last
@@ -72,6 +114,7 @@ final class CoverageLayer: ObservableObject {
             guard visible else { return }
             scheduleLoad(delayMs: 0)
             loadNodes()
+            loadGraph()
             refreshTask = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
                     await sleepMs(Self.refreshMs)
@@ -83,7 +126,7 @@ final class CoverageLayer: ObservableObject {
         }
     }
 
-    init(map: LiveMap, store: AppStore, http: HTTPClient, base: @escaping () -> String, companion: @escaping () -> String?) {
+    init(map: LiveMap, store: KeyValueStore, http: HTTPClient, base: @escaping () -> String, companion: @escaping () -> String?) {
         self.map = map
         self.store = store
         self.http = http
@@ -92,13 +135,21 @@ final class CoverageLayer: ObservableObject {
         source = Source(rawValue: store.getItem("hexhound.cov.source") ?? "") ?? .all
         days = Int(store.getItem("hexhound.cov.days") ?? "") ?? 7
         gaps = store.getItem("hexhound.cov.gaps").map { $0 == "1" } ?? true
-        nodes = store.getItem("hexhound.map.nodes") == "1"
-        live = store.getItem("hexhound.map.live") == "1"
+        let nodesOn = store.getItem("hexhound.map.nodes") == "1"
+        nodes = nodesOn
+        live = nodesOn && store.getItem("hexhound.map.live") == "1"
+        neighbors = nodesOn && store.getItem("hexhound.map.neighbors") == "1"
+        links = nodesOn && store.getItem("hexhound.map.links") == "1"
+        linkRank = LinkRank(rawValue: store.getItem("hexhound.map.links.rank") ?? "") ?? .usefulness
+        linkTop = Int(store.getItem("hexhound.map.links.top") ?? "").map { min(MeshLinks.topRange.upperBound, max(MeshLinks.topRange.lowerBound, $0)) } ?? MeshLinks.topDefault
         nodeLabel = NodeLabelMode(rawValue: store.getItem("hexhound.map.nodes.label") ?? "") ?? .name
         infoBar = store.getItem("hexhound.map.infoBar") == "1"
         map.setNodeLabel(nodeLabel)   // (didSet does not run in init)
         socket.onMessage = { [weak self] text in self?.received(text) }
-        map.onNodeTap = { [weak self] n in self?.selectedNode = n }
+        map.onNodeTap = { [weak self] n in
+            self?.selectedNode = n
+            if self?.neighbors == true { self?.loadNeighbors(n) }
+        }
         map.onRegionChange = { [weak self] _, _ in self?.scheduleLoad() }
         map.onCellTap = { [weak self] c in self?.selected = c }
     }
@@ -159,6 +210,85 @@ final class CoverageLayer: ObservableObject {
         nodeIndex = Dictionary(list.map { ($0.pubkey, $0) }, uniquingKeysWith: { a, _ in a })
         observerIndex = Dictionary(list.map { (String($0.pubkey.prefix(16)), $0) }, uniquingKeysWith: { a, _ in a })
         map.setNodes(nodes ? list : [])
+        if links { loadGraph() }
+        drawLinks()
+        #if DEBUG
+        // Simulator checks: `-mapTapNode <key>` taps that node once the list is in.
+        if selectedNode == nil, let pk = UserDefaults.standard.string(forKey: "mapTapNode"), let n = nodeIndex[pk] {
+            map.onNodeTap?(n)
+        }
+        #endif
+    }
+
+    /// A node from the list by key (for a neighbour row in the sheet).
+    func node(_ pubkey: String) -> MeshNode? { nodeIndex[pubkey] }
+
+    // MARK: Neighbours and important links
+
+    /// The neighbours of the node just tapped: lines on the map and the list in its sheet.
+    func loadNeighbors(_ n: MeshNode) {
+        neighborsTask?.cancel()
+        neighborsOf = n; neighborList = nil; neighborsError = nil
+        drawLinks()
+        let b = base()
+        guard neighbors, !b.isEmpty else { return }
+        let http = self.http
+        neighborsTask = Task { @MainActor [weak self] in
+            do {
+                let list = try await MeshLinks.fetchNeighbors(http: http, base: b, pubkey: n.pubkey)
+                guard let self, !Task.isCancelled, self.neighborsOf == n else { return }
+                self.neighborList = list
+            } catch {
+                guard let self, !Task.isCancelled, self.neighborsOf == n else { return }
+                self.neighborList = []
+                self.neighborsError = tr("node.neighbors.error.fmt", (error as? CoverageError)?.description ?? "\(error)")
+            }
+            self?.drawLinks()
+        }
+    }
+
+    /// CoreScope's link graph, fetched when the switch is on and it is due (new CoreScope,
+    /// or older than 30 minutes).
+    private func loadGraph() {
+        let b = base()
+        guard links, !b.isEmpty, visible, graphTask == nil else { return }
+        if let g = graph, g.base == b, Date().timeIntervalSince(g.at) < Self.graphRefreshS { drawLinks(); return }
+        let http = self.http
+        graphTask = Task { @MainActor [weak self] in
+            defer { self?.graphTask = nil }
+            do {
+                let edges = try await MeshLinks.fetchGraph(http: http, base: b)
+                guard let self, self.links, !Task.isCancelled else { return }
+                self.graph = (b, Date(), edges)
+                self.drawLinks()
+            } catch {
+                guard let self, self.links, !Task.isCancelled else { return }
+                self.nodesStatusIsError = true
+                self.nodesStatus = tr("map.links.error.fmt", (error as? CoverageError)?.description ?? "\(error)")
+            }
+        }
+    }
+
+    /// What the links layer shows now: the important links (switch on, graph loaded) and the
+    /// lines from the tapped node to its neighbours.
+    private func drawLinks() {
+        var out: [MapLink] = []
+        if links, nodes, let g = graph {
+            let top = MeshLinks.top(g.edges, nodes: nodeIndex, rank: linkRank, top: linkTop)
+            out += top.map { MapLink(a: $0.a.position, b: $0.b.position, weight: $0.weight, kind: .important) }
+            if top.isEmpty, !g.edges.isEmpty || !nodeList.isEmpty { nodesStatusIsError = true; nodesStatus = tr("map.links.none") }
+        }
+        var ring: [LatLon] = []
+        if neighbors, nodes, let c = neighborsOf, let list = neighborList {
+            let best = list.map(\.score).max() ?? 1
+            for nb in list {
+                guard let n = nodeIndex[nb.pubkey] else { continue }
+                out.append(MapLink(a: c.position, b: n.position, weight: best > 0 ? nb.score / best : 0, kind: .neighbor))
+                ring.append(n.position)
+            }
+            ring.append(c.position)
+        }
+        map.setLinks(out, rings: ring)
     }
 
     // MARK: Live packets
@@ -229,6 +359,13 @@ final class CoverageLayer: ObservableObject {
             if Task.isCancelled { return }
             loaded = (filters, z, area)
             map.setServerCoverage(a)
+            #if DEBUG
+            // Simulator checks: `-mapTapCell 1` taps the cell nearest the centre once.
+            if selected == nil, UserDefaults.standard.bool(forKey: "mapTapCell") {
+                let c = LatLon(lat: (view.minLat + view.maxLat) / 2, lon: (view.minLon + view.maxLon) / 2)
+                selected = a.cells.min { abs($0.ring[0].lat - c.lat) + abs($0.ring[0].lon - c.lon) < abs($1.ring[0].lat - c.lat) + abs($1.ring[0].lon - c.lon) }
+            }
+            #endif
             statusIsError = false
             status = a.cells.isEmpty ? tr("cov.none") : tr("cov.cells.fmt", a.cells.count) + (a.truncated ? " " + tr("cov.truncated") : "")
         } catch let e as CoverageError {

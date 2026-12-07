@@ -39,6 +39,10 @@ Ask them about their own policy.
   your CoreScope's public live feed while the Map tab is on screen and the app is in front, to
   draw the packets moving between nodes. It only receives; it sends nothing about you. The feed
   carries the traffic of the whole network, so it uses mobile data while it is open.
+- **Neighbours and important links (optional, off by default):** with "Direct neighbours" on,
+  tapping a node asks your CoreScope for that node's neighbours; with "Important links" on, the
+  app downloads your CoreScope's public link graph (a few megabytes, at most every 30 minutes).
+  Both requests carry nothing about you or your position.
 
 With `mqtts://`, `wss://` and `https://` addresses this travels encrypted. With `mqtt://` or
 `ws://` it does not, and the broker password is sent in clear text; the app says so in Settings.

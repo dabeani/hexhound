@@ -33,7 +33,7 @@ final class WebMap: NSObject {
     private var serverCells: [String: CoverageCell] = [:]
     private var serverRes: Int?
     private var res = 10
-    private var dirty: Set<String> = ["live", "server", "gaps", "trail", "me", "nodes"]
+    private var dirty: Set<String> = ["live", "server", "gaps", "trail", "me", "nodes", "links", "sel"]
     private var flushQueued = false
     private var lookJSON = ""
     /// A camera move waiting for the page; a later move keeps what it does not set.
@@ -218,6 +218,32 @@ final class WebMap: NSObject {
         mark("nodes")
     }
 
+    private var linkList: [MapLink] = []
+    private var ringList: [LatLon] = []
+
+    private var selectedNode: MeshNode?
+    /// The tapped node, marked on the page.
+    func setSelected(_ n: MeshNode?) { selectedNode = n; mark("sel") }
+    private var selectedCell: CoverageCell?
+
+    /// Centres on `p` when it is under the bottom `cover` points (a sheet) or off screen.
+    func reveal(_ p: LatLon, cover: CGFloat) {
+        guard ready, active else { return }
+        view.evaluateJavaScript("hh.reveal(\(p.lon),\(p.lat),\(Double(cover)))") { [weak self] r, _ in
+            MainActor.assumeIsolated {
+                guard let self, (r as? Bool) == true, self.follow else { return }
+                self.follow = false; self.onFollowChange?(false)
+            }
+        }
+    }
+    func setSelectedCell(_ c: CoverageCell?) { selectedCell = c; mark("sel") }
+
+    /// Lines between nodes and rings round a neighbour view's nodes.
+    func setLinks(_ l: [MapLink], rings: [LatLon]) {
+        linkList = l; ringList = rings
+        mark("links")
+    }
+
     /// A live packet's route, animated on the page (nothing is kept: it is gone when done).
     func addLivePath(_ pts: [LatLon], color: String) {
         guard ready, active, pts.count >= 2 else { return }
@@ -279,6 +305,20 @@ final class WebMap: NSObject {
                 ["type": "Feature", "properties": ["pk": n.pubkey, "label": n.label(nodeLabel), "role": n.role],
                  "geometry": ["type": "Point", "coordinates": [n.lon, n.lat]]]
             }
+        case "sel":
+            if let c = selectedCell, c.ring.count >= 3 {
+                features.append(["type": "Feature", "properties": ["k": "cell"], "geometry": ["type": "Polygon", "coordinates": [ring(c.ring)]]])
+            }
+            if let n = selectedNode {
+                features.append(["type": "Feature", "properties": ["k": "node"], "geometry": ["type": "Point", "coordinates": [n.lon, n.lat]]])
+            }
+        case "links":
+            features = linkList.map { l in
+                ["type": "Feature", "properties": ["k": l.kind.rawValue, "w": l.weight] as [String: Any],
+                 "geometry": ["type": "LineString", "coordinates": [[l.a.lon, l.a.lat], [l.b.lon, l.b.lat]]]]
+            } + ringList.map { r in
+                ["type": "Feature", "properties": ["k": "ring"], "geometry": ["type": "Point", "coordinates": [r.lon, r.lat]]]
+            }
         default: break
         }
         let obj: [String: Any] = ["type": "FeatureCollection", "features": features]
@@ -297,7 +337,7 @@ final class WebMap: NSObject {
             ready = true
             if !lookJSON.isEmpty { run(lookJSON) }
             if !showJSON.isEmpty { run(showJSON) }
-            dirty = ["live", "server", "gaps", "trail", "me", "nodes"]
+            dirty = ["live", "server", "gaps", "trail", "me", "nodes", "links", "sel"]
             push()
         case "region":
             func d(_ k: String) -> Double? { (m[k] as? NSNumber)?.doubleValue }

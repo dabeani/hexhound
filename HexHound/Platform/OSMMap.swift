@@ -357,6 +357,77 @@ final class OSMMap: NSObject {
         })
     }
 
+    // MARK: The selected node
+
+    private var selectedNode: MeshNode?
+    private var selectedCell: CoverageCell?
+
+    func setSelected(_ n: MeshNode?) {
+        selectedNode = n
+        source("hh-sel")?.shape = selShape()
+    }
+
+    func setSelectedCell(_ c: CoverageCell?) {
+        selectedCell = c
+        source("hh-sel")?.shape = selShape()
+    }
+
+    private func selShape() -> MLNShape {
+        var shapes: [MLNShape] = []
+        if let c = selectedCell, c.ring.count >= 3 {
+            var coords = c.ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+            if let f = coords.first { coords.append(f) }
+            let p = MLNPolygonFeature(coordinates: coords, count: UInt(coords.count))
+            p.attributes = ["k": "cell"]
+            shapes.append(p)
+        }
+        if let n = selectedNode {
+            let p = MLNPointFeature()
+            p.coordinate = CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon)
+            p.attributes = ["k": "node"]
+            shapes.append(p)
+        }
+        return MLNShapeCollectionFeature(shapes: shapes)
+    }
+
+    /// Centres on `p` when it is under the bottom `cover` points (a sheet) or off screen.
+    func reveal(_ p: LatLon, cover: CGFloat) {
+        let c = CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon)
+        let pt = view.convert(c, toPointTo: view)
+        let b = view.bounds
+        guard pt.y > b.height - cover || pt.y < 60 || pt.x < 0 || pt.x > b.width else { return }
+        if follow { follow = false; onFollowChange?(false) }
+        view.setCenter(c, animated: true)
+    }
+
+    // MARK: Links between nodes
+
+    private var linkList: [MapLink] = []
+    private var ringList: [LatLon] = []
+
+    func setLinks(_ l: [MapLink], rings: [LatLon]) {
+        linkList = l; ringList = rings
+        source("hh-links")?.shape = linksShape()
+    }
+
+    var linkCount: Int { linkList.count }
+
+    private func linksShape() -> MLNShape {
+        var shapes: [MLNShape] = linkList.map { l in
+            var c = [CLLocationCoordinate2D(latitude: l.a.lat, longitude: l.a.lon), CLLocationCoordinate2D(latitude: l.b.lat, longitude: l.b.lon)]
+            let f = MLNPolylineFeature(coordinates: &c, count: 2)
+            f.attributes = ["k": l.kind.rawValue, "w": l.weight]
+            return f
+        }
+        shapes += ringList.map { r in
+            let p = MLNPointFeature()
+            p.coordinate = CLLocationCoordinate2D(latitude: r.lat, longitude: r.lon)
+            p.attributes = ["k": "ring"]
+            return p
+        }
+        return MLNShapeCollectionFeature(shapes: shapes)
+    }
+
     // MARK: Live packets
 
     /// A packet travelling its route, slow enough to follow with the eye: a big glowing head
@@ -516,6 +587,25 @@ final class OSMMap: NSObject {
         trailLine.lineJoin = NSExpression(forConstantValue: "round")
         style.addLayer(trailLine)
 
+        // Links between nodes, under the nodes: lines, then rings round a neighbour view's nodes.
+        let linksSrc = MLNShapeSource(identifier: "hh-links", shape: linksShape())
+        style.addSource(linksSrc)
+        let linkLine = MLNLineStyleLayer(identifier: "hh-links-line", source: linksSrc)
+        linkLine.predicate = NSPredicate(format: "k != 'ring'")
+        linkLine.lineColor = NSExpression(mglJSONObject: LinkLayer.color)
+        linkLine.lineWidth = NSExpression(mglJSONObject: LinkLayer.width)
+        linkLine.lineOpacity = NSExpression(mglJSONObject: LinkLayer.opacity)
+        linkLine.lineCap = NSExpression(forConstantValue: "round")
+        style.addLayer(linkLine)
+        let linkRing = MLNCircleStyleLayer(identifier: "hh-links-ring", source: linksSrc)
+        linkRing.predicate = NSPredicate(format: "k == 'ring'")
+        linkRing.circleColor = NSExpression(forConstantValue: UIColor.clear)
+        linkRing.circleRadius = NSExpression(mglJSONObject: ["interpolate", ["linear"], ["zoom"], 6, 6, 11, 10, 16, 14])
+        linkRing.circleStrokeColor = NSExpression(forConstantValue: UIColor(red: 0, green: 0.898, blue: 1, alpha: 1))
+        linkRing.circleStrokeWidth = NSExpression(forConstantValue: 2)
+        linkRing.circlePitchAlignment = NSExpression(forConstantValue: "map")
+        style.addLayer(linkRing)
+
         // CoreScope's nodes over the trail, under "you".
         let nodesSrc = MLNShapeSource(identifier: "hh-nodes", shape: nodesShape())
         style.addSource(nodesSrc)
@@ -537,16 +627,67 @@ final class OSMMap: NSObject {
         let names = MLNSymbolStyleLayer(identifier: "hh-nodes-label", source: nodesSrc)
         names.minimumZoomLevel = Float(NodeLayer.labelMinZoom)
         names.text = NSExpression(mglJSONObject: NodeLayer.label)
-        names.textFontNames = NSExpression(forConstantValue: ["Noto Sans Regular"])
-        names.textFontSize = NSExpression(forConstantValue: 10)
+        names.textFontNames = NSExpression(forConstantValue: [NodeLayer.font])
+        names.textFontSize = NSExpression(mglJSONObject: NodeLayer.textSize)
+        names.textOpacity = NSExpression(mglJSONObject: NodeLayer.textOpacity)
         names.maximumTextWidth = NSExpression(forConstantValue: 16)   // ems: a name stays on one line
         names.textAnchor = NSExpression(forConstantValue: "top")
         names.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 0.7)))
         names.textColor = NSExpression(forConstantValue: dark ? UIColor(white: 0.88, alpha: 1) : UIColor(white: 0.15, alpha: 1))
         names.textHaloColor = NSExpression(forConstantValue: dark ? UIColor(white: 0, alpha: 0.85) : UIColor(white: 1, alpha: 0.95))
-        names.textHaloWidth = NSExpression(forConstantValue: 1.2)
+        names.textHaloWidth = NSExpression(mglJSONObject: NodeLayer.haloWidth)
         names.symbolSortKey = NSExpression(mglJSONObject: NodeLayer.sortKey)
         style.addLayer(names)
+
+        // The selected node: a soft white halo, a thick white ring and a cyan ring outside it,
+        // over every other node, so it is clear which one the sheet is about.
+        let selSrc = MLNShapeSource(identifier: "hh-sel", shape: selShape())
+        style.addSource(selSrc)
+        func selRadius(_ add: Double) -> NSExpression {
+            NSExpression(mglJSONObject: ["interpolate", ["linear"], ["zoom"], 6, 9 + add, 11, 13 + add, 16, 18 + add])
+        }
+        // A selected cell: a light fill and a white outline on a cyan glow.
+        let isCell = NSPredicate(format: "k == 'cell'"), isNode = NSPredicate(format: "k == 'node'")
+        let cellFill = MLNFillStyleLayer(identifier: "hh-sel-cell-fill", source: selSrc)
+        cellFill.predicate = isCell
+        cellFill.fillColor = NSExpression(forConstantValue: UIColor.white)
+        cellFill.fillOpacity = NSExpression(forConstantValue: 0.25)
+        style.addLayer(cellFill)
+        let cellGlow = MLNLineStyleLayer(identifier: "hh-sel-cell-glow", source: selSrc)
+        cellGlow.predicate = isCell
+        cellGlow.lineColor = NSExpression(forConstantValue: UIColor(red: 0, green: 0.898, blue: 1, alpha: 1))
+        cellGlow.lineWidth = NSExpression(forConstantValue: 8)
+        cellGlow.lineBlur = NSExpression(forConstantValue: 3)
+        cellGlow.lineOpacity = NSExpression(forConstantValue: 0.8)
+        cellGlow.lineJoin = NSExpression(forConstantValue: "round")
+        style.addLayer(cellGlow)
+        let cellLine = MLNLineStyleLayer(identifier: "hh-sel-cell-line", source: selSrc)
+        cellLine.predicate = isCell
+        cellLine.lineColor = NSExpression(forConstantValue: UIColor.white)
+        cellLine.lineWidth = NSExpression(forConstantValue: 3)
+        cellLine.lineJoin = NSExpression(forConstantValue: "round")
+        style.addLayer(cellLine)
+        let selHalo = MLNCircleStyleLayer(identifier: "hh-sel-halo", source: selSrc)
+        selHalo.predicate = isNode
+        selHalo.circleColor = NSExpression(forConstantValue: UIColor.white)
+        selHalo.circleOpacity = NSExpression(forConstantValue: 0.22)
+        selHalo.circleBlur = NSExpression(forConstantValue: 0.6)
+        selHalo.circleRadius = selRadius(14)
+        style.addLayer(selHalo)
+        let selRing = MLNCircleStyleLayer(identifier: "hh-sel-ring", source: selSrc)
+        selRing.predicate = isNode
+        selRing.circleColor = NSExpression(forConstantValue: UIColor.clear)
+        selRing.circleRadius = selRadius(0)
+        selRing.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
+        selRing.circleStrokeWidth = NSExpression(forConstantValue: 3.5)
+        style.addLayer(selRing)
+        let selOuter = MLNCircleStyleLayer(identifier: "hh-sel-outer", source: selSrc)
+        selOuter.predicate = isNode
+        selOuter.circleColor = NSExpression(forConstantValue: UIColor.clear)
+        selOuter.circleRadius = selRadius(5)
+        selOuter.circleStrokeColor = NSExpression(forConstantValue: UIColor(red: 0, green: 0.898, blue: 1, alpha: 1))
+        selOuter.circleStrokeWidth = NSExpression(forConstantValue: 2)
+        style.addLayer(selOuter)
 
         // Live packets over the nodes, under "you".
         let pkt = MLNShapeSource(identifier: "hh-pkt", shape: MLNShapeCollectionFeature(shapes: []))
