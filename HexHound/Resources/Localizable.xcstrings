@@ -3199,47 +3199,6 @@
         }
       }
     },
-    "cov.period.long": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slyšeno za"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gehört in den"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heard in the"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hallva az elmúlt"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gehoord in de"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Počuté za"
-          }
-        }
-      }
-    },
     "cov.src": {
       "extractionState": "manual",
       "localizations": {
@@ -15782,6 +15741,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Načítava sa…"
+          }
+        }
+      }
+    },
+    "node.neighbors.los": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D: každá čára je přímá viditelnost mezi dvěma anténami (předpokládané 10m stožáry, se zakřivením Země), se závěsem až k zemi. Červená: v cestě je terén."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D: Jede Linie ist die Sichtlinie zwischen den beiden Antennen (10-m-Masten angenommen, mit Erdkrümmung), mit einem Vorhang bis zum Boden. Rot: das Gelände ist im Weg."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D: each line is the line of sight between the two antennas (10 m masts assumed, with the earth's curve), with a curtain down to the ground. Red: the terrain is in the way."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D: minden vonal a két antenna közötti rálátás (10 m-es árbocokkal számolva, a Föld görbületével), a talajig érő függönnyel. Piros: a terep útban van."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D: elke lijn is de zichtlijn tussen de twee antennes (masten van 10 m aangenomen, met de kromming van de aarde), met een gordijn tot de grond. Rood: het terrein zit in de weg."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D: každá čiara je priama viditeľnosť medzi dvoma anténami (predpokladané 10 m stožiare, so zakrivením Zeme), so závesom až k zemi. Červená: v ceste je terén."
           }
         }
       }

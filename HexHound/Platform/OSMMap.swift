@@ -384,7 +384,7 @@ final class OSMMap: NSObject {
         if let n = selectedNode {
             let p = MLNPointFeature()
             p.coordinate = CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon)
-            p.attributes = ["k": "node"]
+            p.attributes = ["k": "node", "name": n.name.isEmpty ? n.hash : n.name]
             shapes.append(p)
         }
         return MLNShapeCollectionFeature(shapes: shapes)
@@ -681,6 +681,26 @@ final class OSMMap: NSObject {
         selRing.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
         selRing.circleStrokeWidth = NSExpression(forConstantValue: 3.5)
         style.addLayer(selRing)
+        // and a pin over it, like a peak's but magenta (no node, link or line has that colour):
+        // an arrow pointing down at the node on a dotted stem, its name on top
+        style.setImage(Self.selPinImage(height: Self.selPinH), forName: "hh-sel-pin")
+        let selPin = MLNSymbolStyleLayer(identifier: "hh-sel-pin", source: selSrc)
+        selPin.predicate = isNode
+        selPin.iconImageName = NSExpression(forConstantValue: "hh-sel-pin")
+        selPin.iconAnchor = NSExpression(forConstantValue: "bottom")
+        selPin.iconAllowsOverlap = NSExpression(forConstantValue: true)
+        selPin.iconIgnoresPlacement = NSExpression(forConstantValue: true)
+        selPin.text = NSExpression(forKeyPath: "name")
+        selPin.textFontNames = NSExpression(forConstantValue: [NodeLayer.font])
+        selPin.textFontSize = NSExpression(forConstantValue: 13)
+        selPin.textAnchor = NSExpression(forConstantValue: "bottom")
+        selPin.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: -(Self.selPinH + 3) / 13)))
+        selPin.textAllowsOverlap = NSExpression(forConstantValue: true)
+        selPin.maximumTextWidth = NSExpression(forConstantValue: 24)
+        selPin.textIgnoresPlacement = NSExpression(forConstantValue: true)
+        selPin.textColor = NSExpression(forConstantValue: Self.selColor)
+        selPin.textHaloColor = NSExpression(forConstantValue: dark ? UIColor(white: 0, alpha: 0.9) : UIColor(white: 1, alpha: 0.95))
+        selPin.textHaloWidth = NSExpression(forConstantValue: 2)
         let selOuter = MLNCircleStyleLayer(identifier: "hh-sel-outer", source: selSrc)
         selOuter.predicate = isNode
         selOuter.circleColor = NSExpression(forConstantValue: UIColor.clear)
@@ -688,6 +708,7 @@ final class OSMMap: NSObject {
         selOuter.circleStrokeColor = NSExpression(forConstantValue: UIColor(red: 0, green: 0.898, blue: 1, alpha: 1))
         selOuter.circleStrokeWidth = NSExpression(forConstantValue: 2)
         style.addLayer(selOuter)
+        style.addLayer(selPin)
 
         // Live packets over the nodes, under "you".
         let pkt = MLNShapeSource(identifier: "hh-pkt", shape: MLNShapeCollectionFeature(shapes: []))
@@ -785,6 +806,29 @@ final class OSMMap: NSObject {
             guard let v = l as? MLNVectorStyleLayer, !v.identifier.hasPrefix("hh-"),
                   let k = MapShow.group(sourceLayer: v.sourceLayerIdentifier) else { continue }
             v.isVisible = show[keyPath: k]
+        }
+    }
+
+    static let selColor = UIColor(red: 1, green: 0.24, blue: 0.94, alpha: 1)   // #ff3df0
+    static let selPinH: CGFloat = 46
+
+    /// The selected node's pin: a magenta arrow pointing down on a dotted stem, outlined so it
+    /// reads on any map; its bottom end sits on the node.
+    static func selPinImage(height h: CGFloat) -> UIImage {
+        let w: CGFloat = 22
+        return UIGraphicsImageRenderer(size: CGSize(width: w, height: h)).image { ctx in
+            let g = ctx.cgContext
+            for (color, width) in [(UIColor(white: 0, alpha: 0.8), CGFloat(4)), (selColor, CGFloat(2))] {
+                g.setStrokeColor(color.cgColor); g.setLineWidth(width); g.setLineDash(phase: 0, lengths: [3, 3])
+                g.move(to: CGPoint(x: w / 2, y: 16)); g.addLine(to: CGPoint(x: w / 2, y: h - 2)); g.strokePath()
+            }
+            g.setLineDash(phase: 0, lengths: [])
+            let arrow = UIBezierPath()
+            arrow.move(to: CGPoint(x: 1.5, y: 1.5)); arrow.addLine(to: CGPoint(x: w - 1.5, y: 1.5))
+            arrow.addLine(to: CGPoint(x: w / 2, y: 19)); arrow.close()
+            arrow.lineWidth = 2.5
+            UIColor.white.setStroke(); arrow.stroke()
+            selColor.setFill(); arrow.fill()
         }
     }
 

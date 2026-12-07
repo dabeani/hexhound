@@ -310,7 +310,8 @@ final class WebMap: NSObject {
                 features.append(["type": "Feature", "properties": ["k": "cell"], "geometry": ["type": "Polygon", "coordinates": [ring(c.ring)]]])
             }
             if let n = selectedNode {
-                features.append(["type": "Feature", "properties": ["k": "node"], "geometry": ["type": "Point", "coordinates": [n.lon, n.lat]]])
+                features.append(["type": "Feature", "properties": ["k": "node", "name": n.name.isEmpty ? n.hash : n.name],
+                                 "geometry": ["type": "Point", "coordinates": [n.lon, n.lat]]])
             }
         case "links":
             features = linkList.map { l in

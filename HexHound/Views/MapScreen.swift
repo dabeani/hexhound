@@ -70,7 +70,7 @@ private struct MapContent: View {
                 .mapStaysUsable()
         }
         .sheet(item: $coverage.selectedNode) { n in
-            NodeSheet(node: n, me: model.radarMe, coverage: coverage)
+            NodeSheet(node: n, me: model.radarMe, coverage: coverage, is3D: model.map3D.on)
                 .presentationDetents(coverage.neighbors ? [.height(320), .medium, .large] : [.height(320), .medium])
                 .mapStaysUsable()
         }
@@ -153,7 +153,11 @@ private struct MapContent: View {
                 })
                 if coverage.links {
                     Picker(selection: $coverage.linkRank) {
-                        ForEach(LinkRank.allCases, id: \.self) { r in Text(tr("map.links.rank." + r.rawValue)).tag(r) }
+                        Text(tr("map.links.rank.usefulness")).tag(LinkRank.usefulness)
+                        Text(tr("map.links.rank.bridge")).tag(LinkRank.bridge)
+                        Text(tr("map.links.rank.redundancy")).tag(LinkRank.redundancy)
+                        Text(tr("map.links.rank.traffic")).tag(LinkRank.traffic)
+                        Text(tr("map.links.rank.affinity")).tag(LinkRank.affinity)
                     } label: { Label(tr("map.links.rank"), systemImage: "arrow.up.arrow.down") }
                     .pickerStyle(.menu)
                     Picker(selection: $coverage.linkTop) {
@@ -257,6 +261,7 @@ private struct NodeSheet: View {
     let node: MeshNode
     let me: LatLon?
     @ObservedObject var coverage: CoverageLayer
+    let is3D: Bool
 
     var body: some View {
         NavigationStack {
@@ -320,7 +325,10 @@ extension NodeSheet {
         } header: {
             Text(tr("node.neighbors"))
         } footer: {
-            Text(tr("node.neighbors.footer"))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(tr("node.neighbors.footer"))
+                if is3D { Text(tr("node.neighbors.los")) }
+            }
         }
     }
 }

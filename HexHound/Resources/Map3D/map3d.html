@@ -101,6 +101,23 @@
     return g.getImageData(0, 0, w, h);
   }
 
+  // The selected node's pin: like a peak's, but magenta (no node, link or line has that colour)
+  // and pointing down at the node: an arrow
+  // on top of a dotted stem whose foot is on the node.
+  const SELPIN = { w: 36, h: 150, ratio: 2 };   // pixels; 18 × 75 points
+  function selPinImage() {
+    const { w, h } = SELPIN, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), col = '#ff3df0', halo = 'rgba(0,0,0,0.8)';
+    for (const [style, width] of [[halo, 6], [col, 3]]) {
+      g.strokeStyle = style; g.lineWidth = width; g.setLineDash([6, 6]);
+      g.beginPath(); g.moveTo(w / 2, 30); g.lineTo(w / 2, h - 3); g.stroke();
+    }
+    g.setLineDash([]);
+    g.beginPath(); g.moveTo(3, 3); g.lineTo(w - 3, 3); g.lineTo(w / 2, 34); g.closePath();
+    g.fillStyle = col; g.fill(); g.lineWidth = 4; g.strokeStyle = '#ffffff'; g.stroke();
+    return g.getImageData(0, 0, w, h);
+  }
+
   function meImage() {
     const n = 28, c = document.createElement('canvas'); c.width = c.height = n;
     const g = c.getContext('2d');
@@ -294,6 +311,194 @@
     };
   })();
 
+
+  // ---- Line of sight to the neighbours (3D) ------------------------------------------------
+  // For a tapped node's direct neighbours: a straight sight line from antenna to antenna
+  // (MAST m over the ground at both ends) with a see-through curtain hanging from it to the
+  // ground, so whatever lies between shows against it. On the flat map's projection the earth's
+  // curve makes a straight radio path sag by d1·d2 / (2·k·R) (k = 4/3, the usual refraction),
+  // so the line is drawn that much lower towards the middle; where the terrain still reaches
+  // it, the path is blocked: that part of the curtain and the line turn red, and the blocked
+  // line shows through the hill. Everything is drawn in the terrain's exaggerated heights
+  // (EXAG), so what the eye sees and what is marked agree.
+  const SIGHT = (() => {
+    const N = 120, MAST = 10, EXAG = 1.5, R = 6371000, K = 4 / 3;
+    const CLEAR = [0.0, 0.9, 1.0], BLOCKED = [1.0, 0.2, 0.3];
+    let gl = null, tri, pts, vaoT, vaoP, bufT, bufP, UT = {}, UP = {};
+    let links = [];        // [[lonA, latA], [lonB, latB]]
+    let geo = null;        // { tri: [...abs mercator + rgba], pts: [...], pending }
+
+    const VT = `#version 300 es
+      layout(location = 0) in vec3 a_pos; layout(location = 1) in vec4 a_col;
+      uniform mat4 u_matrix; out vec4 v_col;
+      void main() { v_col = a_col; gl_Position = u_matrix * vec4(a_pos, 1.0); }`;
+    const FT = `#version 300 es
+      precision highp float; in vec4 v_col; out vec4 o;
+      void main() { o = vec4(v_col.rgb * v_col.a, v_col.a); }`;
+    const VP = `#version 300 es
+      layout(location = 0) in vec3 a_pos; layout(location = 1) in vec4 a_col; layout(location = 2) in float a_size;
+      uniform mat4 u_matrix; uniform float u_ratio; out vec4 v_col;
+      void main() { v_col = a_col; gl_Position = u_matrix * vec4(a_pos, 1.0); gl_PointSize = a_size * u_ratio; }`;
+    const FP = `#version 300 es
+      precision highp float; in vec4 v_col; out vec4 o;
+      void main() {
+        float r = length(gl_PointCoord - 0.5) * 2.0;
+        if (r > 1.0) discard;
+        float a = v_col.a * smoothstep(1.0, 0.55, r);
+        o = vec4(v_col.rgb * a, a);
+      }`;
+
+    function program(vs, fs) {
+      const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x);
+        if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+      const p = gl.createProgram();
+      gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      return p;
+    }
+    function onAdd(m, g) {
+      gl = (typeof WebGL2RenderingContext !== 'undefined' && g instanceof WebGL2RenderingContext) ? g : null;
+      if (!gl) return;
+      try { tri = program(VT, FT); pts = program(VP, FP); }
+      catch (e) { post({ t: 'log', m: 'sight shader: ' + e.message }); gl = null; return; }
+      UT.matrix = gl.getUniformLocation(tri, 'u_matrix');
+      UP.matrix = gl.getUniformLocation(pts, 'u_matrix'); UP.ratio = gl.getUniformLocation(pts, 'u_ratio');
+      vaoT = gl.createVertexArray(); gl.bindVertexArray(vaoT);
+      bufT = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufT);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
+      vaoP = gl.createVertexArray(); gl.bindVertexArray(vaoP);
+      bufP = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufP);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 32, 28);
+      gl.bindVertexArray(null);
+    }
+
+    // Distance in metres between two lon/lat points.
+    function metres(a, b) {
+      const r = Math.PI / 180, dLat = (b[1] - a[1]) * r, dLon = (b[0] - a[0]) * r;
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    // The curtains and lines in absolute mercator units (rebuilt when heights come in).
+    function build() {
+      const T = [], P = [];
+      let pending = false;
+      for (const [A, B] of links) {
+        const D = metres(A, B);
+        const g = [];
+        for (let i = 0; i <= N; i++) {
+          const t = i / N, ll = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+          const h = map.queryTerrainElevation(ll);
+          if (h == null) pending = true;
+          g.push({ ll, t, h: h == null ? null : h });
+        }
+        if (g[0].h == null || g[N].h == null) continue;
+        const topA = g[0].h / EXAG + MAST, topB = g[N].h / EXAG + MAST;     // real metres
+        const col = [];
+        for (const s of g) {
+          const d1 = D * s.t, d2 = D - d1;
+          const lineReal = topA + (topB - topA) * s.t - d1 * d2 / (2 * K * R);
+          s.top = lineReal * EXAG;                                            // as drawn
+          s.blocked = s.h != null && s.h >= s.top;
+          const mc = maplibregl.MercatorCoordinate.fromLngLat(s.ll, s.top);
+          const gr = maplibregl.MercatorCoordinate.fromLngLat(s.ll, s.h == null ? s.top : Math.min(s.h, s.top));
+          s.x = mc.x; s.y = mc.y; s.zt = mc.z; s.zb = gr.z;
+        }
+        for (let i = 0; i < N; i++) {
+          const a = g[i], b = g[i + 1];
+          const ca = a.blocked ? BLOCKED : CLEAR, cb = b.blocked ? BLOCKED : CLEAR;
+          const at = a.blocked ? 0.5 : 0.2, bt = b.blocked ? 0.5 : 0.2, ab = 0.03;
+          const v = (s, z, c, al) => T.push(s.x, s.y, z, c[0], c[1], c[2], al);
+          v(a, a.zt, ca, at); v(a, a.zb, ca, ab); v(b, b.zt, cb, bt);
+          v(b, b.zt, cb, bt); v(a, a.zb, ca, ab); v(b, b.zb, cb, ab);
+        }
+        // the sight line itself: particles about every 2 px on screen (at this zoom; built
+        // again on zoom), merged into a solid line
+        const pxPerUnit = 512 * Math.pow(2, map.getZoom());
+        for (let i = 0; i < N; i++) {
+          const a = g[i], b = g[i + 1];
+          const steps = Math.max(2, Math.min(60, Math.round(Math.hypot(b.x - a.x, b.y - a.y) * pxPerUnit / 2)));
+          for (let k = 0; k < steps; k++) {
+            const f = k / steps, bl = f < 0.5 ? a.blocked : b.blocked;
+            const c = bl ? BLOCKED : CLEAR;
+            P.push(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, a.zt + (b.zt - a.zt) * f,
+                   c[0], c[1], c[2], bl ? 1 : 0.9, bl ? 5.5 : 4, bl ? 1 : 0);
+          }
+        }
+      }
+      return { T, P, pending };
+    }
+
+    function render(g, args) {
+      if (!gl || !links.length) return;
+      if (!geo) { geo = build(); if (geo.pending) setTimeout(() => { geo = null; map.triggerRepaint(); }, 800); }
+      if (!geo.T.length) return;
+      const ref = maplibregl.MercatorCoordinate.fromLngLat(map.getCenter(), 0);
+      const t = new Float32Array(geo.T.length);
+      for (let i = 0; i < geo.T.length; i += 7) {
+        t[i] = geo.T[i] - ref.x; t[i + 1] = geo.T[i + 1] - ref.y;
+        for (let j = 2; j < 7; j++) t[i + j] = geo.T[i + j];
+      }
+      // points: [x, y, z, r, g, b, a, size, blocked] → two lists by blocked
+      const clear = [], blocked = [];
+      for (let i = 0; i < geo.P.length; i += 9) {
+        (geo.P[i + 8] ? blocked : clear).push(geo.P[i] - ref.x, geo.P[i + 1] - ref.y, geo.P[i + 2],
+          geo.P[i + 3], geo.P[i + 4], geo.P[i + 5], geo.P[i + 6], geo.P[i + 7]);
+      }
+      const M = args.defaultProjectionData.mainMatrix, TR = [1,0,0,0, 0,1,0,0, 0,0,1,0, ref.x,ref.y,0,1];
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+        let x = 0; for (let i = 0; i < 4; i++) x += M[i * 4 + r] * TR[c * 4 + i];
+        out[c * 4 + r] = x;
+      }
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
+      gl.disable(gl.CULL_FACE);
+      // the curtain, behind hills where a hill is in front
+      gl.useProgram(tri);
+      gl.uniformMatrix4fv(UT.matrix, false, out);
+      gl.bindVertexArray(vaoT); gl.bindBuffer(gl.ARRAY_BUFFER, bufT);
+      gl.bufferData(gl.ARRAY_BUFFER, t, gl.STREAM_DRAW);
+      gl.drawArrays(gl.TRIANGLES, 0, t.length / 7);
+      // the line: clear parts depth-tested, blocked parts through the hill
+      gl.useProgram(pts);
+      gl.uniformMatrix4fv(UP.matrix, false, out);
+      gl.uniform1f(UP.ratio, window.devicePixelRatio || 2);
+      gl.bindVertexArray(vaoP); gl.bindBuffer(gl.ARRAY_BUFFER, bufP);
+      if (clear.length) {
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(clear), gl.STREAM_DRAW);
+        gl.drawArrays(gl.POINTS, 0, clear.length / 8);
+      }
+      if (blocked.length) {
+        gl.disable(gl.DEPTH_TEST);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(blocked), gl.STREAM_DRAW);
+        gl.drawArrays(gl.POINTS, 0, blocked.length / 8);
+      }
+      gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
+      gl.bindVertexArray(null);
+    }
+
+    // Heights get better as terrain tiles arrive and with zoom: build again then.
+    let refresh = null;
+    map.on('data', e => {
+      if (e.sourceId !== 'hh-dem' || refresh || !links.length) return;
+      refresh = setTimeout(() => { refresh = null; geo = null; map.triggerRepaint(); }, 400);
+    });
+    map.on('zoomend', () => { geo = null; });
+    return {
+      layer: { id: 'hh-sight', type: 'custom', renderingMode: '3d', onAdd, render },
+      set(gj) {
+        links = (gj.features || []).filter(f => f.properties.k === 'nb' && f.geometry.type === 'LineString')
+          .map(f => f.geometry.coordinates);
+        geo = null;
+        map.triggerRepaint();
+      },
+    };
+  })();
 
   // ---- Live packets (3D) --------------------------------------------------------------------
   // CoreScope's live feed as comets: each packet flies from node to node along an arc above the
@@ -512,6 +717,7 @@
     map.addLayer({ id: 'hh-nodes', type: 'circle', source: 'hh-nodes',
       paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(1.6),
                'circle-stroke-color': S.dark ? 'rgba(0,0,0,0.85)' : '#fff', 'circle-stroke-width': 2 } });
+    map.addLayer(SIGHT.layer);
     map.addLayer(DOME.layer);
     map.addLayer(LIVE.layer);
     // The selected node: a white halo, a thick white ring and a cyan ring outside it.
@@ -538,6 +744,14 @@
       paint: { 'text-color': S.dark ? '#e0e0e0' : '#262626', 'text-halo-color': S.dark ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.95)',
                'text-halo-width': ['interpolate', ['linear'], ['zoom'], 9, 1, 14, 1.8],
                'text-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.45, 11, 0.75, 12.5, 1] } });
+    if (!map.hasImage('hh-sel-pin')) map.addImage('hh-sel-pin', selPinImage(), { pixelRatio: SELPIN.ratio });
+    map.addLayer({ id: 'hh-sel-pin', type: 'symbol', source: 'hh-sel', filter: isSelNode,
+      layout: { 'icon-image': 'hh-sel-pin', 'icon-anchor': 'bottom', 'icon-pitch-alignment': 'viewport',
+                'icon-allow-overlap': true, 'icon-ignore-placement': true,
+                'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-anchor': 'bottom',
+                'text-offset': [0, -(SELPIN.h / SELPIN.ratio + 3) / 13], 'text-pitch-alignment': 'viewport',
+                'text-allow-overlap': true, 'text-ignore-placement': true, 'text-max-width': 24 },
+      paint: { 'text-color': '#ff3df0', 'text-halo-color': S.dark ? 'rgba(0,0,0,0.9)' : 'rgba(255,255,255,0.95)', 'text-halo-width': 2 } });
     if (!map.hasImage('hh-me')) map.addImage('hh-me', meImage(), { pixelRatio: 2 });
     map.addLayer({ id: 'hh-me', type: 'symbol', source: 'hh-me',
       layout: { 'icon-image': 'hh-me', 'icon-allow-overlap': true, 'icon-ignore-placement': true,
@@ -619,6 +833,7 @@
       S.data[name] = gj;
       map.getSource('hh-' + name)?.setData(gj);
       if (name === 'nodes') DOME.set(gj);
+      if (name === 'links') SIGHT.set(gj);
     },
     // Jump (handing over from the flat map) or ease (following); bearing null keeps it.
     camera(c) {
