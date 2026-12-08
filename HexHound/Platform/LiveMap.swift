@@ -110,6 +110,11 @@ struct MapLink: Equatable {
 extension NodeLayer {
     /// Below this zoom the nodes are grouped (when switched on).
     static let clusterZoom = 8
+    /// The map shows groups now (grouping on and zoomed out past it): live packets pause
+    /// then, since their routes run between nodes hidden inside the circles.
+    static func grouped(cluster: Bool, nodes: Bool, zoomGL: Double) -> Bool {
+        cluster && nodes && zoomGL < Double(clusterZoom)
+    }
     static let clusterRadius = 45
     /// Bigger and warmer circles for bigger groups.
     static var clusterRadiusExpr: [Any] { ["step", ["get", "point_count"], 13, 10, 16, 50, 20, 200, 25] }

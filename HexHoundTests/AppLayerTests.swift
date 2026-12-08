@@ -663,4 +663,13 @@ struct ViewerParityTests {
         let mac = HelpTopic.mapButtons(viewer: true)
         #expect(!mac.contains(.follow) && !mac.contains(.headingUp) && mac.contains(.map3d) && mac.contains(.search))
     }
+
+    /// Live packets pause while the map shows groups (grouping on, zoomed out past 8), as
+    /// their routes would run between nodes hidden in the circles; zooming in resumes them.
+    @Test func livePacketsPauseWhileGrouped() {
+        #expect(NodeLayer.grouped(cluster: true, nodes: true, zoomGL: 6))
+        #expect(!NodeLayer.grouped(cluster: true, nodes: true, zoomGL: 8))
+        #expect(!NodeLayer.grouped(cluster: false, nodes: true, zoomGL: 6))
+        #expect(!NodeLayer.grouped(cluster: true, nodes: false, zoomGL: 6))
+    }
 }

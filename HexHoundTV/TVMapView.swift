@@ -213,6 +213,9 @@ struct TVSidebar: View {
                     }
                 }
                 Toggle(tr("map.livePackets"), isOn: $model.showLive)
+                if model.showLive && model.grouped {
+                    Text(tr("map.live.grouped")).font(.caption).foregroundStyle(.secondary)
+                }
                 Picker(tr("map.look"), selection: $model.dark) {
                     Text(tr("map.dark")).tag(true)
                     Text(tr("map.light")).tag(false)

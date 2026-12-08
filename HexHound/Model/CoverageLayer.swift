@@ -37,7 +37,7 @@ final class CoverageLayer: ObservableObject {
         didSet {
             store.setItem("hexhound.map.nodes", nodes ? "1" : "0")
             if !nodes { live = false; neighbors = false; links = false }
-            nodesLoaded = nil; loadNodes()
+            nodesLoaded = nil; loadNodes(); checkGrouped()
         }
     }
     @Published var live: Bool {
@@ -70,7 +70,9 @@ final class CoverageLayer: ObservableObject {
     }
     @Published var linkRank: LinkRank { didSet { store.setItem("hexhound.map.links.rank", linkRank.rawValue); drawLinks() } }
     /// Nodes grouped into numbered circles when zoomed out (on by default).
-    @Published var cluster: Bool { didSet { store.setItem("hexhound.map.cluster", cluster ? "1" : "0"); map.setCluster(cluster) } }
+    @Published var cluster: Bool { didSet { store.setItem("hexhound.map.cluster", cluster ? "1" : "0"); map.setCluster(cluster); checkGrouped() } }
+    /// The map shows grouped nodes now: live packets are paused (they resume on zooming in).
+    @Published private(set) var grouped = false
     /// Starred nodes (keys), for the search's quick list.
     @Published private(set) var favorites: Set<String> = []
 
@@ -284,6 +286,7 @@ final class CoverageLayer: ObservableObject {
         infoBar = store.getItem("hexhound.map.infoBar") == "1"
         map.setNodeLabel(nodeLabel)   // (didSet does not run in init)
         map.setCluster(cluster)
+        checkGrouped()
         #if DEBUG
         if let t = UserDefaults.standard.string(forKey: "nodeTab").flatMap(NodePageModel.Tab.init(rawValue:)) { page.tab = t }
         #endif
@@ -301,7 +304,7 @@ final class CoverageLayer: ObservableObject {
             self?.selectedNode = n
             if self?.neighbors == true { self?.loadNeighbors(n) }
         }
-        map.onRegionChange = { [weak self] _, _ in self?.scheduleLoad() }
+        map.onRegionChange = { [weak self] _, _ in self?.checkGrouped(); self?.scheduleLoad() }
         // A tap on empty map: back to the normal view (nothing selected, no neighbour lines).
         map.onEmptyTap = { [weak self] in self?.clearSelection() }
         map.onLinkTap = { [weak self] a, b in self?.linkTapped(a, b) }
@@ -498,20 +501,28 @@ final class CoverageLayer: ObservableObject {
 
     /// Opens the live feed while it is wanted and someone looks; closes it otherwise.
     func updateLive() {
-        let want = live && visible && UIApplication.shared.applicationState == .active
+        let want = live && !grouped && visible && UIApplication.shared.applicationState == .active
         guard want, let url = LiveFeed.url(base: base()) else {
             socket.stop()
-            if !live { map.clearLivePaths() }
+            if !live || grouped { map.clearLivePaths() }
             return
         }
         socket.start(url)
+    }
+
+    /// Zoomed out into groups (or back in): live packets pause or resume.
+    func checkGrouped() {
+        let g = NodeLayer.grouped(cluster: cluster, nodes: nodes, zoomGL: map.camera.zoom)
+        guard g != grouped else { return }
+        grouped = g
+        updateLive()
     }
 
     /// The app went to the background (MapScreen): the feed closes.
     func pauseLive() { socket.stop() }
 
     private func received(_ text: String) {
-        guard live, !nodeIndex.isEmpty, let p = LiveFeed.parse(text) else { return }
+        guard live, !grouped, !nodeIndex.isEmpty, let p = LiveFeed.parse(text) else { return }
         let idx = nodeIndex, obs = observerIndex
         guard let r = LiveFeed.route(p, position: { k in idx[k].map { LatLon(lat: $0.lat, lon: $0.lon) } },
                                      observer: { o in

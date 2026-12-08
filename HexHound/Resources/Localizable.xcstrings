@@ -9478,37 +9478,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Při oddálení se blízké uzly spojí do oranžového kruhu s jejich počtem, aby zůstala rušná síť čitelná. Klepnutím na kruh přiblížíte. Vypnuto: každý uzel zvlášť."
+            "value": "Při oddálení se blízké uzly spojí do oranžového kruhu s jejich počtem, aby zůstala rušná síť čitelná. Klepnutím na kruh přiblížíte. Vypnuto: každý uzel zvlášť. Dokud mapa ukazuje skupiny, živé pakety jsou pozastaveny; po přiblížení znovu běží."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Herausgezoomt werden nahe Nodes zu einem orangen Kreis mit ihrer Anzahl, so bleibt ein volles Mesh lesbar. Antippen zoomt hinein. Aus: Jeder Node wird einzeln gezeichnet."
+            "value": "Herausgezoomt werden nahe Nodes zu einem orangen Kreis mit ihrer Anzahl, so bleibt ein volles Mesh lesbar. Antippen zoomt hinein. Aus: Jeder Node wird einzeln gezeichnet. Solange die Karte Gruppen zeigt, pausieren die Live-Pakete; beim Hineinzoomen laufen sie wieder."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When zoomed out, nodes close together become one orange circle with their number, so a busy mesh stays readable. Tap a circle to zoom in on it. Off: every node is drawn singly."
+            "value": "When zoomed out, nodes close together become one orange circle with their number, so a busy mesh stays readable. Tap a circle to zoom in on it. Off: every node is drawn singly. While the map shows groups, live packets pause; they start again as soon as you zoom in."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kicsinyítve az egymáshoz közeli csomópontok egy narancs körré válnak a számukkal, így a zsúfolt mesh is olvasható marad. Koppints egy körre a nagyításhoz. Kikapcsolva minden csomópont külön látszik."
+            "value": "Kicsinyítve az egymáshoz közeli csomópontok egy narancs körré válnak a számukkal, így a zsúfolt mesh is olvasható marad. Koppints egy körre a nagyításhoz. Kikapcsolva minden csomópont külön látszik. Amíg a térkép csoportokat mutat, az élő csomagok szünetelnek; ránagyításkor újraindulnak."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uitgezoomd worden nodes dicht bij elkaar één oranje cirkel met hun aantal, zodat een druk mesh leesbaar blijft. Tik op een cirkel om in te zoomen. Uit: elke node apart."
+            "value": "Uitgezoomd worden nodes dicht bij elkaar één oranje cirkel met hun aantal, zodat een druk mesh leesbaar blijft. Tik op een cirkel om in te zoomen. Uit: elke node apart. Zolang de kaart groepen toont, pauzeren de live-pakketten; ze lopen weer zodra je inzoomt."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pri oddialení sa blízke uzly spoja do oranžového kruhu s ich počtom, aby zostala rušná sieť čitateľná. Ťuknutím na kruh priblížite. Vypnuté: každý uzol zvlášť."
+            "value": "Pri oddialení sa blízke uzly spoja do oranžového kruhu s ich počtom, aby zostala rušná sieť čitateľná. Ťuknutím na kruh priblížite. Vypnuté: každý uzol zvlášť. Kým mapa ukazuje skupiny, živé pakety sú pozastavené; po priblížení znova bežia."
           }
         }
       }
@@ -10298,37 +10298,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Živý kanál CoreScope na mapě: každý paket proletí svou trasu od uzlu k uzlu, když je slyšet, obarvený podle typu. Kreslí se jen pakety přes viditelnou část. Vyžaduje zapnuté uzly CoreScope."
+            "value": "Živý kanál CoreScope na mapě: každý paket proletí svou trasu od uzlu k uzlu, když je slyšet, obarvený podle typu. Kreslí se jen pakety přes viditelnou část. Vyžaduje zapnuté uzly CoreScope. Pozastaveno, dokud jsou uzly seskupené (oddáleno se seskupováním): trasa mezi skrytými uzly nic neříká. Přibližte a znovu běží."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Live-Feed von CoreScope auf der Karte: Jedes Paket fliegt seine Route von Node zu Node, während es gehört wird, nach Typ gefärbt. Nur Pakete durch den sichtbaren Bereich werden gezeichnet. Braucht eingeschaltete CoreScope-Nodes."
+            "value": "Der Live-Feed von CoreScope auf der Karte: Jedes Paket fliegt seine Route von Node zu Node, während es gehört wird, nach Typ gefärbt. Nur Pakete durch den sichtbaren Bereich werden gezeichnet. Braucht eingeschaltete CoreScope-Nodes. Pausiert, solange die Nodes gruppiert sind (herausgezoomt mit Gruppieren an): Eine Route zwischen versteckten Nodes sagt nichts. Hineinzoomen, dann laufen sie wieder."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CoreScope's live feed on the map: each packet flies its route from node to node as it is heard, coloured by type. Only packets crossing the view are drawn. Needs the CoreScope nodes switched on."
+            "value": "CoreScope's live feed on the map: each packet flies its route from node to node as it is heard, coloured by type. Only packets crossing the view are drawn. Needs the CoreScope nodes switched on. Paused while the nodes are grouped (zoomed out with grouping on): a route between hidden nodes would say nothing. Zoom in and they run again."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A CoreScope élő adatfolyama a térképen: minden csomag végigrepüli az útvonalát csomópontról csomópontra, ahogy hallatszik, típus szerint színezve. Csak a látható részen áthaladók rajzolódnak ki. Bekapcsolt CoreScope csomópontokat igényel."
+            "value": "A CoreScope élő adatfolyama a térképen: minden csomag végigrepüli az útvonalát csomópontról csomópontra, ahogy hallatszik, típus szerint színezve. Csak a látható részen áthaladók rajzolódnak ki. Bekapcsolt CoreScope csomópontokat igényel. Szünetel, amíg a csomópontok csoportosítva vannak (kicsinyítve, csoportosítás bekapcsolva): rejtett csomópontok közti útvonal semmit sem mond. Nagyíts rá, és újra futnak."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De live feed van CoreScope op de kaart: elk pakket vliegt zijn route van node naar node terwijl het wordt gehoord, gekleurd naar type. Alleen pakketten door het zichtbare deel worden getekend. Vereist dat CoreScope-nodes aan staan."
+            "value": "De live feed van CoreScope op de kaart: elk pakket vliegt zijn route van node naar node terwijl het wordt gehoord, gekleurd naar type. Alleen pakketten door het zichtbare deel worden getekend. Vereist dat CoreScope-nodes aan staan. Gepauzeerd zolang de nodes gegroepeerd zijn (uitgezoomd met groeperen aan): een route tussen verborgen nodes zegt niets. Zoom in en ze lopen weer."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Živý kanál CoreScope na mape: každý paket preletí svoju trasu od uzla k uzlu, keď je počuť, zafarbený podľa typu. Kreslia sa len pakety cez viditeľnú časť. Vyžaduje zapnuté uzly CoreScope."
+            "value": "Živý kanál CoreScope na mape: každý paket preletí svoju trasu od uzla k uzlu, keď je počuť, zafarbený podľa typu. Kreslia sa len pakety cez viditeľnú časť. Vyžaduje zapnuté uzly CoreScope. Pozastavené, kým sú uzly zoskupené (oddialené so zoskupovaním): trasa medzi skrytými uzlami nič nehovorí. Priblížte a znova bežia."
           }
         }
       }
@@ -16233,6 +16233,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Živé pokrytie (táto relácia)"
+          }
+        }
+      }
+    },
+    "map.live.grouped": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Živé pakety pozastaveny, dokud jsou uzly seskupené – přibližte"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-Pakete pausiert, solange Nodes gruppiert sind – hineinzoomen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live packets paused while nodes are grouped – zoom in"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élő csomagok szüneteltetve, amíg a csomópontok csoportosítva vannak – nagyíts rá"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-pakketten gepauzeerd zolang nodes gegroepeerd zijn – zoom in"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Živé pakety pozastavené, kým sú uzly zoskupené – priblížte"
           }
         }
       }

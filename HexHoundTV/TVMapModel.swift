@@ -268,6 +268,8 @@ final class TVMapModel: ObservableObject {
     /// before the rest, up to `maxPins`.
     func refreshPins() {
         refreshInView()
+        let isGrouped = Self.liveGrouped(cluster: cluster, nodes: showNodes, region: region)
+        if isGrouped != grouped { grouped = isGrouped; updateLive() }
         guard showNodes, let r = region else { pins = selected.map { [$0] } ?? []; return }
         let view = Self.bbox(r).padded(0.1)
         let keep = Set(favorites + [selected?.pubkey].compactMap { $0 } + (neighbors ?? []).map(\.pubkey))
@@ -291,6 +293,13 @@ final class TVMapModel: ObservableObject {
 
     /// Below this zoom the nodes are grouped (the phone's zoom 8 on 512-point tiles).
     static let groupBelowZoom = 9
+    /// The map shows groups now: live packets pause, as on the phone (their routes would run
+    /// between nodes hidden inside the circles); zooming in starts them again.
+    @Published private(set) var grouped = false
+    static func liveGrouped(cluster: Bool, nodes: Bool, region r: MKCoordinateRegion?) -> Bool {
+        guard cluster, nodes, let r else { return false }
+        return zoomLevel(lonDelta: r.span.longitudeDelta) < groupBelowZoom
+    }
     /// The grid the groups are made on: about 110 points of the screen per square.
     static let groupGrid = (cols: 16.0, rows: 9.0)
 
@@ -476,7 +485,7 @@ final class TVMapModel: ObservableObject {
     // MARK: Live packets
 
     private func updateLive() {
-        guard showLive, active, let url = LiveFeed.url(base: base) else {
+        guard showLive, !grouped, active, let url = LiveFeed.url(base: base) else {
             socket.stop(); sweep?.cancel(); sweep = nil; livePaths = []
             return
         }
@@ -507,7 +516,7 @@ final class TVMapModel: ObservableObject {
     }
 
     private func received(_ text: String) {
-        guard showLive, !index.isEmpty, let p = LiveFeed.parse(text), let r = region else { return }
+        guard showLive, !grouped, !index.isEmpty, let p = LiveFeed.parse(text), let r = region else { return }
         let idx = index, obs = observerIndex
         guard let route = LiveFeed.route(p, position: { k in idx[k]?.position },
                                          observer: { o in obs[String(o.prefix(16))].map { ($0.pubkey, $0.position) } }),

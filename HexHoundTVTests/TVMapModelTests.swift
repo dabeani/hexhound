@@ -51,4 +51,17 @@ struct TVMapModelTests {
         #expect(abs(groups[0].coordinate.latitude - 50.2) < 1e-9)
         #expect(TVMapModel.zoomLevel(lonDelta: 16) < TVMapModel.groupBelowZoom)
     }
+
+    /// Live packets pause while the map shows groups, and run again once zoomed in.
+    @Test func livePacketsPauseWhileGrouped() {
+        func r(_ lonDelta: Double) -> MKCoordinateRegion {
+            MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 48.2, longitude: 16.4),
+                               span: MKCoordinateSpan(latitudeDelta: lonDelta / 2, longitudeDelta: lonDelta))
+        }
+        #expect(TVMapModel.liveGrouped(cluster: true, nodes: true, region: r(16)))
+        #expect(!TVMapModel.liveGrouped(cluster: true, nodes: true, region: r(0.2)))
+        #expect(!TVMapModel.liveGrouped(cluster: false, nodes: true, region: r(16)))
+        #expect(!TVMapModel.liveGrouped(cluster: true, nodes: false, region: r(16)))
+        #expect(!TVMapModel.liveGrouped(cluster: true, nodes: true, region: nil))
+    }
 }

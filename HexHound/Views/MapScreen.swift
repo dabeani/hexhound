@@ -98,6 +98,8 @@ private struct MapContent: View {
         // Box off: an error still shows, for a few seconds.
         .onChange(of: coverage.status) { st in if coverage.statusIsError { showFlash(st) } }
         .onChange(of: coverage.nodesStatus) { st in if coverage.nodesStatusIsError { showFlash(st) } }
+        // Zoomed out into groups: say once why the live packets stopped.
+        .onChange(of: coverage.grouped) { g in if g && coverage.live { showFlash(tr("map.live.grouped")) } }
         .sheet(item: Binding(get: { coverage.selected.map(SelectedCell.init) }, set: { coverage.selected = $0?.cell })) { s in
             CellSheet(cell: s.cell, days: coverage.days, coverage: coverage)
                 .presentationDetents([.height(320), .medium])
@@ -169,6 +171,9 @@ private struct MapContent: View {
                 .foregroundStyle(.secondary)
             if !coverage.nodesStatus.isEmpty && coverage.nodesStatus != coverage.status {
                 Text(coverage.nodesStatus).foregroundStyle(.secondary)
+            }
+            if coverage.live && coverage.grouped {
+                Text(tr("map.live.grouped")).foregroundStyle(.secondary)
             }
         }
         .font(.caption2)
@@ -246,11 +251,11 @@ private struct LayerMenu: View, @preconcurrency Equatable {
 
     struct Snapshot: Equatable {
         var source: CoverageLayer.Source, days: Int, gaps: Bool, nodes: Bool, nodeLabel: NodeLabelMode
-        var cluster: Bool, live: Bool, neighbors: Bool, links: Bool, linkRank: LinkRank, linkTop: Int
+        var cluster: Bool, live: Bool, grouped: Bool, neighbors: Bool, links: Bool, linkRank: LinkRank, linkTop: Int
         var infoBar: Bool, loading: Bool, show: MapShow
         @MainActor init(_ c: CoverageLayer, _ show: MapShow) {
             source = c.source; days = c.days; gaps = c.gaps; nodes = c.nodes; nodeLabel = c.nodeLabel
-            cluster = c.cluster; live = c.live; neighbors = c.neighbors; links = c.links; linkRank = c.linkRank
+            cluster = c.cluster; live = c.live; grouped = c.grouped; neighbors = c.neighbors; links = c.links; linkRank = c.linkRank
             linkTop = c.linkTop; infoBar = c.infoBar; loading = c.loading; self.show = show
         }
     }
@@ -300,7 +305,8 @@ private struct LayerMenu: View, @preconcurrency Equatable {
                     Toggle(isOn: bind(\.cluster)) { menuLabel(tr("map.cluster"), tr("map.cluster.sub"), "circle.grid.3x3.circle") }
                 }
                 needsNodes(Toggle(isOn: bind(\.live)) {
-                    menuLabel(tr("map.livePackets"), coverage.nodes ? nil : tr("map.needsNodes"), "point.3.connected.trianglepath.dotted")
+                    menuLabel(tr("map.livePackets"), !coverage.nodes ? tr("map.needsNodes") : coverage.live && coverage.grouped ? tr("map.live.grouped") : nil,
+                              "point.3.connected.trianglepath.dotted")
                 })
                 needsNodes(Toggle(isOn: bind(\.neighbors)) {
                     menuLabel(tr("map.neighbors"), coverage.nodes ? tr("map.neighbors.hint") : tr("map.needsNodes"), "point.topleft.down.to.point.bottomright.curvepath")
