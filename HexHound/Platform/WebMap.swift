@@ -233,9 +233,10 @@ final class WebMap: NSObject {
         mark("server"); mark("gaps")
     }
 
-    /// Dark or light (a new style on the page), 3D buildings, hex columns.
-    func setLook(dark: Bool, buildings: Bool, columns: Bool) {
-        lookJSON = "hh.setLook({dark:\(dark),buildings:\(buildings),columns:\(columns)})"
+    /// Dark, light or topographic (a new style on the page), 3D buildings, hex columns.
+    func setLook(style: MapStyle, buildings: Bool, columns: Bool) {
+        let dark = style == .dark
+        lookJSON = "hh.setLook({dark:\(dark),topo:\(style == .topo),buildings:\(buildings),columns:\(columns)})"
         if ready { run(lookJSON) }
         view.backgroundColor = dark ? .black : UIColor(white: 0.93, alpha: 1)
     }

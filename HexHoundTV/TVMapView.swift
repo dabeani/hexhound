@@ -217,8 +217,8 @@ struct TVSidebar: View {
                     Text(tr("map.live.grouped")).font(.caption).foregroundStyle(.secondary)
                 }
                 Picker(tr("map.look"), selection: $model.dark) {
-                    Text(tr("map.dark")).tag(true)
-                    Text(tr("map.light")).tag(false)
+                    Text(tr("map.style.dark")).tag(true)
+                    Text(tr("map.style.light")).tag(false)
                 }
                 Button { help = true } label: {
                     TVFocusLabel(title: tr("help.menu"), icon: "questionmark.circle", focused: focus == "help")

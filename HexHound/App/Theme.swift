@@ -23,15 +23,26 @@ enum Theme {
     static func hex(_ v: UInt32, _ a: Double = 1) -> Color {
         Color(.sRGB, red: Double(v >> 16 & 0xff) / 255, green: Double(v >> 8 & 0xff) / 255, blue: Double(v & 0xff) / 255, opacity: a)
     }
-    static let bg = Color.black
-    static let card = hex(0x03090C)                 // panel fill, a hint of cyan in the black
-    static let accent = hex(0x00E5FF)               // scope cyan
-    static let line = hex(0x00E5FF, 0.30)           // panel outlines
-    static let muted = hex(0x6F8C96)                // phosphor grey
-    static let ok = hex(0xA6FF3D)                   // lime
-    static let amber = hex(0xFFB300)
-    static let red = hex(0xFF2E63)
-    static let blue = hex(0x8C7CFF)                 // info, violet
+    /// One colour for the dark look (the radar scope at night) and one for the light look
+    /// (the same hues, deep enough to read on white). Follows the app's appearance setting.
+    static func dyn(_ dark: UInt32, _ light: UInt32, _ a: Double = 1) -> Color { Color(uiColor: dynUI(dark, light, a)) }
+    static func dynUI(_ dark: UInt32, _ light: UInt32, _ a: Double = 1) -> UIColor {
+        func ui(_ v: UInt32) -> UIColor {
+            UIColor(red: CGFloat(v >> 16 & 0xff) / 255, green: CGFloat(v >> 8 & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: a)
+        }
+        let d = ui(dark), l = ui(light)
+        return UIColor { $0.userInterfaceStyle == .light ? l : d }
+    }
+    static let bg = dyn(0x000000, 0xF2F5F6)
+    static let card = dyn(0x0A161C, 0xFFFFFF)       // panel fill, a hint of cyan in the black
+    static let raised = dyn(0x10232B, 0xFFFFFF)     // overlays (the "?" sheets): stands off the page
+    static let accent = dyn(0x00E5FF, 0x007A8C)     // scope cyan
+    static let line = dyn(0x00E5FF, 0x007A8C, 0.35) // panel outlines
+    static let muted = dyn(0x86A3AD, 0x4E6670)      // phosphor grey
+    static let ok = dyn(0xA6FF3D, 0x2E7D0F)         // lime
+    static let amber = dyn(0xFFB300, 0x9A5B00)
+    static let red = dyn(0xFF2E63, 0xC8103F)
+    static let blue = dyn(0x8C7CFF, 0x5440D0)       // info, violet
 
     static func snr(_ s: Double?) -> Color { Color(uiColor: snrColor(s)) }
 
@@ -50,7 +61,7 @@ enum Theme {
     /// Navigation and tab bars in the same style, set once at launch.
     static func applyBars() {
         #if os(iOS)
-        let cyan = UIColor(accent), grey = UIColor(muted)
+        let cyan = dynUI(0x00E5FF, 0x007A8C), grey = dynUI(0x86A3AD, 0x4E6670)
         func mono(_ style: UIFont.TextStyle, _ w: UIFont.Weight) -> UIFont {
             UIFont.monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: style).pointSize, weight: w)
         }
@@ -60,8 +71,8 @@ enum Theme {
 
         let tab = UITabBarAppearance()
         tab.configureWithOpaqueBackground()
-        tab.backgroundColor = .black
-        tab.shadowColor = UIColor(line)
+        tab.backgroundColor = dynUI(0x000000, 0xF2F5F6)
+        tab.shadowColor = dynUI(0x00E5FF, 0x007A8C, 0.35)
         for item in [tab.stackedLayoutAppearance, tab.inlineLayoutAppearance, tab.compactInlineLayoutAppearance] {
             item.normal.iconColor = grey
             item.normal.titleTextAttributes = [.foregroundColor: grey, .font: mono(.caption2, .regular)]
@@ -72,4 +83,13 @@ enum Theme {
         UITabBar.appearance().scrollEdgeAppearance = tab
         #endif
     }
+}
+
+/// The app's look (Settings › Appearance). Dark unless chosen otherwise.
+enum Appearance: String, CaseIterable, Identifiable {
+    case dark, light, system
+    var id: String { rawValue }
+    var titleKey: String { "set.appearance." + rawValue }
+    var style: UIUserInterfaceStyle { switch self { case .dark: .dark; case .light: .light; case .system: .unspecified } }
+    var scheme: ColorScheme? { switch self { case .dark: .dark; case .light: .light; case .system: nil } }
 }

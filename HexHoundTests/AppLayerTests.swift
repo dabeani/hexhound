@@ -109,13 +109,33 @@ struct LiveMapTests {
         #expect(abs(m.osm.view.centerCoordinate.latitude - 51.2) < 0.01 && abs(m.osm.view.zoomLevel - 11) < 0.01)
     }
 
-    @Test func lightAndDark() {
+    @Test func darkLightAndTopographic() {
         let m = phoneMap()
-        m.setLook(Map3D(dark: false), animated: false)
-        #expect(!m.osm.dark)
-        #expect(OSMMap.styleURL(dark: false).absoluteString.hasSuffix("/liberty"))
-        m.setLook(Map3D(dark: true), animated: false)
+        m.setLook(Map3D(style: .light), animated: false)
+        #expect(!m.osm.dark && m.osm.mapStyle == .light)
+        #expect(MapStyle.light.url?.absoluteString.hasSuffix("/liberty") == true)
+        m.setLook(Map3D(style: .topo), animated: false)
+        #expect(m.osm.mapStyle == .topo && !m.osm.dark && MapStyle.topo.url == nil)
+        m.setLook(Map3D(style: .dark), animated: false)
         #expect(m.osm.dark)
+    }
+
+    /// The topographic style is valid JSON with OpenTopoMap's tiles, its credit and glyphs
+    /// (the node names need them).
+    @Test func topographicStyle() throws {
+        let j = try JSONSerialization.jsonObject(with: Data(MapStyle.topoStyleJSON.utf8)) as? [String: Any]
+        let src = (j?["sources"] as? [String: Any])?["otm"] as? [String: Any]
+        #expect((src?["tiles"] as? [String])?.first == "https://a.tile.opentopomap.org/{z}/{x}/{y}.png")
+        #expect((src?["attribution"] as? String)?.contains("OpenTopoMap") == true)
+        #expect((j?["glyphs"] as? String)?.contains("{fontstack}") == true)
+    }
+
+    /// An update keeps the map's look: the old dark/light switch becomes the style.
+    @Test func anUpdateKeepsTheMapLook() {
+        #expect(MapStyle.stored(nil, oldDark: nil) == .dark)       // never chosen: dark, as before
+        #expect(MapStyle.stored(nil, oldDark: "0") == .light)      // light chosen before the update
+        #expect(MapStyle.stored(nil, oldDark: "1") == .dark)
+        #expect(MapStyle.stored("topo", oldDark: "1") == .topo)    // the new setting wins once made
     }
 }
 

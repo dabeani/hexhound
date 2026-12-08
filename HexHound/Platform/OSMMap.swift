@@ -19,8 +19,9 @@ import UIKit
 final class OSMMap: NSObject {
     static let pointCap = 5000
     /// OpenStreetMap as vector tiles, OpenFreeMap's styles (no key, no account).
-    static func styleURL(dark: Bool) -> URL {
-        URL(string: "https://tiles.openfreemap.org/styles/" + (dark ? "dark" : "liberty"))!
+    /// Loads a base map into the view: OpenFreeMap's style by address, the topographic one inline.
+    static func load(_ s: MapStyle, into v: MLNMapView) {
+        if let u = s.url { v.styleURL = u } else { v.styleJSON = MapStyle.topoStyleJSON }
     }
 
     let view = MLNMapView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
@@ -73,15 +74,17 @@ final class OSMMap: NSObject {
     /// The user turned the map (two fingers, or the compass back to north) while heading-up.
     var onUserRotate: (() -> Void)?
     private var heading: CLLocationDirection?
-    /// Dark or light base map; switching reloads the style.
-    var dark = true {
+    /// The base map (dark, light, topographic); switching reloads the style.
+    var mapStyle = MapStyle.dark {
         didSet {
-            guard dark != oldValue else { return }
+            guard mapStyle != oldValue else { return }
             fallbackStyle = false
             style = nil
-            view.styleURL = Self.styleURL(dark: dark)
+            Self.load(mapStyle, into: view)
         }
     }
+    /// Dark map: the overlays draw light on it, dark on the others.
+    var dark: Bool { mapStyle == .dark }
     /// Peaks, place names, roads, borders.
     var show = MapShow() { didSet { if show != oldValue { applyShow() } } }
     var onFollowChange: ((Bool) -> Void)?
@@ -102,7 +105,7 @@ final class OSMMap: NSObject {
         super.init()
         view.delegate = self
         applyFrameRate()
-        view.styleURL = Self.styleURL(dark: dark)
+        Self.load(mapStyle, into: view)
         view.showsScale = true
         view.scaleBarPosition = .topLeft
         view.scaleBarMargins = CGPoint(x: 12, y: 62)

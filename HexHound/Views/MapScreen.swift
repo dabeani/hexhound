@@ -16,12 +16,13 @@ private struct MapContent: View {
     @ObservedObject var model: AppModel
     @ObservedObject var coverage: CoverageLayer
     @Environment(\.scenePhase) private var phase
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
             LiveMapView(map: model.liveMap, is3D: model.map3D.on).ignoresSafeArea(edges: .top)
                 .background { MapKeys(map: model.liveMap) }
-            if !model.map3D.dark {
+            if !model.map3D.dark && scheme == .dark {
                 // The app's status bar is light: a shade behind it keeps it readable on the light map.
                 LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: 70)
@@ -64,7 +65,7 @@ private struct MapContent: View {
                 // redraws about once a second while driving, and an open menu rebuilt under
                 // the finger jumped while it was being scrolled.
                 View3DMenu(model: model, look: model.map3D).equatable()
-                LayerMenu(model: model, coverage: coverage, now: LayerMenu.Snapshot(coverage, model.mapShow)).equatable()
+                LayerMenu(model: model, coverage: coverage, now: LayerMenu.Snapshot(coverage, model.mapShow, model.map3D.style)).equatable()
             }
             .padding()
         }
@@ -218,10 +219,7 @@ private struct View3DMenu: View, @preconcurrency Equatable {
                 .disabled(!look.on)
             Toggle(isOn: set(\.columns)) { Label(tr("map.3d.columns"), systemImage: "chart.bar.fill") }
                 .disabled(!look.on)
-            Picker(tr("map.look"), selection: set(\.dark)) {
-                Label(tr("map.dark"), systemImage: "moon.fill").tag(true)
-                Label(tr("map.light"), systemImage: "sun.max.fill").tag(false)
-            }
+            MapStylePicker(model: model)
             Section {
                 Button { helpOpen = true } label: { Label(tr("help.menu"), systemImage: "questionmark.circle") }
             }
@@ -242,6 +240,17 @@ private struct View3DMenu: View, @preconcurrency Equatable {
     }
 }
 
+/// The base map, in both map menus: dark, light or topographic.
+private struct MapStylePicker: View {
+    let model: AppModel
+    var body: some View {
+        Picker(selection: Binding(get: { model.map3D.style }, set: { model.map3D.style = $0 })) {
+            ForEach(MapStyle.allCases) { s in Label(tr(s.titleKey), systemImage: s.icon).tag(s) }
+        } label: { Label(tr("map.look"), systemImage: "map") }
+        .pickerStyle(.menu)
+    }
+}
+
 /// The layers menu. Redrawn only when one of its settings changes (Snapshot), so an open
 /// menu holds still while the map and the counters change underneath.
 private struct LayerMenu: View, @preconcurrency Equatable {
@@ -252,11 +261,11 @@ private struct LayerMenu: View, @preconcurrency Equatable {
     struct Snapshot: Equatable {
         var source: CoverageLayer.Source, days: Int, gaps: Bool, nodes: Bool, nodeLabel: NodeLabelMode
         var cluster: Bool, live: Bool, grouped: Bool, neighbors: Bool, links: Bool, linkRank: LinkRank, linkTop: Int
-        var infoBar: Bool, loading: Bool, show: MapShow
-        @MainActor init(_ c: CoverageLayer, _ show: MapShow) {
+        var infoBar: Bool, loading: Bool, show: MapShow, style: MapStyle
+        @MainActor init(_ c: CoverageLayer, _ show: MapShow, _ style: MapStyle) {
             source = c.source; days = c.days; gaps = c.gaps; nodes = c.nodes; nodeLabel = c.nodeLabel
             cluster = c.cluster; live = c.live; grouped = c.grouped; neighbors = c.neighbors; links = c.links; linkRank = c.linkRank
-            linkTop = c.linkTop; infoBar = c.infoBar; loading = c.loading; self.show = show
+            linkTop = c.linkTop; infoBar = c.infoBar; loading = c.loading; self.show = show; self.style = style
         }
     }
 
@@ -330,10 +339,14 @@ private struct LayerMenu: View, @preconcurrency Equatable {
                 }
             }
             Section(tr("map.show")) {
+                MapStylePicker(model: model)
+                Group {
                 Toggle(isOn: show(\.peaks)) { Label(tr("map.show.peaks"), systemImage: "mountain.2") }
                 Toggle(isOn: show(\.places)) { Label(tr("map.show.places"), systemImage: "character.textbox") }
                 Toggle(isOn: show(\.roads)) { Label(tr("map.show.roads"), systemImage: "road.lanes") }
                 Toggle(isOn: show(\.borders)) { Label(tr("map.show.borders"), systemImage: "square.dashed") }
+                }
+                .disabled(!now.style.hasParts)   // the topographic map comes as finished pictures
                 Toggle(isOn: bind(\.infoBar)) { Label(tr("map.show.infoBar"), systemImage: "text.below.photo") }
             }
             Section {

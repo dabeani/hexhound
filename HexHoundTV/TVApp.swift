@@ -11,6 +11,7 @@ struct HexHoundTVApp: App {
     var body: some Scene {
         WindowGroup {
             TVRootView(model: model)
+                .preferredColorScheme(model.appearance.scheme)
                 .onAppear { model.setActive(true) }
                 .onChange(of: phase) { _, p in model.setActive(p == .active) }
         }
@@ -24,6 +25,7 @@ struct TVSettingsView: View {
     @FocusState private var focus: String?
     @State private var picker = false
     @State private var helpOpen = false
+    @State private var lookHelp = false
 
     var body: some View {
         Form {
@@ -50,6 +52,21 @@ struct TVSettingsView: View {
                 Text(statusText).foregroundStyle(statusOK ? Theme.ok : Theme.amber)
             }
             Section {
+                Picker(tr("set.appearance"), selection: $model.appearance) {
+                    ForEach(Appearance.allCases) { a in Text(tr(a.titleKey)).tag(a) }
+                }
+                Picker(tr("map.look"), selection: $model.dark) {
+                    Text(tr("map.style.dark")).tag(true)
+                    Text(tr("map.style.light")).tag(false)
+                }
+                Button { lookHelp = true } label: {
+                    TVFocusLabel(title: tr("help.menu"), icon: "questionmark.circle", focused: focus == "lookHelp")
+                }
+                .focused($focus, equals: "lookHelp")
+            } header: {
+                Text(tr("set.look"))
+            }
+            Section {
                 Text(tr("tv.about"))
                 LabeledContent(tr("set.version"), value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
             } header: {
@@ -67,6 +84,7 @@ struct TVSettingsView: View {
             #endif
         }
         .sheet(isPresented: $helpOpen) { HelpSheet(topics: [.corescope, .csPicker], title: tr("cs.title")) }
+        .sheet(isPresented: $lookHelp) { HelpSheet(topics: [.appearance, .tvMapLook], title: tr("set.look")) }
         .navigationDestination(isPresented: $picker) {
             TVCoreScopePicker(http: model.http, current: model.address) { url in text = url; model.address = url }
         }

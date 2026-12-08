@@ -9267,6 +9267,47 @@
         }
       }
     },
+    "help.appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak vypadá samotný HexHound. Tmavý: radar v noci, šetří oči v autě a baterii s OLED displejem. Světlý: tmavý text na světlé stránce, lépe čitelný na slunci nebo pro slabší zrak. Podle systému: řídí se nastavením tmavého/světlého režimu iPhonu. Radar zůstává vždy tmavý. Mapa má vlastní styl (níže)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie HexHound selbst aussieht. Dunkel: das Radar bei Nacht, schont im Auto die Augen und mit OLED-Bildschirm den Akku. Hell: dunkle Schrift auf heller Seite, bei Sonne oder für schwächere Augen leichter zu lesen. Wie das System: folgt der Dunkel/Hell-Einstellung des iPhones. Das Radar bleibt immer dunkel. Die Karte hat ihren eigenen Stil (unten)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How HexHound itself looks. Dark: the radar scope at night, easy on the eyes in the car and on battery with an OLED screen. Light: dark text on a bright page, easier to read in sunlight or for weaker eyes. As the system: follows the iPhone's own dark/light setting. The radar stays dark in every look. The map has its own style (below)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hogyan néz ki maga a HexHound. Sötét: a radar éjjel, kíméli a szemet az autóban és OLED kijelzővel az akkumulátort. Világos: sötét szöveg világos oldalon, napfényben vagy gyengébb szemmel könnyebben olvasható. Mint a rendszer: az iPhone sötét/világos beállítását követi. A radar mindig sötét marad. A térképnek saját stílusa van (lent)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoe HexHound er zelf uitziet. Donker: de radar bij nacht, rustig voor de ogen in de auto en zuinig met een OLED-scherm. Licht: donkere tekst op een lichte pagina, beter leesbaar in de zon of voor zwakkere ogen. Zoals het systeem: volgt de donker/licht-instelling van de iPhone. De radar blijft altijd donker. De kaart heeft een eigen stijl (hieronder)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako vyzerá samotný HexHound. Tmavý: radar v noci, šetrí oči v aute a batériu s OLED displejom. Svetlý: tmavý text na svetlej stránke, lepšie čitateľný na slnku alebo pre slabší zrak. Podľa systému: riadi sa nastavením tmavého/svetlého režimu iPhonu. Radar zostáva vždy tmavý. Mapa má vlastný štýl (nižšie)."
+          }
+        }
+      }
+    },
     "help.autoConnect": {
       "extractionState": "manual",
       "localizations": {
@@ -9509,6 +9550,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pri oddialení sa blízke uzly spoja do oranžového kruhu s ich počtom, aby zostala rušná sieť čitateľná. Ťuknutím na kruh priblížite. Vypnuté: každý uzol zvlášť. Kým mapa ukazuje skupiny, živé pakety sú pozastavené; po priblížení znova bežia."
+          }
+        }
+      }
+    },
+    "help.coffee": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound je zdarma, bez reklam a sledování. Pokud ti pomáhá mapovat tvou síť, můžeš jeho autorovi koupit kávu na buymeacoffee.com/bmks. Otevře se v prohlížeči; v aplikaci se nic nemění."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound ist kostenlos, ohne Werbung und Tracking. Wenn es dir beim Kartieren deines Mesh hilft, kannst du seinem Macher auf buymeacoffee.com/bmks einen Kaffee spendieren. Öffnet im Browser; in der App ändert sich nichts."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound is free, without ads or tracking. If it helps you map your mesh, you can buy its maker a coffee on buymeacoffee.com/bmks. It opens in the browser; nothing in the app changes."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A HexHound ingyenes, reklámok és követés nélkül. Ha segít feltérképezni a meshedet, meghívhatod a készítőjét egy kávéra a buymeacoffee.com/bmks oldalon. A böngészőben nyílik meg; az alkalmazásban semmi sem változik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound is gratis, zonder reclame of tracking. Helpt het je je mesh in kaart te brengen, dan kun je de maker trakteren op koffie via buymeacoffee.com/bmks. Opent in de browser; in de app verandert niets."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound je zadarmo, bez reklám a sledovania. Ak ti pomáha mapovať tvoju sieť, môžeš jeho autorovi kúpiť kávu na buymeacoffee.com/bmks. Otvorí sa v prehliadači; v aplikácii sa nič nemení."
           }
         }
       }
@@ -10421,37 +10503,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podkladová mapa tmavá (v noci příjemnější a s OLED displejem úspornější) nebo světlá (lepší na slunci)."
+            "value": "Základní mapa, plochá i ve 3D. Tmavá: příjemná v noci a úsporná s OLED displejem. Světlá: lepší na slunci. Topografická (OpenTopoMap): vrstevnice, stínování terénu, cesty a chaty, vhodná pro plánování jízd do kopců; ve 3D leží na zvednutém terénu. Topografická mapa jsou hotové obrázky, proto se na ní nedají přepínat vrcholy, názvy míst, silnice a hranice."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Grundkarte dunkel (nachts angenehmer und mit OLED-Bildschirm sparsamer) oder hell (besser bei Sonne)."
+            "value": "Die Grundkarte, flach und in 3D. Dunkel: nachts angenehm und mit OLED-Bildschirm sparsam. Hell: besser bei Sonne. Topografisch (OpenTopoMap): Höhenlinien, Schummerung, Wege und Hütten, gut zum Planen von Fahrten ins Hügelland; in 3D liegt sie auf dem erhöhten Gelände. Die topografische Karte kommt als fertige Bilder, daher lassen sich Gipfel, Ortsnamen, Straßen und Grenzen darauf nicht schalten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The base map dark (easier on the eyes at night and on battery with an OLED screen) or light (better in sunlight)."
+            "value": "The base map, flat and in 3D. Dark: easy on the eyes at night and on battery with an OLED screen. Light: better in sunlight. Topographic (OpenTopoMap): contour lines, hill shading, paths and huts, good for planning drives into hills; in 3D it lies on the raised terrain. The topographic map comes as finished pictures, so peaks, place names, roads and borders cannot be switched on it."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Az alaptérkép sötét (éjjel kíméletesebb, OLED-kijelzőn takarékosabb) vagy világos (napfényben jobb)."
+            "value": "Az alaptérkép, síkban és 3D-ben. Sötét: éjjel kíméli a szemet, OLED kijelzővel takarékos. Világos: napfényben jobb. Topográfiai (OpenTopoMap): szintvonalak, domborzatárnyékolás, ösvények és menedékházak, jó dombos utak tervezéséhez; 3D-ben a kiemelt terepen fekszik. A topográfiai térkép kész képekből áll, ezért rajta a csúcsok, helynevek, utak és határok nem kapcsolhatók."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De basiskaart donker ('s nachts prettiger en zuiniger met een OLED-scherm) of licht (beter in de zon)."
+            "value": "De basiskaart, plat en in 3D. Donker: 's nachts prettig en zuinig met een OLED-scherm. Licht: beter in de zon. Topografisch (OpenTopoMap): hoogtelijnen, reliëfschaduw, paden en hutten, handig om ritten in heuvels te plannen; in 3D ligt ze op het verhoogde terrein. De topografische kaart bestaat uit kant-en-klare beelden, dus toppen, plaatsnamen, wegen en grenzen zijn daar niet te schakelen."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podkladová mapa tmavá (v noci príjemnejšia a s OLED displejom úspornejšia) alebo svetlá (lepšia na slnku)."
+            "value": "Základná mapa, plochá aj v 3D. Tmavá: príjemná v noci a úsporná s OLED displejom. Svetlá: lepšia na slnku. Topografická (OpenTopoMap): vrstevnice, tieňovanie terénu, chodníky a chaty, vhodná na plánovanie jázd do kopcov; v 3D leží na zdvihnutom teréne. Topografická mapa sú hotové obrázky, preto sa na nej nedajú prepínať vrcholy, názvy miest, cesty a hranice."
           }
         }
       }
@@ -10944,6 +11026,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Krátke tiché pípnutie pri každom zmapovanom príjme, aby ste pokrytie počuli bez pozerania. Mieša sa s hudbou a navigáciou a rešpektuje tichý režim."
+          }
+        }
+      }
+    },
+    "help.tvMapLook": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa Apple TV tmavá nebo světlá (mapa Apple). Topografická mapa z iPhonu a Macu tu není: mapa Apple na Apple TV neumí zobrazit dlaždice jiných map."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Karte des Apple TV dunkel oder hell (Apples Karte). Die topografische Karte von iPhone und Mac gibt es hier nicht: Apples Karte auf dem Apple TV kann keine Kacheln anderer Karten zeigen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Apple TV's map dark or light (Apple's map). The topographic map of the iPhone and Mac is not available here: Apple's map on the Apple TV cannot show other maps' tiles."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az Apple TV térképe sötét vagy világos (az Apple térképe). Az iPhone és a Mac topográfiai térképe itt nem érhető el: az Apple TV-n az Apple térképe nem tud más térképek csempéit mutatni."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De kaart van de Apple TV donker of licht (de kaart van Apple). De topografische kaart van iPhone en Mac is hier niet beschikbaar: de kaart van Apple op de Apple TV kan geen tegels van andere kaarten tonen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa Apple TV tmavá alebo svetlá (mapa Apple). Topografická mapa z iPhonu a Macu tu nie je: mapa Apple na Apple TV nevie zobraziť dlaždice iných máp."
           }
         }
       }
@@ -15417,47 +15540,6 @@
         }
       }
     },
-    "map.dark": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tmavá"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dunkel"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dark"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sötét"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Donker"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tmavá"
-          }
-        }
-      }
-    },
     "map.follow": {
       "extractionState": "manual",
       "localizations": {
@@ -15659,47 +15741,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skryť informačné pole"
-          }
-        }
-      }
-    },
-    "map.light": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Světlá"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hell"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Light"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Világos"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Licht"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Svetlá"
           }
         }
       }
@@ -16325,37 +16366,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mapa"
+            "value": "Styl mapy"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Karte"
+            "value": "Kartenstil"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Map"
+            "value": "Map style"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Térkép"
+            "value": "Térképstílus"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaart"
+            "value": "Kaartstijl"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mapa"
+            "value": "Štýl mapy"
           }
         }
       }
@@ -17094,6 +17135,129 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cesty a železnice"
+          }
+        }
+      }
+    },
+    "map.style.dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tmavá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dunkel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sötét"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donker"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tmavá"
+          }
+        }
+      }
+    },
+    "map.style.light": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Světlá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hell"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Világos"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licht"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svetlá"
+          }
+        }
+      }
+    },
+    "map.style.topo": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Topografická"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Topografisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Topographic"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Topográfiai"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Topografisch"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Topografická"
           }
         }
       }
@@ -24437,6 +24601,170 @@
         }
       }
     },
+    "set.appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vzhled aplikace"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Darstellung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App appearance"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alkalmazás megjelenése"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-weergave"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vzhľad aplikácie"
+          }
+        }
+      }
+    },
+    "set.appearance.dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tmavý"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dunkel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sötét"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donker"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tmavý"
+          }
+        }
+      }
+    },
+    "set.appearance.light": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Světlý"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hell"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Világos"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licht"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svetlý"
+          }
+        }
+      }
+    },
+    "set.appearance.system": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podle systému"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie das System"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As the system"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mint a rendszer"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoals het systeem"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podľa systému"
+          }
+        }
+      }
+    },
     "set.applyButton": {
       "extractionState": "manual",
       "localizations": {
@@ -25007,6 +25335,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zaznamenávanie"
+          }
+        }
+      }
+    },
+    "set.coffee": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kup mi kávu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spendier mir einen Kaffee"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy me a coffee"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hívj meg egy kávéra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trakteer me op koffie"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kúp mi kávu"
           }
         }
       }
@@ -26118,6 +26487,47 @@
         }
       }
     },
+    "set.look": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vzhled"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aussehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megjelenés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weergave"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vzhľad"
+          }
+        }
+      }
+    },
     "set.msgNotify": {
       "extractionState": "manual",
       "localizations": {
@@ -27016,47 +27426,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zvuk pri zmapovaní uzla"
-          }
-        }
-      }
-    },
-    "set.source": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zdrojový kód"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quellcode"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Source code"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Forráskód"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Broncode"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zdrojový kód"
           }
         }
       }

@@ -153,6 +153,16 @@ final class AppModel: ObservableObject {
             store.setBool("hexhound.map.show.borders", mapShow.borders)
         }
     }
+    /// The app's own look: dark (the radar scope at night, as before), light, or as the system.
+    @Published var appearance = Appearance.dark {
+        didSet { store.setItem("hexhound.appearance", appearance.rawValue); applyAppearance() }
+    }
+    /// Sets the look on every window, so sheets and system bars follow at once.
+    func applyAppearance() {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for w in scene.windows { w.overrideUserInterfaceStyle = appearance.style }
+        }
+    }
     /// The Map tab's look: 3D (terrain, MapLibre GL JS), 3D buildings, hex columns, dark or light.
     @Published var map3D = Map3D() {
         didSet {
@@ -160,7 +170,7 @@ final class AppModel: ObservableObject {
             store.setBool("hexhound.map3d", map3D.on)
             store.setBool("hexhound.map3d.buildings", map3D.buildings)
             store.setBool("hexhound.map3d.columns", map3D.columns)
-            store.setBool("hexhound.map.dark", map3D.dark)
+            store.setItem("hexhound.map.style", map3D.style.rawValue)
         }
     }
     let nerdStore = NerdStore()
@@ -377,8 +387,10 @@ final class AppModel: ObservableObject {
         mapHeadingUp = store.bool("hexhound.headingUp")
         radarHeadingUp = store.bool("hexhound.radarHeadingUp")
         func on(_ k: String) -> Bool { store.getItem(k) != "0" }   // on unless switched off
+        appearance = Appearance(rawValue: store.getItem("hexhound.appearance") ?? "") ?? .dark
         map3D = Map3D(on: store.bool("hexhound.map3d"), buildings: on("hexhound.map3d.buildings"),
-                      columns: on("hexhound.map3d.columns"), dark: on("hexhound.map.dark"))
+                      columns: on("hexhound.map3d.columns"),
+                      style: MapStyle.stored(store.getItem("hexhound.map.style"), oldDark: store.getItem("hexhound.map.dark")))
         // (didSet does not run inside init: hand the loaded values to the map here)
         liveMap.headingUp = mapHeadingUp
         liveMap.setLook(map3D, animated: false)
@@ -613,3 +625,4 @@ final class LogStore: ObservableObject {
 final class NerdStore: ObservableObject {
     @Published var stats = NerdStats()
 }
+

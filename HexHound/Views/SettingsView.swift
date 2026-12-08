@@ -42,6 +42,7 @@ struct SettingsView: View {
                     viewerSection
                     corescopeSection
                     if dirty || !model.settingsMsg.isEmpty { saveSection }
+                    lookSection
                     aboutSection
                 } else {
                 companionSection
@@ -54,6 +55,7 @@ struct SettingsView: View {
                 captureSection
                 diagnosticsSection
                 expertSection
+                lookSection
                 aboutSection
                 }
             }}
@@ -332,11 +334,30 @@ struct SettingsView: View {
         }
     }
 
+    /// The app's look and the map's.
+    private var lookSection: some View {
+        Section {
+            Picker(selection: $model.appearance) {
+                ForEach(Appearance.allCases) { a in Text(tr(a.titleKey)).tag(a) }
+            } label: { Label(tr("set.appearance"), systemImage: "circle.lefthalf.filled") }
+            .helpButton(.appearance)
+            Picker(selection: Binding(get: { model.map3D.style }, set: { model.map3D.style = $0 })) {
+                ForEach(MapStyle.allCases) { s in Text(tr(s.titleKey)).tag(s) }
+            } label: { Label(tr("map.look"), systemImage: "map") }
+            .helpButton(.mapLook)
+        } header: {
+            Text(tr("set.look"))
+        }
+    }
+
     private var aboutSection: some View {
         Section {
             LabeledContent(tr("set.version"), value: model.version + " (" + model.build + ")")
+            Link(destination: URL(string: "https://buymeacoffee.com/bmks")!) {
+                Label(tr("set.coffee"), systemImage: "cup.and.saucer.fill")
+            }
+            .helpButton(.coffee)
             Link(tr("set.privacy"), destination: URL(string: "https://github.com/dabeani/hexhound/blob/main/privacy-policy.md")!)
-            Link(tr("set.source"), destination: URL(string: "https://github.com/dabeani/hexhound")!)
             if !Viewer.on { Button(tr("set.rerunSetup")) { model.showSetup = true } }
         } header: {
             Text(tr("set.about"))

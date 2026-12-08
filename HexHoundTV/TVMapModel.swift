@@ -49,6 +49,8 @@ final class TVMapModel: ObservableObject {
     @Published var linkRank: LinkRank { didSet { save(linkRank.rawValue, "hexhound.tv.links.rank"); rankLinks() } }
     @Published var linkTop: Int { didSet { save(linkTop, "hexhound.tv.links.top"); rankLinks() } }
     @Published var dark: Bool { didSet { save(dark, "hexhound.tv.dark") } }
+    /// The app's own look, as on the phone (dark unless chosen otherwise).
+    @Published var appearance: Appearance { didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "hexhound.tv.appearance") } }
     @Published private(set) var gaps: [CoverageGapCell] = []
     @Published private(set) var importantLinks: [RankedLink] = []
     /// Nodes grouped on the map when zoomed out (with the pins that stay single).
@@ -121,6 +123,7 @@ final class TVMapModel: ObservableObject {
         linkRank = LinkRank(rawValue: s.string(forKey: "hexhound.tv.links.rank") ?? "") ?? .usefulness
         linkTop = s.integer(forKey: "hexhound.tv.links.top") > 0 ? s.integer(forKey: "hexhound.tv.links.top") : MeshLinks.topDefault
         dark = bool("hexhound.tv.dark", true)
+        appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: "hexhound.tv.appearance") ?? "") ?? .dark
         favorites = s.stringArray(forKey: Self.favoritesKey) ?? []
         socket.onMessage = { [weak self] t in self?.received(t) }
         if let c = Self.parseCamera(s.string(forKey: Self.cameraKey)) { camera = .region(c) }

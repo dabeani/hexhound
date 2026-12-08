@@ -90,6 +90,8 @@ struct RadarScope: View {
 
     // MARK: Body
 
+    @Environment(\.colorScheme) private var scheme
+
     var body: some View {
         let lay = layout()
         VStack(spacing: 8) {
@@ -103,6 +105,9 @@ struct RadarScope: View {
                 .gesture(SpatialTapGesture().onEnded { v in tap(v.location, g.size, lay) })
             }
             .aspectRatio(1, contentMode: .fit)
+            // The scope stays an instrument at night in the light look too: its own black face.
+            .environment(\.colorScheme, .dark)
+            .background(scheme == .light ? Color.black : .clear, in: RoundedRectangle(cornerRadius: 14))
             .frame(maxWidth: maxSide, maxHeight: maxSide)
             .overlay {
                 if !centerText.isEmpty {

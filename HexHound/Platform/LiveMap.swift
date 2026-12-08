@@ -18,7 +18,44 @@ struct Map3D: Equatable {
     var on = false          // 3D view (MapLibre GL JS: terrain, haze, tilt)
     var buildings = true    // 3D buildings in the 3D view
     var columns = true      // this session's hexes as columns in the 3D view
-    var dark = true         // dark or light map, flat and 3D
+    var style = MapStyle.dark   // the base map, flat and 3D
+    /// Dark map (the overlays' colours follow: light marks on dark, dark ones otherwise).
+    var dark: Bool { style == .dark }
+}
+
+/// The base map: OpenFreeMap's dark or light OpenStreetMap style, or OpenTopoMap's
+/// topographic map (contour lines, hill shading, paths), flat and draped over the 3D terrain.
+enum MapStyle: String, CaseIterable, Identifiable {
+    case dark, light, topo
+    var id: String { rawValue }
+    var titleKey: String { "map.style." + rawValue }
+    var icon: String { switch self { case .dark: "moon.fill"; case .light: "sun.max.fill"; case .topo: "mountain.2.fill" } }
+    /// OpenFreeMap's vector style; nil for the topographic map (a raster style, `topoStyleJSON`).
+    var url: URL? {
+        switch self {
+        case .dark: URL(string: "https://tiles.openfreemap.org/styles/dark")
+        case .light: URL(string: "https://tiles.openfreemap.org/styles/liberty")
+        case .topo: nil
+        }
+    }
+    /// The base map's own parts (peaks, places, roads, borders) can be switched: not on the
+    /// topographic map, which comes as finished pictures.
+    var hasParts: Bool { self != .topo }
+    /// The stored choice; before there were three, a dark/light switch ("0" light), which an
+    /// update carries over rather than resetting.
+    static func stored(_ v: String?, oldDark: String?) -> MapStyle {
+        MapStyle(rawValue: v ?? "") ?? (oldDark == "0" ? .light : .dark)
+    }
+    /// OpenTopoMap's tiles (CC-BY-SA, 256 px, up to zoom 17), also used by the Apple TV.
+    static let topoTiles = ["a", "b", "c"].map { "https://\($0).tile.opentopomap.org/{z}/{x}/{y}.png" }
+    static let topoAttribution = "© OpenStreetMap contributors, SRTM | © OpenTopoMap (CC-BY-SA)"
+    /// The topographic map as a MapLibre style. Glyphs from OpenFreeMap, for the node names.
+    static var topoStyleJSON: String {
+        let tiles = topoTiles.map { "\"\($0)\"" }.joined(separator: ",")
+        return ##"{"version":8,"glyphs":"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf","sources":{"otm":{"type":"raster","tiles":["## + tiles
+            + ##"],"tileSize":256,"maxzoom":17,"attribution":""## + topoAttribution
+            + ##""}},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#eceff1"}},{"id":"otm","type":"raster","source":"otm"}]}"##
+    }
 }
 
 /// Which parts of the base map are drawn (both maps). Peaks are HexHound's own layer
@@ -202,8 +239,8 @@ final class LiveMap {
     func setLook(_ v: Map3D, animated: Bool = true) {
         let switching = v.on != look.on
         look = v
-        osm.dark = v.dark
-        web.setLook(dark: v.dark, buildings: v.buildings, columns: v.columns)
+        osm.mapStyle = v.style
+        web.setLook(style: v.style, buildings: v.buildings, columns: v.columns)
         // The hidden map stops drawing; it still gets every hex, so it is ready.
         osm.view.isHidden = v.on
         web.active = v.on

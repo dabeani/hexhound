@@ -15,7 +15,6 @@ struct HexHoundApp: App {
             RootView()
                 .environmentObject(model)
                 .task { await model.start() }
-                .preferredColorScheme(.dark)
                 .tint(Theme.accent)
                 .radarType()
                 #if DEBUG
@@ -100,7 +99,7 @@ struct RootView: View {
                     .foregroundStyle(Theme.red)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
-                    .background(Color.black)
+                    .background(Theme.bg)
                     .overlay(alignment: .top) { Rectangle().fill(Theme.red).frame(height: 1) }
                     .accessibilityAddTraits(.isStaticText)
                     .padding(.bottom, hSize == .regular ? 0 : 50)
@@ -115,6 +114,7 @@ struct RootView: View {
             Color.clear.fullScreenCover(isPresented: $model.showDriveMode) { DriveModeView().environmentObject(model) }
         }
         .onOpenURL { model.handleURL($0) }
+        .onAppear { model.applyAppearance() }
         .sheet(item: $model.finishedDrive) { DriveSummarySheet(summary: $0) }
         .alert(tr("tip.title"), isPresented: $model.showBackgroundTip) {
             Button(tr("tip.ok")) { model.backgroundTipAcknowledged() }

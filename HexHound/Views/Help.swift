@@ -46,7 +46,8 @@ struct HelpButton: View {
     }
 }
 
-/// The overlay: each topic's title and text; "Done" closes it.
+/// The overlay: each topic's title and text; "Done" closes it. Set off from the page behind
+/// it (a raised surface with a cyan edge), in a plain, larger type that is easy to read.
 struct HelpSheet: View {
     let topics: [HelpTopic]
     var title: String?
@@ -55,37 +56,63 @@ struct HelpSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 16) {
                     ForEach(topics) { t in
                         VStack(alignment: .leading, spacing: 8) {
                             if topics.count > 1 || title != nil {
-                                Text(t.title).font(.headline).foregroundStyle(Theme.accent)
+                                Text(t.title)
+                                    .font(.headline)
+                                    .foregroundStyle(Theme.accent)
                             }
-                            Text(t.text).fixedSize(horizontal: false, vertical: true)
+                            Text(t.text)
+                                .font(.system(.body, design: .default))
+                                .lineSpacing(4)
+                                .foregroundStyle(.primary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(14)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line, lineWidth: 1))
                         #if os(tvOS)
                         .focusable()   // the remote scrolls a long text by moving through it
                         #endif
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
             }
-            .background(Theme.bg)
+            .background(Theme.raised)
             .navigationTitle(title ?? topics.first?.title ?? "")
             #if !os(tvOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(tr("help.done")) { dismiss() } }
+                ToolbarItem(placement: .principal) {
+                    Label(title ?? topics.first?.title ?? "", systemImage: "questionmark.circle.fill")
+                        .labelStyle(.titleAndIcon)
+                        .font(.headline)
+                        .foregroundStyle(Theme.accent)
+                }
+                ToolbarItem(placement: .confirmationAction) { Button(tr("help.done")) { dismiss() }.fontWeight(.semibold) }
             }
         }
         #if !os(tvOS)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.accent).frame(height: 3).ignoresSafeArea() }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        .modifier(RaisedSheet())
         #endif
     }
 }
+
+#if !os(tvOS)
+/// The sheet's own colour (iOS 16.4+), so it stands off the page behind it.
+private struct RaisedSheet: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 16.4, *) { content.presentationBackground(Theme.raised).presentationCornerRadius(22) } else { content }
+    }
+}
+#endif
 
 extension View {
     /// This row with a "?" at its end.
@@ -146,6 +173,8 @@ extension HelpTopic {
     static let debugLog = HelpTopic("debugLog", "log.title")
     static let expert = HelpTopic("expert", "set.expert")
     static let viewer = HelpTopic("viewer", "viewer.title")
+    static let appearance = HelpTopic("appearance", "set.appearance")
+    static let coffee = HelpTopic("coffee", "set.coffee")
     // Map
     static let covSource = HelpTopic("covSource", "cov.src")
     static let covPeriod = HelpTopic("covPeriod", "cov.period")
@@ -163,18 +192,19 @@ extension HelpTopic {
     static let headingUp = HelpTopic("headingUp", "map.headingUp")
     static let search = HelpTopic("search", "search.title")
     static let tvMove = HelpTopic("tvMove", "tv.move")
+    static let tvMapLook = HelpTopic("tvMapLook", "map.look")
 
     /// Every topic (tests: each has a title and a text in every language).
     static let all: [HelpTopic] = [companion, autoConnect, broker, verifyTLS, corescope, csPicker, connTest, importAddress, account,
                                    fullRfLog, rfSampler, regionDiscovery, nodeNames, verifyAdverts, discover, discoverTiming, uplinkPing,
                                    uploads, sound, autoDriveMode, haptics, msgNotify, linkLoss, bgGps, verbose, shareLog, debugLog, expert,
-                                   viewer, covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap,
-                                   map3d, mapLook, follow, headingUp, search, tvMove]
+                                   viewer, appearance, coffee, covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap,
+                                   map3d, mapLook, follow, headingUp, search, tvMove, tvMapLook]
 
     /// The phone's layers menu, explained at once.
-    static let layersMenu: [HelpTopic] = [covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap]
+    static let layersMenu: [HelpTopic] = [covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, mapLook, showOnMap]
     /// The Apple TV's sidebar (its own layers, and moving the map with the remote).
-    static let tvSidebar: [HelpTopic] = [tvMove, covPeriod, gaps, nodes, cluster, nodeLabel, neighbors, links, livePackets, mapLook, search]
+    static let tvSidebar: [HelpTopic] = [tvMove, covPeriod, gaps, nodes, cluster, nodeLabel, neighbors, links, livePackets, tvMapLook, search]
     /// The 3D menu and the map's buttons (the Mac viewer has no GPS to follow or turn by).
     static let mapButtons: [HelpTopic] = [follow, headingUp, search, map3d, mapLook]
     static func mapButtons(viewer: Bool) -> [HelpTopic] { viewer ? mapButtons.filter { $0 != follow && $0 != headingUp } : mapButtons }

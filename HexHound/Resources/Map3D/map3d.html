@@ -30,10 +30,17 @@
   window.addEventListener('error', e => post({ t: 'log', m: String(e.message) }));
   const empty = () => ({ type: 'FeatureCollection', features: [] });
   // Data and look, kept here so a new style (dark <-> light) gets everything again.
-  const S = { dark: true, buildings: true, columns: true, cluster: true,
+  const S = { dark: true, topo: false, buildings: true, columns: true, cluster: true,
               show: { peaks: true, places: true, roads: true, borders: true },
               data: { live: empty(), server: empty(), gaps: empty(), trail: empty(), me: empty(), nodes: empty(), links: empty(), sel: empty() } };
   const styleURL = dark => 'https://tiles.openfreemap.org/styles/' + (dark ? 'dark' : 'liberty');
+  // OpenTopoMap's topographic map (contours, hill shading, paths), draped over the terrain.
+  const TOPO = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sources: { otm: { type: 'raster', tileSize: 256, maxzoom: 17,
+      tiles: ['a', 'b', 'c'].map(x => `https://${x}.tile.opentopomap.org/{z}/{x}/{y}.png`),
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' } },
+    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eceff1' } }, { id: 'otm', type: 'raster', source: 'otm' }] };
+  const baseStyle = () => S.topo ? TOPO : styleURL(S.dark);
   const offlineStyle = dark => ({ version: 8, sources: {},
     layers: [{ id: 'bg', type: 'background', paint: { 'background-color': dark ? '#05080a' : '#eceff1' } }] });
 
@@ -80,7 +87,7 @@
   // At most 2 pixels per point: a 3x iPhone screen would draw 2.25 times as many for
   // terrain, hill shading and the glass bubbles, with hardly a visible difference.
   const map = new maplibregl.Map({
-    container: 'map', style: styleURL(S.dark), center: [4.5, 50.85], zoom: 6,
+    container: 'map', style: baseStyle(), center: [4.5, 50.85], zoom: 6,
     pitch: 60, maxPitch: 80, attributionControl: false, fadeDuration: 0,
     pixelRatio: Math.min(2, window.devicePixelRatio ?? 2),
   });
@@ -1033,10 +1040,10 @@
   const IDS = {};   // name -> Map(feature id -> index in S.data[name]) for hh.patch
   window.hh = {
     setLook(l) {
-      const styleChange = l.dark !== S.dark;
-      S.dark = l.dark; S.buildings = l.buildings; S.columns = l.columns;
+      const styleChange = l.dark !== S.dark || !!l.topo !== S.topo;
+      S.dark = l.dark; S.topo = !!l.topo; S.buildings = l.buildings; S.columns = l.columns;
       document.body.className = S.dark ? '' : 'light';
-      if (styleChange) { offline = false; map.setStyle(styleURL(S.dark), { diff: false }); }
+      if (styleChange) { offline = false; map.setStyle(baseStyle(), { diff: false }); }
       else whenStyled(applyLook);
     },
     setShow(s) {
