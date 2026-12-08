@@ -110,12 +110,14 @@ struct TVPin: View {
 
 struct TVSidebar: View {
     @ObservedObject var model: TVMapModel
+    /// Settings fill the screen: a CoreScope address is too long for the sidebar.
+    @State private var settings = false
 
     var body: some View {
         List {
             Section {
                 NavigationLink { TVSearchView(model: model) } label: { TVFocusLabel(title: tr("search.title"), icon: "magnifyingglass") }
-                NavigationLink { TVSettingsView(model: model) } label: { TVFocusLabel(title: tr("tab.settings"), icon: "gearshape") }
+                Button { settings = true } label: { TVFocusLabel(title: tr("tab.settings"), icon: "gearshape") }
             }
             Section(tr("tv.move")) {
                 HStack(spacing: 20) {
@@ -154,6 +156,12 @@ struct TVSidebar: View {
             }
         }
         .navigationTitle("HexHound")
+        #if DEBUG
+        .onAppear { if UserDefaults.standard.bool(forKey: "tvSettings") { settings = true } }
+        #endif
+        .fullScreenCover(isPresented: $settings) {
+            NavigationStack { TVSettingsView(model: model) }.background(Theme.bg)
+        }
     }
 
     private func pad(_ icon: String, _ action: @escaping () -> Void) -> some View {

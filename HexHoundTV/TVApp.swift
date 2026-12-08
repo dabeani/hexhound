@@ -26,6 +26,7 @@ struct TVSettingsView: View {
         Form {
             Section {
                 TextField("map.yourmesh.org", text: $text)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .textContentType(.URL)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
@@ -49,6 +50,7 @@ struct TVSettingsView: View {
                 Text(tr("set.credit"))
             }
         }
+        .frame(maxWidth: 1400)
         .navigationTitle(tr("tab.settings"))
         .onAppear { text = model.address }
     }
