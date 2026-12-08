@@ -1073,6 +1073,14 @@ extension OSMMap: @preconcurrency MLNMapViewDelegate {
         guard !fallbackStyle else { return }
         fallbackStyle = true
         mapView.styleJSON = Self.offlineStyle(dark: dark)
+        // The real map again after a while: the plain page used to stay until the style was
+        // switched by hand. (Failing again comes back here and waits once more.)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in
+            guard let self, self.fallbackStyle else { return }
+            self.fallbackStyle = false
+            self.style = nil
+            Self.load(self.mapStyle, into: self.view)
+        }
     }
 
     func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) {

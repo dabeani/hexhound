@@ -508,6 +508,38 @@ struct MouseFingerTests {
     }
 }
 
+@Suite("3D map keeps its terrain")
+struct Map3DNetworkTests {
+    private func net() throws -> JSValue {
+        let url = try #require(Bundle.main.url(forResource: "pick", withExtension: "js"))
+        let js = try #require(JSContext())
+        js.evaluateScript(try String(contentsOf: url, encoding: .utf8))
+        return try #require(js.objectForKeyedSubscript("HHNet"))
+    }
+
+    /// A tile failing while the map loads (a gap in mobile data, e.g. after showing a node's
+    /// neighbours) no longer swaps the map for the plain page without terrain; only the style
+    /// itself failing does, and only once.
+    @Test func onlyTheStyleFailingGivesUpTheMap() throws {
+        let n = try net()
+        func fb(_ m: String, styled: Bool, offline: Bool = false) -> Bool {
+            n.invokeMethod("fallBack", withArguments: [m, styled, offline]).toBool()
+        }
+        #expect(fb("Failed to fetch", styled: false))                  // the style could not be fetched
+        #expect(!fb("Failed to fetch", styled: true))                  // a tile, after the style loaded
+        #expect(!fb("Failed to fetch", styled: false, offline: true))  // already on the plain page
+        #expect(!fb("Expected value to be of type number", styled: false))
+    }
+
+    /// Terrain tiles are fetched again after a network gap, not for a tile that is missing.
+    @Test func terrainIsFetchedAgainOnlyAfterANetworkGap() throws {
+        let n = try net()
+        #expect(n.invokeMethod("retryTerrain", withArguments: ["TypeError: Failed to fetch"]).toBool())
+        #expect(n.invokeMethod("retryTerrain", withArguments: ["The network connection was lost."]).toBool())
+        #expect(!n.invokeMethod("retryTerrain", withArguments: ["AJAXError: Not Found (404)"]).toBool())
+    }
+}
+
 @Suite("Tapping a node in 3D")
 struct BubblePickTests {
     /// pick.js as the 3D page runs it, on a 400 × 400 view.

@@ -31,3 +31,12 @@ globalThis.HHPick = {
     return best == null ? null : String(best);
   },
 };
+
+// When the 3D page gives up the real map (map3d.html's 'error' handler; tested like HHPick).
+globalThis.HHNet = {
+  // The plain page only when the style itself could not be fetched (before it loaded). A
+  // tile failing later must not cost the base map and the terrain.
+  fallBack(msg, styled, offline) { return !offline && !styled && /style|fetch|network|load/i.test(msg); },
+  // A terrain tile fetched again only when the network failed it (not a missing tile).
+  retryTerrain(msg) { return /fetch|network|timed out|offline|connection/i.test(msg); },
+};

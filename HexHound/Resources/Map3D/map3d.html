@@ -91,13 +91,13 @@
     pitch: 60, maxPitch: 80, attributionControl: false, fadeDuration: 0,
     pixelRatio: Math.min(2, window.devicePixelRatio ?? 2),
   });
-  // The phone hot or in Low Power Mode (hh.setCool from the app): fewer frames, fewer
-  // pixels, no hill shading, until it is fine again.
+  // The phone hot or in Low Power Mode (hh.setCool from the app): fewer frames and pixels
+  // until it is fine again. The hill shading stays: without it the mountains look flat, and
+  // the frames saved are what cools the phone.
   let cool = false;
   function applyCool() {
     FPS = cool ? 20 : 30;
     map.setPixelRatio(cool ? Math.min(1.5, window.devicePixelRatio ?? 2) : Math.min(2, window.devicePixelRatio ?? 2));
-    if (map.getLayer('hh-relief')) map.setLayoutProperty('hh-relief', 'visibility', cool ? 'none' : 'visible');
   }
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left');
   // Compact credits start open; close them once, the (i) opens them.
@@ -105,16 +105,42 @@
   map.touchPitch.enable();
   map.touchZoomRotate.enableRotation();
 
-  let offline = false, readySent = false;
+  // offline: the plain page is up because the base map's style could not be fetched.
+  // styled: the style asked for last has loaded (its 'style.load' came).
+  let offline = false, readySent = false, styled = false;
+  function setBase(style) { styled = false; map.setStyle(style, { diff: false }); }
+  // Back to the real map: now and then while offline, and as soon as the network is back.
+  let retry = null;
+  function tryOnline() {
+    clearTimeout(retry); retry = null;
+    if (!offline) return;
+    offline = false;
+    setBase(baseStyle());
+  }
+  window.addEventListener('online', tryOnline);
+  // A terrain tile that failed for want of network (a gap in mobile data) stays flat until
+  // fetched again: once more after a while, at most every two minutes (a tile that is simply
+  // missing must not have the terrain reloaded over and over).
+  let demRetry = null, demLast = 0;
+  function retryTerrain(msg) {
+    if (demRetry || !HHNet.retryTerrain(msg)) return;
+    const wait = Math.max(15000, demLast + 120000 - Date.now());
+    demRetry = setTimeout(() => { demRetry = null; demLast = Date.now(); map.getSource('hh-dem')?.setTiles(DEM.tiles); }, wait);
+  }
   map.on('error', e => {
     post({ t: 'log', m: String(e?.error?.message || e) });   // shows in the app's log
     // A patch the source could not take (hh.patch): send that layer whole instead.
     const um = String(e?.error?.message || '').match(/update existing geojson data in (\S+)/i);
     if (um) { const src = map.getSource(um[1].replace(/[^\w-]/g, '')); const n = um[1].replace(/^\W*hh-|\W+$/g, ''); if (src && S.data[n]) src.setData(S.data[n]); return; }
-    // No network for the style: a plain page, so the hexes still show.
-    if (!offline && !map.isStyleLoaded() && String(e?.error?.message || '').match(/style|fetch|network|load/i)) {
+    if (e?.sourceId === 'hh-dem') { retryTerrain(String(e?.error?.message || '')); return; }
+    // No network for the style itself: a plain page, so the hexes still show, and the real
+    // map again once it can be fetched. Only before the style has loaded: a tile failing
+    // later (isStyleLoaded() is false while tiles load) threw away the base map and the 3D
+    // terrain for good.
+    if (HHNet.fallBack(String(e?.error?.message || ''), styled, offline)) {
       offline = true;
-      map.setStyle(offlineStyle(S.dark));
+      setBase(offlineStyle(S.dark));
+      retry = setTimeout(tryOnline, 30000);
     }
   });
 
@@ -988,6 +1014,7 @@
   }
 
   map.on('style.load', () => {
+    styled = true;
     install();
     if (!readySent) { readySent = true; post({ t: 'ready' }); }
     report();
@@ -1043,7 +1070,7 @@
       const styleChange = l.dark !== S.dark || !!l.topo !== S.topo;
       S.dark = l.dark; S.topo = !!l.topo; S.buildings = l.buildings; S.columns = l.columns;
       document.body.className = S.dark ? '' : 'light';
-      if (styleChange) { offline = false; map.setStyle(baseStyle(), { diff: false }); }
+      if (styleChange) { offline = false; clearTimeout(retry); setBase(baseStyle()); }
       else whenStyled(applyLook);
     },
     setShow(s) {
