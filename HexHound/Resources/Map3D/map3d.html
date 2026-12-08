@@ -19,6 +19,7 @@
   .maplibregl-ctrl-top-left { top: max(env(safe-area-inset-top), 50px); left: 4px; }
 </style>
 <script src="maplibre-gl.js"></script>
+<script src="pick.js"></script>
 </head>
 <body>
 <div id="map"></div>
@@ -51,9 +52,37 @@
              'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.7, 'atmosphere-blend': 0.6 },
   };
 
+  // Frames: full rate while a finger is on the map (dragging must feel direct), else at most
+  // 30 a second: following, camera eases and flying packets look the same and the phone
+  // draws half as much (it ran warm). One shared frame for every request on the page.
+  const FPS = 30;
+  (() => {
+    const raf = window.requestAnimationFrame.bind(window);
+    let queue = new Map(), next = 1, pending = false, last = 0, touches = 0;
+    const tick = t => {
+      pending = false;
+      if (!queue.size) return;
+      if (!touches && t - last < 1000 / FPS - 4) { pending = true; raf(tick); return; }
+      last = t;
+      const run = queue; queue = new Map();
+      for (const cb of run.values()) { try { cb(t); } catch (e) { post({ t: 'log', m: String(e.message) }); } }
+    };
+    window.requestAnimationFrame = cb => {
+      const id = next++; queue.set(id, cb);
+      if (!pending) { pending = true; raf(tick); }
+      return id;
+    };
+    window.cancelAnimationFrame = id => { queue.delete(id); };
+    const count = e => { touches = e.touches.length; };
+    for (const k of ['touchstart', 'touchend', 'touchcancel']) window.addEventListener(k, count, { capture: true, passive: true });
+  })();
+
+  // At most 2 pixels per point: a 3x iPhone screen would draw 2.25 times as many for
+  // terrain, hill shading and the glass bubbles, with hardly a visible difference.
   const map = new maplibregl.Map({
     container: 'map', style: styleURL(S.dark), center: [4.5, 50.85], zoom: 6,
     pitch: 60, maxPitch: 80, attributionControl: false, fadeDuration: 0,
+    pixelRatio: Math.min(2, window.devicePixelRatio ?? 2),
   });
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left');
   // Compact credits start open; close them once, the (i) opens them.
@@ -136,12 +165,14 @@
   // same size on screen from zoom 11 in; from zoom 8.5 to 11 it fades in and grows to that
   // size, so the bubbles are there before you are close.
   const DOME = (() => {
-    const RINGS = 12, SEGS = 32, MAX = 1500, MINZOOM = 8.5, FULLZOOM = 11;
+    const RINGS = 8, SEGS = 24, MAX = 1500, MINZOOM = 8.5, FULLZOOM = 11;
     const RGB = { repeater: [0.835, 0.369, 0.0], companion: [0.337, 0.706, 0.914],
                   room: [0.0, 0.62, 0.451], sensor: [0.941, 0.894, 0.259] };
     const OTHER = [0.62, 0.62, 0.62];
     let gl = null, prog, vao, instBuf, nIdx, U = {};
-    let nodes = [];                 // { pk, lon, lat, role }
+    let nodes = [];                 // { pk, lon, lat, role, x, y, u } (mercator, kept)
+    let data = null;                // the instance buffer, made once
+    let drawn = [], lastM = null;   // the bubbles drawn last frame, for picking by a tap
     const elev = new Map();         // pk -> metres (terrain, exaggerated as drawn)
 
     const VS = `#version 300 es
@@ -228,13 +259,15 @@
       if (elev.has(n.pk)) return elev.get(n.pk);
       if (budget.left <= 0) { budget.pending = true; return null; }
       budget.left--;
-      const h = map.queryTerrainElevation([n.lon, n.lat]);
-      if (h == null) { budget.pending = true; return 0; }
+      // No terrain there yet: on the ground for now. Asking again every frame kept the map
+      // drawing non-stop (the phone ran warm); the terrain arriving clears these ('data').
+      const h = map.queryTerrainElevation([n.lon, n.lat]) ?? 0;
       elev.set(n.pk, h);
       return h;
     }
 
     function render(g, args) {
+      drawn = [];
       if (!gl || !nodes.length || !map.getLayer('hh-nodes')) return;
       if (map.getLayoutProperty('hh-nodes', 'visibility') === 'none') return;
       const z = map.getZoom();
@@ -248,20 +281,21 @@
       const scale = 0.45 + 0.55 * grow, fade = Math.min(1, 0.35 + 0.65 * grow);
       const mpp = 40075016.686 * Math.cos(ctr.lat * Math.PI / 180) / (512 * Math.pow(2, z));
       const unit = ref.meterInMercatorCoordinateUnits();
-      const data = new Float32Array(MAX * 7);
+      if (!data) data = new Float32Array(MAX * 7);
       const budget = { left: 80, pending: false };
+      const S0 = b.getSouth() - padLat, N0 = b.getNorth() + padLat, W0 = b.getWest() - padLon, E0 = b.getEast() + padLon;
       let k = 0;
       for (const n of nodes) {
         if (k >= MAX) break;
-        if (n.lat < b.getSouth() - padLat || n.lat > b.getNorth() + padLat ||
-            n.lon < b.getWest() - padLon || n.lon > b.getEast() + padLon) continue;
+        if (n.lat < S0 || n.lat > N0 || n.lon < W0 || n.lon > E0) continue;
         const h = height(n, budget);
         if (h == null) continue;
-        const mc = maplibregl.MercatorCoordinate.fromLngLat([n.lon, n.lat], h);
         const rM = Math.max((n.role === 'repeater' ? 18 : 13) * scale * mpp, 14);
         const c = RGB[n.role] || OTHER, o = k * 7;
-        data[o] = mc.x - ref.x; data[o + 1] = mc.y - ref.y; data[o + 2] = mc.z;
+        // metres up in mercator units at the node (as MercatorCoordinate.fromLngLat)
+        data[o] = n.x - ref.x; data[o + 1] = n.y - ref.y; data[o + 2] = h * n.u;
         data[o + 3] = rM * unit; data[o + 4] = c[0]; data[o + 5] = c[1]; data[o + 6] = c[2];
+        drawn.push(n.pk, data[o], data[o + 1], data[o + 2], data[o + 3]);
         k++;
       }
       if (budget.pending) map.triggerRepaint();
@@ -273,6 +307,7 @@
         let v = 0; for (let i = 0; i < 4; i++) v += M[i * 4 + r] * T[c * 4 + i];
         out[c * 4 + r] = v;
       }
+      lastM = out;
       const p = map.getPitch() * Math.PI / 180, br = map.getBearing() * Math.PI / 180;
       gl.useProgram(prog);
       gl.uniformMatrix4fv(U.u_matrix, false, out);
@@ -300,14 +335,21 @@
     return {
       layer: { id: 'hh-node-domes', type: 'custom', renderingMode: '3d', onAdd, render },
       set(gj) {
-        nodes = (gj.features || []).map(f => ({ pk: f.properties.pk, role: f.properties.role,
-                                               lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }));
+        nodes = (gj.features || []).map(f => {
+          const [lon, lat] = f.geometry.coordinates, mc = maplibregl.MercatorCoordinate.fromLngLat([lon, lat], 0);
+          return { pk: f.properties.pk, role: f.properties.role, lon, lat, x: mc.x, y: mc.y, u: mc.meterInMercatorCoordinateUnits() };
+        });
         // repeaters first when there are more than fit
         nodes.sort((a, b) => (a.role === 'repeater' ? 0 : 1) - (b.role === 'repeater' ? 0 : 1));
         elev.clear();
         map.triggerRepaint();
       },
       clearHeights() { elev.clear(); },
+      // The bubble a tap at (px, py) meant, as drawn last frame (pick.js).
+      pick(px, py, slack = 22) {
+        if (!lastM || !drawn.length) return null;
+        return HHPick.bubble(drawn, lastM, map.getContainer().clientWidth, map.getContainer().clientHeight, px, py, slack);
+      },
     };
   })();
 
@@ -524,7 +566,7 @@
       // the line: clear parts depth-tested, blocked parts through the hill
       gl.useProgram(pts);
       gl.uniformMatrix4fv(UP.matrix, false, out);
-      gl.uniform1f(UP.ratio, window.devicePixelRatio || 2);
+      gl.uniform1f(UP.ratio, map.getPixelRatio());
       gl.bindVertexArray(vaoP); gl.bindBuffer(gl.ARRAY_BUFFER, bufP);
       if (clear.length) {
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(clear), gl.STREAM_DRAW);
@@ -727,7 +769,7 @@
       }
       gl.useProgram(prog);
       gl.uniformMatrix4fv(U.matrix, false, out);
-      gl.uniform1f(U.ratio, window.devicePixelRatio || 2);
+      gl.uniform1f(U.ratio, map.getPixelRatio());
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
@@ -927,14 +969,29 @@
   map.on('rotatestart', e => { if (e.originalEvent) post({ t: 'rotate' }); });
   // A node under the finger comes first, else the coverage cell there.
   map.on('idle', () => SIGHT.checkLos());
+  // The node a tap meant: the glass bubble there (as drawn, on the terrain, at any tilt),
+  // else the dot or its name nearest the finger within a finger's width.
+  function nodeAt(p) {
+    const pk = DOME.pick(p.x, p.y);
+    if (pk) return pk;
+    const R = 24, ids = ['hh-nodes', 'hh-cl-dots', 'hh-nodes-label'].filter(id => map.getLayer(id));
+    if (!ids.length) return null;
+    let best = null, bestD = Infinity;
+    for (const f of map.queryRenderedFeatures([[p.x - R, p.y - R], [p.x + R, p.y + R]], { layers: ids })) {
+      if (f.properties.pk == null || f.geometry.type !== 'Point') continue;
+      const q = map.project(f.geometry.coordinates), d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d < bestD) { bestD = d; best = String(f.properties.pk); }
+    }
+    return best;
+  }
   map.on('click', e => {
     const p = e.point;
-    const box = [[p.x - 16, p.y - 16], [p.x + 16, p.y + 16]];
+    const box = [[p.x - 22, p.y - 22], [p.x + 22, p.y + 22]];
     // a group: zoom in on it
     const cl = S.cluster && map.getLayer('hh-cl') && map.queryRenderedFeatures(box, { layers: ['hh-cl'] })[0];
     if (cl) { map.easeTo({ center: cl.geometry.coordinates, zoom: Math.min(CLUSTER_Z + 0.5, map.getZoom() + 2), duration: 600 }); return; }
-    const f = map.getLayer('hh-nodes') && map.queryRenderedFeatures(box, { layers: ['hh-nodes', 'hh-cl-dots'].filter(id => map.getLayer(id)) })[0];
-    if (f) { post({ t: 'node', pk: f.properties.pk }); return; }
+    const pk = nodeAt(p);
+    if (pk) { post({ t: 'node', pk }); return; }
     // a link: the raised sight line of a neighbour, or a line on the ground
     const sl = SIGHT.pick(p.x, p.y);
     if (sl) { post({ t: 'link', a: sl.a, b: sl.b }); return; }
@@ -1006,10 +1063,8 @@
     north() { map.easeTo({ bearing: 0, duration: 400 }); },
     // The node (its key, or '') and the place under a point, for the right-click menu.
     spot(x, y) {
-      const ids = ['hh-nodes', 'hh-cl-dots'].filter(id => map.getLayer(id));
-      const f = ids.length ? map.queryRenderedFeatures([[x - 16, y - 16], [x + 16, y + 16]], { layers: ids })[0] : null;
-      const ll = map.unproject([x, y]);
-      return { pk: f ? String(f.properties.pk) : '', lat: ll.lat, lon: ll.lng };
+      const pk = nodeAt({ x, y }), ll = map.unproject([x, y]);
+      return { pk: pk || '', lat: ll.lat, lon: ll.lng };
     },
     resize() { map.resize(); },
   };

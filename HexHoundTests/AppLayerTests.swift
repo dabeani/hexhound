@@ -2,6 +2,7 @@
 // hexhound:// URLs and the widget state. Run hosted in the app: npm run test:app
 import Combine
 import Foundation
+import JavaScriptCore
 import CoreLocation
 import Testing
 import UIKit
@@ -476,5 +477,42 @@ struct MouseFingerTests {
         #expect(types.count == 4)
         let direct = NSNumber(value: UITouch.TouchType.direct.rawValue)
         #expect(types.allSatisfy { !$0.contains(direct) })
+    }
+}
+
+@Suite("Tapping a node in 3D")
+struct BubblePickTests {
+    /// pick.js as the 3D page runs it, on a 400 × 400 view.
+    private func pick(_ drawn: [Any], _ m: [Double], _ x: Double, _ y: Double) throws -> String? {
+        let url = try #require(Bundle.main.url(forResource: "pick", withExtension: "js"))
+        let js = try #require(JSContext())
+        js.evaluateScript(try String(contentsOf: url, encoding: .utf8))
+        let r = js.objectForKeyedSubscript("HHPick").invokeMethod("bubble", withArguments: [drawn, m, 400, 400, x, y, 22])
+        return r?.isNull == false ? r?.toString() : nil
+    }
+    /// Straight down: x, y in 0…1 fill the view, height does not move a point.
+    private let flat: [Double] = [2, 0, 0, 0, 0, -2, 0, 0, 0, 0, 1, 0, -1, 1, 0, 1]
+    /// Tilted: height moves a point up the screen (as the camera looking at a slant).
+    private let tilted: [Double] = [2, 0, 0, 0, 0, -2, 0, 0, 0, 2, 1, 0, -1, 1, 0, 1]
+
+    @Test func aFingerBesideTheBubbleStillPicksIt() throws {
+        let one: [Any] = ["A", 0.5, 0.5, 0, 0.025]          // 10 points wide on screen
+        #expect(try pick(one, flat, 200, 200) == "A")
+        #expect(try pick(one, flat, 226, 200) == "A")        // a finger's width beside it
+        #expect(try pick(one, flat, 245, 200) == nil)        // well away: the map, not the node
+    }
+
+    @Test func theNearestOfTwoWins() throws {
+        let two: [Any] = ["A", 0.5, 0.5, 0, 0.025, "B", 0.6, 0.5, 0, 0.025]
+        #expect(try pick(two, flat, 226, 200) == "B")
+        #expect(try pick(two, flat, 212, 200) == "A")
+    }
+
+    /// At a slant the bubble stands up above its foot: a tap on its top picks it, which a
+    /// test against the dot on the ground missed.
+    @Test func theTopOfAStandingBubblePicksItAtATilt() throws {
+        let one: [Any] = ["A", 0.5, 0.5, 0, 0.1]             // foot at y 200, top at y 160
+        #expect(try pick(one, tilted, 200, 162) == "A")
+        #expect(try pick(one, tilted, 200, 100) == nil)
     }
 }
