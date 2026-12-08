@@ -40,6 +40,25 @@ final class TVMapModel: ObservableObject {
     @Published var showNodes: Bool { didSet { save(showNodes, "hexhound.tv.nodes"); refreshPins() } }
     @Published var showNeighbors: Bool { didSet { save(showNeighbors, "hexhound.tv.neighbors"); loadNeighbors() } }
     @Published var showLive: Bool { didSet { save(showLive, "hexhound.tv.live"); updateLive() } }
+    /// As on the phone's layers menu: dead spots, groups when zoomed out, the pin labels,
+    /// the important links (ranked, top N), and the dark or light map.
+    @Published var showGaps: Bool { didSet { save(showGaps, "hexhound.tv.gaps"); loaded = nil; if !showGaps { gaps = [] }; scheduleCoverage(0) } }
+    @Published var cluster: Bool { didSet { save(cluster, "hexhound.tv.cluster"); refreshPins() } }
+    @Published var nodeLabel: NodeLabelMode { didSet { save(nodeLabel.rawValue, "hexhound.tv.label") } }
+    @Published var showLinks: Bool { didSet { save(showLinks, "hexhound.tv.links"); loadLinks() } }
+    @Published var linkRank: LinkRank { didSet { save(linkRank.rawValue, "hexhound.tv.links.rank"); rankLinks() } }
+    @Published var linkTop: Int { didSet { save(linkTop, "hexhound.tv.links.top"); rankLinks() } }
+    @Published var dark: Bool { didSet { save(dark, "hexhound.tv.dark") } }
+    @Published private(set) var gaps: [CoverageGapCell] = []
+    @Published private(set) var importantLinks: [RankedLink] = []
+    /// Nodes grouped on the map when zoomed out (with the pins that stay single).
+    struct Group: Identifiable, Equatable {
+        let id: String
+        let coordinate: CLLocationCoordinate2D
+        let count: Int
+        static func == (a: Group, b: Group) -> Bool { a.id == b.id && a.count == b.count }
+    }
+    @Published private(set) var groups: [Group] = []
     @Published private(set) var favorites: [String]
 
     @Published private(set) var nodes: [MeshNode] = []
@@ -78,6 +97,8 @@ final class TVMapModel: ObservableObject {
     private var coverageTask: Task<Void, Never>?
     private var neighborsTask: Task<Void, Never>?
     private var loaded: (filters: String, res: Int, area: CoverageBBox)?
+    private var edges: [MeshEdge]?
+    private var linksTask: Task<Void, Never>?
     private let socket = LiveSocket()
     private var dedupe = LiveDeduper()
     private var sweep: Task<Void, Never>?
@@ -93,6 +114,13 @@ final class TVMapModel: ObservableObject {
         showNodes = bool("hexhound.tv.nodes", true)
         showNeighbors = bool("hexhound.tv.neighbors", true)
         showLive = bool("hexhound.tv.live", false)
+        showGaps = bool("hexhound.tv.gaps", false)
+        cluster = bool("hexhound.tv.cluster", true)
+        nodeLabel = NodeLabelMode(rawValue: s.string(forKey: "hexhound.tv.label") ?? "") ?? .name
+        showLinks = bool("hexhound.tv.links", false)
+        linkRank = LinkRank(rawValue: s.string(forKey: "hexhound.tv.links.rank") ?? "") ?? .usefulness
+        linkTop = s.integer(forKey: "hexhound.tv.links.top") > 0 ? s.integer(forKey: "hexhound.tv.links.top") : MeshLinks.topDefault
+        dark = bool("hexhound.tv.dark", true)
         favorites = s.stringArray(forKey: Self.favoritesKey) ?? []
         socket.onMessage = { [weak self] t in self?.received(t) }
         if let c = Self.parseCamera(s.string(forKey: Self.cameraKey)) { camera = .region(c) }
@@ -117,8 +145,9 @@ final class TVMapModel: ObservableObject {
 
     /// Everything again from CoreScope (a new address).
     func reload() {
-        nodesTask?.cancel(); coverageTask?.cancel(); neighborsTask?.cancel()
-        nodes = []; index = [:]; observerIndex = [:]; pins = []; cells = []; neighbors = nil; loaded = nil
+        nodesTask?.cancel(); coverageTask?.cancel(); neighborsTask?.cancel(); linksTask?.cancel()
+        nodes = []; index = [:]; observerIndex = [:]; pins = []; groups = []; cells = []; gaps = []; neighbors = nil; loaded = nil
+        edges = nil; importantLinks = []
         selected = nil
         socket.stop(); livePaths = []
         let b = base
@@ -159,6 +188,33 @@ final class TVMapModel: ObservableObject {
         }
         #endif
         refreshPins()
+        loadLinks()
+    }
+
+    // MARK: Important links
+
+    /// CoreScope's neighbour graph, once per server, ranked like the phone's links layer.
+    private func loadLinks() {
+        guard showLinks else { importantLinks = []; return }
+        if edges != nil { rankLinks(); return }
+        let b = base
+        guard !b.isEmpty, linksTask == nil else { return }
+        let http = self.http
+        linksTask = Task { @MainActor [weak self] in
+            var e: [MeshEdge]?, why = ""
+            do { e = try await MeshLinks.fetchGraph(http: http, base: b) } catch { why = (error as? CoverageError)?.description ?? "\(error)" }
+            guard let self else { return }
+            self.linksTask = nil
+            guard !Task.isCancelled, self.base == b else { return }
+            if e == nil { self.statusIsError = true; self.status = tr("map.links.error.fmt", why) }
+            self.edges = e ?? []
+            self.rankLinks()
+        }
+    }
+
+    private func rankLinks() {
+        guard showLinks, let e = edges else { importantLinks = []; return }
+        importantLinks = MeshLinks.top(e, nodes: index, rank: linkRank, top: linkTop)
     }
 
     // MARK: Camera
@@ -218,9 +274,46 @@ final class TVMapModel: ObservableObject {
         let inView = nodes.filter { view.contains(lat: $0.lat, lon: $0.lon) }
         let first = inView.filter { keep.contains($0.pubkey) }
         let rest = inView.filter { !keep.contains($0.pubkey) }.sorted { ($0.role == "repeater" ? 0 : 1) < ($1.role == "repeater" ? 0 : 1) }
-        var out = Array((first + rest).prefix(Self.maxPins))
+        var out: [MeshNode]
+        var g: [Group] = []
+        if cluster, Self.zoomLevel(lonDelta: r.span.longitudeDelta) < Self.groupBelowZoom {
+            // zoomed out: the nodes grouped, the ones kept (open, favourites) stay pins
+            let (single, grouped) = Self.group(rest, region: r)
+            out = first + single
+            g = grouped
+        } else {
+            out = Array((first + rest).prefix(Self.maxPins))
+        }
         if let s = selected, !out.contains(where: { $0.pubkey == s.pubkey }) { out.append(s) }
         if out.map(\.pubkey) != pins.map(\.pubkey) { pins = out }
+        if g != groups { groups = g }
+    }
+
+    /// Below this zoom the nodes are grouped (the phone's zoom 8 on 512-point tiles).
+    static let groupBelowZoom = 9
+    /// The grid the groups are made on: about 110 points of the screen per square.
+    static let groupGrid = (cols: 16.0, rows: 9.0)
+
+    /// Nodes that share a grid square become one group (at their middle, with their
+    /// number); a square with one node keeps it as a pin.
+    static func group(_ nodes: [MeshNode], region r: MKCoordinateRegion) -> (single: [MeshNode], groups: [Group]) {
+        let w = r.span.longitudeDelta / groupGrid.cols, h = r.span.latitudeDelta / groupGrid.rows
+        guard w > 0, h > 0 else { return (nodes, []) }
+        var squares: [String: [MeshNode]] = [:]
+        var order: [String] = []
+        for n in nodes {
+            let k = "\(Int(floor(n.lon / w))):\(Int(floor(n.lat / h)))"
+            if squares[k] == nil { order.append(k) }
+            squares[k, default: []].append(n)
+        }
+        var single: [MeshNode] = [], groups: [Group] = []
+        for k in order {
+            let list = squares[k]!
+            if list.count == 1 { single.append(list[0]); continue }
+            let lat = list.map(\.lat).reduce(0, +) / Double(list.count), lon = list.map(\.lon).reduce(0, +) / Double(list.count)
+            groups.append(Group(id: k, coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon), count: list.count))
+        }
+        return (single, groups)
     }
 
     /// The nodes in view, by name (the sidebar list). Sorted once per camera move or node
@@ -360,17 +453,18 @@ final class TVMapModel: ObservableObject {
 
     private func loadCoverage() async {
         let b = base
-        guard showCoverage, !b.isEmpty, let r = region else { if !showCoverage { cells = [] }; return }
+        guard showCoverage, !b.isEmpty, let r = region else { if !showCoverage { cells = []; gaps = [] }; return }
         let view = Self.bbox(r)
         let res = ScreenHexGrid.resForZoom(Self.zoomLevel(lonDelta: r.span.longitudeDelta))
-        let filters = "\(b)|\(coverageDays)"
+        let filters = "\(b)|\(coverageDays)|\(showGaps)"
         if let l = loaded, l.filters == filters, l.res == res, l.area.contains(view) { return }
         let area = view.padded(0.5)
         do {
-            let a = try await RxCoverage.fetch(http: http, base: b, bbox: area, zoom: res, days: coverageDays, rx: nil, gaps: false)
+            let a = try await RxCoverage.fetch(http: http, base: b, bbox: area, zoom: res, days: coverageDays, rx: nil, gaps: showGaps)
             if Task.isCancelled { return }
             loaded = (filters, res, area)
             cells = Array(a.cells.prefix(Self.maxCells))
+            gaps = showGaps ? Array(a.gaps.prefix(Self.maxCells)) : []
         } catch let e as CoverageError {
             if Task.isCancelled { return }
             if e.kind == .notEnabled { cells = [] }

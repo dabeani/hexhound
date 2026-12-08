@@ -55,6 +55,19 @@ struct TVMap: View {
                     .foregroundStyle(Theme.snr(c.hasSig ? c.bestSnr : nil).opacity(0.33))
                     .stroke(Theme.snr(c.hasSig ? c.bestSnr : nil).opacity(0.7), lineWidth: 1)
             }
+            // dead spots: grey with a dashed red edge (as on the phone)
+            ForEach(model.gaps, id: \.cell) { g in
+                MapPolygon(coordinates: g.ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) })
+                    .foregroundStyle(Color.gray.opacity(0.18))
+                    .stroke(Color(hex: "#ff2e63").opacity(0.55), style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
+            }
+            // important links: CoreScope's blue, stronger ones wider and brighter
+            ForEach(model.importantLinks, id: \.key) { l in
+                MapPolyline(coordinates: [CLLocationCoordinate2D(latitude: l.a.lat, longitude: l.a.lon),
+                                          CLLocationCoordinate2D(latitude: l.b.lat, longitude: l.b.lon)])
+                    .stroke(Color(hex: "#4a9eff").opacity(0.25 + 0.55 * l.weight),
+                            style: StrokeStyle(lineWidth: 1.5 * (1 + 6 * l.weight), lineCap: .round))
+            }
             ForEach(model.lines) { l in
                 MapPolyline(coordinates: [l.a, l.b]).stroke(l.color, lineWidth: l.width)
             }
@@ -66,14 +79,18 @@ struct TVMap: View {
                 MapPolyline(coordinates: p.points)
                     .stroke(p.color.opacity(o), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
             }
+            ForEach(model.groups) { g in
+                Annotation("", coordinate: g.coordinate, anchor: .center) { TVGroupPin(count: g.count) }
+            }
             ForEach(model.pins, id: \.pubkey) { n in
                 Annotation("", coordinate: CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon), anchor: .center) {
                     TVPin(node: n, selected: n.pubkey == model.selected?.pubkey, favorite: model.isFavorite(n),
-                          label: showLabel(n))
+                          label: showLabel(n) ? n.label(model.nodeLabel) : nil)
                 }
             }
         }
         .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
+        .environment(\.colorScheme, model.dark ? .dark : .light)
         .onMapCameraChange(frequency: .onEnd) { ctx in model.cameraChanged(ctx.region) }
     }
 
@@ -87,7 +104,7 @@ struct TVPin: View {
     let node: MeshNode
     let selected: Bool
     let favorite: Bool
-    let label: Bool
+    let label: String?
 
     var body: some View {
         VStack(spacing: 4) {
@@ -97,14 +114,36 @@ struct TVPin: View {
                     .overlay(Circle().stroke(.black.opacity(0.6), lineWidth: 2))
                 if favorite { Image(systemName: "star.fill").font(.system(size: 12)).foregroundStyle(.yellow).offset(x: 14, y: -14) }
             }
-            if label {
-                Text(node.label(.name)).font(.system(size: 18, weight: .semibold)).foregroundStyle(.white)
-                    .shadow(color: .black, radius: 3).lineLimit(1).fixedSize()
+            if let label {
+                Text(label).font(.system(size: 18, weight: .semibold)).foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .shadow(color: .black, radius: 3).lineLimit(2).fixedSize()
             }
         }
     }
 
     private var size: CGFloat { selected ? 24 : node.role == "repeater" ? 16 : 12 }
+}
+
+extension RankedLink {
+    /// The two ends (one line per pair).
+    var key: String { a.pubkey + "|" + b.pubkey }
+}
+
+/// A group of nodes when zoomed out: an orange circle with their number, bigger and
+/// warmer for bigger groups (the phone's colours and steps).
+struct TVGroupPin: View {
+    let count: Int
+
+    var body: some View {
+        let d = 2 * 1.5 * (count >= 200 ? 25.0 : count >= 50 ? 20 : count >= 10 ? 16 : 13)
+        let fill = count >= 200 ? "#F04A00" : count >= 50 ? "#DD5A06" : count >= 10 ? "#C2560A" : "#9A4A0C"
+        Text("\(count)")
+            .font(.system(size: 18, weight: .bold)).foregroundStyle(.white)
+            .frame(width: d, height: d)
+            .background(Circle().fill(Color(hex: fill).opacity(0.85)))
+            .overlay(Circle().stroke(Color(red: 1, green: 0.55, blue: 0.1).opacity(0.95), lineWidth: 2))
+    }
 }
 
 // MARK: Sidebar
@@ -148,9 +187,35 @@ struct TVSidebar: View {
                         Text(tr("cov.days1")).tag(1); Text(tr("cov.days7")).tag(7); Text(tr("cov.days30")).tag(30)
                     }
                 }
+                if model.showCoverage { Toggle(tr("cov.gaps.long"), isOn: $model.showGaps) }
                 Toggle(tr("map.nodes"), isOn: $model.showNodes)
+                if model.showNodes {
+                    Toggle(tr("map.cluster"), isOn: $model.cluster)
+                    Picker(tr("map.nodes.label"), selection: $model.nodeLabel) {
+                        Text(tr("map.nodes.label.name")).tag(NodeLabelMode.name)
+                        Text(tr("map.nodes.label.hash")).tag(NodeLabelMode.hash)
+                        Text(tr("map.nodes.label.both")).tag(NodeLabelMode.both)
+                    }
+                }
                 Toggle(tr("map.neighbors"), isOn: $model.showNeighbors)
+                Toggle(tr("map.links"), isOn: $model.showLinks)
+                if model.showLinks {
+                    Picker(tr("map.links.rank"), selection: $model.linkRank) {
+                        Text(tr("map.links.rank.usefulness")).tag(LinkRank.usefulness)
+                        Text(tr("map.links.rank.bridge")).tag(LinkRank.bridge)
+                        Text(tr("map.links.rank.redundancy")).tag(LinkRank.redundancy)
+                        Text(tr("map.links.rank.traffic")).tag(LinkRank.traffic)
+                        Text(tr("map.links.rank.affinity")).tag(LinkRank.affinity)
+                    }
+                    Picker(tr("map.links.top"), selection: $model.linkTop) {
+                        ForEach([10, 20, 30, 50, 75, 100, 150, 200], id: \.self) { n in Text(tr("map.links.top.fmt", n)).tag(n) }
+                    }
+                }
                 Toggle(tr("map.livePackets"), isOn: $model.showLive)
+                Picker(tr("map.look"), selection: $model.dark) {
+                    Text(tr("map.dark")).tag(true)
+                    Text(tr("map.light")).tag(false)
+                }
             }
             if !model.favoriteNodes.isEmpty {
                 Section(tr("fav.title")) {

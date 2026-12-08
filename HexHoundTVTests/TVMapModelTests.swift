@@ -1,5 +1,6 @@
 import MapKit
 import Testing
+import HexHoundKit
 @testable import HexHound
 
 @Suite("Apple TV map")
@@ -35,5 +36,19 @@ struct TVMapModelTests {
     @Test func theOpenNodeSitsLeftOfTheCard() {
         // the middle of the part of the screen the card leaves free
         #expect(TVMapModel.openMiddle > 0.2 && TVMapModel.openMiddle < 0.4)
+    }
+
+    /// Zoomed out, nodes sharing a grid square become one group with their number; a
+    /// node alone in its square stays a pin (as the phone groups them).
+    @Test func nodesGroupWhenZoomedOut() {
+        func n(_ k: String, _ lat: Double, _ lon: Double) -> MeshNode { MeshNode(pubkey: k, name: k, role: "repeater", lat: lat, lon: lon) }
+        let r = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 50, longitude: 10),
+                                   span: MKCoordinateSpan(latitudeDelta: 9, longitudeDelta: 16))
+        // squares are 1° x 1° here
+        let (single, groups) = TVMapModel.group([n("a", 50.1, 10.1), n("b", 50.2, 10.2), n("c", 50.3, 10.3), n("d", 47.5, 6.5)], region: r)
+        #expect(single.map(\.pubkey) == ["d"])
+        #expect(groups.count == 1 && groups[0].count == 3)
+        #expect(abs(groups[0].coordinate.latitude - 50.2) < 1e-9)
+        #expect(TVMapModel.zoomLevel(lonDelta: 16) < TVMapModel.groupBelowZoom)
     }
 }
