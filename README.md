@@ -1,5 +1,9 @@
 # HexHound
 
+<p align="center">
+  <a href="https://buymeacoffee.com/bmks"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Support%20HexHound-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+</p>
+
 MeshCore radio coverage mapping for iPhone and iPad. HexHound connects over Bluetooth to a
 MeshCore companion radio, records which nodes that radio hears **directly**, with SNR, RSSI and
 the device's GPS position, and publishes the receptions over MQTT to a CoreScope ingestor, where
