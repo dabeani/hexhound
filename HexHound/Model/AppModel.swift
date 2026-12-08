@@ -141,6 +141,8 @@ final class AppModel: ObservableObject {
     @Published var mapFollow = true
     /// The map on screen has no base map (no network): "Map offline – retrying".
     @Published var mapOffline = false
+    /// "No broker, mapping off" logged once per run.
+    var mappingOffLogged = false
     // Radar: where heard nodes stand (by Recent key), where the phone is, which way it goes.
     @Published var nodePos: [String: LatLon] = [:]
     @Published var radarMe: LatLon?

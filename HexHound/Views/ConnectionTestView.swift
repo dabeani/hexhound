@@ -42,7 +42,10 @@ struct ConnectionTestView: View {
         case .refused(let m)?: out.append((false, tr("test.broker.refused.fmt", m)))
         case .unreachable(let m)?: out.append((false, tr("test.broker.unreachable.fmt", m)))
         case .timeout?: out.append((false, tr("test.broker.timeout")))
-        case nil: out.append((false, tr("set.err.noUrl")))
+        case nil:
+            // no broker (allowed) says what that means; a broken address says so
+            let empty = settings.mqttUrl.trimmingCharacters(in: .whitespaces).isEmpty
+            out.append(empty ? (nil, tr("mqtt.off")) : (false, tr("set.err.badUrl")))
         }
         switch r.corescope {
         case .ok?: out.append((true, tr("test.cs.ok")))

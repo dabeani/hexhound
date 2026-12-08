@@ -3650,6 +3650,88 @@
         }
       }
     },
+    "ck.mappingOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapování vypnuto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartieren aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coverage mapping off"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Térképezés kikapcsolva"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In kaart brengen uit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapovanie vypnuté"
+          }
+        }
+      }
+    },
+    "ck.mappingOff.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klepni: přidej MQTT broker. Mapa jde."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen: MQTT-Broker eintragen. Karte geht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap: add an MQTT broker. The Map works."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppints: MQTT bróker. A térkép megy."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tik: voeg MQTT-broker toe. Kaart werkt."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ťukni: pridaj MQTT broker. Mapa ide."
+          }
+        }
+      }
+    },
     "ck.setUp": {
       "extractionState": "manual",
       "localizations": {
@@ -9724,37 +9806,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kam se nahrávají vaše příjmy: MQTT broker vašeho CoreScope. Adresy: mqtts:// nebo mqtt:// (MQTT přes TCP, porty 8883 / 1883) nebo wss:// či ws:// (MQTT přes WebSocket). mqtt:// a ws:// nejsou šifrované, heslo jde jako čitelný text. Použijte přihlášení jen pro publikování od provozovatele; příjmy jdou do meshcore/client/<klíč companionu>/… Heslo je v klíčence iOS."
+            "value": "Přes MQTT HexHound doručuje tvé příjmy do loggeru CoreScope (krok 2, po adrese CoreScope): každý jde s polohou na MQTT broker loggeru a CoreScope ho zmapuje jako pokrytí. Bez brokeru je mapování vypnuté; mapa, uzly a živé pakety fungují i tak. Kam se nahrávají vaše příjmy: MQTT broker vašeho CoreScope. Adresy: mqtts:// nebo mqtt:// (MQTT přes TCP, porty 8883 / 1883) nebo wss:// či ws:// (MQTT přes WebSocket). mqtt:// a ws:// nejsou šifrované, heslo jde jako čitelný text. Použijte přihlášení jen pro publikování od provozovatele; příjmy jdou do meshcore/client/<klíč companionu>/… Heslo je v klíčence iOS."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wohin deine Empfänge hochgeladen werden: der MQTT-Broker deines CoreScope. Adressen: mqtts:// oder mqtt:// (MQTT über TCP, Ports 8883 / 1883) oder wss:// oder ws:// (MQTT über WebSocket). mqtt:// und ws:// sind unverschlüsselt, das Passwort geht im Klartext. Nutze das Nur-Senden-Login deines Betreibers; Empfänge gehen an meshcore/client/<Companion-Schlüssel>/… Das Passwort liegt im iOS-Schlüsselbund."
+            "value": "Über MQTT liefert HexHound deine Empfänge an den CoreScope-Logger (Schritt 2, nach der CoreScope-Adresse): Jeder geht mit seiner Position an den MQTT-Broker des Loggers, und CoreScope kartiert ihn als Abdeckung. Ohne Broker ist das Kartieren aus; Karte, Nodes und Live-Pakete funktionieren trotzdem. Wohin deine Empfänge hochgeladen werden: der MQTT-Broker deines CoreScope. Adressen: mqtts:// oder mqtt:// (MQTT über TCP, Ports 8883 / 1883) oder wss:// oder ws:// (MQTT über WebSocket). mqtt:// und ws:// sind unverschlüsselt, das Passwort geht im Klartext. Nutze das Nur-Senden-Login deines Betreibers; Empfänge gehen an meshcore/client/<Companion-Schlüssel>/… Das Passwort liegt im iOS-Schlüsselbund."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Where your receptions are uploaded: the MQTT broker of your CoreScope. Addresses: mqtts:// or mqtt:// (MQTT over TCP, ports 8883 / 1883) or wss:// or ws:// (MQTT over WebSocket). mqtt:// and ws:// are not encrypted, so the password travels in clear text. Use the publish-only login your operator gives you; receptions go to meshcore/client/<companion key>/… The password is kept in the iOS Keychain."
+            "value": "MQTT is how HexHound delivers your receptions to the CoreScope logger (step 2, after the CoreScope address): each one goes with its position to the logger's MQTT broker, and CoreScope maps it as coverage. Without a broker, coverage mapping is off; the map, nodes and live packets still work. Where your receptions are uploaded: the MQTT broker of your CoreScope. Addresses: mqtts:// or mqtt:// (MQTT over TCP, ports 8883 / 1883) or wss:// or ws:// (MQTT over WebSocket). mqtt:// and ws:// are not encrypted, so the password travels in clear text. Use the publish-only login your operator gives you; receptions go to meshcore/client/<companion key>/… The password is kept in the iOS Keychain."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ahová a vételeid feltöltődnek: a CoreScope MQTT brókere. Címek: mqtts:// vagy mqtt:// (MQTT TCP-n, 8883 / 1883-as port) vagy wss:// vagy ws:// (MQTT WebSocketen). Az mqtt:// és ws:// nem titkosított, a jelszó olvashatóan megy át. Az üzemeltető csak-közzétevő belépését használd; a vételek a meshcore/client/<companion kulcs>/… témába mennek. A jelszót az iOS kulcskarika őrzi."
+            "value": "MQTT-n keresztül juttatja el a HexHound a vételeidet a CoreScope naplózónak (2. lépés, a CoreScope cím után): mindegyik a pozíciójával a naplózó MQTT brókeréhez kerül, és a CoreScope lefedettségként térképezi. Bróker nélkül a térképezés ki van kapcsolva; a térkép, a csomópontok és az élő csomagok így is működnek. Ahová a vételeid feltöltődnek: a CoreScope MQTT brókere. Címek: mqtts:// vagy mqtt:// (MQTT TCP-n, 8883 / 1883-as port) vagy wss:// vagy ws:// (MQTT WebSocketen). Az mqtt:// és ws:// nem titkosított, a jelszó olvashatóan megy át. Az üzemeltető csak-közzétevő belépését használd; a vételek a meshcore/client/<companion kulcs>/… témába mennek. A jelszót az iOS kulcskarika őrzi."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waar je ontvangsten naartoe gaan: de MQTT-broker van je CoreScope. Adressen: mqtts:// of mqtt:// (MQTT via TCP, poorten 8883 / 1883) of wss:// of ws:// (MQTT via WebSocket). mqtt:// en ws:// zijn niet versleuteld, het wachtwoord gaat leesbaar mee. Gebruik de alleen-publiceren-login van je beheerder; ontvangsten gaan naar meshcore/client/<companion-sleutel>/… Het wachtwoord staat in de iOS-sleutelhanger."
+            "value": "Via MQTT levert HexHound je ontvangsten aan de CoreScope-logger (stap 2, na het CoreScope-adres): elke gaat met haar positie naar de MQTT-broker van de logger, en CoreScope zet haar als dekking op de kaart. Zonder broker staat in kaart brengen uit; kaart, nodes en live-pakketten werken wel. Waar je ontvangsten naartoe gaan: de MQTT-broker van je CoreScope. Adressen: mqtts:// of mqtt:// (MQTT via TCP, poorten 8883 / 1883) of wss:// of ws:// (MQTT via WebSocket). mqtt:// en ws:// zijn niet versleuteld, het wachtwoord gaat leesbaar mee. Gebruik de alleen-publiceren-login van je beheerder; ontvangsten gaan naar meshcore/client/<companion-sleutel>/… Het wachtwoord staat in de iOS-sleutelhanger."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kam sa nahrávajú vaše príjmy: MQTT broker vášho CoreScope. Adresy: mqtts:// alebo mqtt:// (MQTT cez TCP, porty 8883 / 1883) alebo wss:// či ws:// (MQTT cez WebSocket). mqtt:// a ws:// nie sú šifrované, heslo ide ako čitateľný text. Použite prihlásenie len na publikovanie od prevádzkovateľa; príjmy idú do meshcore/client/<kľúč companionu>/… Heslo je v kľúčenke iOS."
+            "value": "Cez MQTT HexHound doručuje tvoje príjmy do loggera CoreScope (krok 2, po adrese CoreScope): každý ide s polohou na MQTT broker loggera a CoreScope ho zmapuje ako pokrytie. Bez brokera je mapovanie vypnuté; mapa, uzly a živé pakety fungujú aj tak. Kam sa nahrávajú vaše príjmy: MQTT broker vášho CoreScope. Adresy: mqtts:// alebo mqtt:// (MQTT cez TCP, porty 8883 / 1883) alebo wss:// či ws:// (MQTT cez WebSocket). mqtt:// a ws:// nie sú šifrované, heslo ide ako čitateľný text. Použite prihlásenie len na publikovanie od prevádzkovateľa; príjmy idú do meshcore/client/<kľúč companionu>/… Heslo je v kľúčenke iOS."
           }
         }
       }
@@ -18041,6 +18123,129 @@
         }
       }
     },
+    "mqtt.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádný broker: mapování pokrytí je vypnuté. Mapa funguje."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Broker: Kartieren der Abdeckung ist aus. Die Karte funktioniert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No broker: coverage mapping is off. The map works."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nincs bróker: a lefedettség térképezése ki van kapcsolva. A térkép működik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen broker: dekking in kaart brengen staat uit. De kaart werkt."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žiadny broker: mapovanie pokrytia je vypnuté. Mapa funguje."
+          }
+        }
+      }
+    },
+    "mqtt.what": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co je MQTT broker?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist der MQTT-Broker?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is the MQTT broker?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi az MQTT bróker?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat is de MQTT-broker?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čo je MQTT broker?"
+          }
+        }
+      }
+    },
+    "mqtt.what.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krok 2, pro mapování pokrytí. Přes MQTT HexHound doručuje to, co tvé rádio slyší, do loggeru CoreScope: každý příjem jde s polohou na MQTT broker loggeru a CoreScope z něj udělá pokrytí na své mapě. Adresu a přihlášení dostaneš od provozovatele tvého CoreScope. Bez brokeru je mapování pokrytí vypnuté – mapa, uzly a živé pakety fungují i tak."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt 2, zum Kartieren der Abdeckung. Über MQTT liefert HexHound, was dein Funkgerät hört, an den CoreScope-Logger: Jeder Empfang geht mit seiner Position an den MQTT-Broker des Loggers, und CoreScope macht daraus Abdeckung auf seiner Karte. Adresse und Login bekommst du vom Betreiber deines CoreScope. Ohne Broker ist das Kartieren der Abdeckung aus – Karte, Nodes und Live-Pakete funktionieren trotzdem."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 2, for mapping coverage. MQTT is how HexHound delivers what your radio hears to the CoreScope logger: every reception goes, with its position, to the logger's MQTT broker, and CoreScope turns it into coverage on its map. The address and login come from whoever runs your CoreScope. Without a broker, coverage mapping is off – the map, nodes and live packets still work."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. lépés, a lefedettség térképezéséhez. MQTT-n keresztül juttatja el a HexHound a CoreScope naplózónak, amit a rádiód hall: minden vétel a pozíciójával a naplózó MQTT brókeréhez kerül, és a CoreScope lefedettséget készít belőle a térképén. A címet és a belépést a CoreScope üzemeltetőjétől kapod. Bróker nélkül a lefedettség térképezése ki van kapcsolva – a térkép, a csomópontok és az élő csomagok így is működnek."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stap 2, om dekking in kaart te brengen. Via MQTT levert HexHound wat je radio hoort aan de CoreScope-logger: elke ontvangst gaat met haar positie naar de MQTT-broker van de logger, en CoreScope maakt er dekking op zijn kaart van. Adres en login krijg je van wie je CoreScope beheert. Zonder broker staat het in kaart brengen van dekking uit – kaart, nodes en live-pakketten werken wel."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krok 2, na mapovanie pokrytia. Cez MQTT HexHound doručuje to, čo tvoje rádio počuje, do loggera CoreScope: každý príjem ide s polohou na MQTT broker loggera a CoreScope z neho urobí pokrytie na svojej mape. Adresu a prihlásenie dostaneš od prevádzkovateľa tvojho CoreScope. Bez brokera je mapovanie pokrytia vypnuté – mapa, uzly a živé pakety fungujú aj tak."
+          }
+        }
+      }
+    },
     "nerd.accuracy": {
       "extractionState": "manual",
       "localizations": {
@@ -26323,6 +26528,47 @@
         }
       }
     },
+    "set.discardChanges": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahodit změny"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen verwerfen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Változtatások elvetése"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzigingen weggooien"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahodiť zmeny"
+          }
+        }
+      }
+    },
     "set.discardConfirm.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -28215,37 +28461,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pro odesílání zadejte v Nastavení svůj MQTT broker a CoreScope. Záznam a ukládání do vyrovnávací paměti už fungují."
+            "value": "Žádný MQTT broker: mapování pokrytí je vypnuté. Mapa, uzly a živé pakety fungují; přidej broker v Nastavení pro mapování do CoreScope."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trage unter Einstellungen deinen MQTT-Broker und CoreScope ein, um mit dem Hochladen zu beginnen. Erfassen und Puffern funktionieren bereits."
+            "value": "Kein MQTT-Broker: Kartieren der Abdeckung ist aus. Karte, Nodes und Live-Pakete funktionieren; Broker in den Einstellungen eintragen, um in CoreScope zu kartieren."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter your MQTT broker and CoreScope under Settings to start uploading. Capture and buffering already work."
+            "value": "No MQTT broker: coverage mapping is off. The map, nodes and live packets work; add a broker in Settings to map coverage into CoreScope."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A feltöltéshez add meg a Beállításokban az MQTT brókert és a CoreScope-ot. A rögzítés és a pufferelés már működik."
+            "value": "Nincs MQTT bróker: a lefedettség térképezése ki van kapcsolva. A térkép, a csomópontok és az élő csomagok működnek; adj meg brókert a Beállításokban a CoreScope-ba térképezéshez."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vul onder Instellingen je MQTT-broker en CoreScope in om te beginnen met uploaden. Vastleggen en bufferen werken al."
+            "value": "Geen MQTT-broker: dekking in kaart brengen staat uit. Kaart, nodes en live-pakketten werken; voeg een broker toe in Instellingen om in CoreScope in kaart te brengen."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na odosielanie zadajte v Nastaveniach svoj MQTT broker a CoreScope. Zaznamenávanie a ukladanie do vyrovnávacej pamäte už fungujú."
+            "value": "Žiadny MQTT broker: mapovanie pokrytia je vypnuté. Mapa, uzly a živé pakety fungujú; pridaj broker v Nastaveniach na mapovanie do CoreScope."
           }
         }
       }
@@ -29240,37 +29486,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Povinné: bez brokeru se nic nenahraje."
+            "value": "Volitelné: bez brokeru je mapování vypnuté; mapa funguje."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erforderlich: ohne Broker wird nichts hochgeladen."
+            "value": "Optional: ohne Broker ist das Kartieren aus; die Karte funktioniert."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Needed: without a broker nothing is uploaded."
+            "value": "Optional: without a broker, coverage mapping is off; the map works."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kötelező: bróker nélkül semmi nem töltődik fel."
+            "value": "Opcionális: bróker nélkül a térképezés ki van kapcsolva; a térkép működik."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nodig: zonder broker wordt niets geüpload."
+            "value": "Optioneel: zonder broker staat in kaart brengen uit; de kaart werkt."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Povinné: bez brokera sa nič nenahrá."
+            "value": "Voliteľné: bez brokera je mapovanie vypnuté; mapa funguje."
           }
         }
       }
@@ -31044,37 +31290,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chybí: zadejte nebo importujte broker na předchozí stránce."
+            "value": "Nenastaveno: mapování je vypnuté, mapa funguje. Kdykoli přidej v Nastavení."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fehlt: Broker auf der vorigen Seite eintragen oder importieren."
+            "value": "Nicht gesetzt: Kartieren ist aus, die Karte funktioniert. Jederzeit in den Einstellungen nachtragen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Missing: enter or import the broker on the previous page."
+            "value": "Not set: coverage mapping is off, the map works. Add it any time in Settings."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hiányzik: add meg vagy importáld a brókert az előző oldalon."
+            "value": "Nincs megadva: a térképezés ki van kapcsolva, a térkép működik. Bármikor megadhatod a Beállításokban."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ontbreekt: vul de broker in of importeer hem op de vorige pagina."
+            "value": "Niet ingesteld: in kaart brengen staat uit, de kaart werkt. Altijd toe te voegen in Instellingen."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chýba: zadajte alebo importujte broker na predchádzajúcej strane."
+            "value": "Nenastavené: mapovanie je vypnuté, mapa funguje. Kedykoľvek pridaj v Nastaveniach."
           }
         }
       }

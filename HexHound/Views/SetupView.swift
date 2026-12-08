@@ -160,9 +160,23 @@ struct SetupView: View {
                 Text(tr("setup.orByHand"))
             }
             Section {
+                AddressField.corescope($form.corescopeUrl, focus: $focused)
+                CoreScopePickButton(url: $form.corescopeUrl, http: model.http)
+                    .frame(maxWidth: .infinity, alignment: .leading).helpButton(.csPicker)
+            }
+            // What MQTT is, before its fields: the step that turns drives into coverage.
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(tr("mqtt.what"), systemImage: "arrow.up.circle")
+                        .font(.headline).foregroundStyle(Theme.accent)
+                    Text(tr("mqtt.what.body")).font(.callout).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 4)
+            }
+            Section {
                 AddressField(title: tr("setup.broker"), help: tr("setup.brokerWhy"), example: "mqtts://broker.yourmesh.org:8883",
                              text: $form.mqttUrl,
-                             status: form.mqttUrl.trimmingCharacters(in: .whitespaces).isEmpty ? (.poor, tr("setup.brokerNeeded")) : nil,
+                             status: form.mqttUrl.trimmingCharacters(in: .whitespaces).isEmpty ? (.fair, tr("setup.brokerNeeded")) : nil,
                              focus: $focused, topic: .broker)
                 LabeledContent(tr("set.username")) {
                     TextField(tr("setup.fromOperator"), text: $form.mqttUsername)
@@ -176,11 +190,6 @@ struct SetupView: View {
                         .focused($focused)
                 }
                 Toggle(tr("set.verifyTLS"), isOn: $form.mqttVerifyTLS).helpButton(.verifyTLS)
-            }
-            Section {
-                AddressField.corescope($form.corescopeUrl, focus: $focused)
-                CoreScopePickButton(url: $form.corescopeUrl, http: model.http)
-                    .frame(maxWidth: .infinity, alignment: .leading).helpButton(.csPicker)
             }
             Section {
                 ConnectionTestView(settings: form) { brokerTested = $0 }
@@ -373,7 +382,8 @@ struct SetupView: View {
                         .font(.body.weight(.semibold)).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(RadarButtonStyle()).padding(.top, 8)
-                .disabled(form.problem() != nil || !btAuthorized || model.connected)
+                // no broker: nothing to map into CoreScope, so no drive to start (the map works)
+                .disabled(form.problem() != nil || !btAuthorized || model.connected || !form.isConfigured)
                 Button { finish(save: true, connect: false) } label: {
                     Text(tr("setup.ready.later")).frame(maxWidth: .infinity)
                 }
@@ -411,6 +421,7 @@ struct SetupView: View {
     }
 
     private var brokerLevel: HealthLevel {
+        if !form.isConfigured { return .fair }   // optional: coverage mapping off, the map works
         if form.problem() != nil { return .poor }
         switch brokerTested { case true?: return .good; case false?: return .poor; case nil: return .fair }
     }

@@ -60,9 +60,9 @@ struct ConnectionSettings: Equatable {
     }
 
     func problem() -> String? {
+        // The broker is step two: without one, coverage mapping is off and the map still works.
         let u = mqttUrl.trimmingCharacters(in: .whitespaces).lowercased()
-        if u.isEmpty { return tr("set.err.noUrl") }
-        if MQTTTransportKind.forURL(u) == nil || URL(string: u)?.host == nil {
+        if !u.isEmpty && (MQTTTransportKind.forURL(u) == nil || URL(string: u)?.host == nil) {
             return tr("set.err.badUrl")
         }
         let cs = corescopeUrl.trimmingCharacters(in: .whitespaces)

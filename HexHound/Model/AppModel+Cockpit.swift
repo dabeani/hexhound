@@ -38,7 +38,8 @@ extension AppModel {
     func cockpitTapped() {
         switch cockpitStep {
         case .setUp:
-            showSetup = true
+            // Set up already, only the broker missing: straight to it in Settings.
+            if mappingOff { tab = .settings; settingsJump = "broker" } else { showSetup = true }
         case .connect:
             // One tap to drive: straight to the companion used last, once the background
             // note has been seen; otherwise the usual Connect (note, then picker).
@@ -52,6 +53,9 @@ extension AppModel {
             break
         }
     }
+
+    /// Set up, but without an MQTT broker: the map works, coverage mapping is off.
+    var mappingOff: Bool { store.bool(Self.setupDoneKey) && !settings.isConfigured }
 
     /// Whether the big button will connect straight away (Home says which companion).
     var cockpitKnowsCompanion: Bool { ble.rememberedCompanion() != nil }

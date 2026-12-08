@@ -270,7 +270,9 @@ struct HomeView: View {
         let step = model.cockpitStep
         let (icon, title, sub, color): (String, String, String, Color) = {
             switch step {
-            case .setUp: return ("wand.and.stars", tr("ck.setUp"), tr("ck.setUp.sub"), Theme.accent)
+            case .setUp:
+                if model.mappingOff { return ("icloud.slash", tr("ck.mappingOff"), tr("ck.mappingOff.sub"), Theme.amber) }
+                return ("wand.and.stars", tr("ck.setUp"), tr("ck.setUp.sub"), Theme.accent)
             case .connect:
                 let sub = model.cockpitKnowsCompanion && !model.companionName.isEmpty
                     ? tr("ck.connect.known.fmt", model.companionName) : tr("ck.connect.sub")

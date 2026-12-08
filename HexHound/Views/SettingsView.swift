@@ -46,8 +46,8 @@ struct SettingsView: View {
                     aboutSection
                 } else {
                 companionSection
-                brokerSection
-                corescopeSection
+                corescopeSection   // step 1: the map
+                brokerSection.id("broker")   // step 2: coverage mapping
                 if let a = model.accountModel { accountSection(a).id("account") }
                 featuresSection
                 if dirty || !model.settingsMsg.isEmpty { saveSection }
@@ -150,6 +150,9 @@ struct SettingsView: View {
             HelpHeader(tr("set.broker"), .broker)
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
+                if model.settingsDraft.mqttUrl.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Label(tr("mqtt.off"), systemImage: "icloud.slash").foregroundStyle(Theme.amber)
+                }
                 if let hint = tlsPortHint {
                     Text(hint).foregroundStyle(Theme.amber)
                 } else if !usesTLS {
@@ -249,7 +252,7 @@ struct SettingsView: View {
                     if model.connected { confirmSave = true } else { Task { await model.saveSettings() } }
                 }
                 .font(.body.weight(.semibold))
-                Button(tr("set.discard"), role: .destructive) { model.discardSettingsDraft() }
+                Button(tr("set.discardChanges"), role: .destructive) { model.discardSettingsDraft() }
             }
             if !model.settingsMsg.isEmpty {
                 Text(model.settingsMsg).font(.footnote).foregroundStyle(model.settingsMsgIsError ? Theme.red : Theme.ok)

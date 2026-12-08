@@ -13,6 +13,11 @@ extension AppModel {
     /// Stamps a record with the companion connected now (Drain.stampRecord), so a backlog
     /// is only ever published while the companion that captured it is connected.
     func enqueue(_ rec: JSONObject) {
+        // No MQTT broker: coverage mapping is off, nothing is kept for CoreScope.
+        guard config != nil else {
+            if !mappingOffLogged { mappingOffLogged = true; dbg("no MQTT broker set: coverage mapping is off, receptions are not recorded for CoreScope", .no) }
+            return
+        }
         do { try queue.add(Drain.stampRecord(rec, pubkey: companionPubkey, name: companionName)) }
         catch { dbg("queue failed: \(error)", .no) }
     }

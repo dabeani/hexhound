@@ -520,7 +520,7 @@ struct ViewerTests {
     @Test func theViewerNeedsOnlyACoreScope() {
         var s = ConnectionSettings()
         #expect(s.corescopeProblem() == nil)                    // empty: fine (map without CoreScope data)
-        #expect(s.problem() != nil)                             // the phone needs a broker
+        #expect(s.problem() == nil && !s.isConfigured)          // the phone without broker: map only, mapping off
         s.corescopeUrl = "not a url"
         #expect(s.corescopeProblem() != nil)
         s.corescopeUrl = "cs.example.org"
@@ -859,5 +859,19 @@ struct BuzzAndPingTests {
         #expect(!ConnectionSettings.pingChannelValid("#"))
         #expect(!ConnectionSettings.pingChannelValid("#my channel"))
         #expect(!ConnectionSettings.pingChannelValid("#" + String(repeating: "a", count: 31)))
+    }
+}
+
+@Suite("MQTT broker is optional")
+struct OptionalBrokerTests {
+    /// No broker is allowed (coverage mapping off, the map works); a broken address is not.
+    @MainActor @Test func setupAndSettingsSaveWithoutABroker() {
+        var s = ConnectionSettings()
+        s.mqttUrl = ""
+        #expect(s.problem() == nil && !s.isConfigured)
+        s.mqttUrl = "not a url"
+        #expect(s.problem() != nil)
+        s.mqttUrl = "mqtts://broker.example.org:8883"
+        #expect(s.problem() == nil && s.isConfigured)
     }
 }

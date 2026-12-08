@@ -16,6 +16,14 @@ WIDGETS = os.path.join(HERE, "..", "HexHoundWidgets")
 TV = os.path.join(HERE, "..", "HexHoundTV")
 SPEC = re.compile(r"%(?:\d+\$)?[@dlfs]|%lld|%%")
 
+# A key written twice in strings.py: Python keeps the last silently, so one text replaced
+# another (set.discard said "Discard waiting receptions" on the Discard-changes button).
+with open(os.path.join(HERE, "strings.py"), encoding="utf-8") as f:
+    _keys = re.findall(r'^    "([A-Za-z0-9_.]+)":', f.read(), re.M)
+_dupes = sorted({k for k in _keys if _keys.count(k) > 1})
+if _dupes:
+    sys.exit("keys written twice in strings.py: " + ", ".join(_dupes))
+
 
 def catalog(table):
     out = {"sourceLanguage": "en", "version": "1.0", "strings": {}}
