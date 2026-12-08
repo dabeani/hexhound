@@ -326,7 +326,7 @@ struct SettingsView: View {
                 if let rf = model.rfSamplerInfo, !rf.isEmpty { Text(rf).font(.footnote).foregroundStyle(Theme.muted) }
                 if let r = model.regionsInfo { Text(r).font(.footnote).foregroundStyle(Theme.muted) }
                 Toggle(tr("set.verbose"), isOn: $model.verbose)
-                NavigationLink(tr("set.debugLog.fmt", model.logLines.count)) { LogView() }
+                LogLink(log: model.logStore)
             }
             Button(tr("set.shareLog")) {
                 shareURL = try? writeShareFile(model.buildShareText())
@@ -354,11 +354,17 @@ extension URL: @retroactive Identifiable {
     public var id: String { absoluteString }
 }
 
+/// The debug log's row in Settings: its count follows the log without redrawing Settings.
+private struct LogLink: View {
+    @ObservedObject var log: LogStore
+    var body: some View { NavigationLink(tr("set.debugLog.fmt", log.lines.count)) { LogView(log: log) } }
+}
+
 struct LogView: View {
-    @EnvironmentObject var model: AppModel
+    @ObservedObject var log: LogStore
 
     var body: some View {
-        List(model.logLines) { l in
+        List(log.lines) { l in
             Text(l.text)
                 .font(.caption.monospaced())
                 .foregroundStyle(color(l.level))
@@ -371,7 +377,7 @@ struct LogView: View {
         }
         .navigationTitle(tr("log.title"))
         .toolbar {
-            ToolbarItem(placement: .primaryAction) { Button(tr("log.clear"), role: .destructive) { model.clearLog() } }
+            ToolbarItem(placement: .primaryAction) { Button(tr("log.clear"), role: .destructive) { log.lines = [] } }
         }
     }
 

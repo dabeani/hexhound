@@ -131,7 +131,7 @@ struct RootView: View {
             MapScreen()
                 .tabItem { Label(tr("tab.map"), systemImage: "hexagon") }
                 .tag(Tab.map)
-            NerdView(ble: model.ble, gps: model.gps)
+            NerdView(ble: model.ble, gps: model.gps, stats: model.nerdStore)
                 .tabItem { Label(tr("tab.nerd"), systemImage: "chart.xyaxis.line") }
                 .tag(Tab.nerd)
             SettingsView()
@@ -171,7 +171,7 @@ private struct SidebarRoot: View {
             switch model.tab {
             case .home: HomeView()
             case .map: MapScreen()
-            case .nerd: NerdView(ble: model.ble, gps: model.gps)
+            case .nerd: NerdView(ble: model.ble, gps: model.gps, stats: model.nerdStore)
             case .settings: SettingsView()
             }
         }

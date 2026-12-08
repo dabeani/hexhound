@@ -162,8 +162,12 @@ extension AppModel {
             w.last = .init(startedAt: Date(timeIntervalSince1970: l.startedAt / 1000), durationS: l.durationS,
                            receptions: l.receptions, hexCells: l.hexCells, distanceM: l.distanceM)
         }
-        let old = WidgetState.load()
-        w.save()
+        // Once a second from the monitor: written only when something the widget shows
+        // changed (updatedAt aside), not read back from disk each time.
+        let old = lastWidgetState ?? WidgetState.load()
+        var same = old
+        same.updatedAt = w.updatedAt
+        if same != w || force { w.save(); lastWidgetState = w }
         let now = nowMs()
         if force || old.capturing != w.capturing || now - lastWidgetReloadAt >= 300_000 {
             lastWidgetReloadAt = now

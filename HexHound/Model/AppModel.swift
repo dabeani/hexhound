@@ -127,7 +127,10 @@ final class AppModel: ObservableObject {
     @Published var rfSamplerInfo: String?
     @Published var regionsInfo: String?
     @Published var pingNowVisible = false
-    @Published private(set) var logLines: [LogLine] = []
+    /// The debug log and the Nerd stats change with every frame. Each lives in its own
+    /// object, so only the screen showing it redraws, not every view watching AppModel.
+    let logStore = LogStore()
+    var logLines: [LogLine] { logStore.lines }
     @Published var showDevicePicker = false
     @Published var showBackgroundTip = false
     @Published var mapFollow = true
@@ -160,7 +163,11 @@ final class AppModel: ObservableObject {
             store.setBool("hexhound.map.dark", map3D.dark)
         }
     }
-    @Published var nerd = NerdStats()
+    let nerdStore = NerdStore()
+    var nerd: NerdStats {
+        get { nerdStore.stats }
+        set { nerdStore.stats = newValue }
+    }
     // Drive history, queue size, auto-connect, first-launch setup
     @Published var driveSummaries: [DriveSummary] = []
     @Published var showHistory = false
@@ -247,6 +254,8 @@ final class AppModel: ObservableObject {
     var recorder: SessionRecorder?
     var lastSessionSaveAt: Millis = 0
     var lastWidgetReloadAt: Millis = 0
+    /// What the widget was last given: an unchanged state is not written again.
+    var lastWidgetState: WidgetState?
     var didStart = false
     var lastHealthAt: Millis = 0
     var lastRssiAt: Millis = 0
@@ -520,11 +529,19 @@ final class AppModel: ObservableObject {
         logSeq += 1
         let f = DateFormatter()
         f.dateFormat = "HH:mm:ss"
-        logLines.insert(LogLine(id: logSeq, text: "[" + f.string(from: Date()) + "] " + msg, level: level), at: 0)
-        if logLines.count > Self.logLineCap { logLines.removeLast(logLines.count - Self.logLineCap) }
+        var l = logStore.lines
+        l.insert(LogLine(id: logSeq, text: "[" + f.string(from: Date()) + "] " + msg, level: level), at: 0)
+        if l.count > Self.logLineCap { l.removeLast(l.count - Self.logLineCap) }
+        logStore.lines = l
     }
 
-    func clearLog() { logLines = [] }
+    func clearLog() { logStore.lines = [] }
+
+    /// Sets a published value only when it changes: every assignment to an @Published
+    /// property redraws every view watching AppModel, even with the same value.
+    func update<T: Equatable>(_ key: ReferenceWritableKeyPath<AppModel, T>, _ value: T) {
+        if self[keyPath: key] != value { self[keyPath: key] = value }
+    }
 
     // MARK: Scene phase (visibilitychange)
 
@@ -580,4 +597,16 @@ final class AppModel: ObservableObject {
     /// JS `String(number)` / `'' + number` for log lines (null prints "null").
     func js(_ d: Double?) -> String { d.map { JSONValue.formatNumber($0) } ?? "null" }
     func js(_ i: Int?) -> String { i.map(String.init) ?? "null" }
+}
+
+/// The debug log (AppModel.dbg), watched only by the log screen.
+@MainActor
+final class LogStore: ObservableObject {
+    @Published var lines: [LogLine] = []
+}
+
+/// The Nerd tab's numbers (AppModel.nerd), watched only by the Nerd tab.
+@MainActor
+final class NerdStore: ObservableObject {
+    @Published var stats = NerdStats()
 }

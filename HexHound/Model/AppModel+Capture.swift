@@ -195,11 +195,11 @@ extension AppModel {
     // MARK: Home renderers
 
     func renderCounters() {
-        cNodes = nodeKeys.count
-        cHex = hexCells.count
-        cRx = rxTotal
-        fullRfLogInfo = ConfigLoader.featureEnabled(config, .fullRfLog)
-        cRfLog = rfLogged
+        update(\.cNodes, nodeKeys.count)
+        update(\.cHex, hexCells.count)
+        update(\.cRx, rxTotal)
+        update(\.fullRfLogInfo, ConfigLoader.featureEnabled(config, .fullRfLog))
+        update(\.cRfLog, rfLogged)
     }
 
     func agoText(_ at: Millis?, _ now: Millis) -> String {
@@ -215,18 +215,18 @@ extension AppModel {
 
     func renderStatusStrip() async {
         let now = nowMs()
-        if let f = currentFix() { gpsText = "✓ \(Int(f.accM.rounded())) m" } else { gpsText = tr("strip.noFix") }
-        if gps.preciseDenied { gpsText += " " + tr("strip.preciseOff") }
-        pendingCount = (try? queue.count()) ?? pendingCount
+        var g = currentFix().map { "✓ \(Int($0.accM.rounded())) m" } ?? tr("strip.noFix")
+        if gps.preciseDenied { g += " " + tr("strip.preciseOff") }
+        update(\.gpsText, g)
+        update(\.pendingCount, (try? queue.count()) ?? pendingCount)
         renderAccount()
-        rateText = "\(rxTimes.count) pkt/min"
-        uploadDot = publisher == nil ? .idle : brokerState == .connect ? .ok : brokerState == .reconnect ? .reconnecting : .down
-        uploadText = lastUploadAt != nil ? tr("strip.upload.fmt", agoText(lastUploadAt, now)) : tr("strip.upload.none")
+        update(\.rateText, "\(rxTimes.count) pkt/min")
+        update(\.uploadDot, publisher == nil ? .idle : brokerState == .connect ? .ok : brokerState == .reconnect ? .reconnecting : .down)
+        update(\.uploadText, lastUploadAt != nil ? tr("strip.upload.fmt", agoText(lastUploadAt, now)) : tr("strip.upload.none"))
     }
 
     func renderLastHeard() {
-        guard let lh = lastHeard else { lastHeardLine = nil; return }
-        lastHeardLine = nodeLabel(lh.key) + " — " + agoText(lh.at, nowMs())
+        update(\.lastHeardLine, lastHeard.map { nodeLabel($0.key) + " — " + agoText($0.at, nowMs()) })
     }
 
     func noteSnr(_ snr: Double?) {

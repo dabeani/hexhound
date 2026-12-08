@@ -80,10 +80,10 @@ extension AppModel {
         // Uplink.uplinkWarning's rule (English, golden-tested), with a localized text. No
         // config on iOS means no broker entered yet, so that warning names the fix.
         switch uplink {
-        case .ok: uplinkChip = nil
-        case .noConfig: uplinkChip = tr("chip.uplink.fmt", tr("uplink.why.noConfig"))
-        case .noPublisher: uplinkChip = connected ? tr("chip.uplink.fmt", tr("uplink.why.noPublisher")) : nil
-        case .down: uplinkChip = connected ? tr("chip.uplink.fmt", tr("uplink.why.down")) : nil
+        case .ok: update(\.uplinkChip, nil)
+        case .noConfig: update(\.uplinkChip, tr("chip.uplink.fmt", tr("uplink.why.noConfig")))
+        case .noPublisher: update(\.uplinkChip, connected ? tr("chip.uplink.fmt", tr("uplink.why.noPublisher")) : nil)
+        case .down: update(\.uplinkChip, connected ? tr("chip.uplink.fmt", tr("uplink.why.down")) : nil)
         }
         if uplink != lastUplinkLogged {
             if lastUplinkLogged != nil { dbg("uplink → " + uplink.rawValue, uplink == .ok ? .ok : .no) }
@@ -259,12 +259,12 @@ extension AppModel {
     }
 
     func renderAccount() {
-        guard let a = account else { accountModel = nil; return }
+        guard let a = account else { update(\.accountModel, nil); return }
         let pk = connected ? companionPubkey : ""
         var v = AccountView.view(enabled: a.enabled, loggedIn: a.loggedIn, displayName: a.displayName, companions: a.companions,
                                  connectedPubkey: pk, link: a.linkState, holding: !pk.isEmpty && a.shouldHold(pk), pending: pendingCount)
         localizeAccount(&v, a, pk)
-        accountModel = v.visible ? v : nil
+        update(\.accountModel, v.visible ? v : nil)
     }
 
     /// The companion signs a link challenge. A link that is down, drops mid-exchange or

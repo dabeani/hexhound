@@ -1,5 +1,6 @@
 // Tests for the app layer (what HexHoundKit does not cover): the map layers, the
 // hexhound:// URLs and the widget state. Run hosted in the app: npm run test:app
+import Combine
 import Foundation
 import CoreLocation
 import Testing
@@ -426,5 +427,26 @@ struct MouseControlTests {
         #expect(abs(m.view.zoomLevel - 11) < 1e-9)
         #expect(abs(before.latitude - after.latitude) < 1e-4 && abs(before.longitude - after.longitude) < 1e-4)
         #expect(MouseControls.coordinateText(before).split(separator: ",").count == 2)
+    }
+}
+
+@Suite("Redraws")
+@MainActor
+struct RedrawTests {
+    /// The once-a-second tick re-sets the status values: an unchanged one must not redraw
+    /// every view watching AppModel, and the log and Nerd stats never do.
+    @Test func unchangedValuesAndTheLogDoNotRedrawTheApp() {
+        let m = AppModel.shared
+        var fired = 0
+        let sub = m.objectWillChange.sink { fired += 1 }
+        defer { sub.cancel() }
+        m.update(\.rateText, m.rateText)
+        m.update(\.uplinkChip, m.uplinkChip)
+        m.dbg("test line")
+        m.nerd.brokerConnects += 1
+        #expect(fired == 0)
+        m.update(\.rateText, m.rateText + "x")
+        #expect(fired == 1)
+        #expect(m.logLines.first?.text.hasSuffix("test line") == true)
     }
 }

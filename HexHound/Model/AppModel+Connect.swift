@@ -343,7 +343,7 @@ extension AppModel {
             }
         }
         renderUplinkChip()
-        snrPeakPct = Monitor.decayPeak(snrPeakPct, snrBarPct, dtMs: 1000)
+        update(\.snrPeakPct, Monitor.decayPeak(snrPeakPct, snrBarPct, dtMs: 1000))
         rxTimes = Monitor.pruneTimestamps(rxTimes, now: now)
         await renderStatusStrip()
         renderLastHeard()

@@ -10,6 +10,7 @@ struct NerdView: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject var ble: BLETransport
     @ObservedObject var gps: LocationService
+    @ObservedObject var stats: NerdStore
     @State private var now = Date()
     private let timer = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
@@ -40,7 +41,7 @@ struct NerdView: View {
         }
     }
 
-    private var n: NerdStats { model.nerd }
+    private var n: NerdStats { stats.stats }
 
     // MARK: Cards
 
