@@ -3,7 +3,7 @@
 //
 // Updates are local (no push server): the app keeps running in the background through its
 // Bluetooth and location background modes, and ActivityKit accepts updates from a running
-// app. They are throttled to one per 5 s unless something the user must notice flips
+// app. They are throttled to one per 10 s unless something the user must notice flips
 // (link, broker, paused, GPS), which keeps the system's update budget for what matters.
 // Every update carries a stale date two minutes ahead, so a session the app can no longer
 // update shows as stale instead of as live numbers.
@@ -12,7 +12,7 @@ import Foundation
 
 @MainActor
 final class LiveActivityController {
-    private static let minInterval: TimeInterval = 5
+    private static let minInterval: TimeInterval = 10
     private static let staleAfter: TimeInterval = 120
 
     private var activityRef: Any?          // Activity<CaptureActivityAttributes>, iOS 16.1+
@@ -33,7 +33,7 @@ final class LiveActivityController {
     }
 
     /// Whether a new state goes out now: something the user must notice flipped, or it
-    /// changed and the last one is `minInterval` old (`onScreenInterval` while the app is
+    /// changed and the last one is `minInterval` (10 s) old (`onScreenInterval` while the app is
     /// in front), or a minute passed (the stale date moves on).
     static func shouldSend(last: CaptureActivityAttributes.ContentState?, new: CaptureActivityAttributes.ContentState,
                            sinceLast: TimeInterval, appOnScreen: Bool) -> Bool {

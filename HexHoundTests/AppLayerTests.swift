@@ -591,11 +591,12 @@ struct BatteryTests {
     }
 
     /// With the app in front its Live Activity cannot be seen: new numbers wait (up to a
-    /// minute), a lost link does not; on the lock screen they go every 5 s.
+    /// minute), a lost link does not; on the lock screen they go every 10 s.
     @Test func liveActivityRestsWhileTheAppIsInFront() {
         let a = state(1), b = state(2)
         #expect(!LiveActivityController.shouldSend(last: a, new: b, sinceLast: 10, appOnScreen: true))
         #expect(LiveActivityController.shouldSend(last: a, new: b, sinceLast: 10, appOnScreen: false))
+        #expect(!LiveActivityController.shouldSend(last: a, new: b, sinceLast: 6, appOnScreen: false))
         #expect(LiveActivityController.shouldSend(last: a, new: state(1, link: false), sinceLast: 1, appOnScreen: true))
         #expect(LiveActivityController.shouldSend(last: a, new: a, sinceLast: 61, appOnScreen: true))  // stale date moves on
     }

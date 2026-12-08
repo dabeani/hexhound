@@ -165,6 +165,10 @@ public final class SessionStore: @unchecked Sendable {
     public let dir: URL
     private let enc = JSONEncoder()
     private let dec = JSONDecoder()
+    /// The minute saves of the drive being recorded run here, off the main thread (a long
+    /// drive is megabytes of JSON). Filing, discarding and recovering wait for them first,
+    /// so a late save can never bring back a drive that was already filed.
+    private let io = DispatchQueue(label: "hexhound.sessions", qos: .utility)
 
     public init(dir: URL) {
         self.dir = dir
@@ -191,6 +195,7 @@ public final class SessionStore: @unchecked Sendable {
 
     /// Files a finished session, newest first, and drops the oldest beyond `keep`.
     public func save(_ s: DriveSession) {
+        io.sync {}
         try? enc.encode(s).write(to: fileURL(s.id), options: .atomic)
         var l = list().filter { $0.id != s.id }
         l.insert(s.summary, at: 0)
@@ -206,15 +211,26 @@ public final class SessionStore: @unchecked Sendable {
     }
 
     public func saveCurrent(_ s: DriveSession) {
+        io.sync {}
         try? enc.encode(s).write(to: currentURL, options: .atomic)
     }
 
-    public func discardCurrent() { try? FileManager.default.removeItem(at: currentURL) }
+    /// saveCurrent off the caller's thread (the app's minute save while recording).
+    public func saveCurrentLater(_ s: DriveSession) {
+        let url = currentURL
+        io.async { try? JSONEncoder().encode(s).write(to: url, options: .atomic) }
+    }
+
+    /// Waits for saves still running (tests, and before filing).
+    public func flush() { io.sync {} }
+
+    public func discardCurrent() { io.sync {}; try? FileManager.default.removeItem(at: currentURL) }
 
     /// A session left by a run that ended without stopping (crash, killed): filed if it
     /// recorded anything. Returns it when one was filed.
     @discardableResult
     public func recoverCurrent() -> DriveSession? {
+        io.sync {}
         guard let d = try? Data(contentsOf: currentURL), let s = try? dec.decode(DriveSession.self, from: d) else {
             discardCurrent()
             return nil

@@ -79,6 +79,22 @@ struct DriveSessionTests {
         st.delete("s3")
         #expect(st.list().map(\.id) == ["s4"] && st.load("s3") == nil)
     }
+
+    /// The minute save runs off the main thread; filing the drive waits for it, so a late
+    /// save never brings back a drive that was already filed or discarded.
+    @Test func backgroundSavesNeverOutliveTheDrive() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("hh-sessions-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let st = SessionStore(dir: dir)
+        var r = SessionRecorder(id: "s5", companion: "P", now: 1_800_000_000_000)
+        r.addReception(lat: 51, lon: 3, snr: 1, node: "x", t: 1_800_000_000_100)
+        for _ in 0..<20 { st.saveCurrentLater(r.session) }
+        st.discardCurrent()
+        #expect(st.recoverCurrent() == nil)
+        st.saveCurrentLater(r.session)
+        st.flush()
+        #expect(st.recoverCurrent()?.id == "s5")
+    }
 }
 
 @Suite("drive summary compatibility")

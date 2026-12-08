@@ -32,10 +32,11 @@ extension AppModel {
     }
 
     /// Every minute while capturing: the session so far, so a crash loses at most a minute.
+    /// Written off the main thread: on a long drive it is megabytes, and the map stuttered.
     func sessionTick(_ now: Millis) {
         guard let r = recorder, now - lastSessionSaveAt >= Self.sessionSaveMs else { return }
         lastSessionSaveAt = now
-        sessionStore.saveCurrent(r.session)
+        sessionStore.saveCurrentLater(r.session)
     }
 
     func endSession() {
