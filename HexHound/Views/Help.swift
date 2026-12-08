@@ -175,6 +175,7 @@ extension HelpTopic {
     static let layersMenu: [HelpTopic] = [covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap]
     /// The Apple TV's sidebar (its own layers, and moving the map with the remote).
     static let tvSidebar: [HelpTopic] = [tvMove, covPeriod, gaps, nodes, cluster, nodeLabel, neighbors, links, livePackets, mapLook, search]
-    /// The 3D menu and the map's buttons.
+    /// The 3D menu and the map's buttons (the Mac viewer has no GPS to follow or turn by).
     static let mapButtons: [HelpTopic] = [follow, headingUp, search, map3d, mapLook]
+    static func mapButtons(viewer: Bool) -> [HelpTopic] { viewer ? mapButtons.filter { $0 != follow && $0 != headingUp } : mapButtons }
 }

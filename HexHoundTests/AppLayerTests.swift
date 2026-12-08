@@ -654,3 +654,13 @@ struct HelpTests {
         }
     }
 }
+
+@Suite("Mac viewer matches the phone")
+struct ViewerParityTests {
+    /// The Mac's map help explains only what the Mac shows (no GPS buttons there).
+    @MainActor @Test func mapHelpLeavesOutTheGPSButtonsOnTheMac() {
+        #expect(HelpTopic.mapButtons(viewer: false) == HelpTopic.mapButtons)
+        let mac = HelpTopic.mapButtons(viewer: true)
+        #expect(!mac.contains(.follow) && !mac.contains(.headingUp) && mac.contains(.map3d) && mac.contains(.search))
+    }
+}

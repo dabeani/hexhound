@@ -233,7 +233,7 @@ private struct View3DMenu: View, @preconcurrency Equatable {
         .accessibilityLabel(tr("map.3d"))
         .accessibilityValue(look.on ? tr("map.headingUp.on") : tr("map.3d.off"))
         .accessibilityHint(tr("map.3d.hint"))
-        .sheet(isPresented: $helpOpen) { HelpSheet(topics: HelpTopic.mapButtons, title: tr("help.mapButtons")) }
+        .sheet(isPresented: $helpOpen) { HelpSheet(topics: HelpTopic.mapButtons(viewer: Viewer.on), title: tr("help.mapButtons")) }
     }
 }
 
@@ -274,7 +274,8 @@ private struct LayerMenu: View, @preconcurrency Equatable {
                 Picker(selection: bind(\.source)) {
                     Label(tr("cov.src.off"), systemImage: "eye.slash").tag(CoverageLayer.Source.off)
                     Label(tr("cov.src.all"), systemImage: "person.3").tag(CoverageLayer.Source.all)
-                    Label(tr("cov.src.mine"), systemImage: "person").tag(CoverageLayer.Source.mine)
+                    // "Only mine" needs a companion: the Mac viewer has none
+                    if !Viewer.on { Label(tr("cov.src.mine"), systemImage: "person").tag(CoverageLayer.Source.mine) }
                 } label: { Label(tr("cov.src"), systemImage: "hexagon") }
                 .pickerStyle(.menu)
                 Picker(selection: bind(\.days)) {

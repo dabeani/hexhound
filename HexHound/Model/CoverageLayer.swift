@@ -265,7 +265,9 @@ final class CoverageLayer: ObservableObject {
         self.base = base
         self.companion = companion
         self.page = NodePageModel(http: http, base: base)
-        source = Source(rawValue: store.getItem("hexhound.cov.source") ?? "") ?? .all
+        // the Mac has no companion of its own: "only mine" falls back to everyone's
+        let src = Source(rawValue: store.getItem("hexhound.cov.source") ?? "") ?? .all
+        source = Viewer.on && src == .mine ? .all : src
         days = Int(store.getItem("hexhound.cov.days") ?? "") ?? 7
         gaps = store.getItem("hexhound.cov.gaps").map { $0 == "1" } ?? true
         // On a Mac (the viewer) the nodes are on unless switched off: they are what it is for.
