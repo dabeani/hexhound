@@ -4,9 +4,11 @@
 //   left drag: move the map; pinch: zoom; trackpad rotate: turn (the maps' own gestures)
 //   wheel, also a smooth-scrolling one, and trackpad two-finger scroll up/down: zoom in or
 //   out where the pointer is (as MapLibre and web maps do); a scroll sideways moves the map
-//   right drag: turn the map sideways and, in 3D, tilt it up and down
+//   right drag, or a drag with ⌥ or ⌃ held: turn the map sideways and, in 3D, tilt it up
+//   and down (the 3D page does this itself where the right button reaches it, map3d.html)
 //   right click: a menu at the pointer (the node there, zoom, centre, north up, coordinates)
-// The keys (MapKeys in MapScreen): arrows move, ⌘+ / ⌘- zoom, ⌘← / ⌘→ turn, ⇧⌘↑ north up.
+// The keys (MapKeys in MapScreen): arrows move, ⌘+ / ⌘- zoom, ⌘← / ⌘→ turn, ⌥↑ / ⌥↓ tilt
+// (3D), ⇧⌘↑ north up.
 // A finger on a phone never triggers any of this.
 import HexHoundKit
 import SwiftUI
@@ -28,6 +30,8 @@ protocol PointerMap: AnyObject {
     func pointerOpen(_ n: MeshNode)
     /// The right button is down: the map's own drag must not move it meanwhile.
     func pointerRightButton(_ down: Bool)
+    /// The map turns and tilts on the drag by itself (the 3D page, once it saw one).
+    var pointerTurnsItself: Bool { get }
 }
 
 @MainActor
@@ -114,7 +118,7 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
     }
 
     @objc private func rightDrag(_ g: UIPanGestureRecognizer) {
-        if let d = delta(g) { map?.pointerTurn(degrees: Double(d.x) * Self.turnRate, tilt: -Double(d.y) * Self.tiltRate) }
+        if map?.pointerTurnsItself != true, let d = delta(g) { map?.pointerTurn(degrees: Double(d.x) * Self.turnRate, tilt: -Double(d.y) * Self.tiltRate) }
         if [.ended, .cancelled, .failed].contains(g.state) { map?.pointerRightButton(false) }
     }
 
@@ -131,15 +135,21 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
 
     nonisolated func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
-    /// The right drag and the right click take only the right mouse button. Every press
-    /// tells the map whether that button is down, so its own drag holds still meanwhile.
+    /// The right click takes only the right mouse button; the turn drag also a left drag with
+    /// ⌥ or ⌃ held. Every press tells the map whether it turns, so its own drag holds still.
     nonisolated func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool {
         MainActor.assumeIsolated {
-            guard g === rightDragger || g === rightClicker else { return true }
-            let right = event.type == .touches && event.buttonMask.contains(.secondary)
-            if g === rightDragger { map?.pointerRightButton(right) }
-            return right
+            guard g === rightDragger || g === rightClicker, event.type == .touches else { return true }
+            if g === rightClicker { return event.buttonMask.contains(.secondary) }
+            let turn = Self.turns(event.buttonMask, event.modifierFlags)
+            map?.pointerRightButton(turn)
+            return turn
         }
+    }
+
+    /// A press that turns and tilts: the right button, or the left with ⌥ or ⌃ held.
+    static func turns(_ buttons: UIEvent.ButtonMask, _ keys: UIKeyModifierFlags) -> Bool {
+        buttons.contains(.secondary) || !keys.intersection([.alternate, .control]).isEmpty
     }
 
     /// The touch types each recognizer this adds will take (tests).
@@ -207,6 +217,8 @@ struct MapKeys: View {
             key("-", .command) { map.keyZoom(-1) }
             key(.leftArrow, .command) { map.keyTurn(-15) }
             key(.rightArrow, .command) { map.keyTurn(15) }
+            key(.upArrow, .option) { map.keyTilt(10) }
+            key(.downArrow, .option) { map.keyTilt(-10) }
             key(.upArrow, [.command, .shift]) { map.keyNorth() }
         }
         .frame(width: 0, height: 0)

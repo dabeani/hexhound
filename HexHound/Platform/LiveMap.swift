@@ -292,6 +292,8 @@ final class LiveMap {
         onScreen.pointerPan(CGPoint(x: -dx * size.width / 4, y: -dy * size.height / 4), animated: true)
     }
     func keyTurn(_ degrees: Double) { onScreen.pointerTurn(degrees: degrees, tilt: 0) }
+    /// Tilts the 3D map (the flat map stays flat).
+    func keyTilt(_ degrees: Double) { onScreen.pointerTurn(degrees: 0, tilt: degrees) }
     func keyNorth() { onScreen.pointerNorth() }
     /// Where the map on screen looks (MapLibre zoom numbers on both).
     var camera: (lat: Double, lon: Double, zoom: Double) {

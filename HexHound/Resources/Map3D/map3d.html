@@ -1128,9 +1128,30 @@
     setCluster(on) { S.cluster = !!on; applyCluster(); },
     // Mouse, trackpad and keys come from the app (MouseControls.swift), the same on both
     // maps: the page's own wheel zoom, right-drag turn and keys are off, so nothing moves twice.
+    // The turn and tilt drag is done here as well: on a Mac the right button may reach the
+    // page but not the app. The page tells the app once, so the app's drag stands back.
     nativeMouse() {
       map.scrollZoom.disable(); map.dragRotate.disable(); map.keyboard.disable();
-      map.getContainer().addEventListener('contextmenu', e => e.preventDefault());
+      const el = map.getContainer();
+      el.addEventListener('contextmenu', e => e.preventDefault());
+      let at = null, told = false;
+      el.addEventListener('mousedown', e => {
+        if (!HHMouse.turns(e.button, e.altKey, e.ctrlKey)) return;
+        e.stopPropagation(); e.preventDefault();   // the map's own drag would move it as well
+        at = { x: e.clientX, y: e.clientY, held: false };
+        if (!told) { told = true; post({ t: 'pageturn' }); }
+      }, true);
+      window.addEventListener('mousemove', e => {
+        if (!at) return;
+        if (e.buttons) at.held = true;
+        else if (at.held) { at = null; return; }   // let go outside the window
+        const [db, dp] = HHMouse.step(e.clientX - at.x, e.clientY - at.y);
+        at.x = e.clientX; at.y = e.clientY;
+        if (db && !at.turned) { at.turned = true; post({ t: 'rotate' }); }   // heading-up goes off
+        hh.turnBy(db, dp);
+        e.stopPropagation();
+      }, true);
+      window.addEventListener('mouseup', e => { if (at) { at = null; e.stopPropagation(); } }, true);
     },
     zoomBy(dz, x, y, ms) {
       const o = { zoom: map.getZoom() + dz, duration: ms };

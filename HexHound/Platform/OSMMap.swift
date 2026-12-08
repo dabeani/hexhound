@@ -1188,6 +1188,8 @@ extension OSMMap: PointerMap {
     func pointerRightButton(_ down: Bool) {
         if view.isScrollEnabled == down { view.isScrollEnabled = !down }
     }
+
+    var pointerTurnsItself: Bool { false }
 }
 
 extension OSMMap: UIGestureRecognizerDelegate {

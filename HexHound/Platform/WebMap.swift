@@ -94,6 +94,8 @@ final class WebMap: NSObject {
         return v
     }
     private var mouse: MouseControls?
+    /// The page saw the right button (or ⌥/⌃ drag) and turns the map itself.
+    private var pageTurns = false
 
     /// Loads the page the first time the 3D view is shown.
     private func start() {
@@ -482,6 +484,8 @@ final class WebMap: NSObject {
             }
         case "rotate":
             if headingUp { keepBearing = true; headingUp = false; onUserRotate?() }
+        case "pageturn":
+            pageTurns = true
         case "drag":
             if follow { follow = false; onFollowChange?(false) }
         case "offline":
@@ -558,6 +562,9 @@ extension WebMap: PointerMap {
 
     /// The page's drag moves on the left button only.
     func pointerRightButton(_ down: Bool) {}
+
+    /// The page turns and tilts on the right drag itself once it saw one ("pageturn").
+    var pointerTurnsItself: Bool { pageTurns }
 }
 
 /// The page's messages, without the web view keeping the map alive.

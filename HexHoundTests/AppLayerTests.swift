@@ -545,6 +545,27 @@ struct MouseControlTests {
         #expect(!MouseControls.scrollZooms(CGPoint(x: 8, y: 2)))
     }
 
+    /// The right button turns and tilts; so does the left with ⌥ or ⌃ held (on the Mac the
+    /// right drag did not tilt), in the app and on the 3D page alike.
+    @Test func theRightDragOrAModifierDragTurnsAndTilts() throws {
+        #expect(MouseControls.turns(.secondary, []))
+        #expect(MouseControls.turns(.primary, .alternate))
+        #expect(MouseControls.turns(.primary, .control))
+        #expect(!MouseControls.turns(.primary, []))
+        #expect(!MouseControls.turns(.primary, .shift))
+        let url = try #require(Bundle.main.url(forResource: "pick", withExtension: "js"))
+        let js = try #require(JSContext())
+        js.evaluateScript(try String(contentsOf: url, encoding: .utf8))
+        let m = try #require(js.objectForKeyedSubscript("HHMouse"))
+        func turns(_ b: Int, alt: Bool = false, ctrl: Bool = false) -> Bool {
+            m.invokeMethod("turns", withArguments: [b, alt, ctrl]).toBool()
+        }
+        #expect(turns(2) && turns(0, alt: true) && turns(0, ctrl: true))
+        #expect(!turns(0) && !turns(1))
+        let step = try #require(m.invokeMethod("step", withArguments: [10, -20]).toArray() as? [NSNumber])
+        #expect(step.map(\.doubleValue) == [10 * MouseControls.turnRate, 20 * MouseControls.tiltRate])  // up tilts more
+    }
+
     @Test func zoomAtThePointerKeepsThatSpotInPlace() {
         let m = OSMMap()
         m.view.frame = CGRect(x: 0, y: 0, width: 400, height: 400)

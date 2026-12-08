@@ -40,3 +40,11 @@ globalThis.HHNet = {
   // A terrain tile fetched again only when the network failed it (not a missing tile).
   retryTerrain(msg) { return /fetch|network|timed out|offline|connection/i.test(msg); },
 };
+
+// Turning and tilting with the mouse on the 3D page (map3d.html nativeMouse; the same rates
+// as MouseControls.swift): a right drag, or a left drag with ⌥ or ⌃ held.
+globalThis.HHMouse = {
+  turns(button, alt, ctrl) { return button === 2 || (button === 0 && (alt || ctrl)); },
+  // Degrees to turn (clockwise) and tilt for a move of dx, dy points: up tilts towards the horizon.
+  step(dx, dy) { return [dx * 0.8, -dy * 0.5]; },
+};

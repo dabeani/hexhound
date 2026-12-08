@@ -11897,37 +11897,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na Macu HexHound zobrazuje mapu CoreScope: pokrytí, uzly, živé pakety, sousedy a důležitá spojení, plošně i ve 3D. Nic se tu nezaznamenává ani neposílá: žádný companion, GPS ani MQTT broker. K záznamu je třeba aplikace pro iPhone. Myš: kolečko přibližuje tam, kde je ukazatel, tažení posouvá mapu, tažení pravým ji otáčí (a ve 3D naklání), pravý klik otevře menu. Klávesy: šipky posouvají, ⌘+ a ⌘- přibližují."
+            "value": "Na Macu HexHound zobrazuje mapu CoreScope: pokrytí, uzly, živé pakety, sousedy a důležitá spojení, plošně i ve 3D. Nic se tu nezaznamenává ani neposílá: žádný companion, GPS ani MQTT broker. K záznamu je třeba aplikace pro iPhone. Myš: kolečko přibližuje tam, kde je ukazatel, tažení posouvá mapu, tažení pravým nebo s podrženým ⌥ ji otáčí (a ve 3D naklání), pravý klik otevře menu. Klávesy: šipky posouvají, ⌘+ a ⌘- přibližují, ⌥↑ a ⌥↓ naklánějí ve 3D."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf einem Mac zeigt HexHound die Karte von CoreScope: Abdeckung, Nodes, Live-Pakete, Nachbarn und wichtige Verbindungen, flach und in 3D. Hier wird nichts aufgezeichnet oder gesendet: kein Companion, kein GPS, kein MQTT-Broker. Zum Aufzeichnen braucht es die iPhone-App. Maus: Das Rad zoomt dort, wo der Zeiger ist, Ziehen verschiebt die Karte, Ziehen mit rechts dreht sie (und neigt sie in 3D), ein Rechtsklick öffnet ein Menü. Tasten: Pfeile verschieben, ⌘+ und ⌘- zoomen."
+            "value": "Auf einem Mac zeigt HexHound die Karte von CoreScope: Abdeckung, Nodes, Live-Pakete, Nachbarn und wichtige Verbindungen, flach und in 3D. Hier wird nichts aufgezeichnet oder gesendet: kein Companion, kein GPS, kein MQTT-Broker. Zum Aufzeichnen braucht es die iPhone-App. Maus: Das Rad zoomt dort, wo der Zeiger ist, Ziehen verschiebt die Karte, Ziehen mit rechts oder mit gehaltener ⌥-Taste dreht sie (und neigt sie in 3D), ein Rechtsklick öffnet ein Menü. Tasten: Pfeile verschieben, ⌘+ und ⌘- zoomen, ⌥↑ und ⌥↓ neigen in 3D."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On a Mac, HexHound shows CoreScope's map: coverage, nodes, live packets, neighbours and important links, flat and in 3D. Nothing is captured or sent here: no companion, no GPS, no MQTT broker. Capturing needs the iPhone app. Mouse: the wheel zooms where the pointer is, dragging moves the map, a right drag turns it (and tilts it in 3D), a right click opens a menu. Keys: arrows move, ⌘+ and ⌘- zoom."
+            "value": "On a Mac, HexHound shows CoreScope's map: coverage, nodes, live packets, neighbours and important links, flat and in 3D. Nothing is captured or sent here: no companion, no GPS, no MQTT broker. Capturing needs the iPhone app. Mouse: the wheel zooms where the pointer is, dragging moves the map, a right drag, or a drag with ⌥ held, turns it (and tilts it in 3D), a right click opens a menu. Keys: arrows move, ⌘+ and ⌘- zoom, ⌥↑ and ⌥↓ tilt in 3D."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Macen a HexHound a CoreScope térképét mutatja: lefedettség, csomópontok, élő csomagok, szomszédok és fontos kapcsolatok, síkban és 3D-ben. Itt semmi nem rögzül és nem megy ki: nincs companion, GPS vagy MQTT bróker. A rögzítéshez az iPhone-alkalmazás kell. Egér: a görgő ott nagyít, ahol a mutató van, húzással mozog a térkép, jobb gombos húzással forog (3D-ben dől is), jobb kattintás menüt nyit. Billentyűk: a nyilak mozgatnak, ⌘+ és ⌘- nagyít."
+            "value": "Macen a HexHound a CoreScope térképét mutatja: lefedettség, csomópontok, élő csomagok, szomszédok és fontos kapcsolatok, síkban és 3D-ben. Itt semmi nem rögzül és nem megy ki: nincs companion, GPS vagy MQTT bróker. A rögzítéshez az iPhone-alkalmazás kell. Egér: a görgő ott nagyít, ahol a mutató van, húzással mozog a térkép, jobb gombos vagy ⌥ lenyomva tartott húzással forog (3D-ben dől is), jobb kattintás menüt nyit. Billentyűk: a nyilak mozgatnak, ⌘+ és ⌘- nagyít, ⌥↑ és ⌥↓ dönt 3D-ben."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Op een Mac toont HexHound de kaart van CoreScope: dekking, nodes, live pakketten, buren en belangrijke verbindingen, plat en in 3D. Hier wordt niets opgenomen of verzonden: geen companion, geen GPS, geen MQTT-broker. Opnemen kan met de iPhone-app. Muis: het wiel zoomt waar de aanwijzer staat, slepen verschuift de kaart, rechts slepen draait haar (en kantelt in 3D), rechtsklikken opent een menu. Toetsen: pijlen verschuiven, ⌘+ en ⌘- zoomen."
+            "value": "Op een Mac toont HexHound de kaart van CoreScope: dekking, nodes, live pakketten, buren en belangrijke verbindingen, plat en in 3D. Hier wordt niets opgenomen of verzonden: geen companion, geen GPS, geen MQTT-broker. Opnemen kan met de iPhone-app. Muis: het wiel zoomt waar de aanwijzer staat, slepen verschuift de kaart, rechts slepen, of slepen met ⌥ ingedrukt, draait haar (en kantelt in 3D), rechtsklikken opent een menu. Toetsen: pijlen verschuiven, ⌘+ en ⌘- zoomen, ⌥↑ en ⌥↓ kantelen in 3D."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na Macu HexHound zobrazuje mapu CoreScope: pokrytie, uzly, živé pakety, susedov a dôležité spojenia, plošne aj v 3D. Nič sa tu nezaznamenáva ani neposiela: žiadny companion, GPS ani MQTT broker. Na záznam treba aplikáciu pre iPhone. Myš: koliesko približuje tam, kde je ukazovateľ, ťahanie posúva mapu, ťahanie pravým ju otáča (a v 3D nakláňa), pravý klik otvorí menu. Klávesy: šípky posúvajú, ⌘+ a ⌘- približujú."
+            "value": "Na Macu HexHound zobrazuje mapu CoreScope: pokrytie, uzly, živé pakety, susedov a dôležité spojenia, plošne aj v 3D. Nič sa tu nezaznamenáva ani neposiela: žiadny companion, GPS ani MQTT broker. Na záznam treba aplikáciu pre iPhone. Myš: koliesko približuje tam, kde je ukazovateľ, ťahanie posúva mapu, ťahanie pravým alebo s podržaným ⌥ ju otáča (a v 3D nakláňa), pravý klik otvorí menu. Klávesy: šípky posúvajú, ⌘+ a ⌘- približujú, ⌥↑ a ⌥↓ nakláňajú v 3D."
           }
         }
       }
