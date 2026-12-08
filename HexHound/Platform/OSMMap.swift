@@ -81,8 +81,13 @@ final class OSMMap: NSObject {
             fallbackStyle = false
             style = nil
             Self.load(mapStyle, into: view)
+            applyMaxZoom()
         }
     }
+    /// The topographic map's pictures end at zoom 17 (MapLibre's numbers): no closer, where
+    /// it would only get blurry; the other styles go in as far as MapLibre does.
+    static func maxZoom(_ s: MapStyle) -> Double { s == .topo ? 17 : 22 }
+    private func applyMaxZoom() { view.maximumZoomLevel = Self.maxZoom(mapStyle) }
     /// Dark map: the overlays draw light on it, dark on the others.
     var dark: Bool { mapStyle == .dark }
     /// Peaks, place names, roads, borders.
@@ -106,6 +111,7 @@ final class OSMMap: NSObject {
         view.delegate = self
         applyFrameRate()
         Self.load(mapStyle, into: view)
+        applyMaxZoom()
         view.showsScale = true
         view.scaleBarPosition = .topLeft
         view.scaleBarMargins = CGPoint(x: 12, y: 62)
@@ -165,6 +171,11 @@ final class OSMMap: NSObject {
 
     /// Not following "you" any more (the other map was moved away by hand); GPS stays on.
     func stopFollowing() { follow = false }
+    /// Opened where it was left: not following, and the first fix does not move it.
+    func holdView() { follow = false; centered = true }
+    /// The base map could not be fetched (the plain page is up).
+    private(set) var offline = false { didSet { if offline != oldValue { onOffline?(offline) } } }
+    var onOffline: ((Bool) -> Void)?
 
     func followNow() {
         follow = true
@@ -456,7 +467,7 @@ final class OSMMap: NSObject {
 
     // MARK: The selected node
 
-    private var selectedNode: MeshNode?
+    private(set) var selectedNode: MeshNode?
     private var selectedCell: CoverageCell?
     private var selectedLink: (a: MeshNode, b: MeshNode)?
 
@@ -1070,12 +1081,16 @@ final class OSMMap: NSObject {
 }
 
 extension OSMMap: @preconcurrency MLNMapViewDelegate {
-    func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) { install(style) }
+    func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
+        if !fallbackStyle { offline = false }
+        install(style)
+    }
 
     func mapViewDidFailLoadingMap(_ mapView: MLNMapView, withError error: Error) {
         guard !fallbackStyle else { return }
         fallbackStyle = true
         mapView.styleJSON = Self.offlineStyle(dark: dark)
+        offline = true
         // The real map again after a while: the plain page used to stay until the style was
         // switched by hand. (Failing again comes back here and waits once more.)
         DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in

@@ -10052,37 +10052,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drží mapu na vaší poloze a pohybuje se s vámi. Posunutím mapy sledování skončí, abyste se mohli rozhlédnout; klepnutím na tlačítko se vrátíte. Přepnutí mezi plochou mapou a 3D to zachová: po posunutí se druhý pohled otevře na stejném místě; GPS zůstává zapnuté."
+            "value": "Drží mapu na vaší poloze a pohybuje se s vámi. Posunutím mapy sledování skončí, abyste se mohli rozhlédnout; klepnutím na tlačítko se vrátíte. Přepnutí mezi plochou mapou a 3D to zachová: po posunutí se druhý pohled otevře na stejném místě; GPS zůstává zapnuté. Aplikace si to i pamatuje: po posunutí se příště otevře tam; když začne jízda (companion připojen), znovu tě sleduje."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hält die Karte auf deiner Position und bewegt sich mit dir. Verschieben beendet das Folgen, damit du dich umsehen kannst; tippe auf die Taste, um zurückzukehren. Der Wechsel zwischen flach und 3D behält das bei: Weggeschoben öffnet die andere Ansicht an derselben Stelle; GPS bleibt an."
+            "value": "Hält die Karte auf deiner Position und bewegt sich mit dir. Verschieben beendet das Folgen, damit du dich umsehen kannst; tippe auf die Taste, um zurückzukehren. Der Wechsel zwischen flach und 3D behält das bei: Weggeschoben öffnet die andere Ansicht an derselben Stelle; GPS bleibt an. Die App merkt sich das auch: Weggeschoben öffnet sie beim nächsten Start dort; beginnt eine Fahrt (Companion verbunden), folgt sie dir wieder."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keeps the map on your position and moves with you. Dragging the map stops following so you can look around; tap the button to come back. Switching between flat and 3D keeps this: moved away, the other view opens at the same spot; GPS stays on."
+            "value": "Keeps the map on your position and moves with you. Dragging the map stops following so you can look around; tap the button to come back. Switching between flat and 3D keeps this: moved away, the other view opens at the same spot; GPS stays on. The app also remembers it: moved away, it opens there next time; a drive starting (companion connected) follows you again."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A térképet a helyzeteden tartja, és veled mozog. Húzáskor a követés leáll, hogy körülnézhess; a gombbal visszatérhetsz. A sík és a 3D nézet közti váltás ezt megtartja: elmozdítva a másik nézet ugyanott nyílik meg; a GPS bekapcsolva marad."
+            "value": "A térképet a helyzeteden tartja, és veled mozog. Húzáskor a követés leáll, hogy körülnézhess; a gombbal visszatérhetsz. A sík és a 3D nézet közti váltás ezt megtartja: elmozdítva a másik nézet ugyanott nyílik meg; a GPS bekapcsolva marad. Az alkalmazás ezt meg is jegyzi: elmozdítva legközelebb ott nyílik meg; ha út indul (companion csatlakozik), újra követ."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Houdt de kaart op je positie en beweegt mee. Slepen stopt het volgen zodat je kunt rondkijken; tik op de knop om terug te gaan. Wisselen tussen plat en 3D houdt dit vast: weggeschoven opent de andere weergave op dezelfde plek; gps blijft aan."
+            "value": "Houdt de kaart op je positie en beweegt mee. Slepen stopt het volgen zodat je kunt rondkijken; tik op de knop om terug te gaan. Wisselen tussen plat en 3D houdt dit vast: weggeschoven opent de andere weergave op dezelfde plek; gps blijft aan. De app onthoudt dit ook: weggeschoven opent ze de volgende keer daar; begint een rit (companion verbonden), dan volgt ze je weer."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drží mapu na vašej polohe a pohybuje sa s vami. Posunutím mapy sledovanie skončí, aby ste sa mohli rozhliadnuť; ťuknutím na tlačidlo sa vrátite. Prepnutie medzi plochou mapou a 3D to zachová: po posunutí sa druhý pohľad otvorí na tom istom mieste; GPS zostáva zapnuté."
+            "value": "Drží mapu na vašej polohe a pohybuje sa s vami. Posunutím mapy sledovanie skončí, aby ste sa mohli rozhliadnuť; ťuknutím na tlačidlo sa vrátite. Prepnutie medzi plochou mapou a 3D to zachová: po posunutí sa druhý pohľad otvorí na tom istom mieste; GPS zostáva zapnuté. Aplikácia si to aj pamätá: po posunutí sa nabudúce otvorí tam; keď začne jazda (companion pripojený), znova ťa sleduje."
           }
         }
       }
@@ -10503,37 +10503,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Základní mapa, plochá i ve 3D. Tmavá: příjemná v noci a úsporná s OLED displejem. Světlá: lepší na slunci. Topografická (OpenTopoMap): vrstevnice, stínování terénu, cesty a chaty, vhodná pro plánování jízd do kopců; ve 3D leží na zvednutém terénu. Topografická mapa jsou hotové obrázky, proto se na ní nedají přepínat vrcholy, názvy míst, silnice a hranice."
+            "value": "Základní mapa, plochá i ve 3D. Tmavá: příjemná v noci a úsporná s OLED displejem. Světlá: lepší na slunci. Topografická (OpenTopoMap): vrstevnice, stínování terénu, cesty a chaty, vhodná pro plánování jízd do kopců; ve 3D leží na zvednutém terénu. Topografická mapa jsou hotové obrázky, proto se na ní nedají přepínat vrcholy, názvy míst, silnice a hranice. Dá se přiblížit po zoom 17, tam její obrázky končí."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Grundkarte, flach und in 3D. Dunkel: nachts angenehm und mit OLED-Bildschirm sparsam. Hell: besser bei Sonne. Topografisch (OpenTopoMap): Höhenlinien, Schummerung, Wege und Hütten, gut zum Planen von Fahrten ins Hügelland; in 3D liegt sie auf dem erhöhten Gelände. Die topografische Karte kommt als fertige Bilder, daher lassen sich Gipfel, Ortsnamen, Straßen und Grenzen darauf nicht schalten."
+            "value": "Die Grundkarte, flach und in 3D. Dunkel: nachts angenehm und mit OLED-Bildschirm sparsam. Hell: besser bei Sonne. Topografisch (OpenTopoMap): Höhenlinien, Schummerung, Wege und Hütten, gut zum Planen von Fahrten ins Hügelland; in 3D liegt sie auf dem erhöhten Gelände. Die topografische Karte kommt als fertige Bilder, daher lassen sich Gipfel, Ortsnamen, Straßen und Grenzen darauf nicht schalten. Sie lässt sich bis Zoom 17 vergrößern, dort enden ihre Bilder."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The base map, flat and in 3D. Dark: easy on the eyes at night and on battery with an OLED screen. Light: better in sunlight. Topographic (OpenTopoMap): contour lines, hill shading, paths and huts, good for planning drives into hills; in 3D it lies on the raised terrain. The topographic map comes as finished pictures, so peaks, place names, roads and borders cannot be switched on it."
+            "value": "The base map, flat and in 3D. Dark: easy on the eyes at night and on battery with an OLED screen. Light: better in sunlight. Topographic (OpenTopoMap): contour lines, hill shading, paths and huts, good for planning drives into hills; in 3D it lies on the raised terrain. The topographic map comes as finished pictures, so peaks, place names, roads and borders cannot be switched on it. It goes in to zoom 17, where its pictures end."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Az alaptérkép, síkban és 3D-ben. Sötét: éjjel kíméli a szemet, OLED kijelzővel takarékos. Világos: napfényben jobb. Topográfiai (OpenTopoMap): szintvonalak, domborzatárnyékolás, ösvények és menedékházak, jó dombos utak tervezéséhez; 3D-ben a kiemelt terepen fekszik. A topográfiai térkép kész képekből áll, ezért rajta a csúcsok, helynevek, utak és határok nem kapcsolhatók."
+            "value": "Az alaptérkép, síkban és 3D-ben. Sötét: éjjel kíméli a szemet, OLED kijelzővel takarékos. Világos: napfényben jobb. Topográfiai (OpenTopoMap): szintvonalak, domborzatárnyékolás, ösvények és menedékházak, jó dombos utak tervezéséhez; 3D-ben a kiemelt terepen fekszik. A topográfiai térkép kész képekből áll, ezért rajta a csúcsok, helynevek, utak és határok nem kapcsolhatók. A 17-es nagyításig közelíthető, ott érnek véget a képei."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De basiskaart, plat en in 3D. Donker: 's nachts prettig en zuinig met een OLED-scherm. Licht: beter in de zon. Topografisch (OpenTopoMap): hoogtelijnen, reliëfschaduw, paden en hutten, handig om ritten in heuvels te plannen; in 3D ligt ze op het verhoogde terrein. De topografische kaart bestaat uit kant-en-klare beelden, dus toppen, plaatsnamen, wegen en grenzen zijn daar niet te schakelen."
+            "value": "De basiskaart, plat en in 3D. Donker: 's nachts prettig en zuinig met een OLED-scherm. Licht: beter in de zon. Topografisch (OpenTopoMap): hoogtelijnen, reliëfschaduw, paden en hutten, handig om ritten in heuvels te plannen; in 3D ligt ze op het verhoogde terrein. De topografische kaart bestaat uit kant-en-klare beelden, dus toppen, plaatsnamen, wegen en grenzen zijn daar niet te schakelen. Ze zoomt in tot zoom 17, waar haar beelden ophouden."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Základná mapa, plochá aj v 3D. Tmavá: príjemná v noci a úsporná s OLED displejom. Svetlá: lepšia na slnku. Topografická (OpenTopoMap): vrstevnice, tieňovanie terénu, chodníky a chaty, vhodná na plánovanie jázd do kopcov; v 3D leží na zdvihnutom teréne. Topografická mapa sú hotové obrázky, preto sa na nej nedajú prepínať vrcholy, názvy miest, cesty a hranice."
+            "value": "Základná mapa, plochá aj v 3D. Tmavá: príjemná v noci a úsporná s OLED displejom. Svetlá: lepšia na slnku. Topografická (OpenTopoMap): vrstevnice, tieňovanie terénu, chodníky a chaty, vhodná na plánovanie jázd do kopcov; v 3D leží na zdvihnutom teréne. Topografická mapa sú hotové obrázky, preto sa na nej nedajú prepínať vrcholy, názvy miest, cesty a hranice. Dá sa priblížiť po zoom 17, tam jej obrázky končia."
           }
         }
       }
@@ -10749,37 +10749,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uzly z CoreScope na mapě, obarvené podle role: převaděče oranžově, companiony modře, místnosti zeleně, senzory žlutě. Klepnutím otevřete kartu s detaily, analýzou a dosahem. Sousedé, spojení a živé pakety na nich staví."
+            "value": "Uzly z CoreScope na mapě, obarvené podle role: převaděče oranžově, companiony modře, místnosti zeleně, senzory žlutě. Klepnutím otevřete kartu s detaily, analýzou a dosahem. Sousedé, spojení a živé pakety na nich staví. Po vypnutí se vypnou i živé pakety, sousedé a důležitá spojení; po zapnutí se vrátí tak, jak jsi je měl."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Nodes von CoreScope auf der Karte, nach Rolle gefärbt: Repeater orange, Companions blau, Räume grün, Sensoren gelb. Antippen öffnet die Karte mit Details, Analyse und Reichweite. Nachbarn, Verbindungen und Live-Pakete bauen darauf auf."
+            "value": "Die Nodes von CoreScope auf der Karte, nach Rolle gefärbt: Repeater orange, Companions blau, Räume grün, Sensoren gelb. Antippen öffnet die Karte mit Details, Analyse und Reichweite. Nachbarn, Verbindungen und Live-Pakete bauen darauf auf. Ausgeschaltet gehen auch Live-Pakete, Nachbarn und wichtige Verbindungen aus; wieder eingeschaltet kommen sie so zurück, wie du sie hattest."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CoreScope's nodes on the map, coloured by role: repeaters orange, companions blue, rooms green, sensors yellow. Tap one for its card with details, analytics and reach. Neighbours, links and live packets build on them."
+            "value": "CoreScope's nodes on the map, coloured by role: repeaters orange, companions blue, rooms green, sensors yellow. Tap one for its card with details, analytics and reach. Neighbours, links and live packets build on them. Switched off, live packets, neighbours and important links go off too; switched on again, they come back as you had them."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A CoreScope csomópontjai a térképen, szerep szerint színezve: átjátszók narancs, companionok kék, szobák zöld, szenzorok sárga. Koppints egyre a kártyájáért (részletek, elemzés, hatótáv). A szomszédok, kapcsolatok és élő csomagok erre épülnek."
+            "value": "A CoreScope csomópontjai a térképen, szerep szerint színezve: átjátszók narancs, companionok kék, szobák zöld, szenzorok sárga. Koppints egyre a kártyájáért (részletek, elemzés, hatótáv). A szomszédok, kapcsolatok és élő csomagok erre épülnek. Kikapcsolva az élő csomagok, a szomszédok és a fontos kapcsolatok is kikapcsolnak; visszakapcsolva úgy térnek vissza, ahogy voltak."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De nodes van CoreScope op de kaart, gekleurd naar rol: repeaters oranje, companions blauw, rooms groen, sensoren geel. Tik er een aan voor de kaart met details, analyse en bereik. Buren, verbindingen en live pakketten bouwen erop voort."
+            "value": "De nodes van CoreScope op de kaart, gekleurd naar rol: repeaters oranje, companions blauw, rooms groen, sensoren geel. Tik er een aan voor de kaart met details, analyse en bereik. Buren, verbindingen en live pakketten bouwen erop voort. Uitgeschakeld gaan ook live-pakketten, buren en belangrijke verbindingen uit; weer aan komen ze terug zoals je ze had."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uzly z CoreScope na mape, zafarbené podľa role: opakovače oranžovo, companiony modro, miestnosti zeleno, senzory žlto. Ťuknutím otvoríte kartu s detailmi, analýzou a dosahom. Susedia, spojenia a živé pakety na nich stavajú."
+            "value": "Uzly z CoreScope na mape, zafarbené podľa role: opakovače oranžovo, companiony modro, miestnosti zeleno, senzory žlto. Ťuknutím otvoríte kartu s detailmi, analýzou a dosahom. Susedia, spojenia a živé pakety na nich stavajú. Po vypnutí sa vypnú aj živé pakety, susedia a dôležité spojenia; po zapnutí sa vrátia tak, ako si ich mal."
           }
         }
       }
@@ -16848,6 +16848,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meno"
+          }
+        }
+      }
+    },
+    "map.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa offline – zkouším znovu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte offline – neuer Versuch läuft"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map offline – retrying"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Térkép offline – újrapróbálkozás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaart offline – opnieuw proberen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa offline – skúšam znova"
           }
         }
       }

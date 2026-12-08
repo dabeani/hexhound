@@ -131,6 +131,61 @@ struct LiveMapTests {
         #expect(m.follow && m.web.follow)
     }
 
+    /// Turned in 3D, the flat map keeps that turn (it snapped back to north).
+    @Test func switchingBackFrom3DKeepsTheTurn() {
+        let m = phoneMap()
+        m.setLook(Map3D(on: true), animated: false)
+        m.web.jump(to: m.web.center, zoomGL: 11, bearing: 40)
+        m.setLook(Map3D(on: false), animated: false)
+        #expect(abs(m.osm.view.direction - 40) < 0.5)
+    }
+
+    /// A node, its selection, stays selected on the other map after the switch.
+    @Test func theSelectionSurvivesTheSwitch() {
+        let m = phoneMap()
+        let n = MeshNode(pubkey: "ab" + String(repeating: "0", count: 62), name: "Gent", role: "repeater", lat: 51.05, lon: 3.72)
+        m.setSelected(n)
+        m.setLook(Map3D(on: true), animated: false)
+        #expect(m.web.selectedNode?.pubkey == n.pubkey && m.osm.selectedNode?.pubkey == n.pubkey)
+    }
+
+    /// Opened where it was left: not following, and GPS fixes do not move the map.
+    @Test func aHeldViewStaysWhereItWasLeft() {
+        let m = phoneMap()
+        m.holdView(lat: 47.3, lon: 11.4, zoom: 12)
+        m.setPosition(lat: 48.2, lon: 16.4)                         // the first fix comes in
+        #expect(!m.follow)
+        #expect(abs(m.osm.view.centerCoordinate.latitude - 47.3) < 0.01 && abs(m.web.center.latitude - 47.3) < 0.01)
+    }
+
+    /// No base map (no network): the map on screen says so, and the state follows the switch.
+    @Test func aMissingBaseMapIsReported() {
+        let m = phoneMap()
+        var said: [Bool] = []
+        m.onOffline = { said.append($0) }
+        m.osm.mapViewDidFailLoadingMap(m.osm.view, withError: NSError(domain: "test", code: -1009))
+        #expect(m.offline && said.last == true)
+        m.setLook(Map3D(on: true), animated: false)                  // the 3D map has its base map
+        #expect(!m.offline && said.last == false)
+    }
+
+    /// The topographic map stops at zoom 17, where its pictures end; the others do not.
+    @Test func theTopographicMapStopsAtItsLastZoom() {
+        let m = phoneMap()
+        m.setLook(Map3D(style: .topo), animated: false)
+        #expect(m.osm.view.maximumZoomLevel == 17)
+        m.setLook(Map3D(style: .light), animated: false)
+        #expect(m.osm.view.maximumZoomLevel == 22)
+    }
+
+    /// The old "stop after the companion is gone" minutes carry over; its 0 ("never") cannot.
+    @MainActor @Test func theOldLinkLossMinutesCarryOver() {
+        #expect(AppModel.storedLinkLossStop(new: "5", old: "10") == 5)
+        #expect(AppModel.storedLinkLossStop(new: nil, old: "10") == 10)
+        #expect(AppModel.storedLinkLossStop(new: nil, old: "0") == nil)
+        #expect(AppModel.storedLinkLossStop(new: nil, old: nil) == nil)
+    }
+
     @Test func darkLightAndTopographic() {
         let m = phoneMap()
         m.setLook(Map3D(style: .light), animated: false)
@@ -365,6 +420,30 @@ struct NodeSwitchTests {
         #expect(c.live && c.neighbors && c.links)
         c.nodes = false
         #expect(!c.live && !c.neighbors && !c.links)          // nodes off: they go off too
+        c.nodes = true
+        #expect(c.live && c.neighbors && c.links)             // ...and come back as they were
+    }
+
+    /// Nodes off keeps the choices stored: the next start (nodes on) has them again.
+    @Test func nodesOffKeepsTheStoredChoices() {
+        let s = MemoryStore()
+        let c = layer(s)
+        c.nodes = true; c.live = true; c.links = true
+        c.nodes = false
+        #expect(s.getItem("hexhound.map.live") == "1" && s.getItem("hexhound.map.links") == "1")
+        #expect(s.getItem("hexhound.map.neighbors") != "1")
+    }
+
+    /// An update loads a stored setup exactly as it was (the map layer's settings).
+    @Test func aStoredSetupLoadsUnchanged() {
+        let s = MemoryStore()
+        for (k, v) in ["hexhound.map.nodes": "1", "hexhound.map.live": "1", "hexhound.map.neighbors": "0",
+                       "hexhound.map.links": "1", "hexhound.map.links.rank": "bridge", "hexhound.map.links.top": "50",
+                       "hexhound.map.nodes.label": "both", "hexhound.map.cluster": "0", "hexhound.cov.days": "30",
+                       "hexhound.cov.gaps": "0", "hexhound.map.infoBar": "1"] { s.setItem(k, v) }
+        let c = layer(s)
+        #expect(c.nodes && c.live && !c.neighbors && c.links && c.linkRank == .bridge && c.linkTop == 50)
+        #expect(c.nodeLabel == .both && !c.cluster && c.days == 30 && !c.gaps && c.infoBar)
     }
 
     @Test func aStoredSwitchWithoutNodesStartsOff() {

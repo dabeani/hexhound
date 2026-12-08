@@ -17,6 +17,8 @@ extension AppModel {
         recorder = SessionRecorder(companion: companionName.isEmpty ? String(companionPubkey.prefix(12)) : companionName, now: nowMs())
         lastSessionSaveAt = nowMs()
         liveMap.clearTrail()
+        // A drive starts: the map follows "you" again (it was left elsewhere by hand).
+        if !liveMap.follow { liveMap.followNow() }
         resetDeviceState()
     }
 

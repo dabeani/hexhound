@@ -134,6 +134,8 @@ final class AppModel: ObservableObject {
     @Published var showDevicePicker = false
     @Published var showBackgroundTip = false
     @Published var mapFollow = true
+    /// The map on screen has no base map (no network): "Map offline – retrying".
+    @Published var mapOffline = false
     // Radar: where heard nodes stand (by Recent key), where the phone is, which way it goes.
     @Published var nodePos: [String: LatLon] = [:]
     @Published var radarMe: LatLon?
@@ -366,6 +368,7 @@ final class AppModel: ObservableObject {
         ble.log = { [weak self] m, l in self?.dbg(m, l) }
         gps.onError = { [weak self] m in self?.dbg("GPS: " + m, .no) }
         liveMap.onFollowChange = { [weak self] f in self?.mapFollow = f; self?.updateMapLocator() }
+        liveMap.onOffline = { [weak self] o in if self?.mapOffline != o { self?.mapOffline = o } }
         // Turning the map by hand ends heading-up (the button shows it off; the map on screen
         // already stopped and keeps where it was turned); tapping the button starts it again.
         liveMap.onUserRotate = { [weak self] in self?.mapHeadingUp = false }
@@ -400,7 +403,9 @@ final class AppModel: ObservableObject {
         autoDriveMode = store.getItem("hexhound.autoDriveMode") != "0"
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")
-        if let v = store.getItem("hexhound.linkLossStop").flatMap(Int.init) { linkLossStopMin = v }
+        if let v = Self.storedLinkLossStop(new: store.getItem("hexhound.linkLossStop"), old: store.getItem("hexhound.linkLossStopMin")) {
+            linkLossStopMin = v
+        }
         autoConnect = store.bool(Self.autoConnectKey)
     }
 
@@ -430,6 +435,7 @@ final class AppModel: ObservableObject {
         await renderStatusStrip()
         renderBroker()
         startDrainLoop()
+        restoreMapView()
         tab = .home   // Home's big button says the next step, set up or not
         #if DEBUG
         // Screenshots/simulator checks: `-startTab map` opens that tab (never in release builds).
@@ -531,10 +537,31 @@ final class AppModel: ObservableObject {
     }
 
     /// The viewer keeps where the map is, for the next start.
+    /// The "stop after the companion is gone" minutes. Stored as linkLossStopMin until Dec 2026,
+    /// where 0 meant "never"; now 0 means "at once". A number of minutes carries over, a 0 can
+    /// not (it would turn into the opposite).
+    static func storedLinkLossStop(new: String?, old: String?) -> Int? {
+        if let v = new.flatMap(Int.init) { return v }
+        if let v = old.flatMap(Int.init), v > 0 { return v }
+        return nil
+    }
+
+    /// Where the map is (and on the phone whether it follows "you"), for the next start.
     func saveViewerCamera() {
-        guard Viewer.on else { return }
         let c = liveMap.camera
-        store.setItem(Viewer.cameraKey, String(format: "%.5f,%.5f,%.2f", c.lat, c.lon, c.zoom))
+        let v = String(format: "%.5f,%.5f,%.2f", c.lat, c.lon, c.zoom)
+        if Viewer.on { store.setItem(Viewer.cameraKey, v); return }
+        store.setItem(Self.mapCameraKey, v)
+        store.setItem(Self.mapFollowKey, liveMap.follow ? "1" : "0")
+    }
+    static let mapCameraKey = "hexhound.map.camera"
+    static let mapFollowKey = "hexhound.map.follow"
+
+    /// The phone's start: moved away from "you" last time, the map opens there, not
+    /// following; following, it opens on the first GPS fix as always.
+    private func restoreMapView() {
+        guard store.getItem(Self.mapFollowKey) == "0", let c = Viewer.parseCamera(store.getItem(Self.mapCameraKey)) else { return }
+        liveMap.holdView(lat: c.lat, lon: c.lon, zoom: c.zoom)
     }
 
     // MARK: Debug log (app.js dbg)
@@ -565,6 +592,7 @@ final class AppModel: ObservableObject {
         case .background:
             if inBackground { return }
             inBackground = true
+            saveViewerCamera()
             dbg(connected ? "app in the background (screen off or another app), capture goes on" : "app in the background", .st)
             bgSpell = connected ? Background.startSpell(nowMs()) : nil
         case .active:

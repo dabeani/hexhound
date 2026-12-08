@@ -32,25 +32,37 @@ final class CoverageLayer: ObservableObject {
     /// The cell tapped: its sheet is open and it is marked on the map.
     @Published var selected: CoverageCell? { didSet { if selected != oldValue { map.setSelectedCell(selected) } } }
     /// CoreScope's nodes on the map. Live packets, neighbours and important links build on
-    /// them: switching the nodes off switches those off too.
+    /// them: switching the nodes off switches those off too, but keeps them as chosen, so
+    /// switching the nodes on again brings them back.
     @Published var nodes: Bool {
         didSet {
             store.setItem("hexhound.map.nodes", nodes ? "1" : "0")
-            if !nodes { live = false; neighbors = false; links = false }
+            if !nodes {
+                holding = true
+                live = false; neighbors = false; links = false
+                holding = false
+            } else if !oldValue {
+                live = store.getItem("hexhound.map.live") == "1"
+                neighbors = store.getItem("hexhound.map.neighbors") == "1"
+                links = store.getItem("hexhound.map.links") == "1"
+            }
             nodesLoaded = nil; loadNodes(); checkGrouped()
         }
     }
+    /// Switching the nodes off: the switches built on them go off without being stored.
+    private var holding = false
     @Published var live: Bool {
         didSet {
             if live && !nodes { live = false; return }
-            store.setItem("hexhound.map.live", live ? "1" : "0"); loadNodes(); updateLive()
+            if !holding { store.setItem("hexhound.map.live", live ? "1" : "0") }
+            loadNodes(); updateLive()
         }
     }
     /// Tap a node: lines to its direct neighbours, and the list in its sheet.
     @Published var neighbors: Bool {
         didSet {
             if neighbors && !nodes { neighbors = false; return }
-            store.setItem("hexhound.map.neighbors", neighbors ? "1" : "0")
+            if !holding { store.setItem("hexhound.map.neighbors", neighbors ? "1" : "0") }
             if !neighbors { neighborsTask?.cancel(); neighborsOf = nil; neighborList = nil; drawLinks() }
             else if let n = selectedNode { loadNeighbors(n) }
         }
@@ -64,7 +76,7 @@ final class CoverageLayer: ObservableObject {
     @Published var links: Bool {
         didSet {
             if links && !nodes { links = false; return }
-            store.setItem("hexhound.map.links", links ? "1" : "0")
+            if !holding { store.setItem("hexhound.map.links", links ? "1" : "0") }
             if links { loadGraph() } else { graphTask?.cancel(); graphTask = nil; drawLinks() }
         }
     }

@@ -154,6 +154,11 @@ final class WebMap: NSObject {
 
     /// Not following "you" any more (the other map was moved away by hand); GPS stays on.
     func stopFollowing() { follow = false }
+    /// Opened where it was left: not following, and the first fix does not move it.
+    func holdView() { follow = false; centered = true }
+    /// The base map could not be fetched (the plain page is up).
+    private(set) var offline = false { didSet { if offline != oldValue { onOffline?(offline) } } }
+    var onOffline: ((Bool) -> Void)?
 
     func followNow() {
         follow = true
@@ -271,7 +276,7 @@ final class WebMap: NSObject {
     private var linkList: [MapLink] = []
     private var ringList: [LatLon] = []
 
-    private var selectedNode: MeshNode?
+    private(set) var selectedNode: MeshNode?
     /// The tapped node, marked on the page.
     func setSelected(_ n: MeshNode?) { selectedNode = n; mark("sel") }
     private var selectedCell: CoverageCell?
@@ -479,6 +484,8 @@ final class WebMap: NSObject {
             if headingUp { keepBearing = true; headingUp = false; onUserRotate?() }
         case "drag":
             if follow { follow = false; onFollowChange?(false) }
+        case "offline":
+            offline = (m["on"] as? Bool) ?? false
         case "log":
             NSLog("HexHound 3D page: %@", (m["m"] as? String) ?? "")
         case "node":

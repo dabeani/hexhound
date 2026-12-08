@@ -72,6 +72,20 @@ private struct MapContent: View {
             }
             .padding()
         }
+        // No base map (no network): say so, it comes back on its own.
+        .overlay(alignment: .top) {
+            if model.mapOffline {
+                Label(tr("map.offline"), systemImage: "wifi.slash")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.amber)
+                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(.top, 8)
+                    .transition(.opacity)
+                    .accessibilityAddTraits(.isStaticText)
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: model.mapOffline)
         .overlay(alignment: .bottom) {
             Group {
                 if coverage.infoBar { statusBar }

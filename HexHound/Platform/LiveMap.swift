@@ -196,6 +196,8 @@ final class LiveMap {
     init() {
         osm.onFollowChange = { [weak self] f in if self?.look.on == false { self?.onFollowChange?(f) } }
         web.onFollowChange = { [weak self] f in if self?.look.on == true { self?.onFollowChange?(f) } }
+        osm.onOffline = { [weak self] o in if self?.look.on == false { self?.onOffline?(o) } }
+        web.onOffline = { [weak self] o in if self?.look.on == true { self?.onOffline?(o) } }
         osm.onRegionChange = { [weak self] b, z in if self?.look.on == false { self?.onRegionChange?(b, z) } }
         web.onRegionChange = { [weak self] b, z in if self?.look.on == true { self?.onRegionChange?(b, z) } }
         osm.onCellTap = { [weak self] c in self?.onCellTap?(c) }
@@ -253,11 +255,27 @@ final class LiveMap {
             // Both are MapLibre: the same zoom numbers.
             web.jump(to: osm.view.centerCoordinate, zoomGL: osm.view.zoomLevel, bearing: osm.view.direction)
         } else {
-            osm.view.setCenter(web.center, zoomLevel: web.zoomGL, direction: headingUp ? web.bearing : 0, animated: false)
+            // the map as turned in 3D (by hand or heading-up): it used to snap back to north
+            osm.view.setCenter(web.center, zoomLevel: web.zoomGL, direction: web.bearing, animated: false)
             osm.regionChanged()
         }
         if wasFollowing { followNow() } else { (v.on ? web : osm as FollowingMap).stopFollowing() }
         onFollowChange?(follow)
+        onOffline?(offline)
+    }
+
+    /// The base map of the map on screen could not be fetched: a plain page until it can.
+    var offline: Bool { look.on ? web.offline : osm.offline }
+    var onOffline: ((Bool) -> Void)?
+
+    /// Opens where the map was left, not following "you" (the first GPS fix does not move
+    /// it either); GPS stays on.
+    func holdView(lat: Double, lon: Double, zoom: Double) {
+        let c = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        osm.view.setCenter(c, zoomLevel: zoom, animated: false)
+        web.jump(to: c, zoomGL: zoom, bearing: 0)
+        osm.holdView(); web.holdView()
+        onFollowChange?(false)
     }
 
     /// Peaks, place names, roads, borders on or off (both maps).
@@ -382,5 +400,6 @@ struct LinkLos: Equatable {
 /// Both maps: stop following quietly (LiveMap.setLook reports the result itself).
 @MainActor
 protocol FollowingMap: AnyObject { func stopFollowing() }
+// (both also have holdView(): not following, and the first GPS fix leaves the view alone)
 extension OSMMap: FollowingMap {}
 extension WebMap: FollowingMap {}

@@ -1015,6 +1015,9 @@
 
   map.on('style.load', () => {
     styled = true;
+    post({ t: 'offline', on: offline });   // the app shows "Map offline – retrying" meanwhile
+    // the topographic map's pictures end at zoom 17: no closer (as on the flat map)
+    map.setMaxZoom(S.topo ? 17 : 22);
     install();
     if (!readySent) { readySent = true; post({ t: 'ready' }); }
     report();
