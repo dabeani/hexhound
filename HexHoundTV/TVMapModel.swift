@@ -211,6 +211,7 @@ final class TVMapModel: ObservableObject {
     /// The pins for the view: the open node, favourites, its neighbours, then repeaters
     /// before the rest, up to `maxPins`.
     func refreshPins() {
+        refreshInView()
         guard showNodes, let r = region else { pins = selected.map { [$0] } ?? []; return }
         let view = Self.bbox(r).padded(0.1)
         let keep = Set(favorites + [selected?.pubkey].compactMap { $0 } + (neighbors ?? []).map(\.pubkey))
@@ -222,12 +223,16 @@ final class TVMapModel: ObservableObject {
         if out.map(\.pubkey) != pins.map(\.pubkey) { pins = out }
     }
 
-    /// The nodes in view, by name (the sidebar list).
-    var nodesInView: [MeshNode] {
-        guard let r = region else { return [] }
+    /// The nodes in view, by name (the sidebar list). Sorted once per camera move or node
+    /// list, not on every redraw.
+    @Published private(set) var nodesInView: [MeshNode] = []
+
+    private func refreshInView() {
+        guard let r = region else { if !nodesInView.isEmpty { nodesInView = [] }; return }
         let view = Self.bbox(r)
-        return nodes.filter { view.contains(lat: $0.lat, lon: $0.lon) }
+        let list = nodes.filter { view.contains(lat: $0.lat, lon: $0.lon) }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        if list.map(\.pubkey) != nodesInView.map(\.pubkey) { nodesInView = list }
     }
 
     func search(_ text: String, limit: Int = 60) -> [MeshNode] {
@@ -388,15 +393,18 @@ final class TVMapModel: ObservableObject {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 250_000_000)
                 guard let self else { return }
+                // Only while routes are fading: an idle feed redraws nothing.
+                guard !self.livePaths.isEmpty else { continue }
                 let now = Date()
-                if !self.livePaths.isEmpty { self.livePaths.removeAll { now.timeIntervalSince($0.at) > Self.liveS } }
-                self.liveTick = now
+                self.livePaths.removeAll { now.timeIntervalSince($0.at) > Self.liveS }
+                self.clock.now = now
             }
         }
     }
 
-    /// Changes four times a second while live packets run (the fade).
-    @Published private(set) var liveTick = Date()
+    /// Ticks four times a second while routes fade. Its own object, so only the map
+    /// redraws for it, not the sidebar or the card.
+    let clock = TVLiveClock()
 
     /// How strong a live route still shows (1 new, 0 gone): fades out, faster at the end.
     static func liveOpacity(age: Double) -> Double {
@@ -416,4 +424,10 @@ final class TVMapModel: ObservableObject {
         livePaths.append(LivePath(points: route.points.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) },
                                   color: Color(hex: LiveFeed.color(p.type)), at: Date()))
     }
+}
+
+/// The live routes' fade clock (TVMapModel.clock).
+@MainActor
+final class TVLiveClock: ObservableObject {
+    @Published var now = Date()
 }

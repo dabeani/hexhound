@@ -18,7 +18,7 @@ struct TVRootView: View {
                     .transition(.move(edge: .leading))
             }
             ZStack(alignment: .topTrailing) {
-                TVMap(model: model)
+                TVMap(model: model, clock: model.clock)
                 if let n = model.selected {
                     TVNodeCard(model: model, page: model.page, node: n)
                         .frame(width: TVMapModel.cardWidth)
@@ -46,6 +46,7 @@ struct TVRootView: View {
 
 struct TVMap: View {
     @ObservedObject var model: TVMapModel
+    @ObservedObject var clock: TVLiveClock
 
     var body: some View {
         Map(position: $model.camera) {
@@ -59,7 +60,7 @@ struct TVMap: View {
             }
             // live routes: solid, on a dark casing like the phone's, fading out together
             ForEach(model.livePaths) { p in
-                let o = TVMapModel.liveOpacity(age: model.liveTick.timeIntervalSince(p.at))
+                let o = TVMapModel.liveOpacity(age: clock.now.timeIntervalSince(p.at))
                 MapPolyline(coordinates: p.points)
                     .stroke(Color.black.opacity(0.6 * o), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
                 MapPolyline(coordinates: p.points)
@@ -112,12 +113,20 @@ struct TVSidebar: View {
     @ObservedObject var model: TVMapModel
     /// Settings fill the screen: a CoreScope address is too long for the sidebar.
     @State private var settings = false
+    /// Which top link has the focus: its label goes dark on the white platter.
+    @FocusState private var focus: String?
 
     var body: some View {
         List {
             Section {
-                NavigationLink { TVSearchView(model: model) } label: { TVFocusLabel(title: tr("search.title"), icon: "magnifyingglass") }
-                Button { settings = true } label: { TVFocusLabel(title: tr("tab.settings"), icon: "gearshape") }
+                NavigationLink { TVSearchView(model: model) } label: {
+                    TVFocusLabel(title: tr("search.title"), icon: "magnifyingglass", focused: focus == "search")
+                }
+                .focused($focus, equals: "search")
+                Button { settings = true } label: {
+                    TVFocusLabel(title: tr("tab.settings"), icon: "gearshape", focused: focus == "settings")
+                }
+                .focused($focus, equals: "settings")
             }
             Section(tr("tv.move")) {
                 HStack(spacing: 20) {
@@ -169,16 +178,14 @@ struct TVSidebar: View {
     }
 }
 
-/// A sidebar link: dark on the white platter while it has the focus (the dark interface
-/// would otherwise keep it white).
+/// A sidebar link: dark on the white focus platter, white otherwise (the sidebar's own
+/// focus state says which; the environment's isFocused does not reach a link's label).
 struct TVFocusLabel: View {
     let title: String
     let icon: String
-    @Environment(\.isFocused) private var focused
+    let focused: Bool
 
-    var body: some View {
-        Label(title, systemImage: icon).foregroundStyle(focused ? Color.black : Color.white)
-    }
+    var body: some View { Label(title, systemImage: icon).foregroundStyle(focused ? Color.black : Color.white) }
 }
 
 struct TVNodeRow: View {

@@ -532,6 +532,7 @@ final class OSMMap: NSObject {
     static let fadeS = 0.9, maxAnims = 12
     /// The line behind the head fades out over this long (a comet tail, not the whole route).
     static let tailS = 1.1
+    static let tailPieces = 16
     /// How opaque the line is `age` seconds after the head passed: bright at first, then
     /// falling off fast (squared).
     static func tailOpacity(age: Double) -> Double {
@@ -551,7 +552,9 @@ final class OSMMap: NSObject {
         if anims.count > Self.maxAnims { anims.removeFirst(anims.count - Self.maxAnims) }
         if link == nil {
             let l = CADisplayLink(target: self, selector: #selector(tick))
-            l.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
+            // 30 frames a second is smooth for a dot crossing a hop in 0.35–0.8 s, at half
+            // the work of 60 (every frame rebuilds the source and redraws the map).
+            l.preferredFrameRateRange = CAFrameRateRange(minimum: 24, maximum: 30, preferred: 30)
             l.add(to: .main, forMode: .common)
             link = l
         }
@@ -588,10 +591,13 @@ final class OSMMap: NSObject {
                 feats.append(f)
             }
             // the route flown: one solid line fading out behind the head, drawn in short
-            // pieces end to end (butt caps, so no piece overlaps the next)
+            // pieces end to end (butt caps, so no piece overlaps the next). A fixed number
+            // of pieces per tail, however short the hops: the fade looks the same, and a
+            // dozen packets stay a few hundred shapes a frame.
             if s > 0 {
-                let step = 0.05
-                var x = max(0, s - Self.tailS / a.hop)
+                let tail = Self.tailS / a.hop
+                let step = max(0.05, tail / Double(Self.tailPieces))
+                var x = max(0, s - tail)
                 while x < s {
                     let to = min(s, x + step)
                     let o = Self.tailOpacity(age: t - (x + to) / 2 * a.hop)
