@@ -106,7 +106,6 @@ targets:
         UIBackgroundModes: [bluetooth-central, location]
         # Lock screen + Dynamic Island while capturing (HexHoundWidgets).
         NSSupportsLiveActivities: true
-        NSCameraUsageDescription: HexHound uses the camera only to scan your mesh operator's setup QR code. No photo is taken or kept.
         NSBluetoothAlwaysUsageDescription: HexHound connects over Bluetooth to your MeshCore companion radio to record which nodes it hears.
         NSLocationWhenInUseUsageDescription: HexHound tags each reception with your position so CoreScope can map radio coverage. Capture continues in the background while you drive.
         NSLocationAlwaysAndWhenInUseUsageDescription: Optional. With "Always", HexHound can turn GPS back on in the background when your companion reconnects after a drop. Location is only used while a companion is connected.

@@ -22,7 +22,6 @@ struct SetupView: View {
     @State private var btAuthorized = BLETransport.authorized
     @State private var notif: UNAuthorizationStatus = .notDetermined
     @State private var importAddress = ""
-    @State private var showScanner = false
     @State private var importing = false
     @State private var importMsg: (ok: Bool, text: String)?
     @State private var brokerTested: Bool?   // nil = not tested with these values
@@ -141,15 +140,6 @@ struct SetupView: View {
         Form { RadarRows {
             Section {
                 Text(tr("setup.server.title")).font(.title2.bold()).listRowBackground(Color.clear)
-            }
-            Section {
-                Button { showScanner = true } label: {
-                    Label(tr("qr.scan"), systemImage: "qrcode.viewfinder").font(.title3.weight(.bold))
-                }
-                .buttonStyle(RadarButtonStyle())
-                .listRowBackground(Color.clear)
-            } footer: {
-                Text(tr("qr.scanFooter"))
             }
             Section {
                 AddressField(title: tr("setup.import.header"), help: tr("setup.import.footer"), example: "setup.yourmesh.org",

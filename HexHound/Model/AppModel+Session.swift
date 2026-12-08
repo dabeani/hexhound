@@ -119,13 +119,13 @@ extension AppModel {
     }
 
     func handleURL(_ url: URL) {
-        // hexhound://setup?address=… — an operator's QR code scanned with the Camera app.
+        // hexhound://setup?address=… — an operator's setup link: opens setup and imports it.
         if Viewer.on {
             // The viewer only opens the map or Settings; nothing starts capture or setup.
             if case .open(let s)? = CaptureURL.parse(url) { tab = s == "settings" ? .settings : .map }
             return
         }
-        if url.host?.lowercased() == "setup", let a = SetupImport.addressFromQR(url.absoluteString) {
+        if url.host?.lowercased() == "setup", let a = SetupImport.addressFromLink(url.absoluteString) {
             dbg("opened via setup link", .st)
             setupAddress = a
             showSetup = true

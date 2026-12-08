@@ -83,47 +83,6 @@
         }
       }
     },
-    "NSCameraUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HexHound používá kameru jen k naskenování QR kódu nastavení od provozovatele sítě. Žádná fotka se nepořizuje ani neukládá."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HexHound nutzt die Kamera nur, um den Setup-QR-Code deines Mesh-Betreibers zu scannen. Es wird kein Foto aufgenommen oder gespeichert."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HexHound uses the camera only to scan your mesh operator's setup QR code. No photo is taken or kept."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A HexHound a kamerát csak a mesh üzemeltető beállító QR-kódjának beolvasására használja. Fénykép nem készül és nem tárolódik."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HexHound gebruikt de camera alleen om de setup-QR-code van je mesh-beheerder te scannen. Er wordt geen foto gemaakt of bewaard."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HexHound používa kameru len na naskenovanie QR kódu nastavenia od prevádzkovateľa siete. Žiadna fotka sa nevytvára ani neukladá."
-          }
-        }
-      }
-    },
     "NSLocalNetworkUsageDescription": {
       "extractionState": "manual",
       "localizations": {
