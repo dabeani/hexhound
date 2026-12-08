@@ -167,6 +167,9 @@ extension HelpTopic {
     static let sound = HelpTopic("sound", "set.sound")
     static let autoDriveMode = HelpTopic("autoDriveMode", "set.autoDriveMode")
     static let haptics = HelpTopic("haptics", "set.haptics")
+    static let buzzFirstEver = HelpTopic("buzzFirstEver", "set.buzz.firstEver")
+    static let buzzCells = HelpTopic("buzzCells", "set.buzz.cells")
+    static let buzzNodes = HelpTopic("buzzNodes", "set.buzz.nodes")
     static let msgNotify = HelpTopic("msgNotify", "set.msgNotify")
     static let linkLoss = HelpTopic("linkLoss", "set.linkLoss")
     static let bgGps = HelpTopic("bgGps", "set.bgGps")
@@ -199,7 +202,7 @@ extension HelpTopic {
     /// Every topic (tests: each has a title and a text in every language).
     static let all: [HelpTopic] = [companion, autoConnect, broker, verifyTLS, corescope, csPicker, connTest, importAddress, account,
                                    fullRfLog, rfSampler, regionDiscovery, nodeNames, verifyAdverts, discover, discoverTiming, uplinkPing, pingChannel, pingScope,
-                                   uploads, sound, autoDriveMode, haptics, msgNotify, linkLoss, bgGps, verbose, shareLog, debugLog, expert,
+                                   uploads, sound, autoDriveMode, haptics, buzzFirstEver, buzzCells, buzzNodes, msgNotify, linkLoss, bgGps, verbose, shareLog, debugLog, expert,
                                    viewer, appearance, coffee, covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap,
                                    map3d, mapLook, follow, headingUp, search, tvMove, tvMapLook]
 

@@ -845,6 +845,12 @@ struct BuzzAndPingTests {
         #expect(Buzz.pick(newNode: false, newCell: false, firstEver: false) == nil)
     }
 
+    /// The lock-screen buzz comes at most every 20 s (iOS limits alerts; a run distracts).
+    @MainActor @Test func lockScreenAlertsAreSpacedOut() {
+        #expect(LiveActivityController.alertDue(sinceLast: 25))
+        #expect(!LiveActivityController.alertDue(sinceLast: 5))
+    }
+
     /// A ping channel is a MeshCore hashtag channel: "#", a name, no spaces, fits 32 bytes.
     @Test func thePingChannelIsAHashtagChannel() {
         #expect(ConnectionSettings.pingChannelValid("#hexhound"))

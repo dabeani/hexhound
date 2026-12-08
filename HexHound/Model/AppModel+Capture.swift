@@ -112,7 +112,7 @@ extension AppModel {
             if stale { bgSpell?.skipped += 1 }
             dbg("heard " + hk.heardKey + " (" + hk.src.rawValue + ")" + sig
                 + (stale ? " — GPS fix too old while in the background, not queued" : " — no GPS, not queued"), .no)
-            buzz(newNode: newNode)
+            buzz(newNode: newNode, nodeName: nodeLabel(hk.heardKey))
             return
         }
         // Wake-on-packet: a reception advances the idle gate too.
@@ -121,7 +121,7 @@ extension AppModel {
         setPaused(dec.motion.paused)
         if !dec.capture {
             dbg("heard " + hk.heardKey + " (" + hk.src.rawValue + ")" + sig + " — stationary, not queued", .no)
-            buzz(newNode: newNode)
+            buzz(newNode: newNode, nodeName: nodeLabel(hk.heardKey))
             return
         }
         dbg("heard " + hk.heardKey + " (\(hk.heardKeyLen)B, " + hk.src.rawValue + ")" + sig, .ok)
@@ -135,7 +135,7 @@ extension AppModel {
         liveMap.addPoint(lat: fix.lat, lon: fix.lon, snr: snr)
         sessionReception(lat: fix.lat, lon: fix.lon, snr: snr, node: hk.heardKey)
         let firstEver = freshReception(lat: fix.lat, lon: fix.lon)
-        buzz(newNode: newNode, newCell: newHex, firstEver: firstEver)
+        buzz(newNode: newNode, newCell: newHex, firstEver: firstEver, nodeName: nodeLabel(hk.heardKey))
         Task { await refreshCounters() }
     }
 
@@ -298,9 +298,18 @@ enum Buzz: Equatable {
 }
 
 extension AppModel {
-    /// One vibration for a reception, when switched on.
-    func buzz(newNode: Bool, newCell: Bool = false, firstEver: Bool = false) {
-        guard haptics, let b = Buzz.pick(newNode: newNode, newCell: newCell, firstEver: firstEver) else { return }
-        b.play()
+    /// One vibration for a reception, for what is switched on (Settings › Vibrate: new
+    /// nodes, first-time cells, cell updates). On screen the phone taps; with the phone
+    /// locked or another app in front (iOS plays no app vibrations then) the Live Activity
+    /// lights up with an alert, which buzzes.
+    func buzz(newNode: Bool, newCell: Bool = false, firstEver: Bool = false, nodeName: String? = nil) {
+        guard haptics, let b = Buzz.pick(newNode: newNode && buzzNodes, newCell: newCell && buzzCells,
+                                         firstEver: firstEver && buzzFirstEver) else { return }
+        if liveActivity.appOnScreen || !connected { b.play(); return }
+        switch b {
+        case .firstEver: liveActivity.alert(title: tr("buzz.firstEver"), body: tr("buzz.firstEver.fmt", cFresh ?? 0), state: activityState())
+        case .cell: liveActivity.alert(title: tr("buzz.cell"), body: tr("buzz.cell.fmt", hexCells.count), state: activityState())
+        case .node: liveActivity.alert(title: tr("buzz.node"), body: nodeName ?? "", state: activityState())
+        }
     }
 }

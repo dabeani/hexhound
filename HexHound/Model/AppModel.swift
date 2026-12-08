@@ -114,6 +114,11 @@ final class AppModel: ObservableObject {
     @Published var soundEnabled = false { didSet { store.setBool("hexhound.sound", soundEnabled) } }
     /// A short tap on the phone for every new hex cell (not every reception).
     @Published var haptics = false { didSet { store.setBool("hexhound.haptics", haptics) } }
+    /// What vibrates (under the switch above): new nodes, first-time cells (nobody had
+    /// covered them), cell updates (a cell new in this drive). Only first-time cells unless chosen.
+    @Published var buzzNodes = false { didSet { store.setBool("hexhound.haptics.nodes", buzzNodes) } }
+    @Published var buzzFirstEver = true { didSet { store.setBool("hexhound.haptics.firstEver", buzzFirstEver) } }
+    @Published var buzzCells = false { didSet { store.setBool("hexhound.haptics.cells", buzzCells) } }
     @Published var msgNotify = false { didSet { store.setBool("hexhound.msgNotify", msgNotify); renderMsgChip() } }
     @Published var msgSound = false { didSet { store.setBool("hexhound.msgSound", msgSound) } }
     /// Minutes the companion may be gone before capture stops by itself: 0 = immediately
@@ -387,6 +392,9 @@ final class AppModel: ObservableObject {
         soundEnabled = store.bool("hexhound.sound")
         // On unless switched off: the taps are how a driver notices without looking.
         haptics = store.getItem("hexhound.haptics") == nil ? true : store.bool("hexhound.haptics")
+        buzzNodes = store.bool("hexhound.haptics.nodes")
+        buzzFirstEver = store.getItem("hexhound.haptics.firstEver") != "0"
+        buzzCells = store.bool("hexhound.haptics.cells")
         mapHeadingUp = store.bool("hexhound.headingUp")
         radarHeadingUp = store.bool("hexhound.radarHeadingUp")
         func on(_ k: String) -> Bool { store.getItem(k) != "0" }   // on unless switched off

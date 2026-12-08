@@ -313,6 +313,15 @@ struct SettingsView: View {
             Toggle(tr("set.sound"), isOn: Binding(get: { model.soundEnabled }, set: { model.setSound($0) })).helpButton(.sound)
             Toggle(tr("set.autoDriveMode"), isOn: $model.autoDriveMode).helpButton(.autoDriveMode)
             Toggle(tr("set.haptics"), isOn: Binding(get: { model.haptics }, set: { model.haptics = $0; if $0 { hexHaptic.impactOccurred() } })).helpButton(.haptics)
+            if model.haptics {
+                // what vibrates; each tried once when switched on
+                Toggle(tr("set.buzz.firstEver"), isOn: Binding(get: { model.buzzFirstEver }, set: { model.buzzFirstEver = $0; if $0 { Buzz.firstEver.play() } }))
+                    .padding(.leading, 16).helpButton(.buzzFirstEver)
+                Toggle(tr("set.buzz.cells"), isOn: Binding(get: { model.buzzCells }, set: { model.buzzCells = $0; if $0 { Buzz.cell.play() } }))
+                    .padding(.leading, 16).helpButton(.buzzCells)
+                Toggle(tr("set.buzz.nodes"), isOn: Binding(get: { model.buzzNodes }, set: { model.buzzNodes = $0; if $0 { Buzz.node.play() } }))
+                    .padding(.leading, 16).helpButton(.buzzNodes)
+            }
             Toggle(tr("set.msgNotify"), isOn: $model.msgNotify).helpButton(.msgNotify)
             Toggle(tr("set.msgSound"), isOn: Binding(get: { model.msgSound }, set: { model.setMsgSound($0) }))
                 .disabled(!model.msgNotify)

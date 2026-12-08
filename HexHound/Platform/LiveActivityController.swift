@@ -97,6 +97,27 @@ final class LiveActivityController {
         Task { await box.a.update(content) }
     }
 
+    /// A vibration while HexHound is not on screen (iOS plays no app vibrations then): the
+    /// Live Activity updates with an alert, which lights the lock screen and buzzes (or plays
+    /// the alert sound with the ringer on). At most one per `alertGap`: iOS limits how often an
+    /// app may alert, and a run of them would only distract while driving.
+    func alert(title: String, body: String, state: CaptureActivityAttributes.ContentState) {
+        guard #available(iOS 16.2, *), let a = activityRef as? Activity<CaptureActivityAttributes>,
+              Self.alertDue(sinceLast: Date().timeIntervalSince(lastAlertAt)) else { return }
+        lastAlertAt = Date()
+        pending = nil
+        last = state
+        lastSentAt = Date()
+        let content = ActivityContent(state: state, staleDate: Date().addingTimeInterval(Self.staleAfter))
+        let alert = AlertConfiguration(title: LocalizedStringResource(stringLiteral: title),
+                                       body: LocalizedStringResource(stringLiteral: body), sound: .default)
+        let box = ActivityBox(a)
+        Task { await box.a.update(content, alertConfiguration: alert) }
+    }
+    static let alertGap: TimeInterval = 20
+    static func alertDue(sinceLast: TimeInterval) -> Bool { sinceLast >= alertGap }
+    private var lastAlertAt = Date.distantPast
+
     func end() {
         guard #available(iOS 16.2, *), let a = activityRef as? Activity<CaptureActivityAttributes> else { return }
         activityRef = nil

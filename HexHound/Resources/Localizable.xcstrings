@@ -2338,6 +2338,211 @@
         }
       }
     },
+    "buzz.cell": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nová hex buňka"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Hex-Zelle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New hex cell"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Új hexcella"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe hexcel"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nová hex bunka"
+          }
+        }
+      }
+    },
+    "buzz.cell.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buňky v této jízdě: %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zellen in dieser Fahrt: %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cells this drive: %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellák ezen az úton: %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellen deze rit: %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunky v tejto jazde: %d"
+          }
+        }
+      }
+    },
+    "buzz.firstEver": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nová první buňka"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Erstzelle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New first-time cell"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Új első cella"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe eerste cel"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nová prvá bunka"
+          }
+        }
+      }
+    },
+    "buzz.firstEver.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ještě nikdo ji nepokryl – první buňky v této jízdě: %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier war noch niemand – Erstzellen in dieser Fahrt: %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody had covered it before – first-time cells this drive: %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Még senki sem fedte le – első cellák ezen az úton: %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog door niemand gedekt – eerste cellen deze rit: %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ešte nikto ju nepokryl – prvé bunky v tejto jazde: %d"
+          }
+        }
+      }
+    },
+    "buzz.node": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slyšen nový uzel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Node gehört"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New node heard"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Új csomópont hallva"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe node gehoord"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počutý nový uzol"
+          }
+        }
+      }
+    },
     "card.distance": {
       "extractionState": "manual",
       "localizations": {
@@ -9595,6 +9800,129 @@
         }
       }
     },
+    "help.buzzCells": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silné ťuknutí pro každou hex buňku, která v této jízdě dostane první příjem. Během jízdy časté."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein kräftiger Tipp für jede Hex-Zelle, die in dieser Fahrt ihren ersten Empfang bekommt. Beim Fahren häufig."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A strong tap for every hex cell that gets its first reception in this drive. Frequent while driving."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erős koppintás minden hexcellánál, amely ezen az úton kapja első vételét. Vezetés közben gyakori."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een stevige tik voor elke hexcel die in deze rit haar eerste ontvangst krijgt. Vaak tijdens het rijden."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silné ťuknutie pre každú hex bunku, ktorá v tejto jazde dostane prvý príjem. Počas jazdy časté."
+          }
+        }
+      }
+    },
+    "help.buzzFirstEver": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dvojité zabzučení, když zmapuješ buňku, kterou v CoreScope za posledních 30 dní nikdo nepokryl: nové pokrytí pro celou síť. Vzácné, proto výchozí zapnuto."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Doppelsummen, wenn du eine Zelle kartierst, die in CoreScope in den letzten 30 Tagen niemand abgedeckt hatte: neue Abdeckung für das ganze Mesh. Selten, daher standardmäßig an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A double buzz when you map a cell that nobody had covered in CoreScope in the last 30 days: new coverage for the whole mesh. Rare, so on by default."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dupla zümmögés, amikor olyan cellát térképezel, amelyet a CoreScope-ban az elmúlt 30 napban senki sem fedett le: új lefedettség az egész meshnek. Ritka, ezért alapból be."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een dubbele zoem wanneer je een cel in kaart brengt die in CoreScope de afgelopen 30 dagen door niemand was gedekt: nieuwe dekking voor het hele mesh. Zeldzaam, dus standaard aan."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dvojité zabzučanie, keď zmapuješ bunku, ktorú v CoreScope za posledných 30 dní nikto nepokryl: nové pokrytie pre celú sieť. Zriedkavé, preto predvolene zapnuté."
+          }
+        }
+      }
+    },
+    "help.buzzNodes": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pevné ťuknutí, když je uzel v této jízdě slyšet poprvé. Většina přijde v prvních minutách."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein fester Tipp, wenn ein Node in dieser Fahrt zum ersten Mal gehört wird. Die meisten kommen in den ersten Minuten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A firm tap when a node is heard for the first time in this drive. Most come in the first minutes."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Határozott koppintás, amikor egy csomópont ezen az úton először hallatszik. A legtöbb az első percekben jön."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een stevige tik wanneer een node voor het eerst in deze rit wordt gehoord. De meeste komen in de eerste minuten."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pevné ťuknutie, keď je uzol v tejto jazde počuť prvýkrát. Väčšina príde v prvých minútach."
+          }
+        }
+      }
+    },
     "help.cluster": {
       "extractionState": "manual",
       "localizations": {
@@ -10257,37 +10585,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pevné ťuknutí, když je uzel v této jízdě slyšet poprvé, silnější pro novou hex buňku a dvojité zabzučení pro buňku, kterou ještě nikdo nepokryl. Jeden příjem dá jednu vibraci, nejsilnější vhodnou. iOS přehrává vibrace aplikací jen, když je HexHound na obrazovce (Domů, Mapa nebo Režim jízdy); při zamčeném telefonu nebo jiné aplikaci vpředu žádná není."
+            "value": "Vibruje při tom, co vybereš níže: nová první buňka (výchozí zapnuto), aktualizace buňky, nový uzel. Jeden příjem dá jednu vibraci, nejsilnější vhodnou. Zamčený telefon nebo jiná aplikace vpředu: iOS tehdy nepřehrává vibrace aplikací, proto místo toho Live Activity rozsvítí zamčenou obrazovku krátkým upozorněním (zavibruje, nebo se zapnutým zvoněním zahraje zvuk upozornění), nejvýše každých 20 sekund."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein fester Tipp, wenn ein Node in dieser Fahrt zum ersten Mal gehört wird, ein stärkerer für eine neue Hex-Zelle und ein Doppelsummen für eine Zelle, die noch niemand abgedeckt hatte. Ein Empfang gibt eine Vibration, die stärkste passende. iOS spielt App-Vibrationen nur, solange HexHound auf dem Bildschirm ist (Home, Karte oder Fahrmodus); gesperrt oder mit einer anderen App davor gibt es keine."
+            "value": "Vibriert bei dem, was du unten wählst: eine neue Erstzelle (standardmäßig an), ein Zellen-Update, ein neuer Node. Ein Empfang gibt eine Vibration, die stärkste passende. Gesperrtes Telefon oder andere App davor: iOS spielt dann keine App-Vibrationen, deshalb leuchtet stattdessen die Live-Aktivität mit einem kurzen Hinweis auf dem Sperrbildschirm auf (er vibriert, oder spielt mit Klingelton an den Hinweiston), höchstens alle 20 Sekunden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A firm tap when a node is heard for the first time in this drive, a stronger one for a new hex cell, and a double buzz for a cell nobody had covered before. One reception gives one vibration, the strongest that fits. iOS plays app vibrations only while HexHound is on screen (Home, Map or Drive mode); with the phone locked or another app in front there is none."
+            "value": "Vibrates for what you choose below: a new first-time cell (on by default), a cell update, a new node. One reception gives one vibration, the strongest that fits. Locked phone or another app in front: iOS plays no app vibrations then, so the Live Activity lights up the lock screen with a short alert instead (it buzzes, or plays the alert sound with the ringer on), at most every 20 seconds."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Határozott koppintás, amikor egy csomópont ezen az úton először hallatszik, erősebb egy új hexcellánál, és dupla zümmögés egy olyan cellánál, amelyet még senki sem fedett le. Egy vétel egy rezgést ad, a legerősebb illőt. Az iOS csak akkor játssza le az alkalmazások rezgéseit, amíg a HexHound a képernyőn van (Kezdőlap, Térkép vagy Vezetési mód); zárolt telefonnál vagy más alkalmazás előtérben nincs."
+            "value": "Az alább választottaknál rezeg: új első cella (alapból be), cellafrissítés, új csomópont. Egy vétel egy rezgést ad, a legerősebb illőt. Zárolt telefon vagy más alkalmazás előtérben: az iOS ilyenkor nem játszik alkalmazásrezgést, ezért helyette az élő tevékenység rövid figyelmeztetéssel felvillantja a zárolási képernyőt (rezeg, vagy bekapcsolt csengőnél megszólal), legfeljebb 20 másodpercenként."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Een stevige tik wanneer een node voor het eerst in deze rit wordt gehoord, een sterkere voor een nieuwe hexcel en een dubbele zoem voor een cel die nog niemand had gedekt. Eén ontvangst geeft één trilling, de sterkste die past. iOS speelt app-trillingen alleen af zolang HexHound op het scherm staat (Home, Kaart of Rijmodus); vergrendeld of met een andere app ervoor is er geen."
+            "value": "Trilt bij wat je hieronder kiest: een nieuwe eerste cel (standaard aan), een cel-update, een nieuwe node. Eén ontvangst geeft één trilling, de sterkste die past. Vergrendelde telefoon of een andere app ervoor: iOS speelt dan geen app-trillingen, dus licht de live-activiteit het toegangsscherm op met een korte melding (die trilt, of met belsignaal aan het meldingsgeluid speelt), hoogstens elke 20 seconden."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pevné ťuknutie, keď je uzol v tejto jazde počuť prvýkrát, silnejšie pre novú hex bunku a dvojité zabzučanie pre bunku, ktorú ešte nikto nepokryl. Jeden príjem dá jednu vibráciu, najsilnejšiu vhodnú. iOS prehráva vibrácie aplikácií len, keď je HexHound na obrazovke (Domov, Mapa alebo Režim jazdy); pri zamknutom telefóne alebo inej aplikácii vpredu žiadna nie je."
+            "value": "Vibruje pri tom, čo vyberieš nižšie: nová prvá bunka (predvolene zapnuté), aktualizácia bunky, nový uzol. Jeden príjem dá jednu vibráciu, najsilnejšiu vhodnú. Zamknutý telefón alebo iná aplikácia vpredu: iOS vtedy neprehráva vibrácie aplikácií, preto namiesto toho Live Activity rozsvieti zamknutú obrazovku krátkym upozornením (zavibruje, alebo so zapnutým zvonením zahrá zvuk upozornenia), najviac každých 20 sekúnd."
           }
         }
       }
@@ -25544,6 +25872,129 @@
         }
       }
     },
+    "set.buzz.cells": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizace buňky"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zellen-Update"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cell update"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellafrissítés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cel-update"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizácia bunky"
+          }
+        }
+      }
+    },
+    "set.buzz.firstEver": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nová první buňka"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Erstzelle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New first-time cell"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Új első cella"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe eerste cel"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nová prvá bunka"
+          }
+        }
+      }
+    },
+    "set.buzz.nodes": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nový uzel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Node"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New node"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Új csomópont"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe node"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nový uzol"
+          }
+        }
+      }
+    },
     "set.capture": {
       "extractionState": "manual",
       "localizations": {
@@ -26452,37 +26903,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vibrovat při nových uzlech a buňkách"
+            "value": "Vibrovat"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vibrieren bei neuen Nodes und Zellen"
+            "value": "Vibrieren"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vibrate on new nodes and cells"
+            "value": "Vibrate"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rezgés új node-oknál és celláknál"
+            "value": "Rezgés"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trillen bij nieuwe nodes en cellen"
+            "value": "Trillen"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vibrovať pri nových uzloch a bunkách"
+            "value": "Vibrovať"
           }
         }
       }
