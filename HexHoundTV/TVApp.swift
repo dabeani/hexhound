@@ -21,6 +21,8 @@ struct HexHoundTVApp: App {
 struct TVSettingsView: View {
     @ObservedObject var model: TVMapModel
     @State private var text = ""
+    @FocusState private var focus: String?
+    @State private var picker = false
 
     var body: some View {
         Form {
@@ -33,6 +35,10 @@ struct TVSettingsView: View {
                     .onSubmit { model.address = text }
                 Button(tr("set.save")) { model.address = text }
                     .disabled(text.trimmingCharacters(in: .whitespaces) == model.address)
+                Button { picker = true } label: {
+                    TVFocusLabel(title: tr("csdir.button"), icon: "list.bullet.rectangle.portrait", focused: focus == "picker")
+                }
+                .focused($focus, equals: "picker")
             } header: {
                 Text(tr("cs.title"))
             } footer: {
@@ -52,7 +58,15 @@ struct TVSettingsView: View {
         }
         .frame(maxWidth: 1400)
         .navigationTitle(tr("tab.settings"))
-        .onAppear { text = model.address }
+        .onAppear {
+            text = model.address
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "tvPicker") { picker = true }   // -tvPicker YES (screenshots)
+            #endif
+        }
+        .navigationDestination(isPresented: $picker) {
+            TVCoreScopePicker(http: model.http, current: model.address) { url in text = url; model.address = url }
+        }
     }
 
     private var origin: String { ConfigLoader.webOrigin(text) }

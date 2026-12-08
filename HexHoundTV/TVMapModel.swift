@@ -69,7 +69,7 @@ final class TVMapModel: ObservableObject {
         p.onReach = { [weak self] r, n in self?.fitReach(r, n) }
         return p
     }()
-    private let http: HTTPClient
+    let http: HTTPClient
     private let store = UserDefaults.standard
     private(set) var region: MKCoordinateRegion?
     private var index: [String: MeshNode] = [:]
