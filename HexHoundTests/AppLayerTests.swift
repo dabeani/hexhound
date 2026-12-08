@@ -415,6 +415,13 @@ struct MouseControlTests {
         #expect(MouseControls.wheelZoom(-12.5) == -0.5)
         #expect(MouseControls.wheelZoom(500) == MouseControls.wheelMax)
         #expect(MouseControls.wheelZoom(0) == 0)
+        // a classic wheel notch always shows, however little it reports
+        #expect(MouseControls.notchZoom(1) == MouseControls.notchMin)
+        #expect(MouseControls.notchZoom(-2) == -MouseControls.notchMin)
+        #expect(MouseControls.notchZoom(25) == 1 && MouseControls.notchZoom(0) == 0)
+        // a smooth wheel or trackpad: up/down zooms, sideways moves the map
+        #expect(MouseControls.scrollZooms(CGPoint(x: 1, y: -6)))
+        #expect(!MouseControls.scrollZooms(CGPoint(x: 8, y: 2)))
     }
 
     @Test func zoomAtThePointerKeepsThatSpotInPlace() {

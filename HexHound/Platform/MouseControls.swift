@@ -2,8 +2,8 @@
 // on Apple silicon) and on an iPad with a pointer:
 //   left click: a node, link or cell (the maps' own tap); double click: zoom in
 //   left drag: move the map; pinch: zoom; trackpad rotate: turn (the maps' own gestures)
-//   wheel: zoom in or out where the pointer is
-//   trackpad two-finger scroll (and Magic Mouse): move the map
+//   wheel, also a smooth-scrolling one, and trackpad two-finger scroll up/down: zoom in or
+//   out where the pointer is (as MapLibre and web maps do); a scroll sideways moves the map
 //   right drag: turn the map sideways and, in 3D, tilt it up and down
 //   right click: a menu at the pointer (the node there, zoom, centre, north up, coordinates)
 // The keys (MapKeys in MapScreen): arrows move, ⌘+ / ⌘- zoom, ⌘← / ⌘→ turn, ⇧⌘↑ north up.
@@ -35,6 +35,10 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
     /// Zoom levels per point of wheel travel, and the most one wheel event may zoom.
     static let wheelRate = 1.0 / 25
     static let wheelMax = 1.0
+    /// The least one notch of a classic wheel zooms (some send only a point or two per notch).
+    static let notchMin = 0.35
+    /// What the scroll under way does, fixed at its start so it does not flip in between.
+    private var scrollZooms = true
     /// As MapLibre GL's right drag: degrees per point sideways (turn) and up (tilt).
     static let turnRate = 0.8
     static let tiltRate = 0.5
@@ -76,6 +80,14 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
 
     /// Wheel travel to zoom levels: away from you (content down) zooms in, as in a browser.
     static func wheelZoom(_ dy: CGFloat) -> Double { max(-wheelMax, min(wheelMax, Double(dy) * wheelRate)) }
+    /// One notch of a classic wheel: at least `notchMin`, so a notch always shows.
+    static func notchZoom(_ dy: CGFloat) -> Double {
+        let z = wheelZoom(dy)
+        return z == 0 ? 0 : (z > 0 ? max(z, notchMin) : min(z, -notchMin))
+    }
+    /// A smooth scroll (smooth wheel, trackpad, Magic Mouse) zooms when it starts mostly up
+    /// or down, and moves the map when it starts sideways.
+    static func scrollZooms(_ d: CGPoint) -> Bool { abs(d.y) >= abs(d.x) }
 
     private func delta(_ g: UIPanGestureRecognizer) -> CGPoint? {
         guard g.state == .began || g.state == .changed else { return nil }
@@ -86,12 +98,19 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
 
     @objc private func wheel(_ g: UIPanGestureRecognizer) {
         guard let d = delta(g) else { return }
-        let dz = Self.wheelZoom(d.y)
+        let dz = Self.notchZoom(d.y)
         if dz != 0 { map?.pointerZoom(dz, at: g.location(in: g.view), animated: false) }
     }
 
     @objc private func scroll(_ g: UIPanGestureRecognizer) {
-        if let d = delta(g) { map?.pointerPan(d, animated: false) }
+        if g.state == .began { scrollZooms = Self.scrollZooms(g.translation(in: g.view)) }
+        guard let d = delta(g) else { return }
+        if scrollZooms {
+            let dz = Self.wheelZoom(d.y)
+            if dz != 0 { map?.pointerZoom(dz, at: g.location(in: g.view), animated: false) }
+        } else {
+            map?.pointerPan(d, animated: false)
+        }
     }
 
     @objc private func rightDrag(_ g: UIPanGestureRecognizer) {
