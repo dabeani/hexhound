@@ -4,6 +4,7 @@ import Combine
 import Foundation
 import CoreLocation
 import Testing
+import UIKit
 @testable import HexHound
 import HexHoundKit
 
@@ -461,5 +462,19 @@ struct NodeListTests {
         #expect(web.nodeUpdates == 1 && osm.nodeUpdates == 1)
         web.setNodes([]); osm.setNodes([])
         #expect(web.nodeUpdates == 2 && osm.nodeUpdates == 2)
+    }
+}
+
+@Suite("Mouse never answers a finger")
+@MainActor
+struct MouseFingerTests {
+    /// A finger tap on the map opened the right-click menu: every pointer recognizer takes
+    /// the mouse or trackpad only (the scroll ones take no touches at all).
+    @Test func noRecognizerTakesADirectTouch() {
+        let m = OSMMap()
+        let types = MouseControls.touchTypes(on: m.view)
+        #expect(types.count == 4)
+        let direct = NSNumber(value: UITouch.TouchType.direct.rawValue)
+        #expect(types.allSatisfy { !$0.contains(direct) })
     }
 }

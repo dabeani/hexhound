@@ -43,6 +43,10 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
     private var menuInteraction: UIEditMenuInteraction?
     private var spot: (node: MeshNode?, coord: CLLocationCoordinate2D, at: CGPoint)?
     private var rightDragger: UIPanGestureRecognizer?
+    private var rightClicker: UITapGestureRecognizer?
+    /// Mouse and trackpad only. A finger is a direct touch: iOS does not hold a finger tap
+    /// to `buttonMaskRequired`, so without this every tap on the map opened the menu.
+    static let pointerTouches = [NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
 
     init(_ map: PointerMap, on view: UIView) {
         self.map = map
@@ -55,9 +59,12 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
         }
         // A pan takes any button: this one only the right (gestureRecognizer(_:shouldReceive:)).
         let right = UIPanGestureRecognizer(target: self, action: #selector(rightDrag(_:)))
+        right.allowedTouchTypes = Self.pointerTouches
         rightDragger = right
         let click = UITapGestureRecognizer(target: self, action: #selector(rightClick(_:)))
         click.buttonMaskRequired = .secondary
+        click.allowedTouchTypes = Self.pointerTouches
+        rightClicker = click
         for g in [scrolls(#selector(wheel(_:)), .discrete), scrolls(#selector(scroll(_:)), .continuous), right, click] {
             g.delegate = self
             view.addGestureRecognizer(g)
@@ -105,15 +112,20 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
 
     nonisolated func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
-    /// The right-drag pan takes only the right button. Every press tells the map whether
-    /// the right button is down, so its own drag holds still meanwhile.
+    /// The right drag and the right click take only the right mouse button. Every press
+    /// tells the map whether that button is down, so its own drag holds still meanwhile.
     nonisolated func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool {
         MainActor.assumeIsolated {
-            guard g === rightDragger, event.type == .touches else { return true }
-            let right = event.buttonMask.contains(.secondary)
-            map?.pointerRightButton(right)
+            guard g === rightDragger || g === rightClicker else { return true }
+            let right = event.type == .touches && event.buttonMask.contains(.secondary)
+            if g === rightDragger { map?.pointerRightButton(right) }
             return right
         }
+    }
+
+    /// The touch types each recognizer this adds will take (tests).
+    static func touchTypes(on view: UIView) -> [[NSNumber]] {
+        (view.gestureRecognizers ?? []).filter { $0.delegate is MouseControls }.map(\.allowedTouchTypes)
     }
 
     func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration,
