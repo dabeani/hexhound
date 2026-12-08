@@ -35,8 +35,9 @@ struct RadarScope: View {
     @State private var selected: String?
 
     private static let turnS = 4.0
-    /// 20 frames a second is smooth for a 4 s sweep, and two thirds of the work of 30.
-    private static let fps = 20.0
+    /// 20 frames a second is smooth for a 4 s sweep, and two thirds of the work of 30;
+    /// 10 while the phone is hot or in Low Power Mode (asked again at each redraw).
+    private static var fps: Double { LiveMap.coolNow ? 10 : 20 }
     /// Placed nodes use the inner 78 %; the band for unplaced ones sits at 88 %.
     private static let placedR = 0.78
     private static let bandR = 0.88

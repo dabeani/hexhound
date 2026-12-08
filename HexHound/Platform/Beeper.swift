@@ -14,6 +14,12 @@ final class Beeper {
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
     private var started = false
+    /// The audio hardware is woken for a beep and let go again this long after the last one:
+    /// a running engine keeps it powered between beeps, for the whole drive.
+    static let idleStopS = 4.0
+    private var idleStop: Task<Void, Never>?
+    /// The engine runs (tests).
+    var running: Bool { started && engine.isRunning }
     private let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
 
     private func ensure() -> Bool {
@@ -48,7 +54,26 @@ final class Beeper {
         }
         player.scheduleBuffer(buf, completionHandler: nil)
         if !player.isPlaying { player.play() }
+        scheduleIdleStop(after: durMs / 1000)
         return true
+    }
+
+    private func scheduleIdleStop(after s: Double) {
+        idleStop?.cancel()
+        idleStop = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64((s + Self.idleStopS) * 1_000_000_000))
+            guard let self, !Task.isCancelled else { return }
+            self.stopNow()
+        }
+    }
+
+    /// Lets the audio hardware sleep; the next beep starts it again.
+    func stopNow() {
+        idleStop?.cancel(); idleStop = nil
+        guard started else { return }
+        player.stop()
+        engine.stop()
+        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
     }
 
     /// The direct-message chime: two rising tones (app.js MSG_CHIME).

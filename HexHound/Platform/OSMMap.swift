@@ -31,7 +31,23 @@ final class OSMMap: NSObject {
     private var replaying = false
     private var trail = TrailPieces()
     /// Hot phone or Low Power Mode (LiveMap): 30 frames a second instead of the screen's rate.
-    var cool = false { didSet { view.preferredFramesPerSecond = cool ? .lowPower : .default } }
+    var cool = false { didSet { applyFrameRate() }}
+    /// A finger (or the pointer) is moving the map.
+    private var handMoving = false
+
+    /// Following, easing to the next fix and drawing live packets look the same at 30
+    /// frames a second as at 60, at half the work; a finger on the map gets the full rate
+    /// so dragging feels direct. The Mac viewer always has it (no battery to save there,
+    /// and its mouse moves the map in code). Hot phone or Low Power Mode: 30 throughout.
+    static func framesPerSecond(handMoving: Bool, cool: Bool, viewer: Bool) -> MLNMapViewPreferredFramesPerSecond {
+        if cool { return .lowPower }
+        return handMoving || viewer ? .default : .lowPower
+    }
+
+    private func applyFrameRate() {
+        let f = Self.framesPerSecond(handMoving: handMoving, cool: cool, viewer: Viewer.on)
+        if view.preferredFramesPerSecond != f { view.preferredFramesPerSecond = f }
+    }
     private var serverAnswer: CoverageAnswer?
     private var serverCells: [String: CoverageCell] = [:]   // by cell id, for taps
     private var serverRes: Int?
@@ -85,6 +101,7 @@ final class OSMMap: NSObject {
     override init() {
         super.init()
         view.delegate = self
+        applyFrameRate()
         view.styleURL = Self.styleURL(dark: dark)
         view.showsScale = true
         view.scaleBarPosition = .topLeft
@@ -1055,9 +1072,15 @@ extension OSMMap: @preconcurrency MLNMapViewDelegate {
         mapView.styleJSON = Self.offlineStyle(dark: dark)
     }
 
-    func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) { regionChanged() }
+    func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) {
+        if handMoving { handMoving = false; applyFrameRate() }
+        regionChanged()
+    }
 
     func mapView(_ mapView: MLNMapView, regionWillChangeWith reason: MLNCameraChangeReason, animated: Bool) {
+        let gestures: MLNCameraChangeReason = [.gesturePan, .gesturePinch, .gestureRotate, .gestureZoomIn, .gestureZoomOut,
+                                               .gestureOneFingerZoom, .gestureTilt]
+        if !reason.isDisjoint(with: gestures), !handMoving { handMoving = true; applyFrameRate() }
         guard headingUp, reason.contains(.gestureRotate) || reason.contains(.resetNorth) else { return }
         keepBearing = true
         headingUp = false

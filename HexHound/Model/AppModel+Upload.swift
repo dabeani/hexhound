@@ -153,6 +153,18 @@ extension AppModel {
 
     // MARK: Drain
 
+    /// How often the queue goes out. Every 5 s with the app in front; every 15 s with the
+    /// screen off (each upload wakes the phone's mobile radio, which then stays up for
+    /// seconds: fewer, larger batches let it sleep in between); every 30 s with no session
+    /// and nothing waiting. A new session, the broker coming up and going online upload at
+    /// once regardless.
+    static func uploadEveryMs(connected: Bool, background: Bool, pending: Int) -> Millis {
+        if !connected && pending == 0 { return 30_000 }
+        return background ? 15_000 : 5_000
+    }
+
+    func uploadEveryMs() -> Millis { Self.uploadEveryMs(connected: connected, background: inBackground, pending: pendingCount) }
+
     func startDrainLoop() {
         drainTask?.cancel()
         drainTask = Task { @MainActor [weak self] in
@@ -160,13 +172,17 @@ extension AppModel {
                 guard let self else { return }
                 self.lastDrainAt = nowMs()
                 await self.drainAndRefresh()
-                await sleepMs(5000)
+                // in steps, so a shorter period (the app back in front) applies soon
+                while !Task.isCancelled, let at = self.lastDrainAt, nowMs() - at < self.uploadEveryMs() {
+                    await sleepMs(min(5000, self.uploadEveryMs() - (nowMs() - at)))
+                }
             }
         }
     }
 
     func drainAndRefresh() async {
-        pruneQueue()
+        // the 12-hour limit needs no 5-second precision
+        if nowMs() - lastPruneAt >= 60_000 { lastPruneAt = nowMs(); pruneQueue() }
         do { _ = try await drainSerial.run() } catch { dbg("publish error (kept buffered): \(error)", .no) }
         await refreshCounters()
     }

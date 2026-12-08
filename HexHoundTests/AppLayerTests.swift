@@ -581,3 +581,53 @@ struct WebMapPatchTests {
         #expect(LiveMap.shouldCool(.nominal, lowPower: true))
     }
 }
+
+@Suite("Battery and heat")
+@MainActor
+struct BatteryTests {
+    private func state(_ rx: Int, link: Bool = true) -> CaptureActivityAttributes.ContentState {
+        .init(receptions: rx, nodes: 1, hexCells: 1, pending: 0, lastSnr: nil, lastNode: nil, lastHeardAt: nil,
+              linkUp: link, brokerUp: true, paused: false, gpsOk: true, battery: nil)
+    }
+
+    /// With the app in front its Live Activity cannot be seen: new numbers wait (up to a
+    /// minute), a lost link does not; on the lock screen they go every 5 s.
+    @Test func liveActivityRestsWhileTheAppIsInFront() {
+        let a = state(1), b = state(2)
+        #expect(!LiveActivityController.shouldSend(last: a, new: b, sinceLast: 10, appOnScreen: true))
+        #expect(LiveActivityController.shouldSend(last: a, new: b, sinceLast: 10, appOnScreen: false))
+        #expect(LiveActivityController.shouldSend(last: a, new: state(1, link: false), sinceLast: 1, appOnScreen: true))
+        #expect(LiveActivityController.shouldSend(last: a, new: a, sinceLast: 61, appOnScreen: true))  // stale date moves on
+    }
+
+    @Test func uploadsBatchWithTheScreenOff() {
+        #expect(AppModel.uploadEveryMs(connected: true, background: false, pending: 0) == 5_000)
+        #expect(AppModel.uploadEveryMs(connected: true, background: true, pending: 3) == 15_000)
+        #expect(AppModel.uploadEveryMs(connected: false, background: false, pending: 0) == 30_000)
+        #expect(AppModel.uploadEveryMs(connected: false, background: false, pending: 2) == 5_000)   // leftovers go soon
+    }
+
+    @Test func widgetDataIsWrittenSparingly() {
+        #expect(!AppModel.widgetWriteDue(changed: true, urgent: false, sinceLastMs: 5_000))
+        #expect(AppModel.widgetWriteDue(changed: true, urgent: false, sinceLastMs: 30_000))
+        #expect(!AppModel.widgetWriteDue(changed: false, urgent: false, sinceLastMs: 90_000))
+        #expect(AppModel.widgetWriteDue(changed: true, urgent: true, sinceLastMs: 0))   // capture started or stopped
+    }
+
+    @Test func theFlatMapRunsFullRateOnlyUnderAFinger() {
+        #expect(OSMMap.framesPerSecond(handMoving: false, cool: false, viewer: false) == .lowPower)
+        #expect(OSMMap.framesPerSecond(handMoving: true, cool: false, viewer: false) == .default)
+        #expect(OSMMap.framesPerSecond(handMoving: false, cool: false, viewer: true) == .default)
+        #expect(OSMMap.framesPerSecond(handMoving: true, cool: true, viewer: false) == .lowPower)
+    }
+
+    /// The audio hardware is let go after a beep (it stayed powered for the whole drive).
+    @Test func theBeepLetsTheAudioSleep() {
+        let b = Beeper()
+        guard b.beep() else { return }      // no audio output here: nothing to check
+        #expect(b.running)
+        b.stopNow()
+        #expect(!b.running)
+        #expect(Beeper.idleStopS <= 5)
+    }
+}

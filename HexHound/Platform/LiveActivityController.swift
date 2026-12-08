@@ -18,7 +18,30 @@ final class LiveActivityController {
     private var activityRef: Any?          // Activity<CaptureActivityAttributes>, iOS 16.1+
     private var last: CaptureActivityAttributes.ContentState?
     private var lastSentAt = Date.distantPast
+    private var pending: CaptureActivityAttributes.ContentState?
     var log: ((String) -> Void)?
+
+    /// HexHound itself is on screen: its own Live Activity is not shown then (no lock
+    /// screen, and the Dynamic Island hides the app in front), so only what the user must
+    /// notice and the once-a-minute stale-date refresh go out. Leaving the screen sends
+    /// the latest at once.
+    var appOnScreen = false {
+        didSet {
+            guard appOnScreen != oldValue, !appOnScreen, let p = pending else { return }
+            send(p)
+        }
+    }
+
+    /// Whether a new state goes out now: something the user must notice flipped, or it
+    /// changed and the last one is `minInterval` old (`onScreenInterval` while the app is
+    /// in front), or a minute passed (the stale date moves on).
+    static func shouldSend(last: CaptureActivityAttributes.ContentState?, new: CaptureActivityAttributes.ContentState,
+                           sinceLast: TimeInterval, appOnScreen: Bool) -> Bool {
+        let urgent = last.map { $0.linkUp != new.linkUp || $0.brokerUp != new.brokerUp || $0.paused != new.paused || $0.gpsOk != new.gpsOk } ?? true
+        let due = sinceLast >= (appOnScreen ? onScreenInterval : minInterval)
+        return urgent || (due && new != last) || sinceLast >= 60
+    }
+    static let onScreenInterval: TimeInterval = 60
 
     var enabled: Bool {
         if #available(iOS 16.1, *) { return ActivityAuthorizationInfo().areActivitiesEnabled }
@@ -56,12 +79,17 @@ final class LiveActivityController {
     }
 
     func update(_ state: CaptureActivityAttributes.ContentState) {
+        guard #available(iOS 16.2, *), activityRef != nil else { return }
+        guard Self.shouldSend(last: last, new: state, sinceLast: Date().timeIntervalSince(lastSentAt), appOnScreen: appOnScreen) else {
+            pending = state == last ? nil : state
+            return
+        }
+        send(state)
+    }
+
+    private func send(_ state: CaptureActivityAttributes.ContentState) {
         guard #available(iOS 16.2, *), let a = activityRef as? Activity<CaptureActivityAttributes> else { return }
-        let urgent = last.map { $0.linkUp != state.linkUp || $0.brokerUp != state.brokerUp || $0.paused != state.paused || $0.gpsOk != state.gpsOk } ?? true
-        let due = Date().timeIntervalSince(lastSentAt) >= Self.minInterval
-        // An unchanged state still refreshes the stale date once a minute.
-        let refresh = Date().timeIntervalSince(lastSentAt) >= 60
-        guard urgent || (due && state != last) || refresh else { return }
+        pending = nil
         last = state
         lastSentAt = Date()
         let content = ActivityContent(state: state, staleDate: Date().addingTimeInterval(Self.staleAfter))

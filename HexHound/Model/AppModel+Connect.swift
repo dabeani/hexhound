@@ -359,7 +359,8 @@ extension AppModel {
         guard connected else { return }
         let now = nowMs()
         let plan = CatchUp.plan(now: now, lastTickAt: lastTickAt, lastDrainAt: lastDrainAt, rfDueAt: rfDueAt,
-                                publisherDown: publisher != nil && !(publisher!.connected()), lastKickAt: lastKickAt)
+                                publisherDown: publisher != nil && !(publisher!.connected()), lastKickAt: lastKickAt,
+                                periods: { var c = CatchUp.Periods(); c.drainMs = uploadEveryMs(); return c }())
         if plan.tick { Task { await monitorTick() } }
         if plan.rf { rfTask?.cancel(); rfTask = nil; Task { await rfTick(rfGen) } }
         if plan.reconnect, let p = publisher {

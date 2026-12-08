@@ -177,12 +177,16 @@ final class LiveMap {
 
     /// The phone hot (iOS says serious or critical) or in Low Power Mode: both maps draw
     /// fewer frames, the 3D one fewer pixels and no hill shading, until that is over.
-    static func shouldCool(_ t: ProcessInfo.ThermalState, lowPower: Bool) -> Bool {
+    nonisolated static func shouldCool(_ t: ProcessInfo.ThermalState, lowPower: Bool) -> Bool {
         lowPower || t == .serious || t == .critical
     }
     private(set) var cool = false
+    /// Hot or saving power right now (the radar asks when it draws).
+    nonisolated static var coolNow: Bool {
+        shouldCool(ProcessInfo.processInfo.thermalState, lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
+    }
     private func checkHeat() {
-        let c = Self.shouldCool(ProcessInfo.processInfo.thermalState, lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
+        let c = Self.coolNow
         guard c != cool else { return }
         cool = c
         osm.cool = c

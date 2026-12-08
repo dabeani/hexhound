@@ -147,6 +147,11 @@ extension AppModel {
         }
     }
 
+    static let widgetWriteMs: Millis = 30_000
+    static func widgetWriteDue(changed: Bool, urgent: Bool, sinceLastMs: Millis) -> Bool {
+        urgent || (changed && sinceLastMs >= widgetWriteMs)
+    }
+
     /// Writes what the widget and the control show. Reloads them when capture starts or
     /// stops, otherwise at most every 5 minutes (iOS budgets widget reloads).
     func publishWidgetState(force: Bool = false) {
@@ -163,13 +168,19 @@ extension AppModel {
                            receptions: l.receptions, hexCells: l.hexCells, distanceM: l.distanceM)
         }
         // Once a second from the monitor: written only when something the widget shows
-        // changed (updatedAt aside), not read back from disk each time.
+        // changed (updatedAt aside), not read back from disk each time, and while numbers
+        // tick up at most every 30 s (the widget redraws every 5 minutes at most; each
+        // write is a disk write in the shared container). Capture starting or stopping,
+        // and every reload, write at once.
         let old = lastWidgetState ?? WidgetState.load()
         var same = old
         same.updatedAt = w.updatedAt
-        if same != w || force { w.save(); lastWidgetState = w }
         let now = nowMs()
-        if force || old.capturing != w.capturing || now - lastWidgetReloadAt >= 300_000 {
+        let reload = force || old.capturing != w.capturing || now - lastWidgetReloadAt >= 300_000
+        if Self.widgetWriteDue(changed: same != w, urgent: reload, sinceLastMs: now - lastWidgetWriteAt) {
+            w.save(); lastWidgetState = w; lastWidgetWriteAt = now
+        }
+        if reload {
             lastWidgetReloadAt = now
             WidgetCenter.shared.reloadAllTimelines()
             if #available(iOS 18.0, *) { ControlCenter.shared.reloadAllControls() }

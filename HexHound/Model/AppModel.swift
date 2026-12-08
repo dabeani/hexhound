@@ -232,6 +232,7 @@ final class AppModel: ObservableObject {
     var bgSpell: Background.Spell?
     var lastTickAt: Millis?
     var lastDrainAt: Millis?
+    var lastPruneAt: Millis = 0
     var lastKickAt: Millis?
     var linkQuiet = false
     var linkDownAt: Millis?
@@ -256,6 +257,7 @@ final class AppModel: ObservableObject {
     var lastWidgetReloadAt: Millis = 0
     /// What the widget was last given: an unchanged state is not written again.
     var lastWidgetState: WidgetState?
+    var lastWidgetWriteAt: Millis = 0
     var didStart = false
     var lastHealthAt: Millis = 0
     var lastRssiAt: Millis = 0
@@ -546,6 +548,7 @@ final class AppModel: ObservableObject {
     // MARK: Scene phase (visibilitychange)
 
     func scenePhaseChanged(_ phase: ScenePhase) {
+        liveActivity.appOnScreen = phase == .active
         switch phase {
         case .background:
             if inBackground { return }
