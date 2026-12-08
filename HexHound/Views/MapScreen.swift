@@ -60,8 +60,11 @@ private struct MapContent: View {
                         .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel(tr("search.title"))
-                view3DMenu
-                layerMenu
+                // Their own views, redrawn only when what they show changes: the screen
+                // redraws about once a second while driving, and an open menu rebuilt under
+                // the finger jumped while it was being scrolled.
+                View3DMenu(model: model, look: model.map3D).equatable()
+                LayerMenu(model: model, coverage: coverage, now: LayerMenu.Snapshot(coverage, model.mapShow)).equatable()
             }
             .padding()
         }
@@ -123,118 +126,6 @@ private struct MapContent: View {
             }
         }
     }
-
-    /// 3D view (terrain raised, as on map.meshcore.io): a tap switches it; a long press opens
-    /// the options (3D buildings, hex columns, dark or light map).
-    private var view3DMenu: some View {
-        Menu {
-            Toggle(tr("map.3d"), isOn: $model.map3D.on)
-            Toggle(isOn: $model.map3D.buildings) { Label(tr("map.3d.buildings"), systemImage: "building.2") }
-                .disabled(!model.map3D.on)
-            Toggle(isOn: $model.map3D.columns) { Label(tr("map.3d.columns"), systemImage: "chart.bar.fill") }
-                .disabled(!model.map3D.on)
-            Picker(tr("map.look"), selection: $model.map3D.dark) {
-                Label(tr("map.dark"), systemImage: "moon.fill").tag(true)
-                Label(tr("map.light"), systemImage: "sun.max.fill").tag(false)
-            }
-        } label: {
-            Text("3D")
-                .font(.system(.callout, design: .monospaced).weight(.heavy))
-                .frame(width: 22, height: 22)
-                .padding(10)
-                .background(.ultraThinMaterial, in: Circle())
-                .foregroundStyle(model.map3D.on ? Theme.accent : .primary)
-        } primaryAction: {
-            model.map3D.on.toggle()
-        }
-        .accessibilityLabel(tr("map.3d"))
-        .accessibilityValue(model.map3D.on ? tr("map.headingUp.on") : tr("map.3d.off"))
-        .accessibilityHint(tr("map.3d.hint"))
-    }
-
-    /// The layers menu, in titled sections so it says what is what: CoreScope's coverage
-    /// cells, its nodes with what builds on them (greyed out while the nodes are off), and
-    /// what the base map shows.
-    private var layerMenu: some View {
-        Menu {
-            Section(tr("map.sec.coverage")) {
-                Picker(selection: $coverage.source) {
-                    Label(tr("cov.src.off"), systemImage: "eye.slash").tag(CoverageLayer.Source.off)
-                    Label(tr("cov.src.all"), systemImage: "person.3").tag(CoverageLayer.Source.all)
-                    Label(tr("cov.src.mine"), systemImage: "person").tag(CoverageLayer.Source.mine)
-                } label: { Label(tr("cov.src"), systemImage: "hexagon") }
-                .pickerStyle(.menu)
-                Picker(selection: $coverage.days) {
-                    Text(tr("cov.days1")).tag(1)
-                    Text(tr("cov.days7")).tag(7)
-                    Text(tr("cov.days30")).tag(30)
-                } label: { Label(tr("cov.period"), systemImage: "calendar") }
-                .pickerStyle(.menu)
-                .disabled(coverage.source == .off)
-                Toggle(isOn: $coverage.gaps) { Label(tr("cov.gaps.long"), systemImage: "circle.dashed") }
-                    .disabled(coverage.source == .off)
-            }
-            Section(tr("map.sec.nodes")) {
-                Toggle(isOn: $coverage.nodes) { Label(tr("map.nodes"), systemImage: "antenna.radiowaves.left.and.right") }
-                if coverage.nodes {
-                    Picker(selection: $coverage.nodeLabel) {
-                        Text(tr("map.nodes.label.name")).tag(NodeLabelMode.name)
-                        Text(tr("map.nodes.label.hash")).tag(NodeLabelMode.hash)
-                        Text(tr("map.nodes.label.both")).tag(NodeLabelMode.both)
-                    } label: { Label(tr("map.nodes.label"), systemImage: "tag") }
-                    .pickerStyle(.menu)
-                    Toggle(isOn: $coverage.cluster) { menuLabel(tr("map.cluster"), tr("map.cluster.sub"), "circle.grid.3x3.circle") }
-                }
-                needsNodes(Toggle(isOn: $coverage.live) {
-                    menuLabel(tr("map.livePackets"), coverage.nodes ? nil : tr("map.needsNodes"), "point.3.connected.trianglepath.dotted")
-                })
-                needsNodes(Toggle(isOn: $coverage.neighbors) {
-                    menuLabel(tr("map.neighbors"), coverage.nodes ? tr("map.neighbors.hint") : tr("map.needsNodes"), "point.topleft.down.to.point.bottomright.curvepath")
-                })
-                needsNodes(Toggle(isOn: $coverage.links) {
-                    menuLabel(tr("map.links"), coverage.nodes ? nil : tr("map.needsNodes"), "point.3.filled.connected.trianglepath.dotted")
-                })
-                if coverage.links {
-                    Picker(selection: $coverage.linkRank) {
-                        Text(tr("map.links.rank.usefulness")).tag(LinkRank.usefulness)
-                        Text(tr("map.links.rank.bridge")).tag(LinkRank.bridge)
-                        Text(tr("map.links.rank.redundancy")).tag(LinkRank.redundancy)
-                        Text(tr("map.links.rank.traffic")).tag(LinkRank.traffic)
-                        Text(tr("map.links.rank.affinity")).tag(LinkRank.affinity)
-                    } label: { Label(tr("map.links.rank"), systemImage: "arrow.up.arrow.down") }
-                    .pickerStyle(.menu)
-                    Picker(selection: $coverage.linkTop) {
-                        ForEach([10, 20, 30, 50, 75, 100, 150, 200], id: \.self) { n in Text(tr("map.links.top.fmt", n)).tag(n) }
-                    } label: { Label(tr("map.links.top"), systemImage: "number") }
-                    .pickerStyle(.menu)
-                }
-            }
-            Section(tr("map.show")) {
-                Toggle(isOn: $model.mapShow.peaks) { Label(tr("map.show.peaks"), systemImage: "mountain.2") }
-                Toggle(isOn: $model.mapShow.places) { Label(tr("map.show.places"), systemImage: "character.textbox") }
-                Toggle(isOn: $model.mapShow.roads) { Label(tr("map.show.roads"), systemImage: "road.lanes") }
-                Toggle(isOn: $model.mapShow.borders) { Label(tr("map.show.borders"), systemImage: "square.dashed") }
-                Toggle(isOn: $coverage.infoBar) { Label(tr("map.show.infoBar"), systemImage: "text.below.photo") }
-            }
-        } label: {
-            Image(systemName: coverage.loading ? "arrow.triangle.2.circlepath" : "square.3.layers.3d")
-                .font(.title3)
-                .frame(width: 22, height: 22)
-                .padding(10)
-                .background(.ultraThinMaterial, in: Circle())
-        }
-        .accessibilityLabel(tr("cov.title"))
-    }
-
-    /// A menu entry with a second line (what it needs, or how to use it).
-    private func menuLabel(_ title: String, _ sub: String?, _ icon: String) -> some View {
-        Label {
-            Text(title)
-            if let sub { Text(sub) }
-        } icon: { Image(systemName: icon) }
-    }
-
-    private func needsNodes<V: View>(_ v: V) -> some View { v.disabled(!coverage.nodes) }
 
     @State private var flash: String?
     #if DEBUG
@@ -299,6 +190,159 @@ private struct MapContent: View {
         .padding(.horizontal)
         .transition(.opacity)
     }
+}
+
+/// 3D view (terrain raised, as on map.meshcore.io): a tap switches it; a long press opens
+/// the options (3D buildings, hex columns, dark or light map). Redrawn only when the look
+/// changes, so an open menu holds still.
+private struct View3DMenu: View, @preconcurrency Equatable {
+    let model: AppModel
+    let look: Map3D
+
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.look == b.look }
+
+    private func set<T>(_ k: WritableKeyPath<Map3D, T>) -> Binding<T> {
+        Binding(get: { model.map3D[keyPath: k] }, set: { model.map3D[keyPath: k] = $0 })
+    }
+
+    var body: some View {
+        Menu {
+            Toggle(tr("map.3d"), isOn: set(\.on))
+            Toggle(isOn: set(\.buildings)) { Label(tr("map.3d.buildings"), systemImage: "building.2") }
+                .disabled(!look.on)
+            Toggle(isOn: set(\.columns)) { Label(tr("map.3d.columns"), systemImage: "chart.bar.fill") }
+                .disabled(!look.on)
+            Picker(tr("map.look"), selection: set(\.dark)) {
+                Label(tr("map.dark"), systemImage: "moon.fill").tag(true)
+                Label(tr("map.light"), systemImage: "sun.max.fill").tag(false)
+            }
+        } label: {
+            Text("3D")
+                .font(.system(.callout, design: .monospaced).weight(.heavy))
+                .frame(width: 22, height: 22)
+                .padding(10)
+                .background(.ultraThinMaterial, in: Circle())
+                .foregroundStyle(look.on ? Theme.accent : .primary)
+        } primaryAction: {
+            model.map3D.on.toggle()
+        }
+        .accessibilityLabel(tr("map.3d"))
+        .accessibilityValue(look.on ? tr("map.headingUp.on") : tr("map.3d.off"))
+        .accessibilityHint(tr("map.3d.hint"))
+    }
+}
+
+/// The layers menu. Redrawn only when one of its settings changes (Snapshot), so an open
+/// menu holds still while the map and the counters change underneath.
+private struct LayerMenu: View, @preconcurrency Equatable {
+    let model: AppModel
+    let coverage: CoverageLayer
+    let now: Snapshot
+
+    struct Snapshot: Equatable {
+        var source: CoverageLayer.Source, days: Int, gaps: Bool, nodes: Bool, nodeLabel: NodeLabelMode
+        var cluster: Bool, live: Bool, neighbors: Bool, links: Bool, linkRank: LinkRank, linkTop: Int
+        var infoBar: Bool, loading: Bool, show: MapShow
+        @MainActor init(_ c: CoverageLayer, _ show: MapShow) {
+            source = c.source; days = c.days; gaps = c.gaps; nodes = c.nodes; nodeLabel = c.nodeLabel
+            cluster = c.cluster; live = c.live; neighbors = c.neighbors; links = c.links; linkRank = c.linkRank
+            linkTop = c.linkTop; infoBar = c.infoBar; loading = c.loading; self.show = show
+        }
+    }
+
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.now == b.now }
+
+    private func bind<T>(_ k: ReferenceWritableKeyPath<CoverageLayer, T>) -> Binding<T> {
+        Binding(get: { coverage[keyPath: k] }, set: { coverage[keyPath: k] = $0 })
+    }
+    private func show(_ k: WritableKeyPath<MapShow, Bool>) -> Binding<Bool> {
+        Binding(get: { model.mapShow[keyPath: k] }, set: { model.mapShow[keyPath: k] = $0 })
+    }
+
+    /// The layers menu, in titled sections so it says what is what: CoreScope's coverage
+    /// cells, its nodes with what builds on them (greyed out while the nodes are off), and
+    /// what the base map shows.
+    var body: some View {
+        Menu {
+            Section(tr("map.sec.coverage")) {
+                Picker(selection: bind(\.source)) {
+                    Label(tr("cov.src.off"), systemImage: "eye.slash").tag(CoverageLayer.Source.off)
+                    Label(tr("cov.src.all"), systemImage: "person.3").tag(CoverageLayer.Source.all)
+                    Label(tr("cov.src.mine"), systemImage: "person").tag(CoverageLayer.Source.mine)
+                } label: { Label(tr("cov.src"), systemImage: "hexagon") }
+                .pickerStyle(.menu)
+                Picker(selection: bind(\.days)) {
+                    Text(tr("cov.days1")).tag(1)
+                    Text(tr("cov.days7")).tag(7)
+                    Text(tr("cov.days30")).tag(30)
+                } label: { Label(tr("cov.period"), systemImage: "calendar") }
+                .pickerStyle(.menu)
+                .disabled(coverage.source == .off)
+                Toggle(isOn: bind(\.gaps)) { Label(tr("cov.gaps.long"), systemImage: "circle.dashed") }
+                    .disabled(coverage.source == .off)
+            }
+            Section(tr("map.sec.nodes")) {
+                Toggle(isOn: bind(\.nodes)) { Label(tr("map.nodes"), systemImage: "antenna.radiowaves.left.and.right") }
+                if coverage.nodes {
+                    Picker(selection: bind(\.nodeLabel)) {
+                        Text(tr("map.nodes.label.name")).tag(NodeLabelMode.name)
+                        Text(tr("map.nodes.label.hash")).tag(NodeLabelMode.hash)
+                        Text(tr("map.nodes.label.both")).tag(NodeLabelMode.both)
+                    } label: { Label(tr("map.nodes.label"), systemImage: "tag") }
+                    .pickerStyle(.menu)
+                    Toggle(isOn: bind(\.cluster)) { menuLabel(tr("map.cluster"), tr("map.cluster.sub"), "circle.grid.3x3.circle") }
+                }
+                needsNodes(Toggle(isOn: bind(\.live)) {
+                    menuLabel(tr("map.livePackets"), coverage.nodes ? nil : tr("map.needsNodes"), "point.3.connected.trianglepath.dotted")
+                })
+                needsNodes(Toggle(isOn: bind(\.neighbors)) {
+                    menuLabel(tr("map.neighbors"), coverage.nodes ? tr("map.neighbors.hint") : tr("map.needsNodes"), "point.topleft.down.to.point.bottomright.curvepath")
+                })
+                needsNodes(Toggle(isOn: bind(\.links)) {
+                    menuLabel(tr("map.links"), coverage.nodes ? nil : tr("map.needsNodes"), "point.3.filled.connected.trianglepath.dotted")
+                })
+                if coverage.links {
+                    Picker(selection: bind(\.linkRank)) {
+                        Text(tr("map.links.rank.usefulness")).tag(LinkRank.usefulness)
+                        Text(tr("map.links.rank.bridge")).tag(LinkRank.bridge)
+                        Text(tr("map.links.rank.redundancy")).tag(LinkRank.redundancy)
+                        Text(tr("map.links.rank.traffic")).tag(LinkRank.traffic)
+                        Text(tr("map.links.rank.affinity")).tag(LinkRank.affinity)
+                    } label: { Label(tr("map.links.rank"), systemImage: "arrow.up.arrow.down") }
+                    .pickerStyle(.menu)
+                    Picker(selection: bind(\.linkTop)) {
+                        ForEach([10, 20, 30, 50, 75, 100, 150, 200], id: \.self) { n in Text(tr("map.links.top.fmt", n)).tag(n) }
+                    } label: { Label(tr("map.links.top"), systemImage: "number") }
+                    .pickerStyle(.menu)
+                }
+            }
+            Section(tr("map.show")) {
+                Toggle(isOn: show(\.peaks)) { Label(tr("map.show.peaks"), systemImage: "mountain.2") }
+                Toggle(isOn: show(\.places)) { Label(tr("map.show.places"), systemImage: "character.textbox") }
+                Toggle(isOn: show(\.roads)) { Label(tr("map.show.roads"), systemImage: "road.lanes") }
+                Toggle(isOn: show(\.borders)) { Label(tr("map.show.borders"), systemImage: "square.dashed") }
+                Toggle(isOn: bind(\.infoBar)) { Label(tr("map.show.infoBar"), systemImage: "text.below.photo") }
+            }
+        } label: {
+            Image(systemName: coverage.loading ? "arrow.triangle.2.circlepath" : "square.3.layers.3d")
+                .font(.title3)
+                .frame(width: 22, height: 22)
+                .padding(10)
+                .background(.ultraThinMaterial, in: Circle())
+        }
+        .accessibilityLabel(tr("cov.title"))
+    }
+
+    /// A menu entry with a second line (what it needs, or how to use it).
+    private func menuLabel(_ title: String, _ sub: String?, _ icon: String) -> some View {
+        Label {
+            Text(title)
+            if let sub { Text(sub) }
+        } icon: { Image(systemName: icon) }
+    }
+
+    private func needsNodes<V: View>(_ v: V) -> some View { v.disabled(!coverage.nodes) }
+
 }
 
 extension MeshNode: @retroactive Identifiable {
