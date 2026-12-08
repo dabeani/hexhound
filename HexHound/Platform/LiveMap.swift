@@ -238,6 +238,10 @@ final class LiveMap {
     /// 3D on or off, buildings, columns, dark or light. Switching hands the camera over.
     func setLook(_ v: Map3D, animated: Bool = true) {
         let switching = v.on != look.on
+        // Following or not, as on the map on screen now: each map keeps its own flag, and the
+        // other one's was still "following" after the map had been moved away by hand, so the
+        // switch jumped back to your position.
+        let wasFollowing = follow
         look = v
         osm.mapStyle = v.style
         web.setLook(style: v.style, buildings: v.buildings, columns: v.columns)
@@ -252,7 +256,7 @@ final class LiveMap {
             osm.view.setCenter(web.center, zoomLevel: web.zoomGL, direction: headingUp ? web.bearing : 0, animated: false)
             osm.regionChanged()
         }
-        if follow { followNow() }
+        if wasFollowing { followNow() } else { (v.on ? web : osm as FollowingMap).stopFollowing() }
         onFollowChange?(follow)
     }
 
@@ -374,3 +378,9 @@ struct LinkLos: Equatable {
     static let pending = LinkLos(pending: true)
     var clear: Bool { !pending && clearanceM >= 0 }
 }
+
+/// Both maps: stop following quietly (LiveMap.setLook reports the result itself).
+@MainActor
+protocol FollowingMap: AnyObject { func stopFollowing() }
+extension OSMMap: FollowingMap {}
+extension WebMap: FollowingMap {}

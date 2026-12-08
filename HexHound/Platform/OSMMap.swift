@@ -163,6 +163,9 @@ final class OSMMap: NSObject {
         }
     }
 
+    /// Not following "you" any more (the other map was moved away by hand); GPS stays on.
+    func stopFollowing() { follow = false }
+
     func followNow() {
         follow = true
         onFollowChange?(true)

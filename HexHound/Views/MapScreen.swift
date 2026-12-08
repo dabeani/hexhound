@@ -34,13 +34,16 @@ private struct MapContent: View {
                 // (the viewer on a Mac has no position to follow)
                 if !Viewer.on {
                 Button { model.liveMap.followNow(); model.mapLocateTapped() } label: {
+                    // cyan and filled while the map follows you; an outline once moved away by hand
                     Image(systemName: model.mapFollow ? "location.fill" : "location")
                         .font(.title3)
                         .frame(width: 22, height: 22)
                         .padding(10)
                         .background(.ultraThinMaterial, in: Circle())
+                        .foregroundStyle(model.mapFollow ? Theme.accent : .primary)
                 }
                 .accessibilityLabel(tr("map.follow"))
+                .accessibilityValue(model.mapFollow ? tr("map.headingUp.on") : tr("map.follow.off"))
                 // heading-up turns the map where it is; it does not jump to "you" (that is the follow button)
                 Button { model.mapHeadingUp.toggle(); model.mapLocateTapped() } label: {
                     Image(systemName: model.mapHeadingUp ? "location.north.line.fill" : "location.north.line")

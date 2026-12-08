@@ -10052,37 +10052,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drží mapu na vaší poloze a pohybuje se s vámi. Posunutím mapy sledování skončí, abyste se mohli rozhlédnout; klepnutím na tlačítko se vrátíte."
+            "value": "Drží mapu na vaší poloze a pohybuje se s vámi. Posunutím mapy sledování skončí, abyste se mohli rozhlédnout; klepnutím na tlačítko se vrátíte. Přepnutí mezi plochou mapou a 3D to zachová: po posunutí se druhý pohled otevře na stejném místě; GPS zůstává zapnuté."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hält die Karte auf deiner Position und bewegt sich mit dir. Verschieben beendet das Folgen, damit du dich umsehen kannst; tippe auf die Taste, um zurückzukehren."
+            "value": "Hält die Karte auf deiner Position und bewegt sich mit dir. Verschieben beendet das Folgen, damit du dich umsehen kannst; tippe auf die Taste, um zurückzukehren. Der Wechsel zwischen flach und 3D behält das bei: Weggeschoben öffnet die andere Ansicht an derselben Stelle; GPS bleibt an."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keeps the map on your position and moves with you. Dragging the map stops following so you can look around; tap the button to come back."
+            "value": "Keeps the map on your position and moves with you. Dragging the map stops following so you can look around; tap the button to come back. Switching between flat and 3D keeps this: moved away, the other view opens at the same spot; GPS stays on."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A térképet a helyzeteden tartja, és veled mozog. Húzáskor a követés leáll, hogy körülnézhess; a gombbal visszatérhetsz."
+            "value": "A térképet a helyzeteden tartja, és veled mozog. Húzáskor a követés leáll, hogy körülnézhess; a gombbal visszatérhetsz. A sík és a 3D nézet közti váltás ezt megtartja: elmozdítva a másik nézet ugyanott nyílik meg; a GPS bekapcsolva marad."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Houdt de kaart op je positie en beweegt mee. Slepen stopt het volgen zodat je kunt rondkijken; tik op de knop om terug te gaan."
+            "value": "Houdt de kaart op je positie en beweegt mee. Slepen stopt het volgen zodat je kunt rondkijken; tik op de knop om terug te gaan. Wisselen tussen plat en 3D houdt dit vast: weggeschoven opent de andere weergave op dezelfde plek; gps blijft aan."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drží mapu na vašej polohe a pohybuje sa s vami. Posunutím mapy sledovanie skončí, aby ste sa mohli rozhliadnuť; ťuknutím na tlačidlo sa vrátite."
+            "value": "Drží mapu na vašej polohe a pohybuje sa s vami. Posunutím mapy sledovanie skončí, aby ste sa mohli rozhliadnuť; ťuknutím na tlačidlo sa vrátite. Prepnutie medzi plochou mapou a 3D to zachová: po posunutí sa druhý pohľad otvorí na tom istom mieste; GPS zostáva zapnuté."
           }
         }
       }
@@ -15577,6 +15577,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sledovať GPS"
+          }
+        }
+      }
+    },
+    "map.follow.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vypnuto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "off"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ki"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vypnuté"
           }
         }
       }

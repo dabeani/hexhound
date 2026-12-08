@@ -109,6 +109,28 @@ struct LiveMapTests {
         #expect(abs(m.osm.view.centerCoordinate.latitude - 51.2) < 0.01 && abs(m.osm.view.zoomLevel - 11) < 0.01)
     }
 
+    /// Moved away from "you" by hand, a switch to 3D (and back) stays where the map is
+    /// instead of jumping back to the GPS position; following, it keeps following.
+    @Test func switching3DKeepsTheSpotWhenNotFollowing() {
+        let m = phoneMap()
+        m.setPosition(lat: 48.2, lon: 16.4)                         // the first fix: both maps there
+        m.osm.view.setCenter(CLLocationCoordinate2D(latitude: 47.3, longitude: 11.4), zoomLevel: 11, animated: false)
+        m.osm.pointerPan(CGPoint(x: 40, y: 0), animated: false)    // moved away by hand: following stops
+        #expect(!m.follow)
+        let here = m.osm.view.centerCoordinate
+        m.setPosition(lat: 48.21, lon: 16.41)                       // GPS moves on, far away
+        m.setLook(Map3D(on: true), animated: false)
+        #expect(!m.follow && !m.web.follow)
+        #expect(abs(m.web.center.latitude - here.latitude) < 0.01 && abs(m.web.center.longitude - here.longitude) < 0.01)
+        m.setLook(Map3D(on: false), animated: false)
+        #expect(!m.follow)
+        #expect(abs(m.osm.view.centerCoordinate.latitude - here.latitude) < 0.01)
+        // following again: the switch keeps following on the other map
+        m.followNow()
+        m.setLook(Map3D(on: true), animated: false)
+        #expect(m.follow && m.web.follow)
+    }
+
     @Test func darkLightAndTopographic() {
         let m = phoneMap()
         m.setLook(Map3D(style: .light), animated: false)

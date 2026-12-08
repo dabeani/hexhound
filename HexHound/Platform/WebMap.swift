@@ -152,6 +152,9 @@ final class WebMap: NSObject {
         return "hh.camera({lat:\(lat),lon:\(lon),zoom:\(n(zoom)),bearing:\(n(bearing)),pitch:\(n(pitch)),duration:\(ms)})"
     }
 
+    /// Not following "you" any more (the other map was moved away by hand); GPS stays on.
+    func stopFollowing() { follow = false }
+
     func followNow() {
         follow = true
         onFollowChange?(true)
