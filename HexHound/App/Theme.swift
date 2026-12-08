@@ -59,7 +59,7 @@ enum Theme {
     static func role(_ r: String) -> Color { Color(uiColor: roleUIColor(r)) }
 
     /// Navigation and tab bars in the same style, set once at launch.
-    static func applyBars() {
+    @MainActor static func applyBars() {
         #if os(iOS)
         let cyan = dynUI(0x00E5FF, 0x007A8C), grey = dynUI(0x86A3AD, 0x4E6670)
         func mono(_ style: UIFont.TextStyle, _ w: UIFont.Weight) -> UIFont {

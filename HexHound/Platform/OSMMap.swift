@@ -452,7 +452,7 @@ final class OSMMap: NSObject {
     private func applyCluster() {
         guard let style = view.style else { return }
         let z = Float(NodeLayer.clusterZoom)
-        for id in ["hh-nodes-glow", "hh-nodes"] { (style.layer(withIdentifier: id) as? MLNStyleLayer)?.minimumZoomLevel = cluster ? z : 0 }
+        for id in ["hh-nodes-glow", "hh-nodes"] { style.layer(withIdentifier: id)?.minimumZoomLevel = cluster ? z : 0 }
         for id in ["hh-cl", "hh-cl-count", "hh-cl-dots"] { style.layer(withIdentifier: id)?.isVisible = cluster }
     }
 

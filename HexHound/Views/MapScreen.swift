@@ -218,7 +218,7 @@ private struct MapContent: View {
 /// 3D view (terrain raised, as on map.meshcore.io): a tap switches it; a long press opens
 /// the options (3D buildings, hex columns, dark or light map). Redrawn only when the look
 /// changes, so an open menu holds still.
-private struct View3DMenu: View, @preconcurrency Equatable {
+private struct View3DMenu: View, Equatable {
     let model: AppModel
     let look: Map3D
 
@@ -270,7 +270,7 @@ private struct MapStylePicker: View {
 
 /// The layers menu. Redrawn only when one of its settings changes (Snapshot), so an open
 /// menu holds still while the map and the counters change underneath.
-private struct LayerMenu: View, @preconcurrency Equatable {
+private struct LayerMenu: View, Equatable {
     let model: AppModel
     let coverage: CoverageLayer
     let now: Snapshot
