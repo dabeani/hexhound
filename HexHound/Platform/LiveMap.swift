@@ -167,6 +167,26 @@ final class LiveMap {
         osm.onUserRotate = { [weak self] in self?.onUserRotate?() }
         web.onUserRotate = { [weak self] in self?.onUserRotate?() }
         web.onEmptyTap = { [weak self] in self?.onEmptyTap?() }
+        for n in [ProcessInfo.thermalStateDidChangeNotification, Notification.Name.NSProcessInfoPowerStateDidChange] {
+            NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.checkHeat() }
+            }
+        }
+        checkHeat()
+    }
+
+    /// The phone hot (iOS says serious or critical) or in Low Power Mode: both maps draw
+    /// fewer frames, the 3D one fewer pixels and no hill shading, until that is over.
+    static func shouldCool(_ t: ProcessInfo.ThermalState, lowPower: Bool) -> Bool {
+        lowPower || t == .serious || t == .critical
+    }
+    private(set) var cool = false
+    private func checkHeat() {
+        let c = Self.shouldCool(ProcessInfo.processInfo.thermalState, lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
+        guard c != cool else { return }
+        cool = c
+        osm.cool = c
+        web.cool = c
     }
 
     /// 3D on or off, buildings, columns, dark or light. Switching hands the camera over.

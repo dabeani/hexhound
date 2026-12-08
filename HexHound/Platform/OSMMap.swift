@@ -29,7 +29,9 @@ final class OSMMap: NSObject {
     private var liveDirty = false
     private var flushQueued = false
     private var replaying = false
-    private var trail: [CLLocationCoordinate2D] = []
+    private var trail = TrailPieces()
+    /// Hot phone or Low Power Mode (LiveMap): 30 frames a second instead of the screen's rate.
+    var cool = false { didSet { view.preferredFramesPerSecond = cool ? .lowPower : .default } }
     private var serverAnswer: CoverageAnswer?
     private var serverCells: [String: CoverageCell] = [:]   // by cell id, for taps
     private var serverRes: Int?
@@ -298,20 +300,34 @@ final class OSMMap: NSObject {
     // MARK: Trail
 
     /// A kept track point (SessionRecorder thins them to ≥ 15 m apart).
+    /// Only the piece still growing is redrawn ("hh-trail-head"); finished pieces are drawn
+    /// once, when one is finished ("hh-trail", TrailPieces).
     func addTrail(lat: Double, lon: Double) {
-        trail.append(CLLocationCoordinate2D(latitude: lat, longitude: lon))
-        source("hh-trail")?.shape = trailShape()
+        if trail.add(LatLon(lat: lat, lon: lon)) == .newPiece { source("hh-trail")?.shape = trailShape() }
+        source("hh-trail-head")?.shape = trailHeadShape()
     }
 
-    private func trailShape() -> MLNShape? {
-        guard trail.count >= 2 else { return MLNShapeCollectionFeature(shapes: []) }
-        return MLNPolylineFeature(coordinates: trail, count: UInt(trail.count))
+    private static func line(_ p: [LatLon]) -> MLNPolylineFeature {
+        let c = p.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+        return MLNPolylineFeature(coordinates: c, count: UInt(c.count))
+    }
+
+    /// The finished pieces.
+    private func trailShape() -> MLNShape {
+        MLNShapeCollectionFeature(shapes: trail.pieces.dropLast().filter { $0.count >= 2 }.map(Self.line))
+    }
+
+    /// The piece still growing.
+    private func trailHeadShape() -> MLNShape {
+        guard let p = trail.pieces.last, p.count >= 2 else { return MLNShapeCollectionFeature(shapes: []) }
+        return Self.line(p)
     }
 
     /// A new session starts a new trail.
     func clearTrail() {
-        trail = []
+        trail.clear()
         source("hh-trail")?.shape = trailShape()
+        source("hh-trail-head")?.shape = trailHeadShape()
     }
 
     var trailPointCount: Int { trail.count }
@@ -663,8 +679,9 @@ final class OSMMap: NSObject {
         let live = MLNShapeSource(identifier: "hh-live", shape: liveShape())
         let flashSrc = MLNShapeSource(identifier: "hh-flash", shape: MLNShapeCollectionFeature(shapes: []))
         let trailSrc = MLNShapeSource(identifier: "hh-trail", shape: trailShape())
+        let trailHeadSrc = MLNShapeSource(identifier: "hh-trail-head", shape: trailHeadShape())
         let meSrc = MLNShapeSource(identifier: "hh-me", shape: meShape())
-        for s in [server, gaps, live, flashSrc, trailSrc, meSrc] { style.addSource(s) }
+        for s in [server, gaps, live, flashSrc, trailSrc, trailHeadSrc, meSrc] { style.addSource(s) }
 
         let gapFill = MLNFillStyleLayer(identifier: "hh-gaps-fill", source: gaps)
         gapFill.fillColor = NSExpression(forConstantValue: UIColor.gray.withAlphaComponent(0.18))
@@ -701,13 +718,15 @@ final class OSMMap: NSObject {
         flashLine.lineWidth = NSExpression(format: "2 + 6 * k")
         style.addLayer(flashLine)
 
-        let trailLine = MLNLineStyleLayer(identifier: "hh-trail-line", source: trailSrc)
         // white like the "you" mark on the dark map, near-black on the light one
-        trailLine.lineColor = NSExpression(forConstantValue: dark ? UIColor(white: 1, alpha: 0.85) : UIColor(white: 0.1, alpha: 0.8))
-        trailLine.lineWidth = NSExpression(forConstantValue: 3)
-        trailLine.lineCap = NSExpression(forConstantValue: "round")
-        trailLine.lineJoin = NSExpression(forConstantValue: "round")
-        style.addLayer(trailLine)
+        for (id, src) in [("hh-trail-line", trailSrc), ("hh-trail-head-line", trailHeadSrc)] {
+            let trailLine = MLNLineStyleLayer(identifier: id, source: src)
+            trailLine.lineColor = NSExpression(forConstantValue: dark ? UIColor(white: 1, alpha: 0.85) : UIColor(white: 0.1, alpha: 0.8))
+            trailLine.lineWidth = NSExpression(forConstantValue: 3)
+            trailLine.lineCap = NSExpression(forConstantValue: "round")
+            trailLine.lineJoin = NSExpression(forConstantValue: "round")
+            style.addLayer(trailLine)
+        }
 
         // Links between nodes, under the nodes: lines, then rings round a neighbour view's nodes.
         let linksSrc = MLNShapeSource(identifier: "hh-links", shape: linksShape())

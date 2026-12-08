@@ -84,7 +84,8 @@ struct LiveMapTests {
     @Test func bothMapsGetEverything() async {
         let m = phoneMap()
         m.addPoint(lat: 51.0, lon: 3.7, snr: 6)
-        for i in 0..<5 { m.addTrail(lat: 51.0 + Double(i) * 0.0002, lon: 3.7) }
+        // a zig-zag: no point lies on the line of its neighbours, so all five are kept
+        for i in 0..<5 { m.addTrail(lat: 51.0 + Double(i) * 0.0002, lon: 3.7 + Double(i % 2) * 0.0003) }
         await settle()
         #expect(m.osm.summary.live == 1 && m.web.summary.live == 1)
         #expect(m.osm.trailPointCount == 5 && m.web.trailPointCount == 5)
@@ -514,5 +515,69 @@ struct BubblePickTests {
         let one: [Any] = ["A", 0.5, 0.5, 0, 0.1]             // foot at y 200, top at y 160
         #expect(try pick(one, tilted, 200, 162) == "A")
         #expect(try pick(one, tilted, 200, 100) == nil)
+    }
+}
+
+@Suite("A long drive stays light")
+struct TrailPiecesTests {
+    @Test func aStraightRoadStaysTwoPoints() {
+        var t = TrailPieces()
+        for i in 0..<100 { t.add(LatLon(lat: 51.0 + Double(i) * 0.0002, lon: 3.7)) }
+        #expect(t.count == 2)
+        #expect(t.pieces.first?.last == LatLon(lat: 51.0 + 99 * 0.0002, lon: 3.7))
+    }
+
+    @Test func aTurnKeepsItsCorner() {
+        var t = TrailPieces()
+        for i in 0..<5 { t.add(LatLon(lat: 51.0 + Double(i) * 0.0002, lon: 3.7)) }
+        for i in 1...5 { t.add(LatLon(lat: 51.0008, lon: 3.7 + Double(i) * 0.0003)) }
+        #expect(t.count == 3)                                 // start, corner, end
+        #expect(t.pieces[0][1] == LatLon(lat: 51.0008, lon: 3.7))
+        #expect(!TrailPieces.onLine(LatLon(lat: 51, lon: 3.7), LatLon(lat: 51.0001, lon: 3.7001), LatLon(lat: 51.0002, lon: 3.7)))
+    }
+
+    /// Only the last piece changes; a full one is closed and the next starts at its end.
+    @Test func piecesCloseAndJoin() {
+        var t = TrailPieces()
+        var changes: [TrailPieces.Change] = []
+        for i in 0..<(TrailPieces.pieceSize + 5) {
+            changes.append(t.add(LatLon(lat: 51.0 + Double(i) * 0.0002, lon: 3.7 + Double(i % 2) * 0.0003)))
+        }
+        #expect(t.pieces.count == 2)
+        #expect(t.pieces[0].count == TrailPieces.pieceSize)
+        #expect(t.pieces[1].first == t.pieces[0].last)
+        #expect(t.count == TrailPieces.pieceSize + 5)
+        #expect(changes.filter { $0 == .newPiece }.count == 2)  // the first point, and the second piece
+    }
+}
+
+@Suite("The 3D page gets only what changed")
+@MainActor
+struct WebMapPatchTests {
+    func settle() async { try? await Task.sleep(nanoseconds: 50_000_000) }
+
+    @Test func aNewHexOrFixSendsOnlyThat() async {
+        let w = WebMap()
+        w.received(["t": "ready"])
+        w.active = true
+        await settle()
+        let start = w.sent.count
+        w.addPoint(lat: 51.0, lon: 3.7, snr: 6)
+        w.addTrail(lat: 51.0, lon: 3.7); w.addTrail(lat: 51.001, lon: 3.7)
+        await settle()
+        let after = Array(w.sent.dropFirst(start))
+        #expect(after.contains("patch live") && after.contains("patch trail"))
+        #expect(!after.contains("live") && !after.contains("trail"))
+        w.clearLive()
+        await settle()
+        #expect(w.sent.suffix(2).contains("live"))           // emptied: the whole layer again
+    }
+
+    @Test func coolingDownIsAThermalOrPowerChoice() {
+        #expect(!LiveMap.shouldCool(.nominal, lowPower: false))
+        #expect(!LiveMap.shouldCool(.fair, lowPower: false))
+        #expect(LiveMap.shouldCool(.serious, lowPower: false))
+        #expect(LiveMap.shouldCool(.critical, lowPower: false))
+        #expect(LiveMap.shouldCool(.nominal, lowPower: true))
     }
 }

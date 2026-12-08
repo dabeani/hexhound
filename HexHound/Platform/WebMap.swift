@@ -27,7 +27,15 @@ final class WebMap: NSObject {
 
     private var points: [(lat: Double, lon: Double, snr: Double?)] = []
     private var cells: [String: (ring: [LatLon], best: Double?)] = [:]
-    private var trail: [LatLon] = []
+    private var trail = TrailPieces()
+    /// Hot phone or Low Power Mode (LiveMap): the page draws less.
+    var cool = false { didSet { if cool != oldValue, ready { run("hh.setCool(\(cool))") } } }
+    /// Live cells and trail pieces changed since the last push, sent alone (hh.patch) unless
+    /// the whole layer goes anyway: one new hex no longer sends every hex.
+    private var changedCells: Set<String> = []
+    private var changedPieces: Set<Int> = []
+    /// What went to the page, as setData or patches (tests).
+    private(set) var sent: [String] = []
     private var me: LatLon?
     private var serverAnswer: CoverageAnswer?
     private var serverCells: [String: CoverageCell] = [:]
@@ -172,11 +180,11 @@ final class WebMap: NSObject {
             let before = snrBand(c.best)
             c.best = s
             cells[id] = c
-            if snrBand(s) != before { mark("live") }
+            if snrBand(s) != before { changedCells.insert(id); mark("patch") }
         } else {
             guard let ring = ScreenHexGrid.boundary(id) else { return }
             cells[id] = (ring, snr)
-            mark("live")
+            changedCells.insert(id); mark("patch")
         }
     }
 
@@ -205,11 +213,12 @@ final class WebMap: NSObject {
     }
 
     func addTrail(lat: Double, lon: Double) {
-        trail.append(LatLon(lat: lat, lon: lon))
-        mark("trail")
+        if trail.add(LatLon(lat: lat, lon: lon)) == .newPiece, trail.pieces.count >= 2 { changedPieces.insert(trail.pieces.count - 2) }
+        changedPieces.insert(trail.pieces.count - 1)
+        mark("patch")
     }
 
-    func clearTrail() { trail = []; mark("trail") }
+    func clearTrail() { trail.clear(); mark("trail") }
 
     func clearLive() { points = []; rebuild(); clearTrail() }
 
@@ -330,8 +339,51 @@ final class WebMap: NSObject {
             pendingCamera = nil
             run(Self.cameraJS(lat: c.lat, lon: c.lon, zoom: c.zoom, bearing: c.bearing, pitch: c.pitch, ms: 0))
         }
-        for name in dirty.sorted() { run("hh.setData('\(name)',\(geoJSON(name)))") }
+        let patch = dirty.remove("patch") != nil
+        for name in dirty.sorted() { send("hh.setData('\(name)',\(geoJSON(name)))", name) }
+        if patch {
+            if !dirty.contains("live"), !changedCells.isEmpty { send("hh.patch('live',\(json(changedCells.compactMap(cellFeature))))", "patch live") }
+            if !dirty.contains("trail"), !changedPieces.isEmpty {
+                send("hh.patch('trail',\(json(changedPieces.sorted().compactMap(pieceFeature))))", "patch trail")
+            }
+        }
+        changedCells = []; changedPieces = []
         dirty = []
+    }
+
+    private func send(_ js: String, _ what: String) {
+        run(js)
+        sent.append(what)
+        if sent.count > 50 { sent.removeFirst(sent.count - 50) }
+    }
+
+    /// A live hex, keyed by its cell (the page replaces it by that id).
+    private func cellFeature(_ id: String) -> [String: Any]? {
+        guard let c = cells[id] else { return nil }
+        var r = c.ring.map { [$0.lon, $0.lat] }
+        if let f = r.first, f != r.last { r.append(f) }
+        return ["type": "Feature", "id": cellNumber(id), "properties": ["band": snrBand(c.best)], "geometry": ["type": "Polygon", "coordinates": [r]]]
+    }
+
+    /// A number per cell for the page (MapLibre keeps only number ids in its tiles).
+    private var cellNumbers: [String: Int] = [:]
+    private func cellNumber(_ id: String) -> Int {
+        if let n = cellNumbers[id] { return n }
+        let n = cellNumbers.count
+        cellNumbers[id] = n
+        return n
+    }
+
+    /// A trail piece, keyed by its number.
+    private func pieceFeature(_ i: Int) -> [String: Any]? {
+        guard trail.pieces.indices.contains(i), trail.pieces[i].count >= 2 else { return nil }
+        return ["type": "Feature", "id": i, "properties": [:] as [String: Any],
+                "geometry": ["type": "LineString", "coordinates": trail.pieces[i].map { [$0.lon, $0.lat] }]]
+    }
+
+    private func json(_ features: [[String: Any]]) -> String {
+        guard let d = try? JSONSerialization.data(withJSONObject: features) else { return "[]" }
+        return String(decoding: d, as: UTF8.self)
     }
 
     /// One layer's data as GeoJSON (rings closed, [lon, lat]).
@@ -346,14 +398,10 @@ final class WebMap: NSObject {
         }
         var features: [[String: Any]] = []
         switch name {
-        case "live": features = cells.values.map { poly($0.ring, band: snrBand($0.best)) }
+        case "live": features = cells.keys.compactMap(cellFeature)
         case "server": features = (serverAnswer?.cells ?? []).map { poly($0.ring, band: snrBand($0.hasSig ? $0.bestSnr : nil)) }
         case "gaps": features = (serverAnswer?.gaps ?? []).map { poly($0.ring, band: -1) }
-        case "trail":
-            if trail.count >= 2 {
-                features = [["type": "Feature", "properties": [:] as [String: Any],
-                             "geometry": ["type": "LineString", "coordinates": trail.map { [$0.lon, $0.lat] }]]]
-            }
+        case "trail": features = trail.pieces.indices.compactMap(pieceFeature)
         case "me":
             if let me { features = [["type": "Feature", "properties": [:] as [String: Any], "geometry": ["type": "Point", "coordinates": [me.lon, me.lat]]]] }
         case "nodes":
@@ -392,7 +440,7 @@ final class WebMap: NSObject {
 
     // MARK: From the page
 
-    fileprivate func received(_ body: Any) {
+    func received(_ body: Any) {
         guard let m = body as? [String: Any], let t = m["t"] as? String else { return }
         switch t {
         case "ready":
@@ -404,6 +452,7 @@ final class WebMap: NSObject {
             if selectedLink != nil { runSelectLink() }
             run("hh.setCluster(\(cluster))")
             run("hh.nativeMouse()")
+            if cool { run("hh.setCool(true)") }
         case "region":
             func d(_ k: String) -> Double? { (m[k] as? NSNumber)?.doubleValue }
             if let lat = d("lat"), let lon = d("lon") { center = CLLocationCoordinate2D(latitude: lat, longitude: lon) }

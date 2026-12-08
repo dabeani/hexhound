@@ -55,7 +55,7 @@
   // Frames: full rate while a finger is on the map (dragging must feel direct), else at most
   // 30 a second: following, camera eases and flying packets look the same and the phone
   // draws half as much (it ran warm). One shared frame for every request on the page.
-  const FPS = 30;
+  let FPS = 30;        // 20 while the phone is hot or saving power (hh.setCool)
   (() => {
     const raf = window.requestAnimationFrame.bind(window);
     let queue = new Map(), next = 1, pending = false, last = 0, touches = 0;
@@ -84,6 +84,14 @@
     pitch: 60, maxPitch: 80, attributionControl: false, fadeDuration: 0,
     pixelRatio: Math.min(2, window.devicePixelRatio ?? 2),
   });
+  // The phone hot or in Low Power Mode (hh.setCool from the app): fewer frames, fewer
+  // pixels, no hill shading, until it is fine again.
+  let cool = false;
+  function applyCool() {
+    FPS = cool ? 20 : 30;
+    map.setPixelRatio(cool ? Math.min(1.5, window.devicePixelRatio ?? 2) : Math.min(2, window.devicePixelRatio ?? 2));
+    if (map.getLayer('hh-relief')) map.setLayoutProperty('hh-relief', 'visibility', cool ? 'none' : 'visible');
+  }
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left');
   // Compact credits start open; close them once, the (i) opens them.
   map.once('load', () => document.querySelectorAll('.maplibregl-ctrl-attrib').forEach(e => e.classList.remove('maplibregl-compact-show')));
@@ -93,6 +101,9 @@
   let offline = false, readySent = false;
   map.on('error', e => {
     post({ t: 'log', m: String(e?.error?.message || e) });   // shows in the app's log
+    // A patch the source could not take (hh.patch): send that layer whole instead.
+    const um = String(e?.error?.message || '').match(/update existing geojson data in (\S+)/i);
+    if (um) { const src = map.getSource(um[1].replace(/[^\w-]/g, '')); const n = um[1].replace(/^\W*hh-|\W+$/g, ''); if (src && S.data[n]) src.setData(S.data[n]); return; }
     // No network for the style: a plain page, so the hexes still show.
     if (!offline && !map.isStyleLoaded() && String(e?.error?.message || '').match(/style|fetch|network|load/i)) {
       offline = true;
@@ -389,6 +400,7 @@
     let selAB = null;      // the selected link: keys and both ends, for its line-of-sight answer
     let lastLos = '';      // the answer last sent (sent again only when it changes)
     let geo = null;        // { tri: [...abs mercator + rgba], pts: [...], pending }
+    let tries = 0;         // rebuilds while heights are missing (render)
 
     const VT = `#version 300 es
       layout(location = 0) in vec3 a_pos; layout(location = 1) in vec4 a_col;
@@ -533,7 +545,9 @@
 
     function render(g, args) {
       if (!gl || !links.length) return;
-      if (!geo) { geo = build(); if (geo.pending) setTimeout(() => { geo = null; map.triggerRepaint(); }, 800); }
+      // Heights still missing: a few more tries, then the terrain arriving ('data') builds
+      // again. Retrying for ever kept the map drawing where a link ran off the loaded terrain.
+      if (!geo) { geo = build(); if (geo.pending && tries++ < 5) setTimeout(() => { geo = null; map.triggerRepaint(); }, 800); }
       if (!geo.T.length) return;
       const ref = maplibregl.MercatorCoordinate.fromLngLat(map.getCenter(), 0);
       const t = new Float32Array(geo.T.length);
@@ -585,16 +599,16 @@
     let refresh = null;
     map.on('data', e => {
       if (e.sourceId !== 'hh-dem' || refresh || !links.length) return;
-      refresh = setTimeout(() => { refresh = null; geo = null; map.triggerRepaint(); }, 400);
+      refresh = setTimeout(() => { refresh = null; geo = null; tries = 0; map.triggerRepaint(); }, 400);
     });
-    map.on('zoomend', () => { geo = null; });
+    map.on('zoomend', () => { geo = null; tries = 0; });
     return {
       layer: { id: 'hh-sight', type: 'custom', renderingMode: '3d', onAdd, render },
       set(gj) {
         links = (gj.features || []).filter(f => (f.properties.k === 'nb' || f.properties.k === 'rch') && f.geometry.type === 'LineString')
           .map(f => ({ c: f.geometry.coordinates, a: f.properties.a, b: f.properties.b,
                        col: f.properties.k === 'rch' ? hexRGB(f.properties.c) : null }));
-        geo = null;
+        geo = null; tries = 0;
         map.triggerRepaint();
       },
       select(a, b, A, B) {
@@ -639,10 +653,11 @@
   // Drawn as additive point sprites by a WebGL2 layer that shares the map's depth, so a
   // mountain in front hides the part behind it.
   const LIVE = (() => {
-    const FADE_MS = 1100, FLASH_MS = 700, MAX = 12, TAIL = 18, LINE_PX = 4, LINE_GAP = 1.25;
+    const FADE_MS = 1100, FLASH_MS = 700, MAX = 12, TAIL = 18, LINE_PX = 4, LINE_GAP = 1.75;
     const hopMs = n => Math.max(350, Math.min(800, 3200 / Math.max(1, n)));
     let gl = null, prog, vao, buf, U = {};
     let anims = [];
+    let LB = new Float32Array(8 * 4096), VB = new Float32Array(8 * 1024), DB = new Float32Array(8 * 5120);
     const VS = `#version 300 es
       layout(location = 0) in vec3 a_pos;
       layout(location = 1) in vec4 a_col;   // rgb, alpha
@@ -715,8 +730,21 @@
       anims = anims.filter(a => now - a.start < a.segs.length * a.hop + FADE_MS);
       if (!anims.length) return;
       const ref = maplibregl.MercatorCoordinate.fromLngLat(map.getCenter(), 0);
-      const v = [], lv = [];     // glowing points; the solid line discs (drawn first, not additive)
-      const put = (p, c, alpha, size) => (size < 0 ? lv : v).push(p[0] - ref.x, p[1] - ref.y, p[2], c[0], c[1], c[2], alpha, size);
+      // The solid line discs (drawn first, not additive) and the glowing points, written
+      // into two buffers kept from frame to frame: no new lists every frame for the
+      // garbage collector (it made the flights stutter).
+      let nl = 0, nv = 0;
+      const put = (p, c, alpha, size) => {
+        const line = size < 0;
+        let b = line ? LB : VB, o = (line ? nl : nv) * 8;
+        if (o + 8 > b.length) {
+          const g = new Float32Array(b.length * 2); g.set(b);
+          if (line) LB = b = g; else VB = b = g;
+        }
+        b[o] = p[0] - ref.x; b[o + 1] = p[1] - ref.y; b[o + 2] = p[2];
+        b[o + 3] = c[0]; b[o + 4] = c[1]; b[o + 5] = c[2]; b[o + 6] = alpha; b[o + 7] = size;
+        if (line) nl++; else nv++;
+      };
       for (const a of anims) {
         const n = a.segs.length, s = Math.min(n, (now - a.start) / a.hop);
         const fade = s >= n ? Math.max(0, 1 - (now - a.start - n * a.hop) / FLASH_MS) : 1;
@@ -759,8 +787,8 @@
           put([end.x, end.y, end.z], [1, 1, 1], fade, 10);
         }
       }
-      const data = new Float32Array(lv.length + v.length);
-      data.set(lv); data.set(v, lv.length);
+      if (DB.length < (nl + nv) * 8) DB = new Float32Array(Math.max(DB.length * 2, (nl + nv) * 8));
+      DB.set(LB.subarray(0, nl * 8)); DB.set(VB.subarray(0, nv * 8), nl * 8);
       const M = args.defaultProjectionData.mainMatrix, T = [1,0,0,0, 0,1,0,0, 0,0,1,0, ref.x,ref.y,0,1];
       const out = new Float32Array(16);
       for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
@@ -772,13 +800,13 @@
       gl.uniform1f(U.ratio, map.getPixelRatio());
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, DB, gl.STREAM_DRAW, 0, (nl + nv) * 8);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);           // the line: solid, its own colour
-      if (lv.length) gl.drawArrays(gl.POINTS, 0, lv.length / 8);
+      if (nl) gl.drawArrays(gl.POINTS, 0, nl);
       gl.blendFunc(gl.ONE, gl.ONE);                           // additive: heads and pulses glow
-      if (v.length) gl.drawArrays(gl.POINTS, lv.length / 8, v.length / 8);
+      if (nv) gl.drawArrays(gl.POINTS, nl, nv);
       gl.depthMask(true);
       gl.bindVertexArray(null);
       map.triggerRepaint();                                    // keep moving while any fly
@@ -928,6 +956,7 @@
     }
     applyLook();
     applyShow();
+    applyCool();
   }
 
   // isStyleLoaded() stays false while terrain and tiles load; a switch made then must not be
@@ -1001,6 +1030,7 @@
     post({ t: 'tap', lat: e.lngLat.lat, lon: e.lngLat.lng });
   });
 
+  const IDS = {};   // name -> Map(feature id -> index in S.data[name]) for hh.patch
   window.hh = {
     setLook(l) {
       const styleChange = l.dark !== S.dark;
@@ -1016,12 +1046,26 @@
     live(coords, color) { if (map.isStyleLoaded() || map.getLayer('hh-live-packets')) LIVE.add(coords, color); },
     liveClear() { LIVE.clear(); },
     setData(name, gj) {
-      S.data[name] = gj;
+      S.data[name] = gj; delete IDS[name];
       map.getSource('hh-' + name)?.setData(gj);
       if (name === 'nodes') { DOME.set(gj); map.getSource('hh-nodes-cl')?.setData(gj); }
       if (name === 'links') SIGHT.set(gj);
       if (name === 'sel' && map.getLayer('hh-nodes-label')) map.setFilter('hh-nodes-label', pinFilter());
     },
+    // Only these features changed (by id): a new hex or the trail's last piece, without
+    // sending and tiling the whole layer again. Kept in S.data for a new style.
+    patch(name, feats) {
+      const d = S.data[name];
+      const ids = IDS[name] || (IDS[name] = new Map(d.features.map((f, i) => [f.id, i])));
+      for (const f of feats) {
+        const i = ids.get(f.id);
+        if (i == null) { ids.set(f.id, d.features.length); d.features.push(f); } else d.features[i] = f;
+      }
+      const src = map.getSource('hh-' + name);
+      if (!src) return;
+      try { src.updateData({ add: feats }); } catch (e) { src.setData(d); }
+    },
+    setCool(on) { cool = !!on; applyCool(); },
     // Jump (handing over from the flat map) or ease (following); bearing null keeps it.
     camera(c) {
       const o = { center: [c.lon, c.lat] };
