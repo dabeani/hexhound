@@ -243,7 +243,13 @@ final class WebMap: NSObject {
     /// Nodes grouped when zoomed out.
     var cluster = true { didSet { if cluster != oldValue, ready { run("hh.setCluster(\(cluster))") } } }
 
+    /// The same list again changes nothing: the page is not sent ~2,000 nodes to re-cluster.
+    /// A reloaded page gets them anyway ("ready").
+    /// How often a node list was applied (tests).
+    private(set) var nodeUpdates = 0
     func setNodes(_ n: [MeshNode]) {
+        guard n != nodes else { return }
+        nodeUpdates += 1
         nodes = n
         nodeByKey = Dictionary(n.map { ($0.pubkey, $0) }, uniquingKeysWith: { a, _ in a })
         mark("nodes")

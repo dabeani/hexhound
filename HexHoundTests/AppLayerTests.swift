@@ -450,3 +450,16 @@ struct RedrawTests {
         #expect(m.logLines.first?.text.hasSuffix("test line") == true)
     }
 }
+
+@Suite("Node list to the maps")
+@MainActor
+struct NodeListTests {
+    @Test func theSameListIsNotSentAgain() {
+        let n = [MeshNode(pubkey: String(repeating: "a", count: 64), name: "A", role: "repeater", lat: 51.0543, lon: 3.7174)]
+        let web = WebMap(), osm = OSMMap()
+        for _ in 0..<3 { web.setNodes(n); osm.setNodes(n) }
+        #expect(web.nodeUpdates == 1 && osm.nodeUpdates == 1)
+        web.setNodes([]); osm.setNodes([])
+        #expect(web.nodeUpdates == 2 && osm.nodeUpdates == 2)
+    }
+}

@@ -131,7 +131,11 @@ struct RootView: View {
             MapScreen()
                 .tabItem { Label(tr("tab.map"), systemImage: "hexagon") }
                 .tag(Tab.map)
-            NerdView(ble: model.ble, gps: model.gps, stats: model.nerdStore)
+            // Built only while it is the tab on screen: hidden, its charts would redraw with
+            // every frame and its timer would keep reading the companion's RSSI.
+            Group {
+                if model.tab == .nerd { NerdView(ble: model.ble, gps: model.gps, stats: model.nerdStore) } else { Color.clear }
+            }
                 .tabItem { Label(tr("tab.nerd"), systemImage: "chart.xyaxis.line") }
                 .tag(Tab.nerd)
             SettingsView()

@@ -382,7 +382,13 @@ final class OSMMap: NSObject {
 
     // MARK: CoreScope nodes
 
+    /// The same list again (each time the Map tab opens) changes nothing: ~2,000 features
+    /// are not rebuilt. A style reload builds them from `nodes` itself.
+    /// How often a node list was applied (tests).
+    private(set) var nodeUpdates = 0
     func setNodes(_ n: [MeshNode]) {
+        guard n != nodes else { return }
+        nodeUpdates += 1
         nodes = n
         nodeByKey = Dictionary(n.map { ($0.pubkey, $0) }, uniquingKeysWith: { a, _ in a })
         let shape = nodesShape()
