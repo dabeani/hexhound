@@ -101,7 +101,7 @@ extension AppModel {
         ping.heard[hk.heardKey.lowercased()] = nowMs()
         rxTotal += 1
         rxTimes.append(nowMs())
-        if Recent.addNodeKey(&nodeKeys, hk.heardKey), haptics { nodeHaptic.impactOccurred() }   // a node new this session
+        let newNode = Recent.addNodeKey(&nodeKeys, hk.heardKey)   // a node new this session
         lastHeard = (hk.heardKey, snr, nowMs())
         noteSnr(snr)
         renderCounters()
@@ -112,16 +112,20 @@ extension AppModel {
             if stale { bgSpell?.skipped += 1 }
             dbg("heard " + hk.heardKey + " (" + hk.src.rawValue + ")" + sig
                 + (stale ? " — GPS fix too old while in the background, not queued" : " — no GPS, not queued"), .no)
+            buzz(newNode: newNode)
             return
         }
         // Wake-on-packet: a reception advances the idle gate too.
         let dec = Motion.captureDecision(motion, fix, nowMs())
         motion = dec.motion
         setPaused(dec.motion.paused)
-        if !dec.capture { dbg("heard " + hk.heardKey + " (" + hk.src.rawValue + ")" + sig + " — stationary, not queued", .no); return }
+        if !dec.capture {
+            dbg("heard " + hk.heardKey + " (" + hk.src.rawValue + ")" + sig + " — stationary, not queued", .no)
+            buzz(newNode: newNode)
+            return
+        }
         dbg("heard " + hk.heardKey + " (\(hk.heardKeyLen)B, " + hk.src.rawValue + ")" + sig, .ok)
         let newHex = hexCells.insert(HexGrid.hexCellAt(lat: fix.lat, lon: fix.lon, res: Self.hexCountRes)).inserted
-        if newHex && haptics { hexHaptic.impactOccurred() }
         renderCounters()
         enqueue(Capture.buildReceptionRecord(rawHex: rawHex, snr: snr, rssi: rssi, fix: fix, nowISO: isoString(nowMs())))
         bgSpell?.saved += 1
@@ -130,7 +134,8 @@ extension AppModel {
         if soundEnabled { beeper.beep() }
         liveMap.addPoint(lat: fix.lat, lon: fix.lon, snr: snr)
         sessionReception(lat: fix.lat, lon: fix.lon, snr: snr, node: hk.heardKey)
-        freshReception(lat: fix.lat, lon: fix.lon)
+        let firstEver = freshReception(lat: fix.lat, lon: fix.lon)
+        buzz(newNode: newNode, newCell: newHex, firstEver: firstEver)
         Task { await refreshCounters() }
     }
 
@@ -264,8 +269,38 @@ extension AppModel {
 }
 
 /// The tap for a new hex (AppModel.haptics). One generator, so iOS keeps the engine warm.
-@MainActor let hexHaptic = UIImpactFeedbackGenerator(style: .medium)
-/// A light tap for a node heard for the first time this session.
-@MainActor let nodeHaptic = UIImpactFeedbackGenerator(style: .light)
+@MainActor let hexHaptic = UIImpactFeedbackGenerator(style: .heavy)
+/// A firm tap for a node heard for the first time this session (a light one was not felt
+/// in a car mount). Also the cockpit button's touch.
+@MainActor let nodeHaptic = UIImpactFeedbackGenerator(style: .rigid)
 /// The "success" buzz for a first-ever cell (nobody covered it before).
 @MainActor let freshHaptic = UINotificationFeedbackGenerator()
+
+/// What one reception is felt as: only the strongest of what it brought. Several taps in
+/// the same millisecond (a new node, a new cell and a first-ever cell at once) merge or are
+/// dropped by the Taptic Engine, so the strongest got lost.
+enum Buzz: Equatable {
+    case node, cell, firstEver
+
+    static func pick(newNode: Bool, newCell: Bool, firstEver: Bool) -> Buzz? {
+        firstEver ? .firstEver : newCell ? .cell : newNode ? .node : nil
+    }
+
+    /// Plays it (iOS plays app vibrations only while the app is on screen), and gets the
+    /// engine ready for the next one.
+    @MainActor func play() {
+        switch self {
+        case .node: nodeHaptic.impactOccurred(intensity: 1); nodeHaptic.prepare()
+        case .cell: hexHaptic.impactOccurred(intensity: 1); hexHaptic.prepare()
+        case .firstEver: freshHaptic.notificationOccurred(.success); freshHaptic.prepare()
+        }
+    }
+}
+
+extension AppModel {
+    /// One vibration for a reception, when switched on.
+    func buzz(newNode: Bool, newCell: Bool = false, firstEver: Bool = false) {
+        guard haptics, let b = Buzz.pick(newNode: newNode, newCell: newCell, firstEver: firstEver) else { return }
+        b.play()
+    }
+}

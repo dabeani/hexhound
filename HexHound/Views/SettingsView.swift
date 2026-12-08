@@ -191,12 +191,35 @@ struct SettingsView: View {
                 Text(tr("feat.discoverHelp.fmt", DiscoverPlan.minEveryM, DiscoverPlan.maxEveryM, DiscoverPlan.minGapS, DiscoverPlan.maxGapS))
                     .font(.footnote).foregroundStyle(Theme.muted)
             }
-            if expert { Toggle(tr("feat.uplinkPing"), isOn: $model.settingsDraft.uplinkPing).helpButton(.uplinkPing) }
-            if expert && model.settingsDraft.uplinkPing {
-                TextField(tr("feat.pingChannel"), text: $model.settingsDraft.uplinkChannel)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                TextField(tr("feat.scopePlaceholder"), text: $model.settingsDraft.uplinkScope)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+            // Shown while it is on even outside Expert, so its channel can always be changed.
+            if expert || model.settingsDraft.uplinkPing {
+                Toggle(tr("feat.uplinkPing"), isOn: $model.settingsDraft.uplinkPing).helpButton(.uplinkPing)
+            }
+            if model.settingsDraft.uplinkPing {
+                LabeledContent {
+                    TextField("#hexhound", text: $model.settingsDraft.uplinkChannel)
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .foregroundStyle(Theme.accent)
+                        .focused($focused)
+                } label: {
+                    Text(tr("feat.pingChannel")).fixedSize()
+                }
+                .helpButton(.pingChannel)
+                if !ConnectionSettings.pingChannelValid(model.settingsDraft.uplinkChannel) {
+                    Label(tr("set.err.pingChannel"), systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote).foregroundStyle(Theme.amber)
+                }
+                LabeledContent {
+                    TextField(tr("feat.scopeShort"), text: $model.settingsDraft.uplinkScope)
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .foregroundStyle(Theme.accent)
+                        .focused($focused)
+                } label: {
+                    Text(tr("feat.pingScope")).fixedSize()
+                }
+                .helpButton(.pingScope)
             }
         } header: {
             Text(tr("set.features"))

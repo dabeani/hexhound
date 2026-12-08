@@ -73,7 +73,16 @@ struct ConnectionSettings: Equatable {
         if !DiscoverPlan.gapSValid(discoverGapS) {
             return tr("set.err.discoverS.fmt", DiscoverPlan.minGapS, DiscoverPlan.maxGapS)
         }
+        if uplinkPing && !Self.pingChannelValid(uplinkChannel) { return tr("set.err.pingChannel") }
         return nil
+    }
+
+    /// A hashtag channel as MeshCore names them: "#" and a name, no spaces, and short enough
+    /// for the companion's 32-byte channel name. Its key is made from the whole name, "#"
+    /// included, so without it the companion would join a different channel than other apps.
+    static func pingChannelValid(_ s: String) -> Bool {
+        let t = s.trimmingCharacters(in: .whitespaces)
+        return t.hasPrefix("#") && t.count >= 2 && t.utf8.count <= 31 && !t.contains(" ")
     }
 
     @MainActor

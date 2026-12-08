@@ -8898,6 +8898,47 @@
         }
       }
     },
+    "feat.pingScope": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scope pro ping"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping-Scope"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping scope"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping hatókör"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping-scope"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scope pre ping"
+          }
+        }
+      }
+    },
     "feat.regionDiscovery": {
       "extractionState": "manual",
       "localizations": {
@@ -9017,6 +9058,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Preferovaný scope, napr. de,nl,be (prázdne: predvolený v companione)"
+          }
+        }
+      }
+    },
+    "feat.scopeShort": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "výchozí v companion"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion-Standard"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "companion default"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "companion alapértelmezés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "standaard companion"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "predvolené v companion"
           }
         }
       }
@@ -10175,37 +10257,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Krátká vibrace, když se uzel nebo hex buňka v této jízdě ozve poprvé, abyste nové pokrytí cítili bez dívání."
+            "value": "Pevné ťuknutí, když je uzel v této jízdě slyšet poprvé, silnější pro novou hex buňku a dvojité zabzučení pro buňku, kterou ještě nikdo nepokryl. Jeden příjem dá jednu vibraci, nejsilnější vhodnou. iOS přehrává vibrace aplikací jen, když je HexHound na obrazovce (Domů, Mapa nebo Režim jízdy); při zamčeném telefonu nebo jiné aplikaci vpředu žádná není."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine kurze Vibration, wenn ein Node oder eine Hex-Zelle in dieser Fahrt zum ersten Mal gehört wird, so spürst du neue Abdeckung, ohne hinzusehen."
+            "value": "Ein fester Tipp, wenn ein Node in dieser Fahrt zum ersten Mal gehört wird, ein stärkerer für eine neue Hex-Zelle und ein Doppelsummen für eine Zelle, die noch niemand abgedeckt hatte. Ein Empfang gibt eine Vibration, die stärkste passende. iOS spielt App-Vibrationen nur, solange HexHound auf dem Bildschirm ist (Home, Karte oder Fahrmodus); gesperrt oder mit einer anderen App davor gibt es keine."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A short vibration when a node or a hex cell is heard for the first time in this drive, so you feel new coverage without looking."
+            "value": "A firm tap when a node is heard for the first time in this drive, a stronger one for a new hex cell, and a double buzz for a cell nobody had covered before. One reception gives one vibration, the strongest that fits. iOS plays app vibrations only while HexHound is on screen (Home, Map or Drive mode); with the phone locked or another app in front there is none."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rövid rezgés, amikor egy csomópont vagy hex cella ebben az útban először hallatszik, így nézés nélkül érzed az új lefedettséget."
+            "value": "Határozott koppintás, amikor egy csomópont ezen az úton először hallatszik, erősebb egy új hexcellánál, és dupla zümmögés egy olyan cellánál, amelyet még senki sem fedett le. Egy vétel egy rezgést ad, a legerősebb illőt. Az iOS csak akkor játssza le az alkalmazások rezgéseit, amíg a HexHound a képernyőn van (Kezdőlap, Térkép vagy Vezetési mód); zárolt telefonnál vagy más alkalmazás előtérben nincs."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Een korte trilling wanneer een node of hexcel voor het eerst in deze rit wordt gehoord, zodat je nieuwe dekking voelt zonder te kijken."
+            "value": "Een stevige tik wanneer een node voor het eerst in deze rit wordt gehoord, een sterkere voor een nieuwe hexcel en een dubbele zoem voor een cel die nog niemand had gedekt. Eén ontvangst geeft één trilling, de sterkste die past. iOS speelt app-trillingen alleen af zolang HexHound op het scherm staat (Home, Kaart of Rijmodus); vergrendeld of met een andere app ervoor is er geen."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Krátka vibrácia, keď sa uzol alebo hex bunka v tejto jazde ozve prvýkrát, aby ste nové pokrytie cítili bez pozerania."
+            "value": "Pevné ťuknutie, keď je uzol v tejto jazde počuť prvýkrát, silnejšie pre novú hex bunku a dvojité zabzučanie pre bunku, ktorú ešte nikto nepokryl. Jeden príjem dá jednu vibráciu, najsilnejšiu vhodnú. iOS prehráva vibrácie aplikácií len, keď je HexHound na obrazovke (Domov, Mapa alebo Režim jazdy); pri zamknutom telefóne alebo inej aplikácii vpredu žiadna nie je."
           }
         }
       }
@@ -10780,6 +10862,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uzly z CoreScope na mape, zafarbené podľa role: opakovače oranžovo, companiony modro, miestnosti zeleno, senzory žlto. Ťuknutím otvoríte kartu s detailmi, analýzou a dosahom. Susedia, spojenia a živé pakety na nich stavajú. Po vypnutí sa vypnú aj živé pakety, susedia a dôležité spojenia; po zapnutí sa vrátia tak, ako si ich mal."
+          }
+        }
+      }
+    },
+    "help.pingChannel": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hashtag kanál MeshCore, na kterém se ping posílá. HexHound ho přidá do volného kanálového slotu tvého companionu (obsazený nikdy nepřepíše). #hexhound, aby tě viděli další mapovači, nebo vlastní kanál (např. #mojemesto-test) pro oddělení pingů. Začíná # a nemá mezery; klíč vzniká z názvu, kdo napíše stejný název, sdílí ho. Uložit ho použije (připojený companion se znovu připojí)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der MeshCore-Hashtag-Kanal, auf dem der Ping gesendet wird. HexHound legt ihn in einem freien Kanalplatz deines Companions an (ein belegter wird nie überschrieben). #hexhound, damit andere Kartierer dich sehen, oder ein eigener Kanal (z. B. #meinort-test), um die Pings zu trennen. Beginnt mit # und hat keine Leerzeichen; der Schlüssel entsteht aus dem Namen, wer denselben Namen tippt, teilt ihn. Sichern übernimmt ihn (ein verbundener Companion verbindet neu)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The MeshCore hashtag channel the ping is sent on. HexHound adds it to a free channel slot of your companion (it never overwrites one in use). Use #hexhound to be seen by others who map, or your own channel (e.g. #mytown-test) to keep the pings apart. It starts with # and has no spaces; the channel's key is made from the name, so everyone typing the same name shares it. Save applies it (a connected companion reconnects)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A MeshCore hashtag csatorna, amelyen a ping megy. A HexHound a companion egy szabad csatornahelyére teszi (foglaltat sosem ír felül). #hexhound, hogy más térképezők lássanak, vagy saját csatorna (pl. #varosom-teszt), hogy a pingek külön maradjanak. #-tel kezdődik, szóköz nélkül; a kulcs a névből készül, aki ugyanazt a nevet írja, azzal közös. A Mentés alkalmazza (a csatlakozott companion újracsatlakozik)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het MeshCore-hashtagkanaal waarop de ping wordt verstuurd. HexHound zet het in een vrij kanaalslot van je companion (een bezet slot wordt nooit overschreven). #hexhound om door andere mappers gezien te worden, of een eigen kanaal (bv. #mijnstad-test) om de pings apart te houden. Begint met # en heeft geen spaties; de sleutel komt uit de naam, wie dezelfde naam typt deelt hem. Opslaan past het toe (een verbonden companion verbindt opnieuw)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hashtag kanál MeshCore, na ktorom sa ping posiela. HexHound ho pridá do voľného kanálového slotu tvojho companionu (obsadený nikdy neprepíše). #hexhound, aby ťa videli ďalší mapovači, alebo vlastný kanál (napr. #mojemesto-test) na oddelenie pingov. Začína # a nemá medzery; kľúč vzniká z názvu, kto napíše rovnaký názov, zdieľa ho. Uložiť ho použije (pripojený companion sa znova pripojí)."
+          }
+        }
+      }
+    },
+    "help.pingScope": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V jakém regionálním scope se ping šíří, jako seznam podle priority (např. de,nl,be); HexHound vybere první, který okolí používá. Prázdné: scope nastavený v companionu. Vyžaduje novější firmware companionu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In welchem Regions-Scope der Ping geflutet wird, als Liste nach Vorrang (z. B. de,nl,be); HexHound nimmt den ersten, den die Gegend um dich nutzt. Leer: der am Companion eingestellte Scope. Braucht eine aktuelle Companion-Firmware."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which region scope the ping floods in, as a list in order of preference (e.g. de,nl,be); HexHound picks the first one the area around you uses. Empty: the scope set on your companion. Needs a recent companion firmware."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melyik régió-hatókörben árasztódik a ping, prioritási listaként (pl. de,nl,be); a HexHound az elsőt választja, amelyet a környék használ. Üresen: a companionon beállított hatókör. Friss companion firmware kell."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In welke regioscope de ping wordt geflood, als lijst op voorkeur (bv. de,nl,be); HexHound kiest de eerste die je omgeving gebruikt. Leeg: de scope van je companion. Vereist recente companion-firmware."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V akom regionálnom scope sa ping šíri, ako zoznam podľa priority (napr. de,nl,be); HexHound vyberie prvý, ktorý okolie používa. Prázdne: scope nastavený v companione. Vyžaduje novší firmvér companionu."
           }
         }
       }
@@ -26032,6 +26196,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zadajte URL MQTT brokera, napríklad mqtts://broker.example.org:8883 alebo wss://broker.example.org:8084/ws"
+          }
+        }
+      }
+    },
+    "set.err.pingChannel": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanál pro ping: \"#\" a název bez mezer, např. #hexhound"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping-Kanal: \"#\" und ein Name ohne Leerzeichen, z. B. #hexhound"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping channel: \"#\" and a name without spaces, e.g. #hexhound"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping csatorna: \"#\" és szóköz nélküli név, pl. #hexhound"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pingkanaal: \"#\" en een naam zonder spaties, bv. #hexhound"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanál pre ping: \"#\" a názov bez medzier, napr. #hexhound"
           }
         }
       }

@@ -73,8 +73,9 @@ extension AppModel {
             recent[i].requested = true
         }
         rxTotal += 1
-        if Recent.addNodeKey(&nodeKeys, e.key), haptics { nodeHaptic.impactOccurred() }
-        if hexCells.insert(HexGrid.hexCellAt(lat: e.lat, lon: e.lon, res: Self.hexCountRes)).inserted, haptics { hexHaptic.impactOccurred() }
+        let newNode = Recent.addNodeKey(&nodeKeys, e.key)
+        let newCell = hexCells.insert(HexGrid.hexCellAt(lat: e.lat, lon: e.lon, res: Self.hexCountRes)).inserted
+        buzz(newNode: newNode, newCell: newCell)
         lastHeard = (e.key, e.snr, now)
         noteSnr(e.snr)
         renderCounters(); renderLastHeard()

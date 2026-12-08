@@ -35,6 +35,7 @@ extension AppModel {
             return
         }
         settingsDraft.mqttUrl = settingsDraft.mqttUrl.trimmingCharacters(in: .whitespaces)
+        settingsDraft.uplinkChannel = settingsDraft.uplinkChannel.trimmingCharacters(in: .whitespaces)
         settingsDraft.corescopeUrl = ConfigLoader.webOrigin(settingsDraft.corescopeUrl)
         guard settingsDraft != settings else {
             settingsMsgIsError = false

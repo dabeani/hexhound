@@ -833,3 +833,25 @@ struct ViewerParityTests {
         #expect(!NodeLayer.grouped(cluster: true, nodes: false, zoomGL: 6))
     }
 }
+
+@Suite("Vibration and uplink ping settings")
+struct BuzzAndPingTests {
+    /// One reception, one vibration: the strongest of what it brought (several at once were
+    /// merged or dropped by the Taptic Engine).
+    @Test func oneReceptionGivesTheStrongestBuzzOnly() {
+        #expect(Buzz.pick(newNode: true, newCell: true, firstEver: true) == .firstEver)
+        #expect(Buzz.pick(newNode: true, newCell: true, firstEver: false) == .cell)
+        #expect(Buzz.pick(newNode: true, newCell: false, firstEver: false) == .node)
+        #expect(Buzz.pick(newNode: false, newCell: false, firstEver: false) == nil)
+    }
+
+    /// A ping channel is a MeshCore hashtag channel: "#", a name, no spaces, fits 32 bytes.
+    @Test func thePingChannelIsAHashtagChannel() {
+        #expect(ConnectionSettings.pingChannelValid("#hexhound"))
+        #expect(ConnectionSettings.pingChannelValid(" #wien-test "))
+        #expect(!ConnectionSettings.pingChannelValid("hexhound"))          // no "#": another key
+        #expect(!ConnectionSettings.pingChannelValid("#"))
+        #expect(!ConnectionSettings.pingChannelValid("#my channel"))
+        #expect(!ConnectionSettings.pingChannelValid("#" + String(repeating: "a", count: 31)))
+    }
+}

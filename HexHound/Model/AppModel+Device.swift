@@ -177,13 +177,14 @@ extension AppModel {
     }
 
     /// A mapped reception: counts its cell when CoreScope never had one there.
-    func freshReception(lat: Double, lon: Double) {
-        guard fresh.reception(lat: lat, lon: lon) else { return }
+    /// True when it was one (the caller buzzes).
+    @discardableResult func freshReception(lat: Double, lon: Double) -> Bool {
+        guard fresh.reception(lat: lat, lon: lon) else { return false }
         cFresh = fresh.count
         recorder?.setNewCells(fresh.count)
         dbg("first-ever cell #\(fresh.count): nobody covered it in the last \(FreshCells.days) days", .ok)
-        if haptics { freshHaptic.notificationOccurred(.success) }
         liveMap.pulseFresh(lat: lat, lon: lon)
+        return true
     }
 
     // MARK: Drive summary

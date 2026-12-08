@@ -161,6 +161,8 @@ extension HelpTopic {
     static let discover = HelpTopic("discover", "feat.discover")
     static let discoverTiming = HelpTopic("discoverTiming", "feat.discoverEvery")
     static let uplinkPing = HelpTopic("uplinkPing", "feat.uplinkPing")
+    static let pingChannel = HelpTopic("pingChannel", "feat.pingChannel")
+    static let pingScope = HelpTopic("pingScope", "feat.pingScope")
     static let uploads = HelpTopic("uploads", "set.uploads")
     static let sound = HelpTopic("sound", "set.sound")
     static let autoDriveMode = HelpTopic("autoDriveMode", "set.autoDriveMode")
@@ -196,7 +198,7 @@ extension HelpTopic {
 
     /// Every topic (tests: each has a title and a text in every language).
     static let all: [HelpTopic] = [companion, autoConnect, broker, verifyTLS, corescope, csPicker, connTest, importAddress, account,
-                                   fullRfLog, rfSampler, regionDiscovery, nodeNames, verifyAdverts, discover, discoverTiming, uplinkPing,
+                                   fullRfLog, rfSampler, regionDiscovery, nodeNames, verifyAdverts, discover, discoverTiming, uplinkPing, pingChannel, pingScope,
                                    uploads, sound, autoDriveMode, haptics, msgNotify, linkLoss, bgGps, verbose, shareLog, debugLog, expert,
                                    viewer, appearance, coffee, covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap,
                                    map3d, mapLook, follow, headingUp, search, tvMove, tvMapLook]
