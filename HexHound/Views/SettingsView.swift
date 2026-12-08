@@ -94,8 +94,8 @@ struct SettingsView: View {
         Section {
             Label(tr("viewer.title"), systemImage: "macbook")
                 .font(.headline)
-        } footer: {
-            Text(tr("viewer.footer"))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .helpButton(.viewer)
         }
     }
 
@@ -116,7 +116,7 @@ struct SettingsView: View {
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             .disabled(model.connecting)
         } header: {
-            Text(tr("set.companion"))
+            HelpHeader(tr("set.companion"), .companion)
         }
         Section {
             ForEach(model.progress) { s in
@@ -127,9 +127,7 @@ struct SettingsView: View {
             if !model.statusLine.isEmpty { Text(model.statusLine).font(.footnote).foregroundStyle(Theme.muted) }
             LabeledContent(tr("set.companion"), value: model.companionInfo).font(.footnote)
             if !model.hashInfo.isEmpty { Text(model.hashInfo).font(.footnote).foregroundStyle(Theme.muted) }
-            Toggle(tr("set.autoConnect"), isOn: $model.autoConnect)
-        } footer: {
-            Text(tr("set.autoConnectFooter"))
+            Toggle(tr("set.autoConnect"), isOn: $model.autoConnect).helpButton(.autoConnect)
         }
     }
 
@@ -144,10 +142,10 @@ struct SettingsView: View {
                 .textContentType(.password)
             // Never disabled: a greyed-out switch with no reason read as broken. A URL without
             // TLS gets a note instead (footer below).
-            Toggle(tr("set.verifyTLS"), isOn: $model.settingsDraft.mqttVerifyTLS)
+            Toggle(tr("set.verifyTLS"), isOn: $model.settingsDraft.mqttVerifyTLS).helpButton(.verifyTLS)
             LabeledContent(tr("set.status"), value: model.brokerStatus).font(.footnote)
         } header: {
-            Text(tr("set.broker"))
+            HelpHeader(tr("set.broker"), .broker)
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if let hint = tlsPortHint {
@@ -158,7 +156,6 @@ struct SettingsView: View {
                 if usesTLS && !model.settingsDraft.mqttVerifyTLS {
                     Text(tr("set.tlsOffWarning")).foregroundStyle(Theme.amber)
                 }
-                Text(tr("set.brokerFooter"))
             }
         }
     }
@@ -167,23 +164,24 @@ struct SettingsView: View {
         Section {
             AddressField.corescope($model.settingsDraft.corescopeUrl).id("corescope")
             CoreScopePickButton(url: $model.settingsDraft.corescopeUrl, http: model.http)
+                .frame(maxWidth: .infinity, alignment: .leading).helpButton(.csPicker)
         }
-        Section { ConnectionTestView(settings: model.settingsDraft) }
+        Section { ConnectionTestView(settings: model.settingsDraft).frame(maxWidth: .infinity, alignment: .leading).helpButton(.connTest) }
     }
 
     private var featuresSection: some View {
         Section {
             if expert {
-                Toggle(tr("feat.fullRfLog"), isOn: $model.settingsDraft.fullRfLog)
-                Toggle(tr("feat.rfSampler"), isOn: $model.settingsDraft.rfSampler)
-                Toggle(tr("feat.regionDiscovery"), isOn: $model.settingsDraft.regionDiscovery)
-                Toggle(tr("feat.nodeNames"), isOn: $model.settingsDraft.nodeNames)
-                Toggle(tr("feat.verifyAdverts"), isOn: $model.settingsDraft.verifyAdverts)
+                Toggle(tr("feat.fullRfLog"), isOn: $model.settingsDraft.fullRfLog).helpButton(.fullRfLog)
+                Toggle(tr("feat.rfSampler"), isOn: $model.settingsDraft.rfSampler).helpButton(.rfSampler)
+                Toggle(tr("feat.regionDiscovery"), isOn: $model.settingsDraft.regionDiscovery).helpButton(.regionDiscovery)
+                Toggle(tr("feat.nodeNames"), isOn: $model.settingsDraft.nodeNames).helpButton(.nodeNames)
+                Toggle(tr("feat.verifyAdverts"), isOn: $model.settingsDraft.verifyAdverts).helpButton(.verifyAdverts)
             }
-            Toggle(tr("feat.discover"), isOn: $model.settingsDraft.autoDiscover).id("discover")
+            Toggle(tr("feat.discover"), isOn: $model.settingsDraft.autoDiscover).helpButton(.discover).id("discover")
             if model.settingsDraft.autoDiscover && expert {
                 numberRow(tr("feat.discoverEvery"), value: $model.settingsDraft.discoverEveryM, unit: "m")
-                numberRow(tr("feat.discoverGap"), value: $model.settingsDraft.discoverGapS, unit: "s")
+                numberRow(tr("feat.discoverGap"), value: $model.settingsDraft.discoverGapS, unit: "s").helpButton(.discoverTiming)
                 if model.settingsDraft.discoverGapS < DiscoverPlan.warnBelowS {
                     Label(tr("feat.discoverWarn"), systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote).foregroundStyle(Theme.amber)
@@ -191,7 +189,7 @@ struct SettingsView: View {
                 Text(tr("feat.discoverHelp.fmt", DiscoverPlan.minEveryM, DiscoverPlan.maxEveryM, DiscoverPlan.minGapS, DiscoverPlan.maxGapS))
                     .font(.footnote).foregroundStyle(Theme.muted)
             }
-            if expert { Toggle(tr("feat.uplinkPing"), isOn: $model.settingsDraft.uplinkPing) }
+            if expert { Toggle(tr("feat.uplinkPing"), isOn: $model.settingsDraft.uplinkPing).helpButton(.uplinkPing) }
             if expert && model.settingsDraft.uplinkPing {
                 TextField(tr("feat.pingChannel"), text: $model.settingsDraft.uplinkChannel)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -243,9 +241,9 @@ struct SettingsView: View {
             Button(tr("set.discard"), role: .destructive) { confirmDiscard = true }
                 .disabled(model.pendingCount == 0)
         } header: {
-            Text(tr("set.uploads"))
+            HelpHeader(tr("set.uploads"), .uploads)
         } footer: {
-            Text(model.connected ? tr("set.queueFooter") : tr("set.queueFooter") + " " + tr("set.queueNextConnect"))
+            if !model.connected { Text(tr("set.queueNextConnect")) }
         }
         .confirmationDialog(tr("set.discardConfirm.fmt", model.pendingCount), isPresented: $confirmDiscard, titleVisibility: .visible) {
             Button(tr("set.discard"), role: .destructive) { Task { await model.discardQueue() } }
@@ -274,9 +272,7 @@ struct SettingsView: View {
             if !a.holdText.isEmpty { Text(a.holdText).font(.footnote).foregroundStyle(Theme.amber) }
             if a.mode != .out && !model.acctMsg.isEmpty { Text(model.acctMsg).font(.footnote).foregroundStyle(Theme.red) }
         } header: {
-            Text(tr("set.account"))
-        } footer: {
-            Text(tr("acct.footer"))
+            HelpHeader(tr("set.account"), .account)
         }
     }
 
@@ -289,10 +285,10 @@ struct SettingsView: View {
 
     private var captureSection: some View {
         Section {
-            Toggle(tr("set.sound"), isOn: Binding(get: { model.soundEnabled }, set: { model.setSound($0) }))
-            Toggle(tr("set.autoDriveMode"), isOn: $model.autoDriveMode)
-            Toggle(tr("set.haptics"), isOn: Binding(get: { model.haptics }, set: { model.haptics = $0; if $0 { hexHaptic.impactOccurred() } }))
-            Toggle(tr("set.msgNotify"), isOn: $model.msgNotify)
+            Toggle(tr("set.sound"), isOn: Binding(get: { model.soundEnabled }, set: { model.setSound($0) })).helpButton(.sound)
+            Toggle(tr("set.autoDriveMode"), isOn: $model.autoDriveMode).helpButton(.autoDriveMode)
+            Toggle(tr("set.haptics"), isOn: Binding(get: { model.haptics }, set: { model.haptics = $0; if $0 { hexHaptic.impactOccurred() } })).helpButton(.haptics)
+            Toggle(tr("set.msgNotify"), isOn: $model.msgNotify).helpButton(.msgNotify)
             Toggle(tr("set.msgSound"), isOn: Binding(get: { model.msgSound }, set: { model.setMsgSound($0) }))
                 .disabled(!model.msgNotify)
             if expert {
@@ -301,12 +297,11 @@ struct SettingsView: View {
                     ForEach([2, 5, 10, 30], id: \.self) { Text(tr("set.linkLoss.min.fmt", $0)).tag($0) }
                     Text(tr("set.linkLoss.never")).tag(-1)
                 }
-                BackgroundGPSRow(gps: model.gps)
+                .helpButton(.linkLoss)
+                BackgroundGPSRow(gps: model.gps).helpButton(.bgGps)
             }
         } header: {
             Text(tr("set.capture"))
-        } footer: {
-            if expert { Text(tr("set.linkLossFooter") + "\n\n" + tr("set.bgGps.footer")) }
         }
     }
 
@@ -315,8 +310,7 @@ struct SettingsView: View {
             Toggle(isOn: $expert.animation()) {
                 Label(tr("set.expert"), systemImage: "slider.horizontal.below.square.and.square.filled")
             }
-        } footer: {
-            Text(expert ? tr("set.expert.onFooter") : tr("set.expert.offFooter"))
+            .helpButton(.expert)
         }
     }
 
@@ -326,13 +320,14 @@ struct SettingsView: View {
                 if model.fullRfLogInfo { Text(tr("set.fullRfLogOn")).font(.footnote).foregroundStyle(Theme.muted) }
                 if let rf = model.rfSamplerInfo, !rf.isEmpty { Text(rf).font(.footnote).foregroundStyle(Theme.muted) }
                 if let r = model.regionsInfo { Text(r).font(.footnote).foregroundStyle(Theme.muted) }
-                Toggle(tr("set.verbose"), isOn: $model.verbose)
-                LogLink(log: model.logStore)
+                Toggle(tr("set.verbose"), isOn: $model.verbose).helpButton(.verbose)
+                LogLink(log: model.logStore).helpButton(.debugLog)
             }
             Button(tr("set.shareLog")) {
                 shareURL = try? writeShareFile(model.buildShareText())
             }
-            Text(tr("set.shareLogFooter")).font(.footnote).foregroundStyle(Theme.muted)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .helpButton(.shareLog)
             if expert && model.pingNowVisible { Button(tr("set.pingNow")) { model.pingNow() } }
         }
     }

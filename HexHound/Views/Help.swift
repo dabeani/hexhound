@@ -1,0 +1,180 @@
+// The "?" everywhere: a small button beside a setting, a section or a menu that opens an
+// overlay saying what that function does, when to use it and what it costs. The texts are
+// `help.<id>` in l10n/strings.py (six languages); the title is the function's own label.
+// Shared with the Apple TV app.
+import SwiftUI
+
+/// One explained function.
+struct HelpTopic: Identifiable, Hashable {
+    let id: String
+    /// The function's own label key (the title in the overlay).
+    let titleKey: String
+
+    init(_ id: String, _ titleKey: String) { self.id = id; self.titleKey = titleKey }
+
+    var title: String { tr(titleKey) }
+    /// help.<id> (built, so l10n/build.py does not take "help." for a key of its own)
+    var text: String { let key = "help." + id; return tr(key) }
+}
+
+/// The "?" button. One topic, or several (a whole menu or section explained at once).
+struct HelpButton: View {
+    let topics: [HelpTopic]
+    var title: String?
+    @State private var open = false
+
+    init(_ topic: HelpTopic) { topics = [topic] }
+    init(_ topics: [HelpTopic], title: String? = nil) { self.topics = topics; self.title = title }
+
+    var body: some View {
+        Button { open = true } label: {
+            Image(systemName: "questionmark.circle")
+                .imageScale(.large)
+                .foregroundStyle(Theme.accent)
+                #if !os(tvOS)
+                .frame(minWidth: 30, minHeight: 30)
+                .contentShape(Rectangle())
+                #endif
+        }
+        #if os(tvOS)
+        .buttonStyle(.plain)
+        #else
+        .buttonStyle(.borderless)
+        #endif
+        .accessibilityLabel(tr("help.button.fmt", title ?? topics.first?.title ?? ""))
+        .sheet(isPresented: $open) { HelpSheet(topics: topics, title: title) }
+    }
+}
+
+/// The overlay: each topic's title and text; "Done" closes it.
+struct HelpSheet: View {
+    let topics: [HelpTopic]
+    var title: String?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    ForEach(topics) { t in
+                        VStack(alignment: .leading, spacing: 8) {
+                            if topics.count > 1 || title != nil {
+                                Text(t.title).font(.headline).foregroundStyle(Theme.accent)
+                            }
+                            Text(t.text).fixedSize(horizontal: false, vertical: true)
+                        }
+                        #if os(tvOS)
+                        .focusable()   // the remote scrolls a long text by moving through it
+                        #endif
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+            }
+            .background(Theme.bg)
+            .navigationTitle(title ?? topics.first?.title ?? "")
+            #if !os(tvOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(tr("help.done")) { dismiss() } }
+            }
+        }
+        #if !os(tvOS)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        #endif
+    }
+}
+
+extension View {
+    /// This row with a "?" at its end.
+    func helpButton(_ topic: HelpTopic) -> some View {
+        HStack(spacing: 8) {
+            self
+            HelpButton(topic)
+        }
+    }
+}
+
+/// A section header with a "?" at its end.
+struct HelpHeader: View {
+    let title: String
+    let topics: [HelpTopic]
+
+    init(_ title: String, _ topic: HelpTopic) { self.title = title; topics = [topic] }
+    init(_ title: String, _ topics: [HelpTopic]) { self.title = title; self.topics = topics }
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            HelpButton(topics, title: topics.count > 1 ? title : nil).textCase(nil)
+        }
+    }
+}
+
+/// Every explained function, by where it is.
+extension HelpTopic {
+    // Settings and setup
+    static let companion = HelpTopic("companion", "set.companion")
+    static let autoConnect = HelpTopic("autoConnect", "set.autoConnect")
+    static let broker = HelpTopic("broker", "set.broker")
+    static let verifyTLS = HelpTopic("verifyTLS", "set.verifyTLS")
+    static let corescope = HelpTopic("corescope", "cs.title")
+    static let csPicker = HelpTopic("csPicker", "csdir.button")
+    static let connTest = HelpTopic("connTest", "test.button")
+    static let importAddress = HelpTopic("importAddress", "setup.import.header")
+    static let account = HelpTopic("account", "set.account")
+    static let fullRfLog = HelpTopic("fullRfLog", "feat.fullRfLog")
+    static let rfSampler = HelpTopic("rfSampler", "feat.rfSampler")
+    static let regionDiscovery = HelpTopic("regionDiscovery", "feat.regionDiscovery")
+    static let nodeNames = HelpTopic("nodeNames", "feat.nodeNames")
+    static let verifyAdverts = HelpTopic("verifyAdverts", "feat.verifyAdverts")
+    static let discover = HelpTopic("discover", "feat.discover")
+    static let discoverTiming = HelpTopic("discoverTiming", "feat.discoverEvery")
+    static let uplinkPing = HelpTopic("uplinkPing", "feat.uplinkPing")
+    static let uploads = HelpTopic("uploads", "set.uploads")
+    static let sound = HelpTopic("sound", "set.sound")
+    static let autoDriveMode = HelpTopic("autoDriveMode", "set.autoDriveMode")
+    static let haptics = HelpTopic("haptics", "set.haptics")
+    static let msgNotify = HelpTopic("msgNotify", "set.msgNotify")
+    static let linkLoss = HelpTopic("linkLoss", "set.linkLoss")
+    static let bgGps = HelpTopic("bgGps", "set.bgGps")
+    static let verbose = HelpTopic("verbose", "set.verbose")
+    static let shareLog = HelpTopic("shareLog", "set.shareLog")
+    static let debugLog = HelpTopic("debugLog", "log.title")
+    static let expert = HelpTopic("expert", "set.expert")
+    static let viewer = HelpTopic("viewer", "viewer.title")
+    // Map
+    static let covSource = HelpTopic("covSource", "cov.src")
+    static let covPeriod = HelpTopic("covPeriod", "cov.period")
+    static let gaps = HelpTopic("gaps", "cov.gaps.long")
+    static let nodes = HelpTopic("nodes", "map.nodes")
+    static let nodeLabel = HelpTopic("nodeLabel", "map.nodes.label")
+    static let cluster = HelpTopic("cluster", "map.cluster")
+    static let livePackets = HelpTopic("livePackets", "map.livePackets")
+    static let neighbors = HelpTopic("neighbors", "map.neighbors")
+    static let links = HelpTopic("links", "map.links")
+    static let showOnMap = HelpTopic("showOnMap", "map.show")
+    static let map3d = HelpTopic("map3d", "map.3d")
+    static let mapLook = HelpTopic("mapLook", "map.look")
+    static let follow = HelpTopic("follow", "map.follow")
+    static let headingUp = HelpTopic("headingUp", "map.headingUp")
+    static let search = HelpTopic("search", "search.title")
+    static let tvMove = HelpTopic("tvMove", "tv.move")
+
+    /// Every topic (tests: each has a title and a text in every language).
+    static let all: [HelpTopic] = [companion, autoConnect, broker, verifyTLS, corescope, csPicker, connTest, importAddress, account,
+                                   fullRfLog, rfSampler, regionDiscovery, nodeNames, verifyAdverts, discover, discoverTiming, uplinkPing,
+                                   uploads, sound, autoDriveMode, haptics, msgNotify, linkLoss, bgGps, verbose, shareLog, debugLog, expert,
+                                   viewer, covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap,
+                                   map3d, mapLook, follow, headingUp, search, tvMove]
+
+    /// The phone's layers menu, explained at once.
+    static let layersMenu: [HelpTopic] = [covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap]
+    /// The Apple TV's sidebar (its own layers, and moving the map with the remote).
+    static let tvSidebar: [HelpTopic] = [tvMove, covPeriod, gaps, nodes, cluster, nodeLabel, neighbors, links, livePackets, mapLook, search]
+    /// The 3D menu and the map's buttons.
+    static let mapButtons: [HelpTopic] = [follow, headingUp, search, map3d, mapLook]
+}

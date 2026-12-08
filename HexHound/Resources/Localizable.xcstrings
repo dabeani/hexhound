@@ -9226,6 +9226,2015 @@
         }
       }
     },
+    "help.account": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš účet na webu CoreScope. Po přihlášení se připojený companion automaticky propojí s vámi (podepíše výzvu), takže CoreScope ví, že příjmy jsou vaše. Některé CoreScope přijímají jen od propojených companionů; vaše příjmy pak čekají v telefonu, dokud se nepřihlásíte. Heslo se neukládá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Konto auf der CoreScope-Webseite. Nach dem Login wird der verbundene Companion automatisch mit dir verknüpft (er signiert eine Aufgabe), damit CoreScope weiß, dass die Empfänge von dir sind. Manche CoreScopes nehmen nur Empfänge verknüpfter Companions an; dann warten deine Empfänge auf dem Telefon, bis du dich anmeldest. Dein Passwort wird nicht gespeichert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account on the CoreScope web page. After login, the connected companion is linked to you automatically (it signs a challenge), so CoreScope knows the receptions are yours. Some CoreScopes accept receptions only from linked companions; then your receptions wait on the phone until you log in. Your password is not stored."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A fiókod a CoreScope weboldalán. Belépés után a csatlakoztatott companion automatikusan hozzád kapcsolódik (aláír egy kihívást), így a CoreScope tudja, hogy a vételek tőled jönnek. Egyes CoreScope-ok csak kapcsolt companionoktól fogadnak; ilyenkor a vételek a telefonon várnak, amíg be nem lépsz. A jelszót nem tároljuk."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je account op de CoreScope-webpagina. Na inloggen wordt de verbonden companion automatisch aan jou gekoppeld (hij ondertekent een uitdaging), zodat CoreScope weet dat de ontvangsten van jou zijn. Sommige CoreScopes nemen alleen ontvangsten van gekoppelde companions aan; dan wachten ze op de telefoon tot je inlogt. Je wachtwoord wordt niet bewaard."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš účet na webe CoreScope. Po prihlásení sa pripojený companion automaticky prepojí s vami (podpíše výzvu), takže CoreScope vie, že príjmy sú vaše. Niektoré CoreScope prijímajú len od prepojených companionov; vaše príjmy potom čakajú v telefóne, kým sa neprihlásite. Heslo sa neukladá."
+          }
+        }
+      }
+    },
+    "help.autoConnect": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve výchozím stavu vypnuto. Je-li zapnuto, HexHound se po otevření hned připojí k naposledy použitému companionu a záznam se spustí bez klepnutí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standardmäßig aus. Wenn an, verbindet sich HexHound beim Öffnen sofort mit dem zuletzt genutzten Companion, und die Aufzeichnung startet ohne Tippen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off by default. When on, opening HexHound connects the companion used last right away, so a capture starts without a tap."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alapból ki. Ha be van kapcsolva, a HexHound megnyitáskor azonnal csatlakozik a legutóbb használt companionhoz, így a rögzítés koppintás nélkül indul."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standaard uit. Indien aan verbindt HexHound bij het openen meteen met de laatst gebruikte companion, zodat een opname zonder tikken start."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predvolene vypnuté. Ak je zapnuté, HexHound sa po otvorení hneď pripojí k naposledy použitému companionu a záznam sa spustí bez ťuknutia."
+          }
+        }
+      }
+    },
+    "help.autoDriveMode": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Během záznamu se sám přepne do režimu jízdy, jakmile se rozjedete: velká čísla čitelná jedním pohledem v držáku v autě, obrazovka zůstává zapnutá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wechselt während einer Aufzeichnung von selbst in den Fahrmodus, sobald du losfährst: große Zahlen, auf einer Halterung im Auto mit einem Blick lesbar, Bildschirm bleibt an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switches to Drive mode by itself when you start moving during a capture: big numbers you can read at a glance on a car mount, with the screen kept on."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rögzítés közben magától Vezetés módba vált, amint elindulsz: nagy számok, autós tartóban egy pillantással olvashatók, a képernyő bekapcsolva marad."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schakelt tijdens een opname vanzelf naar Rijmodus zodra je gaat rijden: grote cijfers, in een autohouder in één oogopslag leesbaar, scherm blijft aan."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počas záznamu sa sám prepne do režimu jazdy, keď sa rozbehnete: veľké čísla čitateľné jedným pohľadom v držiaku v aute, obrazovka zostáva zapnutá."
+          }
+        }
+      }
+    },
+    "help.bgGps": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S přístupem k poloze „Vždy“ se GPS samo znovu zapne, když se companion na pozadí opět připojí. Při „Při používání“ počká, až aplikaci otevřete. Poloha se používá jen s připojeným companionem."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Standortzugriff „Immer“ schaltet sich das GPS von selbst wieder ein, wenn sich der Companion im Hintergrund wieder verbindet. Mit „Beim Verwenden“ wartet es, bis du die App öffnest. Der Standort wird nur bei verbundenem Companion genutzt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With location access \"Always\", GPS turns back on by itself when the companion reconnects while HexHound is in the background. With \"While Using\" it waits until you open the app. Location is only used while a companion is connected."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Mindig” helyhozzáféréssel a GPS magától visszakapcsol, ha a companion háttérben újra csatlakozik. „Használat közben” esetén megvárja, amíg megnyitod az alkalmazást. A helyet csak csatlakoztatott companionnal használjuk."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met locatietoegang \"Altijd\" gaat de GPS vanzelf weer aan als de companion opnieuw verbindt terwijl HexHound op de achtergrond draait. Met \"Bij gebruik\" wacht hij tot je de app opent. De locatie wordt alleen gebruikt met een verbonden companion."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S prístupom k polohe „Vždy“ sa GPS samo znova zapne, keď sa companion na pozadí opäť pripojí. Pri „Počas používania“ počká, kým otvoríte aplikáciu. Poloha sa používa len s pripojeným companionom."
+          }
+        }
+      }
+    },
+    "help.broker": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kam se nahrávají vaše příjmy: MQTT broker vašeho CoreScope. Adresy: mqtts:// nebo mqtt:// (MQTT přes TCP, porty 8883 / 1883) nebo wss:// či ws:// (MQTT přes WebSocket). mqtt:// a ws:// nejsou šifrované, heslo jde jako čitelný text. Použijte přihlášení jen pro publikování od provozovatele; příjmy jdou do meshcore/client/<klíč companionu>/… Heslo je v klíčence iOS."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wohin deine Empfänge hochgeladen werden: der MQTT-Broker deines CoreScope. Adressen: mqtts:// oder mqtt:// (MQTT über TCP, Ports 8883 / 1883) oder wss:// oder ws:// (MQTT über WebSocket). mqtt:// und ws:// sind unverschlüsselt, das Passwort geht im Klartext. Nutze das Nur-Senden-Login deines Betreibers; Empfänge gehen an meshcore/client/<Companion-Schlüssel>/… Das Passwort liegt im iOS-Schlüsselbund."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where your receptions are uploaded: the MQTT broker of your CoreScope. Addresses: mqtts:// or mqtt:// (MQTT over TCP, ports 8883 / 1883) or wss:// or ws:// (MQTT over WebSocket). mqtt:// and ws:// are not encrypted, so the password travels in clear text. Use the publish-only login your operator gives you; receptions go to meshcore/client/<companion key>/… The password is kept in the iOS Keychain."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahová a vételeid feltöltődnek: a CoreScope MQTT brókere. Címek: mqtts:// vagy mqtt:// (MQTT TCP-n, 8883 / 1883-as port) vagy wss:// vagy ws:// (MQTT WebSocketen). Az mqtt:// és ws:// nem titkosított, a jelszó olvashatóan megy át. Az üzemeltető csak-közzétevő belépését használd; a vételek a meshcore/client/<companion kulcs>/… témába mennek. A jelszót az iOS kulcskarika őrzi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waar je ontvangsten naartoe gaan: de MQTT-broker van je CoreScope. Adressen: mqtts:// of mqtt:// (MQTT via TCP, poorten 8883 / 1883) of wss:// of ws:// (MQTT via WebSocket). mqtt:// en ws:// zijn niet versleuteld, het wachtwoord gaat leesbaar mee. Gebruik de alleen-publiceren-login van je beheerder; ontvangsten gaan naar meshcore/client/<companion-sleutel>/… Het wachtwoord staat in de iOS-sleutelhanger."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kam sa nahrávajú vaše príjmy: MQTT broker vášho CoreScope. Adresy: mqtts:// alebo mqtt:// (MQTT cez TCP, porty 8883 / 1883) alebo wss:// či ws:// (MQTT cez WebSocket). mqtt:// a ws:// nie sú šifrované, heslo ide ako čitateľný text. Použite prihlásenie len na publikovanie od prevádzkovateľa; príjmy idú do meshcore/client/<kľúč companionu>/… Heslo je v kľúčenke iOS."
+          }
+        }
+      }
+    },
+    "help.button.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nápověda: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help: %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súgó: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitleg: %@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomoc: %@"
+          }
+        }
+      }
+    },
+    "help.cluster": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Při oddálení se blízké uzly spojí do oranžového kruhu s jejich počtem, aby zůstala rušná síť čitelná. Klepnutím na kruh přiblížíte. Vypnuto: každý uzel zvlášť."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herausgezoomt werden nahe Nodes zu einem orangen Kreis mit ihrer Anzahl, so bleibt ein volles Mesh lesbar. Antippen zoomt hinein. Aus: Jeder Node wird einzeln gezeichnet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When zoomed out, nodes close together become one orange circle with their number, so a busy mesh stays readable. Tap a circle to zoom in on it. Off: every node is drawn singly."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kicsinyítve az egymáshoz közeli csomópontok egy narancs körré válnak a számukkal, így a zsúfolt mesh is olvasható marad. Koppints egy körre a nagyításhoz. Kikapcsolva minden csomópont külön látszik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitgezoomd worden nodes dicht bij elkaar één oranje cirkel met hun aantal, zodat een druk mesh leesbaar blijft. Tik op een cirkel om in te zoomen. Uit: elke node apart."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pri oddialení sa blízke uzly spoja do oranžového kruhu s ich počtom, aby zostala rušná sieť čitateľná. Ťuknutím na kruh priblížite. Vypnuté: každý uzol zvlášť."
+          }
+        }
+      }
+    },
+    "help.companion": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše rádio MeshCore companion připojené přes Bluetooth. HexHound přes něj poslouchá: každý přijatý paket zmapuje s vaší polohou GPS a nahraje do CoreScope. Připojit spustí záznam (GPS, nahrávání, Live Activity); Odpojit ho ukončí a uloží jízdu do historie."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein MeshCore-Companion-Funkgerät, per Bluetooth verbunden. HexHound hört über ihn mit: Jedes empfangene Paket wird mit deiner GPS-Position kartiert und zu CoreScope hochgeladen. Verbinden startet eine Aufzeichnung (GPS, Uploads, Live-Aktivität); Trennen beendet sie und legt die Fahrt im Verlauf ab."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your MeshCore companion radio, connected over Bluetooth. HexHound listens through it: every packet it hears is mapped with your GPS position and uploaded to CoreScope. Connect starts a capture session (GPS, uploads, Live Activity); Disconnect ends it and files the drive in the history."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A MeshCore companion rádiód Bluetooth-on csatlakoztatva. A HexHound rajta keresztül hallgat: minden vett csomagot a GPS-helyzeteddel térképez, és feltölt a CoreScope-ba. A Csatlakozás rögzítést indít (GPS, feltöltés, Live Activity); a Leválasztás befejezi, és az utat elmenti az előzményekbe."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je MeshCore-companionradio, verbonden via Bluetooth. HexHound luistert erdoorheen: elk ontvangen pakket wordt met je GPS-positie in kaart gebracht en naar CoreScope geüpload. Verbinden start een opname (GPS, uploads, Live Activity); Verbreken stopt die en bewaart de rit in de geschiedenis."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše rádio MeshCore companion pripojené cez Bluetooth. HexHound cez neho počúva: každý prijatý paket zmapuje s vašou polohou GPS a nahrá do CoreScope. Pripojiť spustí záznam (GPS, nahrávanie, Live Activity); Odpojiť ho ukončí a uloží jazdu do histórie."
+          }
+        }
+      }
+    },
+    "help.connTest": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyzkouší přihlášení k brokeru a adresu CoreScope s aktuálními údaji ještě před první jízdou: špatná hesla, překlepy a nedostupné servery se ukážou tady, ne na cestě. Do sítě se nic neposílá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probiert das Broker-Login und die CoreScope-Adresse mit den aktuellen Eingaben, vor der ersten Fahrt: Falsche Passwörter, Tippfehler und nicht erreichbare Server zeigen sich hier statt unterwegs. Ins Mesh wird nichts gesendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tries the broker login and the CoreScope address with what is filled in now, before your first drive: wrong passwords, typos and unreachable servers show up here instead of on the road. Nothing is sent to the mesh."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipróbálja a bróker belépést és a CoreScope címet a most kitöltött adatokkal, még az első út előtt: a rossz jelszó, elírás vagy elérhetetlen szerver itt derül ki, nem útközben. A meshbe semmi nem megy ki."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probeert de brokerlogin en het CoreScope-adres met wat nu is ingevuld, vóór je eerste rit: foute wachtwoorden, typfouten en onbereikbare servers zie je hier in plaats van onderweg. Er gaat niets het mesh in."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyskúša prihlásenie k brokeru a adresu CoreScope s aktuálnymi údajmi ešte pred prvou jazdou: zlé heslá, preklepy a nedostupné servery sa ukážu tu, nie na ceste. Do siete sa nič neposiela."
+          }
+        }
+      }
+    },
+    "help.corescope": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webová adresa CoreScope vaší sítě, mapa, kterou otevíráte v prohlížeči. HexHound z ní čte uzly, pokrytí, spojení a živé pakety a propojí tam váš companion s vaším účtem. https:// psát netřeba. Nevíte? Vyberte si na meshcore.observer nebo se zeptejte provozovatele sítě."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Webadresse des CoreScope deines Mesh, die Karte, die du im Browser öffnest. HexHound liest von dort Nodes, Abdeckung, Verbindungen und Live-Pakete und verknüpft dort deinen Companion mit deinem Konto. https:// musst du nicht tippen. Unsicher? Wähle einen auf meshcore.observer oder frag deinen Mesh-Betreiber."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The web address of your mesh's CoreScope, the map you open in a browser to look at the mesh. HexHound reads its nodes, coverage, links and live packets from there, and links your companion to your account there. You don't need to type https://. Not sure? Pick one from meshcore.observer, or ask your mesh operator."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mesh CoreScope-jának webcíme, a térkép, amelyet böngészőben nyitsz meg. A HexHound innen olvassa a csomópontokat, a lefedettséget, a kapcsolatokat és az élő csomagokat, és itt köti a companionodat a fiókodhoz. A https:// nem kell. Nem tudod? Válassz a meshcore.observer listájáról, vagy kérdezd a mesh üzemeltetőjét."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het webadres van de CoreScope van je mesh, de kaart die je in een browser opent. HexHound leest daar nodes, dekking, verbindingen en live pakketten, en koppelt er je companion aan je account. https:// hoef je niet te typen. Twijfel je? Kies er een op meshcore.observer of vraag je mesh-beheerder."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webová adresa CoreScope vašej siete, mapa, ktorú otvárate v prehliadači. HexHound z nej číta uzly, pokrytie, spojenia a živé pakety a prepojí tam váš companion s vaším účtom. https:// písať netreba. Neviete? Vyberte si na meshcore.observer alebo sa opýtajte prevádzkovateľa siete."
+          }
+        }
+      }
+    },
+    "help.covPeriod": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak daleko do minulosti sahá pokrytí z CoreScope: posledních 24 hodin, 7 nebo 30 dní. Kratší ukazuje síť, jaká je teď; delší vyplní víc mapy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie weit die CoreScope-Abdeckung zurückreicht: die letzten 24 Stunden, 7 oder 30 Tage. Kürzer zeigt das Mesh, wie es jetzt ist; länger füllt mehr von der Karte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How far back the CoreScope coverage goes: the last 24 hours, 7 days or 30 days. Shorter shows the mesh as it is now; longer fills more of the map."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mennyire visszamenőleg mutatja a CoreScope lefedettséget: az utolsó 24 óra, 7 vagy 30 nap. A rövidebb a mesht a mostani állapotában mutatja; a hosszabb több térképet tölt ki."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoe ver de CoreScope-dekking teruggaat: de laatste 24 uur, 7 of 30 dagen. Korter toont het mesh zoals het nu is; langer vult meer van de kaart."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako ďaleko do minulosti siaha pokrytie z CoreScope: posledných 24 hodín, 7 alebo 30 dní. Kratšie ukazuje sieť, aká je teraz; dlhšie vyplní viac mapy."
+          }
+        }
+      }
+    },
+    "help.covSource": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokrytí, které CoreScope už zná, bledě pod vašimi živými hexy: příjmy všech, jen vašeho companionu nebo žádné. Barva buňky je nejlepší signál, jaký tam byl slyšet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Abdeckung, die CoreScope schon kennt, blass unter deinen Live-Hexes: die Empfänge aller, nur die deines Companion oder keine. Die Farbe einer Zelle ist das beste dort gehörte Signal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The coverage CoreScope already knows, drawn pale under your live hexes: everyone's receptions, only those of your companion, or none. A cell's colour is the best signal heard there."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A CoreScope által már ismert lefedettség, halványan az élő hexeid alatt: mindenki vételei, csak a te companionodé, vagy semmi. A cella színe az ott hallott legjobb jel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De dekking die CoreScope al kent, bleek onder je live hexen: de ontvangsten van iedereen, alleen die van jouw companion, of geen. De kleur van een cel is het beste daar gehoorde signaal."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokrytie, ktoré CoreScope už pozná, bledo pod vašimi živými hexmi: príjmy všetkých, len vášho companionu alebo žiadne. Farba bunky je najlepší signál, aký tam bol počuť."
+          }
+        }
+      }
+    },
+    "help.csPicker": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Načte seznam na meshcore.observer a každého serveru v něm se zeptá, zda je CoreScope. Nabídnou se jen ty, podle země. Zelený šestiúhelník znamená, že kreslí i mapu pokrytí od klientů jako HexHound; šedý ukazuje jen uzly a živé pakety. Výběr doplní adresu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liest die Liste auf meshcore.observer und fragt jeden Server darauf, ob er ein CoreScope ist. Nur diese werden angeboten, nach Land. Ein grünes Sechseck heißt: Er zeichnet auch die Abdeckungskarte, die Clients wie HexHound senden; ein graues zeigt nur Nodes und Live-Pakete. Antippen trägt die Adresse ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads the list on meshcore.observer and asks each server on it whether it is a CoreScope. Only those are offered, by country. A green hexagon means it also draws the coverage map that clients like HexHound send; a grey one shows nodes and live packets only. Picking one fills in its address."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beolvassa a meshcore.observer listáját, és minden szervert megkérdez, hogy CoreScope-e. Csak ezek jelennek meg, országonként. A zöld hatszög azt jelenti, hogy a HexHoundhoz hasonló kliensek lefedettségi térképét is rajzolja; a szürke csak csomópontokat és élő csomagokat mutat. Választáskor a cím bekerül."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leest de lijst op meshcore.observer en vraagt elke server daarop of het een CoreScope is. Alleen die worden aangeboden, per land. Een groene zeshoek betekent dat hij ook de dekkingskaart van clients zoals HexHound tekent; een grijze toont alleen nodes en live pakketten. Kiezen vult het adres in."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Načíta zoznam na meshcore.observer a každého servera v ňom sa opýta, či je CoreScope. Ponúknu sa len tie, podľa krajiny. Zelený šesťuholník znamená, že kreslí aj mapu pokrytia od klientov ako HexHound; sivý ukazuje len uzly a živé pakety. Výber doplní adresu."
+          }
+        }
+      }
+    },
+    "help.debugLog": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co HexHound dělal krok za krokem: spojení, příjmy, nahrávání, varování. Užitečné, když něco nefunguje; sdílíte ho s diagnostickou zprávou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was HexHound Schritt für Schritt getan hat: Verbindungen, Empfänge, Uploads, Warnungen. Nützlich, wenn etwas nicht klappt; mit dem Diagnosebericht kannst du es teilen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What HexHound did, step by step: connections, receptions, uploads, warnings. Useful when something does not work; you can share it with the diagnostics report."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit csinált a HexHound lépésről lépésre: kapcsolatok, vételek, feltöltések, figyelmeztetések. Hasznos, ha valami nem működik; a diagnosztikai jelentéssel megoszthatod."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat HexHound stap voor stap deed: verbindingen, ontvangsten, uploads, waarschuwingen. Handig als iets niet werkt; deel het met het diagnoserapport."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čo HexHound robil krok za krokom: spojenia, príjmy, nahrávanie, varovania. Užitočné, keď niečo nefunguje; zdieľate ho s diagnostickou správou."
+          }
+        }
+      }
+    },
+    "help.discover": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Během jízdy se companion občas zeptá „kdo mě slyší?“ (discover s nula skoky). Převaděče, které odpoví, jsou vaši přímí sousedé, přesně spojení, která HexHound mapuje; jsou na Domů pod „Kdo mě slyší?“. VYSÍLÁ, proto šetrně: jednou za úsek cesty, nejméně po nastaveném čase, nikdy ve stání."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Während der Fahrt fragt der Companion ab und zu „Wer hört mich?“ (ein Zero-Hop-Discover). Die antwortenden Repeater sind deine direkten Nachbarn, genau die Verbindungen, die HexHound kartiert; sie stehen auf Start unter „Wer hört mich?“. Es SENDET, deshalb sparsam: einmal pro Wegstrecke, mindestens die eingestellte Zeit auseinander, nie im Stand."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While you drive, the companion now and then asks \"who hears me?\" (a zero-hop discover). The repeaters that answer are your direct neighbours, the links HexHound exists to map; they show under \"Who hears me?\" on Home. It TRANSMITS, so it is kept sparse: once per distance step, at least the set time apart, never while parked."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vezetés közben a companion időnként megkérdezi: „ki hall engem?” (nulla ugrásos discover). A válaszoló átjátszók a közvetlen szomszédaid, éppen azok a kapcsolatok, amelyeket a HexHound térképez; a Kezdőlapon a „Ki hall engem?” alatt látszanak. ADÁST jelent, ezért takarékos: távolságlépésenként egyszer, legalább a beállított időközzel, álló helyzetben soha."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tijdens het rijden vraagt de companion af en toe \"wie hoort mij?\" (een zero-hop discover). De repeaters die antwoorden zijn je directe buren, precies de verbindingen die HexHound in kaart brengt; ze staan op Start onder \"Wie hoort mij?\". Het ZENDT, dus zuinig: eens per afstandsstap, minstens de ingestelde tijd ertussen, nooit stilstaand."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počas jazdy sa companion občas spýta „kto ma počuje?“ (discover s nula skokmi). Opakovače, ktoré odpovedia, sú vaši priami susedia, presne spojenia, ktoré HexHound mapuje; sú na Domov pod „Kto ma počuje?“. VYSIELA, preto šetrne: raz za úsek cesty, najmenej po nastavenom čase, nikdy v státí."
+          }
+        }
+      }
+    },
+    "help.discoverTiming": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover každých: kolik ujedete mezi dvěma dotazy. Nejčastěji každých: nejkratší čas mezi dvěma bez ohledu na vzdálenost. Pod 60 s se odpovědi ztrácejí: převaděč odpoví nejvýše na 4 dotazy za 2 minuty, od všech kolem něj."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover alle: wie weit du zwischen zwei Discover-Anfragen fährst. Höchstens alle: die kürzeste Zeit zwischen zweien, egal wie weit. Unter 60 s gehen Antworten verloren: Ein Repeater beantwortet höchstens 4 Discover-Anfragen pro 2 Minuten, von allen um ihn herum."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover every: how far you drive between two discover requests. At most every: the shortest time between two, whatever the distance. Below 60 s answers go missing: a repeater answers at most 4 discover requests per 2 minutes, from everyone around it."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover minden: mennyit vezetsz két discover kérés között. Legfeljebb minden: a legrövidebb idő kettő között, a távolságtól függetlenül. 60 mp alatt válaszok vesznek el: egy átjátszó 2 percenként legfeljebb 4 discover kérésre felel, mindenkitől összesen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover elke: hoe ver je rijdt tussen twee discover-verzoeken. Hoogstens elke: de kortste tijd tussen twee, ongeacht de afstand. Onder 60 s gaan antwoorden verloren: een repeater beantwoordt hoogstens 4 discover-verzoeken per 2 minuten, van iedereen om hem heen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover každých: koľko prejdete medzi dvoma žiadosťami. Najčastejšie každých: najkratší čas medzi dvoma bez ohľadu na vzdialenosť. Pod 60 s sa odpovede strácajú: opakovač odpovie najviac na 4 žiadosti za 2 minúty, od všetkých okolo neho."
+          }
+        }
+      }
+    },
+    "help.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hotovo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kész"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klaar"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hotovo"
+          }
+        }
+      }
+    },
+    "help.expert": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazí další nastavení: více funkcí (úplný RF log, zjišťování regionů, jména uzlů, kontrola advertů, uplink ping), vzdálenost a časování discover, frontu nahrávání, chování při ztrátě spojení a ladicí log. Vypnuto ponechá krátký seznam."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt die zusätzlichen Einstellungen: weitere Funktionen (volles RF-Log, Regionserkennung, Node-Namen, Advert-Prüfung, Uplink-Ping), Discover-Abstand und -Takt, die Upload-Warteschlange, das Verhalten bei Verbindungsverlust und das Debug-Log. Aus zeigt die kurze Liste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the extra settings: more features (full RF log, region discovery, node names, advert checks, uplink ping), discover distance and timing, the upload queue, link-loss timing and the debug log. Off keeps the short list."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megmutatja a további beállításokat: több funkció (teljes RF napló, régiófelderítés, csomópontnevek, advert-ellenőrzés, uplink ping), a discover távolsága és időzítése, a feltöltési sor, a kapcsolatvesztés kezelése és a hibakereső napló. Kikapcsolva a rövid lista marad."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toont de extra instellingen: meer functies (volledige RF-log, regio-ontdekking, nodenamen, advertcontrole, uplink-ping), discover-afstand en -timing, de uploadwachtrij, gedrag bij verbindingsverlies en de debuglog. Uit houdt de korte lijst."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazí ďalšie nastavenia: viac funkcií (úplný RF log, zisťovanie regiónov, mená uzlov, kontrola advertov, uplink ping), vzdialenosť a časovanie discover, frontu nahrávania, správanie pri strate spojenia a ladiaci log. Vypnuté ponechá krátky zoznam."
+          }
+        }
+      }
+    },
+    "help.follow": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drží mapu na vaší poloze a pohybuje se s vámi. Posunutím mapy sledování skončí, abyste se mohli rozhlédnout; klepnutím na tlačítko se vrátíte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hält die Karte auf deiner Position und bewegt sich mit dir. Verschieben beendet das Folgen, damit du dich umsehen kannst; tippe auf die Taste, um zurückzukehren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeps the map on your position and moves with you. Dragging the map stops following so you can look around; tap the button to come back."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A térképet a helyzeteden tartja, és veled mozog. Húzáskor a követés leáll, hogy körülnézhess; a gombbal visszatérhetsz."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Houdt de kaart op je positie en beweegt mee. Slepen stopt het volgen zodat je kunt rondkijken; tik op de knop om terug te gaan."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drží mapu na vašej polohe a pohybuje sa s vami. Posunutím mapy sledovanie skončí, aby ste sa mohli rozhliadnuť; ťuknutím na tlačidlo sa vrátite."
+          }
+        }
+      }
+    },
+    "help.fullRfLog": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahraje každý paket, který companion slyší, i ty, které o pokrytí nic neřeknou (bez použitelné trasy), jako surový RF log pro zobrazení paketů v CoreScope. Jen poslouchá: do sítě se nic neposílá. Vypnuto: nahrávají se jen příjmy, které mapují pokrytí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt jedes Paket hoch, das der Companion hört, auch solche ohne Aussage zur Abdeckung (keine verwertbare Route), als rohes RF-Log für die Paketansichten von CoreScope. Hört nur zu: Ins Mesh wird nichts gesendet. Aus: Nur Empfänge, die Abdeckung kartieren, werden hochgeladen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploads every packet the companion hears, also those that say nothing about coverage (no usable route), as a raw RF log for CoreScope's packet views. Only listens: nothing is sent to the mesh. Off: only receptions that map coverage are uploaded."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden csomagot feltölt, amit a companion hall, azokat is, amelyek a lefedettségről nem mondanak semmit (nincs használható útvonal), nyers RF naplóként a CoreScope csomagnézeteihez. Csak hallgat: a meshbe semmi nem megy ki. Kikapcsolva csak a lefedettséget térképező vételek töltődnek fel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploadt elk pakket dat de companion hoort, ook pakketten die niets over dekking zeggen (geen bruikbare route), als ruwe RF-log voor de pakketweergaven van CoreScope. Luistert alleen: er gaat niets het mesh in. Uit: alleen ontvangsten die dekking in kaart brengen worden geüpload."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahrá každý paket, ktorý companion počuje, aj tie, čo o pokrytí nič nepovedia (bez použiteľnej trasy), ako surový RF log pre zobrazenia paketov v CoreScope. Len počúva: do siete sa nič neposiela. Vypnuté: nahrávajú sa len príjmy, ktoré mapujú pokrytie."
+          }
+        }
+      }
+    },
+    "help.gaps": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Místa, kde se jezdilo, ale nic nebylo slyšet, šedá s přerušovaným červeným okrajem. Ukazují, kam síť ještě nesahá, ne jen kde ještě nikdo nebyl."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orte, an denen gefahren, aber nichts gehört wurde, grau mit gestricheltem rotem Rand. Sie zeigen, wohin das Mesh noch nicht reicht, nicht nur, wo noch niemand war."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Places that were driven but where nothing was heard, drawn grey with a dashed red edge. They show where the mesh does not reach yet, not just where nobody has been."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helyek, ahol jártak, de semmi nem hallatszott: szürkék, szaggatott piros szegéllyel. Azt mutatják, hová nem ér még el a mesh, nem csak azt, hol nem járt még senki."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plekken waar gereden is maar niets werd gehoord, grijs met een gestippelde rode rand. Ze tonen waar het mesh nog niet komt, niet alleen waar nog niemand was."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miesta, kde sa jazdilo, ale nič nebolo počuť, sivé s prerušovaným červeným okrajom. Ukazujú, kam sieť ešte nesiaha, nielen kde ešte nikto nebol."
+          }
+        }
+      }
+    },
+    "help.haptics": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krátká vibrace, když se uzel nebo hex buňka v této jízdě ozve poprvé, abyste nové pokrytí cítili bez dívání."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine kurze Vibration, wenn ein Node oder eine Hex-Zelle in dieser Fahrt zum ersten Mal gehört wird, so spürst du neue Abdeckung, ohne hinzusehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A short vibration when a node or a hex cell is heard for the first time in this drive, so you feel new coverage without looking."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rövid rezgés, amikor egy csomópont vagy hex cella ebben az útban először hallatszik, így nézés nélkül érzed az új lefedettséget."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een korte trilling wanneer een node of hexcel voor het eerst in deze rit wordt gehoord, zodat je nieuwe dekking voelt zonder te kijken."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krátka vibrácia, keď sa uzol alebo hex bunka v tejto jazde ozve prvýkrát, aby ste nové pokrytie cítili bez pozerania."
+          }
+        }
+      }
+    },
+    "help.headingUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otočí mapu tak, aby směr jízdy byl nahoře, jako navigace v autě. Vypnuto: sever nahoře. Ruční otočení ho vypne."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dreht die Karte so, dass deine Fahrtrichtung oben ist, wie ein Navi. Aus: Norden ist oben. Von Hand drehen schaltet es aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turns the map so the direction you are travelling points up, like a car navigator. Off: north is up. Turning the map by hand switches it off."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Úgy forgatja a térképet, hogy a haladási irány legyen felül, mint egy autós navigáció. Kikapcsolva észak van felül. Kézi forgatás kikapcsolja."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draait de kaart zodat je rijrichting boven is, zoals een navigatie. Uit: noorden boven. Met de hand draaien zet het uit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otočí mapu tak, aby smer jazdy bol hore, ako navigácia v aute. Vypnuté: sever hore. Ručné otočenie ho vypne."
+          }
+        }
+      }
+    },
+    "help.importAddress": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejrychlejší nastavení: provozovatel mapování vám dá webovou adresu s config.json. HexHound z ní načte broker, přihlášení a adresu CoreScope a vyplní pole níže. Nemáte takovou adresu? Vyplňte pole ručně."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die schnellste Einrichtung: Dein Kartierungs-Betreiber gibt dir eine Webadresse mit einer config.json. HexHound liest daraus Broker, Login und CoreScope-Adresse und füllt die Felder unten aus. Keine solche Adresse? Dann trage die Felder von Hand ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The quickest setup: your mapping operator gives you a web address that serves a config.json. HexHound reads the broker, its login and the CoreScope address from it and fills in the fields below. No such address? Fill in the fields by hand."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A leggyorsabb beállítás: a térképező üzemeltető ad egy webcímet, amely config.json-t szolgál ki. A HexHound kiolvassa belőle a brókert, a belépést és a CoreScope címet, és kitölti az alábbi mezőket. Nincs ilyen cím? Töltsd ki kézzel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De snelste instelling: je kaartbeheerder geeft je een webadres met een config.json. HexHound leest daaruit broker, login en CoreScope-adres en vult de velden hieronder in. Geen zo'n adres? Vul de velden dan zelf in."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najrýchlejšie nastavenie: prevádzkovateľ mapovania vám dá webovú adresu s config.json. HexHound z nej načíta broker, prihlásenie a adresu CoreScope a vyplní polia nižšie. Nemáte takú adresu? Vyplňte polia ručne."
+          }
+        }
+      }
+    },
+    "help.linkLoss": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound běží na pozadí jen s připojeným companionem. Při „okamžitě“ relace skončí hned, jak spojení Bluetooth spadne: GPS vypnuto, nic neběží. S časem se krátké výpadky překlenou (GPS se vypne po minutě) a relace skončí, když companion zůstane pryč tak dlouho. Příjmy ve vyrovnávací paměti se vždy zachovají."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound läuft im Hintergrund nur mit verbundenem Companion. Mit „sofort“ endet die Sitzung, sobald die Bluetooth-Verbindung abreißt: GPS aus, nichts läuft weiter. Mit einer Zeit werden kurze Aussetzer überbrückt (GPS geht nach einer Minute aus), und die Sitzung endet, wenn der Companion so lange weg bleibt. Gepufferte Empfänge bleiben immer erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound runs in the background only while a companion is connected. With \"immediately\" the session ends the moment the Bluetooth link drops: GPS off, nothing left running. With a time, brief drops ride through (GPS turns off after one minute) and the session ends when the companion stays gone that long. Buffered receptions are always kept."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A HexHound háttérben csak csatlakoztatott companionnal fut. „Azonnal” esetén a munkamenet a Bluetooth-kapcsolat megszakadásakor véget ér: GPS ki, semmi nem fut tovább. Időkorláttal a rövid kiesések áthidalódnak (a GPS egy perc után kikapcsol), és a munkamenet akkor ér véget, ha a companion ennyi ideig nem jön vissza. A pufferelt vételek mindig megmaradnak."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound draait op de achtergrond alleen met een verbonden companion. Met \"meteen\" stopt de sessie zodra de Bluetooth-verbinding wegvalt: GPS uit, niets blijft draaien. Met een tijd worden korte onderbrekingen overbrugd (GPS gaat na een minuut uit) en stopt de sessie als de companion zo lang weg blijft. Gebufferde ontvangsten blijven altijd bewaard."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound beží na pozadí len s pripojeným companionom. Pri „okamžite“ sa relácia skončí hneď, ako spojenie Bluetooth padne: GPS vypnuté, nič nebeží. S časom sa krátke výpadky preklenú (GPS sa vypne po minúte) a relácia skončí, keď companion zostane preč tak dlho. Príjmy vo vyrovnávacej pamäti sa vždy zachovajú."
+          }
+        }
+      }
+    },
+    "help.links": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejdůležitější spojení sítě z grafu sousedů CoreScope, jeho modrou; důležitější širší a jasnější. Pořadí podle: užitečnosti (celková hodnota), mostu (spojení držící části sítě pohromadě), redundance, provozu nebo afinity (jak silně se dva uzly slyší). Top: kolik se jich nakreslí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die wichtigsten Verbindungen des Mesh aus dem Nachbarschaftsgraphen von CoreScope, in dessen Blau; wichtigere breiter und heller. Rangfolge nach: Nützlichkeit (Gesamtwert), Brücke (Verbindungen, die Teile des Mesh zusammenhalten), Redundanz, Verkehr oder Affinität (wie stark sich die beiden Nodes hören). Top: wie viele gezeichnet werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The mesh's most important links from CoreScope's neighbour graph, in its blue; more important ones wider and brighter. Ranked by: usefulness (overall value), bridge (links that hold parts of the mesh together), redundancy, traffic, or affinity (how strongly the two nodes hear each other). Top: how many are drawn."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mesh legfontosabb kapcsolatai a CoreScope szomszédsági gráfjából, annak kékjével; a fontosabbak szélesebbek és világosabbak. Rangsor: hasznosság (összérték), híd (a mesh részeit összetartó kapcsolatok), redundancia, forgalom vagy affinitás (mennyire erősen hallják egymást). Top: hányat rajzol ki."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De belangrijkste verbindingen van het mesh uit de burengraaf van CoreScope, in zijn blauw; belangrijkere breder en helderder. Gerangschikt op: nut (totale waarde), brug (verbindingen die delen van het mesh samenhouden), redundantie, verkeer of affiniteit (hoe sterk de twee nodes elkaar horen). Top: hoeveel er worden getekend."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najdôležitejšie spojenia siete z grafu susedov CoreScope, jeho modrou; dôležitejšie širšie a jasnejšie. Poradie podľa: užitočnosti (celková hodnota), mostu (spojenia držiace časti siete pokope), redundancie, prevádzky alebo afinity (ako silno sa dva uzly počujú). Top: koľko sa ich nakreslí."
+          }
+        }
+      }
+    },
+    "help.livePackets": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Živý kanál CoreScope na mapě: každý paket proletí svou trasu od uzlu k uzlu, když je slyšet, obarvený podle typu. Kreslí se jen pakety přes viditelnou část. Vyžaduje zapnuté uzly CoreScope."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Live-Feed von CoreScope auf der Karte: Jedes Paket fliegt seine Route von Node zu Node, während es gehört wird, nach Typ gefärbt. Nur Pakete durch den sichtbaren Bereich werden gezeichnet. Braucht eingeschaltete CoreScope-Nodes."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope's live feed on the map: each packet flies its route from node to node as it is heard, coloured by type. Only packets crossing the view are drawn. Needs the CoreScope nodes switched on."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A CoreScope élő adatfolyama a térképen: minden csomag végigrepüli az útvonalát csomópontról csomópontra, ahogy hallatszik, típus szerint színezve. Csak a látható részen áthaladók rajzolódnak ki. Bekapcsolt CoreScope csomópontokat igényel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De live feed van CoreScope op de kaart: elk pakket vliegt zijn route van node naar node terwijl het wordt gehoord, gekleurd naar type. Alleen pakketten door het zichtbare deel worden getekend. Vereist dat CoreScope-nodes aan staan."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Živý kanál CoreScope na mape: každý paket preletí svoju trasu od uzla k uzlu, keď je počuť, zafarbený podľa typu. Kreslia sa len pakety cez viditeľnú časť. Vyžaduje zapnuté uzly CoreScope."
+          }
+        }
+      }
+    },
+    "help.map3d": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klepnutí: mapa ve 3D se zvýšeným terénem, stínováním a oparem; uzly stojí jako skleněné bubliny, živé pakety letí v obloucích. Podržení: co 3D zobrazení ukazuje (budovy, hexy jako sloupy s výškou podle signálu) a zda je mapa tmavá nebo světlá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen: die Karte in 3D mit erhöhtem Gelände, Schummerung und Dunst; Nodes stehen als Glasblasen, Live-Pakete fliegen in Bögen. Halten: was die 3D-Ansicht zeigt (Gebäude, Hexes als Säulen, deren Höhe das Signal ist) und ob die Karte dunkel oder hell ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap: the map in 3D with raised terrain, hill shading and haze; nodes stand as glass bubbles and live packets fly in arcs. Hold: what the 3D view shows (buildings, hexes as columns whose height is the signal) and whether the map is dark or light."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppintás: a térkép 3D-ben, kiemelt domborzattal, árnyékolással és párával; a csomópontok üvegbuborékként állnak, az élő csomagok ívben repülnek. Nyomva tartás: mit mutasson a 3D nézet (épületek, hexek oszlopként, amelyek magassága a jel), és sötét vagy világos legyen-e a térkép."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tikken: de kaart in 3D met verhoogd terrein, reliëfschaduw en nevel; nodes staan als glazen bollen en live pakketten vliegen in bogen. Vasthouden: wat de 3D-weergave toont (gebouwen, hexen als zuilen waarvan de hoogte het signaal is) en of de kaart donker of licht is."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ťuknutie: mapa v 3D so zvýšeným terénom, tieňovaním a oparom; uzly stoja ako sklenené bubliny, živé pakety letia v oblúkoch. Podržanie: čo 3D zobrazenie ukazuje (budovy, hexy ako stĺpy s výškou podľa signálu) a či je mapa tmavá alebo svetlá."
+          }
+        }
+      }
+    },
+    "help.mapButtons": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tlačítka mapy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartentasten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map buttons"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Térképgombok"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaartknoppen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tlačidlá mapy"
+          }
+        }
+      }
+    },
+    "help.mapLook": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podkladová mapa tmavá (v noci příjemnější a s OLED displejem úspornější) nebo světlá (lepší na slunci)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Grundkarte dunkel (nachts angenehmer und mit OLED-Bildschirm sparsamer) oder hell (besser bei Sonne)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The base map dark (easier on the eyes at night and on battery with an OLED screen) or light (better in sunlight)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az alaptérkép sötét (éjjel kíméletesebb, OLED-kijelzőn takarékosabb) vagy világos (napfényben jobb)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De basiskaart donker ('s nachts prettiger en zuiniger met een OLED-scherm) of licht (beter in de zon)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podkladová mapa tmavá (v noci príjemnejšia a s OLED displejom úspornejšia) alebo svetlá (lepšia na slnku)."
+          }
+        }
+      }
+    },
+    "help.menu": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co to dělá?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was macht das?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What do these do?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit csinálnak ezek?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat doen deze?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čo to robí?"
+          }
+        }
+      }
+    },
+    "help.msgNotify": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upozorní notifikací, když na companionu čeká přímá zpráva. HexHound zprávy nečte ani nezobrazuje; ke čtení otevřete aplikaci MeshCore. Se zvukem: totéž s krátkou zvonkohrou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meldet per Mitteilung, wenn auf dem Companion eine Direktnachricht wartet. HexHound liest und zeigt keine Nachrichten; öffne zum Lesen deine MeshCore-App. Mit Ton: dasselbe mit einem kurzen Klang."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tells you with a notification when a direct message is waiting on the companion. HexHound does not read or show messages; open your MeshCore app to read it. With a sound: the same with a short chime."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Értesítéssel jelzi, ha közvetlen üzenet vár a companionon. A HexHound nem olvas és nem mutat üzeneteket; az olvasáshoz nyisd meg a MeshCore alkalmazásod. Hanggal: ugyanez egy rövid csengővel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meldt met een melding wanneer er een direct bericht op de companion wacht. HexHound leest of toont geen berichten; open je MeshCore-app om het te lezen. Met geluid: hetzelfde met een kort belletje."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upozorní notifikáciou, keď na companione čaká priama správa. HexHound správy nečíta ani nezobrazuje; na čítanie otvorte aplikáciu MeshCore. So zvukom: to isté s krátkou zvonkohrou."
+          }
+        }
+      }
+    },
+    "help.neighbors": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klepněte na uzel a uvidíte jeho přímé sousedy jako čáry: uzly, které slyší a které slyší jeho bez skoku mezi nimi. Silnější spojení jsou jasnější a širší."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe einen Node an, um seine direkten Nachbarn als Linien zu sehen: die Nodes, die er ohne Zwischenstation hört und von denen er gehört wird. Stärkere Verbindungen sind heller und breiter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a node to see its direct neighbours as lines: the nodes it hears and is heard by without a hop between. Stronger links are drawn brighter and wider."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppints egy csomópontra, és vonalként látod a közvetlen szomszédait: akiket ugrás nélkül hall, és akik őt hallják. Az erősebb kapcsolatok világosabbak és szélesebbek."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tik een node aan om zijn directe buren als lijnen te zien: de nodes die hij zonder tussenstap hoort en door wie hij wordt gehoord. Sterkere verbindingen zijn helderder en breder."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ťuknite na uzol a uvidíte jeho priamych susedov ako čiary: uzly, ktoré počuje a ktoré počujú jeho bez skoku medzi nimi. Silnejšie spojenia sú jasnejšie a širšie."
+          }
+        }
+      }
+    },
+    "help.nodeLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co ukazují popisky na mapě: jméno uzlu, jeho krátký hash (začátek klíče) nebo obojí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was die Beschriftungen auf der Karte zeigen: den Namen des Node, seinen kurzen Hash (den Anfang seines Schlüssels) oder beides."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the names on the map show: the node's name, its short hash (the start of its key), or both."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit mutatnak a feliratok a térképen: a csomópont nevét, rövid hash-ét (a kulcsa elejét) vagy mindkettőt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat de labels op de kaart tonen: de naam van de node, zijn korte hash (het begin van zijn sleutel) of beide."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čo ukazujú popisy na mape: meno uzla, jeho krátky hash (začiatok kľúča) alebo oboje."
+          }
+        }
+      }
+    },
+    "help.nodeNames": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeptá se převaděčů, jejichž jméno ještě neznáme, aby mapa a seznamy ukazovaly jména místo začátků klíčů. Toto VYSÍLÁ (jeden krátký dotaz na neznámý převaděč), proto je výchozí vypnuté."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragt Repeater, deren Name noch unbekannt ist, danach, damit Karte und Listen Namen statt Schlüsselanfängen zeigen. Das SENDET (eine kurze Anfrage pro unbekanntem Repeater), deshalb ist es standardmäßig aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asks repeaters whose name is still unknown for it, so the map and your lists show names instead of key prefixes. This TRANSMITS (one short request per unknown repeater), so it is off by default."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megkérdezi a még ismeretlen nevű átjátszókat, hogy a térkép és a listák nevet mutassanak kulcskezdet helyett. Ez ADÁST jelent (ismeretlen átjátszónként egy rövid kérés), ezért alapból ki van kapcsolva."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vraagt repeaters waarvan de naam nog onbekend is erom, zodat kaart en lijsten namen tonen in plaats van sleutelbegin. Dit ZENDT (één kort verzoek per onbekende repeater), daarom staat het standaard uit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opýta sa opakovačov, ktorých meno ešte nepoznáme, aby mapa a zoznamy ukazovali mená namiesto začiatkov kľúčov. Toto VYSIELA (jedna krátka žiadosť na neznámy opakovač), preto je predvolene vypnuté."
+          }
+        }
+      }
+    },
+    "help.nodes": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly z CoreScope na mapě, obarvené podle role: převaděče oranžově, companiony modře, místnosti zeleně, senzory žlutě. Klepnutím otevřete kartu s detaily, analýzou a dosahem. Sousedé, spojení a živé pakety na nich staví."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Nodes von CoreScope auf der Karte, nach Rolle gefärbt: Repeater orange, Companions blau, Räume grün, Sensoren gelb. Antippen öffnet die Karte mit Details, Analyse und Reichweite. Nachbarn, Verbindungen und Live-Pakete bauen darauf auf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope's nodes on the map, coloured by role: repeaters orange, companions blue, rooms green, sensors yellow. Tap one for its card with details, analytics and reach. Neighbours, links and live packets build on them."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A CoreScope csomópontjai a térképen, szerep szerint színezve: átjátszók narancs, companionok kék, szobák zöld, szenzorok sárga. Koppints egyre a kártyájáért (részletek, elemzés, hatótáv). A szomszédok, kapcsolatok és élő csomagok erre épülnek."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De nodes van CoreScope op de kaart, gekleurd naar rol: repeaters oranje, companions blauw, rooms groen, sensoren geel. Tik er een aan voor de kaart met details, analyse en bereik. Buren, verbindingen en live pakketten bouwen erop voort."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly z CoreScope na mape, zafarbené podľa role: opakovače oranžovo, companiony modro, miestnosti zeleno, senzory žlto. Ťuknutím otvoríte kartu s detailmi, analýzou a dosahom. Susedia, spojenia a živé pakety na nich stavajú."
+          }
+        }
+      }
+    },
+    "help.regionDiscovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ptá se převaděčů, které slyšíte přímo, které regiony (scopes) přeposílají, a odpovědi nahraje, aby CoreScope věděl, kam který region sahá. Toto VYSÍLÁ a spotřebovává vysílací čas a rozpočet převaděčů jiných, proto je výchozí vypnuté a šetrné. Vypněte ho, pokud o to provozovatelé sítě požádají."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragt Repeater, die du direkt hörst, welche Regionen (Scopes) sie weiterleiten, und lädt die Antworten hoch, damit CoreScope weiß, wie weit jede Region reicht. Das SENDET und nutzt Sendezeit und Repeater-Budget anderer; deshalb ist es standardmäßig aus und sparsam. Schalte es aus, wenn die Betreiber deines Mesh darum bitten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asks repeaters you hear directly which regions (scopes) they forward, and uploads the answers, so CoreScope knows where each region reaches. This TRANSMITS and uses other people's airtime and repeater budget, so it is off by default and kept sparse; switch it off if your mesh's operators ask."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megkérdezi a közvetlenül hallott átjátszókat, mely régiókat (scope-okat) továbbítják, és feltölti a válaszokat, hogy a CoreScope tudja, meddig ér egy régió. Ez ADÁST jelent, mások adásidejét és átjátszó-keretét használja, ezért alapból ki van kapcsolva, és takarékos. Kapcsold ki, ha a mesh üzemeltetői kérik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vraagt repeaters die je direct hoort welke regio's (scopes) ze doorsturen, en uploadt de antwoorden, zodat CoreScope weet hoe ver elke regio reikt. Dit ZENDT en gebruikt zendtijd en repeaterbudget van anderen; daarom staat het standaard uit en zuinig. Zet het uit als de beheerders van je mesh daarom vragen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pýta sa opakovačov, ktoré počujete priamo, ktoré regióny (scopes) preposielajú, a odpovede nahrá, aby CoreScope vedel, kam ktorý región siaha. Toto VYSIELA a míňa vysielací čas a rozpočet opakovačov iných, preto je predvolene vypnuté a šetrné. Vypnite ho, ak o to prevádzkovatelia siete požiadajú."
+          }
+        }
+      }
+    },
+    "help.rfSampler": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Občas načte statistiky rádia companionu (šumové pozadí, vysílací čas, počty přijatých a odeslaných) a nahraje je, aby CoreScope ukázal, jak vytížené a zašuměné je pásmo tam, kde jezdíte. Jsou to místní dotazy přes Bluetooth: do éteru se nic neposílá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liest ab und zu die Funkstatistik des Companion (Grundrauschen, Sendezeit, Empfangs- und Sendezähler) und lädt sie hoch, damit CoreScope zeigt, wie belegt und verrauscht das Band dort ist, wo du fährst. Das sind lokale Bluetooth-Abfragen: Über Funk wird nichts gesendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads the companion's radio statistics now and then (noise floor, airtime, received and sent counts) and uploads them, so CoreScope can show how busy and noisy the band is where you drive. These are local Bluetooth queries: nothing is sent over the air."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Időnként kiolvassa a companion rádióstatisztikáit (zajszint, adásidő, vett és küldött darabszám), és feltölti őket, hogy a CoreScope megmutassa, mennyire foglalt és zajos a sáv ott, ahol jársz. Ezek helyi Bluetooth-lekérdezések: rádión semmi nem megy ki."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leest af en toe de radiostatistieken van de companion (ruisvloer, zendtijd, ontvangen en verzonden aantallen) en uploadt ze, zodat CoreScope toont hoe druk en ruizig de band is waar je rijdt. Dit zijn lokale Bluetooth-vragen: er gaat niets door de lucht."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Občas načíta štatistiky rádia companionu (šumové pozadie, vysielací čas, počty prijatých a odoslaných) a nahrá ich, aby CoreScope ukázal, aké vyťažené a zašumené je pásmo tam, kde jazdíte. Sú to lokálne dotazy cez Bluetooth: do éteru sa nič neposiela."
+          }
+        }
+      }
+    },
+    "help.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najde uzel CoreScope podle jména nebo hashe a ukáže ho na mapě s jeho kartou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Findet einen CoreScope-Node nach Name oder Hash und zeigt ihn mit seiner Karte auf der Karte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finds a CoreScope node by name or hash and shows it on the map with its card."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megkeres egy CoreScope csomópontot név vagy hash alapján, és a kártyájával együtt megmutatja a térképen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vindt een CoreScope-node op naam of hash en toont hem met zijn kaart op de kaart."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nájde uzol CoreScope podľa mena alebo hashu a ukáže ho na mape s jeho kartou."
+          }
+        }
+      }
+    },
+    "help.shareLog": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon, companion, nastavení a ladicí log v jednom souboru, který pošlete s hlášením chyby. Hesla a tokeny se předem odstraní."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon, Companion, Einstellungen und Debug-Log in einer Datei, die du mit einer Fehlermeldung schicken kannst. Passwörter und Tokens werden vorher entfernt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone, companion, settings and the debug log in one file you can send with a bug report. Passwords and tokens are removed before it is shared."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon, companion, beállítások és a hibakereső napló egy fájlban, amelyet hibajelentéssel küldhetsz. A jelszavakat és tokeneket előtte eltávolítjuk."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefoon, companion, instellingen en de debuglog in één bestand dat je met een foutmelding kunt sturen. Wachtwoorden en tokens worden vooraf verwijderd."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefón, companion, nastavenia a ladiaci log v jednom súbore, ktorý pošlete s hlásením chyby. Heslá a tokeny sa predtým odstránia."
+          }
+        }
+      }
+    },
+    "help.showOnMap": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Části podkladové mapy, které můžete skrýt, aby byla síť lépe vidět: vrcholy hor s výškou, názvy míst, silnice a hranice. Informační box dole ukazuje, co je načteno, a legendu barev; jeho ✕ ho skryje."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teile der Grundkarte, die du ausblenden kannst, um das Mesh besser zu sehen: Berggipfel mit Höhe, Ortsnamen, Straßen und Grenzen. Der Infokasten unten zeigt, was geladen ist, und die Farblegende; sein ✕ blendet ihn aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parts of the base map you can hide to see the mesh better: mountain peaks with their height, place names, roads and borders. The info box at the bottom shows what is loaded and the colour legend; its ✕ hides it."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az alaptérkép elrejthető részei, hogy jobban lásd a mesht: hegycsúcsok magassággal, helynevek, utak és határok. Az alsó infódoboz mutatja, mi töltődött be, és a színjelmagyarázatot; az ✕ elrejti."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delen van de basiskaart die je kunt verbergen om het mesh beter te zien: bergtoppen met hoogte, plaatsnamen, wegen en grenzen. Het infovak onderaan toont wat er geladen is en de kleurlegenda; zijn ✕ verbergt het."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Časti podkladovej mapy, ktoré môžete skryť, aby bola sieť lepšie vidieť: vrcholy hôr s výškou, názvy miest, cesty a hranice. Informačný box dole ukazuje, čo je načítané, a legendu farieb; jeho ✕ ho skryje."
+          }
+        }
+      }
+    },
+    "help.sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krátké tiché pípnutí při každém zmapovaném příjmu, abyste pokrytí slyšeli bez dívání. Mísí se s hudbou a navigací a respektuje tichý režim."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein kurzer leiser Piepton bei jedem kartierten Empfang, so hörst du die Abdeckung, ohne hinzusehen. Er mischt sich mit Musik und Navigation und beachtet den Stummschalter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A short soft beep each time a reception is mapped, so you hear the coverage without looking. It mixes with music and navigation and respects the silent switch."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rövid, halk sípszó minden térképezett vételnél, így nézés nélkül hallod a lefedettséget. Keveredik a zenével és a navigációval, és figyelembe veszi a némító kapcsolót."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een korte zachte piep bij elke in kaart gebrachte ontvangst, zodat je de dekking hoort zonder te kijken. Mengt met muziek en navigatie en respecteert de stilteschakelaar."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krátke tiché pípnutie pri každom zmapovanom príjme, aby ste pokrytie počuli bez pozerania. Mieša sa s hudbou a navigáciou a rešpektuje tichý režim."
+          }
+        }
+      }
+    },
+    "help.tvMove": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posouvá mapu ovladačem: přiblížit a oddálit a posunout nahoru, dolů, doleva a doprava. Můžete také táhnout po ovladači, když má mapa fokus."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewegt die Karte mit der Fernbedienung: hinein- und herauszoomen und nach oben, unten, links und rechts schieben. Du kannst auch auf der Fernbedienung wischen, während die Karte den Fokus hat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moves the map with the remote: zoom in and out, and move it up, down, left and right. You can also swipe on the remote while the map has the focus."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A térképet a távirányítóval mozgatja: nagyítás, kicsinyítés, mozgatás fel, le, balra és jobbra. Húzhatsz is a távirányítón, amíg a térképen van a fókusz."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beweegt de kaart met de afstandsbediening: in- en uitzoomen en omhoog, omlaag, links en rechts schuiven. Je kunt ook vegen op de afstandsbediening terwijl de kaart de focus heeft."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posúva mapu ovládačom: priblížiť a oddialiť a posunúť hore, dole, doľava a doprava. Môžete aj potiahnuť po ovládači, keď má mapa fokus."
+          }
+        }
+      }
+    },
+    "help.uplinkPing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ověří, zda síť slyší VÁS: companion občas pošle drobnou zprávu jen s náhodnou značkou na vlastním kanálu (#hexhound, pokud nenastavíte jiný). Pokud ji převaděč přepošle, uvidíte který; pokud ji přijme pozorovatel CoreScope, CoreScope zmapuje váš uplink. Poloha jde do CoreScope přes internet, nikdy přes síť mesh. Preference scope: ve kterých regionech se vysílá (prázdné: výchozí companionu). Toto VYSÍLÁ, proto je výchozí vypnuté."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüft, ob das Mesh DICH hört: Ab und zu sendet der Companion eine winzige Nachricht nur mit einer Zufallsmarke auf einem eigenen Kanal (#hexhound, sofern nicht anders gesetzt). Sendet ein Repeater sie weiter, siehst du welcher; empfängt sie ein CoreScope-Beobachter, kann CoreScope deinen Uplink kartieren. Deine Position geht übers Internet an CoreScope, nie übers Mesh. Scope-Vorgabe: in welchen Regionen gesendet wird (leer: Companion-Standard). Das SENDET, deshalb standardmäßig aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tests whether the mesh hears YOU: now and then the companion sends a tiny message with only a random tag on its own channel (#hexhound unless you set another). If a repeater re-broadcasts it, you see which one; if a CoreScope observer receives it, CoreScope can map your uplink. Your position goes to CoreScope over the internet, never over the mesh. Scope preference: which regions to send in (empty: the companion's default). This TRANSMITS, so it is off by default."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azt teszteli, hogy a mesh TÉGED hall-e: a companion időnként apró üzenetet küld csak egy véletlen jelzéssel a saját csatornáján (#hexhound, ha mást nem adsz meg). Ha egy átjátszó továbbadja, látod, melyik; ha egy CoreScope megfigyelő veszi, a CoreScope térképezheti a feltöltési irányodat. A helyed interneten megy a CoreScope-ba, sosem a meshen. Scope-preferencia: mely régiókban adjon (üres: a companion alapértéke). Ez ADÁST jelent, ezért alapból ki van kapcsolva."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test of het mesh JOU hoort: af en toe stuurt de companion een piepklein bericht met alleen een willekeurige tag op een eigen kanaal (#hexhound tenzij anders ingesteld). Zendt een repeater het door, dan zie je welke; ontvangt een CoreScope-waarnemer het, dan kan CoreScope je uplink in kaart brengen. Je positie gaat via internet naar CoreScope, nooit via het mesh. Scopevoorkeur: in welke regio's wordt verzonden (leeg: standaard van de companion). Dit ZENDT, daarom standaard uit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overí, či sieť počuje VÁS: companion občas pošle drobnú správu len s náhodnou značkou na vlastnom kanáli (#hexhound, ak nenastavíte iný). Ak ju opakovač prepošle, uvidíte ktorý; ak ju prijme pozorovateľ CoreScope, CoreScope zmapuje váš uplink. Poloha ide do CoreScope cez internet, nikdy cez sieť mesh. Preferencia scope: v ktorých regiónoch sa vysiela (prázdne: predvolené companionu). Toto VYSIELA, preto je predvolene vypnuté."
+          }
+        }
+      }
+    },
+    "help.uploads": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Příjmy zůstávají v telefonu, dokud se nenahrají, takže bez signálu se nic neztratí. Odeslat je pošle hned; Zahodit je smaže. Čekají nejvýše 12 hodin, pak se zahodí. CoreScope, který přijímá jen propojené companiony, je nechá čekat, dokud se nepřihlásíte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfänge bleiben auf dem Telefon, bis sie hochgeladen sind, so geht ohne Netz nichts verloren. Jetzt senden schickt sie sofort; Verwerfen löscht sie. Sie warten höchstens 12 Stunden, dann werden sie verworfen. Ein CoreScope, das nur verknüpfte Companions annimmt, lässt sie warten, bis du dich anmeldest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receptions are kept on the phone until they are uploaded, so nothing is lost without signal. Push sends them now; Discard throws them away. They wait at most 12 hours, then they are dropped. A CoreScope that only accepts linked companions keeps them waiting until you log in."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A vételek a telefonon maradnak, amíg fel nem töltődnek, így térerő nélkül sem vész el semmi. A Küldés most azonnal elküldi, az Elvetés törli őket. Legfeljebb 12 órát várnak, utána elvesznek. Ha a CoreScope csak kapcsolt companiont fogad, a belépésedig várnak."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontvangsten blijven op de telefoon tot ze zijn geüpload, zodat zonder bereik niets verloren gaat. Nu versturen stuurt ze meteen; Weggooien verwijdert ze. Ze wachten hoogstens 12 uur, daarna vallen ze weg. Een CoreScope die alleen gekoppelde companions aanneemt, laat ze wachten tot je inlogt."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Príjmy zostávajú v telefóne, kým sa nenahrajú, takže bez signálu sa nič nestratí. Odoslať ich pošle hneď; Zahodiť ich vymaže. Čakajú najviac 12 hodín, potom sa zahodia. CoreScope, ktorý prijíma len prepojené companiony, ich nechá čakať, kým sa neprihlásite."
+          }
+        }
+      }
+    },
+    "help.verbose": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisuje do ladicího logu mnohem víc: surové bajty každého paketu a rámce, které nešlo přiřadit. Jen pro hledání problému; log rychle narůstá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreibt viel mehr ins Debug-Log: die Rohbytes jedes Pakets und Frames, die nicht zugeordnet werden konnten. Nur zur Fehlersuche; das Log wird damit schnell lang."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writes much more to the debug log: the raw bytes of every packet and frames that could not be attributed. Only for chasing a problem; it makes the log long fast."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sokkal többet ír a hibakereső naplóba: minden csomag nyers bájtjait és a be nem azonosítható kereteket. Csak hibakereséshez; a napló gyorsan hosszú lesz tőle."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schrijft veel meer naar de debuglog: de ruwe bytes van elk pakket en frames die niet toe te wijzen waren. Alleen om een probleem op te sporen; de log wordt er snel lang van."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisuje do ladiaceho logu oveľa viac: surové bajty každého paketu a rámce, ktoré sa nedali priradiť. Len na hľadanie problému; log rýchlo narastá."
+          }
+        }
+      }
+    },
+    "help.verifyAdverts": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Před zaznamenáním ověří podpis každého advertu. Jméno a polohu v advertu píše odesílatel sám; podpis je jediný důkaz, že pochází z daného klíče. Zapnuto: falešné adverty se zahodí, proto se zaznamená o něco méně, než se slyšelo. V rušných sítích to stojí trochu baterie."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüft vor dem Aufzeichnen die Signatur jedes Adverts. Name und Position in einem Advert schreibt der Absender selbst; die Signatur ist der einzige Beweis, dass es von diesem Schlüssel kommt. An: Gefälschte Adverts werden verworfen, daher wird etwas weniger aufgezeichnet als gehört. Kostet in vollen Meshes etwas Akku."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks each advert's signature before it is recorded. Name and position in an advert are whatever the sender wrote; the signature is the only proof it came from that key. On: forged adverts are dropped, so slightly less is recorded than heard. Costs a little battery on busy meshes."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rögzítés előtt ellenőrzi minden advert aláírását. A nevet és a helyet az advertben a küldő írja; az aláírás az egyetlen bizonyíték, hogy attól a kulcstól jön. Bekapcsolva a hamis advertek kiesnek, így kicsit kevesebb kerül rögzítésre, mint amennyi hallatszott. Zsúfolt meshben kicsit több akkut fogyaszt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleert de handtekening van elke advert voordat die wordt vastgelegd. Naam en positie in een advert schrijft de afzender zelf; de handtekening is het enige bewijs dat hij van die sleutel komt. Aan: vervalste adverts vallen weg, dus iets minder vastgelegd dan gehoord. Kost in drukke meshes wat batterij."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pred zaznamenaním overí podpis každého advertu. Meno a polohu v adverte píše odosielateľ sám; podpis je jediný dôkaz, že pochádza z daného kľúča. Zapnuté: falošné adverty sa zahodia, preto sa zaznamená o niečo menej, než sa počulo. V rušných sieťach to stojí trochu batérie."
+          }
+        }
+      }
+    },
+    "help.verifyTLS": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ověří, že broker je opravdu ten, koho uvádí adresa (jeho certifikát TLS). Nechte zapnuté. Vypněte jen pro vlastní broker se samopodepsaným či soukromým certifikátem: spojení zůstane šifrované, ale za váš broker by se mohl vydávat kterýkoli server. Na mqtt:// a ws:// (bez TLS) se nevztahuje."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüft, ob der Broker wirklich der ist, den die Adresse nennt (sein TLS-Zertifikat). Lass es an. Schalte es nur für einen eigenen Broker mit selbstsigniertem oder privatem Zertifikat aus: Die Verbindung bleibt verschlüsselt, aber jeder Server könnte sich dann als dein Broker ausgeben. Für mqtt:// und ws:// (ohne TLS) gilt es nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks that the broker really is who its address says (its TLS certificate). Leave it on. Switch it off only for a broker you run yourself with a self-signed or private certificate: the connection stays encrypted, but any server could then pose as your broker. It does not apply to mqtt:// and ws://, which have no TLS."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ellenőrzi, hogy a bróker tényleg az-e, akit a cím mond (TLS-tanúsítványa). Hagyd bekapcsolva. Csak saját, önaláírt vagy privát tanúsítványú brókernél kapcsold ki: a kapcsolat titkosított marad, de bármely szerver kiadhatná magát a brókerednek. Az mqtt:// és ws:// címekre (TLS nélkül) nem vonatkozik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleert of de broker echt is wie het adres zegt (zijn TLS-certificaat). Laat het aan. Zet het alleen uit voor een eigen broker met een zelfondertekend of privécertificaat: de verbinding blijft versleuteld, maar elke server kan zich dan als je broker voordoen. Geldt niet voor mqtt:// en ws:// (zonder TLS)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overí, že broker je naozaj ten, koho uvádza adresa (jeho certifikát TLS). Nechajte zapnuté. Vypnite len pre vlastný broker so samopodpísaným či súkromným certifikátom: spojenie zostane šifrované, ale za váš broker by sa mohol vydávať ktorýkoľvek server. Na mqtt:// a ws:// (bez TLS) sa nevzťahuje."
+          }
+        }
+      }
+    },
+    "help.viewer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na Macu HexHound zobrazuje mapu CoreScope: pokrytí, uzly, živé pakety, sousedy a důležitá spojení, plošně i ve 3D. Nic se tu nezaznamenává ani neposílá: žádný companion, GPS ani MQTT broker. K záznamu je třeba aplikace pro iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf einem Mac zeigt HexHound die Karte von CoreScope: Abdeckung, Nodes, Live-Pakete, Nachbarn und wichtige Verbindungen, flach und in 3D. Hier wird nichts aufgezeichnet oder gesendet: kein Companion, kein GPS, kein MQTT-Broker. Zum Aufzeichnen braucht es die iPhone-App."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On a Mac, HexHound shows CoreScope's map: coverage, nodes, live packets, neighbours and important links, flat and in 3D. Nothing is captured or sent here: no companion, no GPS, no MQTT broker. Capturing needs the iPhone app."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macen a HexHound a CoreScope térképét mutatja: lefedettség, csomópontok, élő csomagok, szomszédok és fontos kapcsolatok, síkban és 3D-ben. Itt semmi nem rögzül és nem megy ki: nincs companion, GPS vagy MQTT bróker. A rögzítéshez az iPhone-alkalmazás kell."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op een Mac toont HexHound de kaart van CoreScope: dekking, nodes, live pakketten, buren en belangrijke verbindingen, plat en in 3D. Hier wordt niets opgenomen of verzonden: geen companion, geen GPS, geen MQTT-broker. Opnemen kan met de iPhone-app."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na Macu HexHound zobrazuje mapu CoreScope: pokrytie, uzly, živé pakety, susedov a dôležité spojenia, plošne aj v 3D. Nič sa tu nezaznamenáva ani neposiela: žiadny companion, GPS ani MQTT broker. Na záznam treba aplikáciu pre iPhone."
+          }
+        }
+      }
+    },
     "hist.counts.fmt": {
       "extractionState": "manual",
       "localizations": {

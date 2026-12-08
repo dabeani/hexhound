@@ -159,6 +159,7 @@ targets:
       - path: HexHound/Platform/LiveSocket.swift
       - path: HexHound/Model/NodePageModel.swift
       - path: HexHound/Views/NodePage.swift
+      - path: HexHound/Views/Help.swift
       - path: HexHound/Resources/Localizable.xcstrings
       - path: HexHound/Resources/PrivacyInfo.xcprivacy
     dependencies:

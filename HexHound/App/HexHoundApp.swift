@@ -23,6 +23,10 @@ struct HexHoundApp: App {
                 .sheet(isPresented: .constant(UserDefaults.standard.bool(forKey: "csPicker"))) {
                     CoreScopePicker(http: model.http, current: "https://logger-at.meshcore.observer") { _ in }
                 }
+                // -helpLayers YES (screenshots): the layers menu's help overlay.
+                .sheet(isPresented: .constant(UserDefaults.standard.bool(forKey: "helpLayers"))) {
+                    HelpSheet(topics: HelpTopic.layersMenu, title: tr("cov.title"))
+                }
                 #endif
         }
         .onChange(of: scenePhase) { model.scenePhaseChanged($0) }

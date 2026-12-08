@@ -632,3 +632,25 @@ struct BatteryTests {
         #expect(Beeper.idleStopS <= 5)
     }
 }
+
+@Suite("The ? help")
+@MainActor
+struct HelpTests {
+    /// Every "?" has a title and a text in all six languages: a missing key would show
+    /// the bare key in the overlay.
+    @Test func everyTopicIsWrittenInEveryLanguage() throws {
+        #expect(Set(HelpTopic.all.map(\.id)).count == HelpTopic.all.count)
+        for lang in ["en", "de", "nl", "sk", "hu", "cs"] {
+            let path = try #require(Bundle.main.path(forResource: lang, ofType: "lproj"), "no \(lang).lproj")
+            let b = try #require(Bundle(path: path))
+            for t in HelpTopic.all {
+                for key in ["help." + t.id, t.titleKey] {
+                    #expect(b.localizedString(forKey: key, value: "\u{1}", table: nil) != "\u{1}", "\(key) missing in \(lang)")
+                }
+            }
+        }
+        for list in [HelpTopic.layersMenu, HelpTopic.mapButtons, HelpTopic.tvSidebar] {
+            #expect(list.allSatisfy { HelpTopic.all.contains($0) })
+        }
+    }
+}

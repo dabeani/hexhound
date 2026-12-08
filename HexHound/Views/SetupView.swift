@@ -144,7 +144,7 @@ struct SetupView: View {
             Section {
                 AddressField(title: tr("setup.import.header"), help: tr("setup.import.footer"), example: "setup.yourmesh.org",
                              text: $importAddress,
-                             status: importMsg.map { ($0.ok ? .good : .poor, $0.text) }, focus: $focused)
+                             status: importMsg.map { ($0.ok ? .good : .poor, $0.text) }, focus: $focused, topic: .importAddress)
                 Button {
                     Task { await runImport() }
                 } label: {
@@ -163,7 +163,7 @@ struct SetupView: View {
                 AddressField(title: tr("setup.broker"), help: tr("setup.brokerWhy"), example: "mqtts://broker.yourmesh.org:8883",
                              text: $form.mqttUrl,
                              status: form.mqttUrl.trimmingCharacters(in: .whitespaces).isEmpty ? (.poor, tr("setup.brokerNeeded")) : nil,
-                             focus: $focused)
+                             focus: $focused, topic: .broker)
                 LabeledContent(tr("set.username")) {
                     TextField(tr("setup.fromOperator"), text: $form.mqttUsername)
                         .textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -175,16 +175,16 @@ struct SetupView: View {
                         .multilineTextAlignment(.trailing)
                         .focused($focused)
                 }
-                Toggle(tr("set.verifyTLS"), isOn: $form.mqttVerifyTLS)
+                Toggle(tr("set.verifyTLS"), isOn: $form.mqttVerifyTLS).helpButton(.verifyTLS)
             }
             Section {
                 AddressField.corescope($form.corescopeUrl, focus: $focused)
                 CoreScopePickButton(url: $form.corescopeUrl, http: model.http)
+                    .frame(maxWidth: .infinity, alignment: .leading).helpButton(.csPicker)
             }
             Section {
                 ConnectionTestView(settings: form) { brokerTested = $0 }
-            } footer: {
-                Text(tr("setup.testWhy"))
+                    .frame(maxWidth: .infinity, alignment: .leading).helpButton(.connTest)
             }
             Section {
                 if let p = form.problem(), !form.mqttUrl.isEmpty { Text(p).font(.footnote).foregroundStyle(Theme.red) }
@@ -246,7 +246,7 @@ struct SetupView: View {
                 Image(systemName: "person.badge.key").font(.system(size: 48)).foregroundStyle(Theme.accent)
                     .shadow(color: Theme.accent.opacity(0.6), radius: 8)
                     .frame(maxWidth: .infinity).accessibilityHidden(true)
-                Text(tr("setup.acct.title")).font(.title.bold())
+                HStack { Text(tr("setup.acct.title")).font(.title.bold()); Spacer(); HelpButton(.account) }
                 Text(tr("setup.acct.body")).foregroundStyle(Theme.muted)
                 accountState
                 if stage == .optional || stage == .required {

@@ -23,6 +23,7 @@ struct TVSettingsView: View {
     @State private var text = ""
     @FocusState private var focus: String?
     @State private var picker = false
+    @State private var helpOpen = false
 
     var body: some View {
         Form {
@@ -39,13 +40,14 @@ struct TVSettingsView: View {
                     TVFocusLabel(title: tr("csdir.button"), icon: "list.bullet.rectangle.portrait", focused: focus == "picker")
                 }
                 .focused($focus, equals: "picker")
+                Button { helpOpen = true } label: {
+                    TVFocusLabel(title: tr("help.menu"), icon: "questionmark.circle", focused: focus == "help")
+                }
+                .focused($focus, equals: "help")
             } header: {
                 Text(tr("cs.title"))
             } footer: {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(statusText).foregroundStyle(statusOK ? Theme.ok : Theme.amber)
-                    Text(tr("cs.help"))
-                }
+                Text(statusText).foregroundStyle(statusOK ? Theme.ok : Theme.amber)
             }
             Section {
                 Text(tr("tv.about"))
@@ -64,6 +66,7 @@ struct TVSettingsView: View {
             if UserDefaults.standard.bool(forKey: "tvPicker") { picker = true }   // -tvPicker YES (screenshots)
             #endif
         }
+        .sheet(isPresented: $helpOpen) { HelpSheet(topics: [.corescope, .csPicker], title: tr("cs.title")) }
         .navigationDestination(isPresented: $picker) {
             TVCoreScopePicker(http: model.http, current: model.address) { url in text = url; model.address = url }
         }

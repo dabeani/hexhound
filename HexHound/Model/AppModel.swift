@@ -421,11 +421,11 @@ final class AppModel: ObservableObject {
         tab = .home   // Home's big button says the next step, set up or not
         #if DEBUG
         // Screenshots/simulator checks: `-startTab map` opens that tab (never in release builds).
-        if let t = UserDefaults.standard.string(forKey: "startTab") { tab = ["home": .home, "map": .map, "nerd": .nerd][t] ?? tab }
+        if let t = UserDefaults.standard.string(forKey: "startTab") { tab = ["home": .home, "map": .map, "nerd": .nerd, "settings": .settings][t] ?? tab }
         // -demoDrive YES: start the demo drive at launch (screenshots).
         if UserDefaults.standard.bool(forKey: "demoDrive") {
             startDemoDrive()
-            if let t = UserDefaults.standard.string(forKey: "startTab") { tab = ["home": .home, "map": .map, "nerd": .nerd][t] ?? tab }
+            if let t = UserDefaults.standard.string(forKey: "startTab") { tab = ["home": .home, "map": .map, "nerd": .nerd, "settings": .settings][t] ?? tab }
             if UserDefaults.standard.bool(forKey: "driveMode") { showDriveMode = true }
         }
         // -mapCenter "lat,lon": put the map (and "you") there, on the Map tab (3D checks).

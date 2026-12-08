@@ -152,6 +152,7 @@ struct TVSidebar: View {
     @ObservedObject var model: TVMapModel
     /// Settings fill the screen: a CoreScope address is too long for the sidebar.
     @State private var settings = false
+    @State private var help = false
     /// Which top link has the focus: its label goes dark on the white platter.
     @FocusState private var focus: String?
 
@@ -216,6 +217,10 @@ struct TVSidebar: View {
                     Text(tr("map.dark")).tag(true)
                     Text(tr("map.light")).tag(false)
                 }
+                Button { help = true } label: {
+                    TVFocusLabel(title: tr("help.menu"), icon: "questionmark.circle", focused: focus == "help")
+                }
+                .focused($focus, equals: "help")
             }
             if !model.favoriteNodes.isEmpty {
                 Section(tr("fav.title")) {
@@ -231,8 +236,12 @@ struct TVSidebar: View {
         }
         .navigationTitle("HexHound")
         #if DEBUG
-        .onAppear { if UserDefaults.standard.bool(forKey: "tvSettings") { settings = true } }
+        .onAppear {
+            if UserDefaults.standard.bool(forKey: "tvSettings") { settings = true }
+            if UserDefaults.standard.bool(forKey: "tvHelp") { help = true }   // -tvHelp YES (screenshots)
+        }
         #endif
+        .sheet(isPresented: $help) { HelpSheet(topics: HelpTopic.tvSidebar, title: tr("tv.layers")) }
         .fullScreenCover(isPresented: $settings) {
             NavigationStack { TVSettingsView(model: model) }.background(Theme.bg)
         }

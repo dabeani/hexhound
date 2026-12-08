@@ -14,11 +14,21 @@ struct AddressField: View {
     var status: (level: HealthLevel, text: String)?
     var keyboard: UIKeyboardType = .URL
     var focus: FocusState<Bool>.Binding?
+    /// With a topic the explanation moves into a "?" beside the title.
+    var topic: HelpTopic?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline).foregroundStyle(Theme.accent)
-            Text(help).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            if let topic {
+                HStack {
+                    Text(title).font(.headline).foregroundStyle(Theme.accent)
+                    Spacer()
+                    HelpButton(topic)
+                }
+            } else {
+                Text(title).font(.headline).foregroundStyle(Theme.accent)
+                Text(help).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: 8) {
                 Image(systemName: "pencil.line").foregroundStyle(Theme.accent).accessibilityHidden(true)
                 field
@@ -80,6 +90,6 @@ extension AddressField {
             : origin.isEmpty ? (.poor, tr("cs.status.bad"))
             : (.good, tr("cs.status.ok.fmt", origin))
         return AddressField(title: tr("cs.title"), help: tr("cs.help"), example: "map.yourmesh.org",
-                            text: text, status: status, focus: focus)
+                            text: text, status: status, focus: focus, topic: .corescope)
     }
 }

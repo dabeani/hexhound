@@ -200,6 +200,7 @@ private struct View3DMenu: View, @preconcurrency Equatable {
     let look: Map3D
 
     nonisolated static func == (a: Self, b: Self) -> Bool { a.look == b.look }
+    @State private var helpOpen = false
 
     private func set<T>(_ k: WritableKeyPath<Map3D, T>) -> Binding<T> {
         Binding(get: { model.map3D[keyPath: k] }, set: { model.map3D[keyPath: k] = $0 })
@@ -216,6 +217,9 @@ private struct View3DMenu: View, @preconcurrency Equatable {
                 Label(tr("map.dark"), systemImage: "moon.fill").tag(true)
                 Label(tr("map.light"), systemImage: "sun.max.fill").tag(false)
             }
+            Section {
+                Button { helpOpen = true } label: { Label(tr("help.menu"), systemImage: "questionmark.circle") }
+            }
         } label: {
             Text("3D")
                 .font(.system(.callout, design: .monospaced).weight(.heavy))
@@ -229,6 +233,7 @@ private struct View3DMenu: View, @preconcurrency Equatable {
         .accessibilityLabel(tr("map.3d"))
         .accessibilityValue(look.on ? tr("map.headingUp.on") : tr("map.3d.off"))
         .accessibilityHint(tr("map.3d.hint"))
+        .sheet(isPresented: $helpOpen) { HelpSheet(topics: HelpTopic.mapButtons, title: tr("help.mapButtons")) }
     }
 }
 
@@ -251,6 +256,7 @@ private struct LayerMenu: View, @preconcurrency Equatable {
     }
 
     nonisolated static func == (a: Self, b: Self) -> Bool { a.now == b.now }
+    @State private var helpOpen = false
 
     private func bind<T>(_ k: ReferenceWritableKeyPath<CoverageLayer, T>) -> Binding<T> {
         Binding(get: { coverage[keyPath: k] }, set: { coverage[keyPath: k] = $0 })
@@ -323,6 +329,9 @@ private struct LayerMenu: View, @preconcurrency Equatable {
                 Toggle(isOn: show(\.borders)) { Label(tr("map.show.borders"), systemImage: "square.dashed") }
                 Toggle(isOn: bind(\.infoBar)) { Label(tr("map.show.infoBar"), systemImage: "text.below.photo") }
             }
+            Section {
+                Button { helpOpen = true } label: { Label(tr("help.menu"), systemImage: "questionmark.circle") }
+            }
         } label: {
             Image(systemName: coverage.loading ? "arrow.triangle.2.circlepath" : "square.3.layers.3d")
                 .font(.title3)
@@ -331,6 +340,7 @@ private struct LayerMenu: View, @preconcurrency Equatable {
                 .background(.ultraThinMaterial, in: Circle())
         }
         .accessibilityLabel(tr("cov.title"))
+        .sheet(isPresented: $helpOpen) { HelpSheet(topics: HelpTopic.layersMenu, title: tr("cov.title")) }
     }
 
     /// A menu entry with a second line (what it needs, or how to use it).
