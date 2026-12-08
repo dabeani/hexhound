@@ -104,7 +104,9 @@ final class OSMMap: NSObject {
         let tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
         tap.delegate = self
         view.addGestureRecognizer(tap)
+        mouse = MouseControls(self, on: view)
     }
+    private var mouse: MouseControls?
 
     @objc private func userPanned(_ g: UIPanGestureRecognizer) {
         if g.state == .began, follow { follow = false; onFollowChange?(false) }
@@ -121,8 +123,7 @@ final class OSMMap: NSObject {
                 view.setCenter(f.coordinate, zoomLevel: min(Double(NodeLayer.clusterZoom) + 0.5, view.zoomLevel + 2), animated: true)
                 return
             }
-            if let f = view.visibleFeatures(in: box, styleLayerIdentifiers: ["hh-nodes", "hh-cl-dots"]).first,
-               let pk = f.attribute(forKey: "pk") as? String, let n = nodeByKey[pk] { onNodeTap?(n); return }
+            if let n = node(at: pt) { onNodeTap?(n); return }
         }
         if !linkList.isEmpty {
             let box = CGRect(x: pt.x - 14, y: pt.y - 14, width: 28, height: 28)
@@ -1038,6 +1039,71 @@ extension OSMMap: @preconcurrency MLNMapViewDelegate {
         let nr = ScreenHexGrid.resForZoom(z)
         if nr != res { res = nr; rebuild() }
         onRegionChange?(visibleBBox(), z)
+    }
+}
+
+// MARK: Mouse and keys (MouseControls)
+
+extension OSMMap: PointerMap {
+    /// The node under a point (a finger's or the pointer's), if any.
+    func node(at pt: CGPoint) -> MeshNode? {
+        guard !nodes.isEmpty else { return nil }
+        let box = CGRect(x: pt.x - 16, y: pt.y - 16, width: 32, height: 32)
+        guard let f = view.visibleFeatures(in: box, styleLayerIdentifiers: ["hh-nodes", "hh-cl-dots"]).first,
+              let pk = f.attribute(forKey: "pk") as? String else { return nil }
+        return nodeByKey[pk]
+    }
+
+    /// The centre of the view on screen (the map's own, with any content inset).
+    private var centerPoint: CGPoint { view.convert(view.centerCoordinate, toPointTo: view) }
+
+    func pointerZoom(_ levels: Double, at p: CGPoint?, animated: Bool) {
+        let z = min(max(view.zoomLevel + levels, view.minimumZoomLevel), view.maximumZoomLevel)
+        let s = pow(2, z - view.zoomLevel)
+        guard abs(s - 1) > 1e-6 else { return }
+        // Zooming by s around a: the new centre is what is now at a + (centre - a) / s.
+        // Following a position, the zoom stays on "you".
+        let c = centerPoint, a = follow && me != nil ? c : (p ?? c)
+        let q = CGPoint(x: a.x + (c.x - a.x) / s, y: a.y + (c.y - a.y) / s)
+        view.setCenter(view.convert(q, toCoordinateFrom: view), zoomLevel: z, animated: animated)
+    }
+
+    func pointerPan(_ d: CGPoint, animated: Bool) {
+        if follow { follow = false; onFollowChange?(false) }
+        let c = centerPoint
+        view.setCenter(view.convert(CGPoint(x: c.x - d.x, y: c.y - d.y), toCoordinateFrom: view), animated: animated)
+    }
+
+    func pointerTurn(degrees: Double, tilt: Double) {
+        guard degrees != 0 else { return }
+        handTurned()
+        view.setDirection(view.direction + degrees, animated: false)
+    }
+
+    func pointerNorth() {
+        handTurned()
+        turn(to: 0)
+    }
+
+    /// Turned by hand while heading-up: heading-up goes off and the map stays as turned.
+    private func handTurned() {
+        guard headingUp else { return }
+        keepBearing = true
+        headingUp = false
+        onUserRotate?()
+    }
+
+    var pointerBearing: Double { view.direction }
+
+    func pointerSpot(at p: CGPoint, _ done: @escaping @MainActor (MeshNode?, CLLocationCoordinate2D) -> Void) {
+        done(node(at: p), view.convert(p, toCoordinateFrom: view))
+    }
+
+    func pointerOpen(_ n: MeshNode) { onNodeTap?(n) }
+
+    /// MapLibre's drag follows any button: off while the right button turns the map.
+    func pointerRightButton(_ down: Bool) {
+        if view.isScrollEnabled == down { view.isScrollEnabled = !down }
     }
 }
 

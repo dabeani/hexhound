@@ -97,6 +97,9 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIUserInterfaceStyle: Dark
+        # Mouse and trackpad as a pointer (Mac, iPad): right click, wheel and scroll reach
+        # the maps' own handlers (Platform/MouseControls.swift).
+        UIApplicationSupportsIndirectInputEvents: true
         # Capture keeps running with the screen off or another app in front: Bluetooth
         # frames from the companion and GPS fixes keep the app awake, the same job the
         # Android foreground service does.

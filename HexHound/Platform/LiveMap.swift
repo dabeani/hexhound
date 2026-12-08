@@ -194,6 +194,17 @@ final class LiveMap {
     func setShow(_ s: MapShow) { osm.show = s; web.setShow(s) }
 
     func followNow() { look.on ? web.followNow() : osm.followNow() }
+
+    // The map keys (MapKeys): on the map on screen.
+    private var onScreen: PointerMap { look.on ? web : osm }
+    private var size: CGSize { (look.on ? web.view : osm.view).bounds.size }
+    func keyZoom(_ levels: Double) { onScreen.pointerZoom(levels, at: nil, animated: true) }
+    /// A quarter of the view towards (dx, dy): right and down are positive.
+    func keyPan(dx: CGFloat, dy: CGFloat) {
+        onScreen.pointerPan(CGPoint(x: -dx * size.width / 4, y: -dy * size.height / 4), animated: true)
+    }
+    func keyTurn(_ degrees: Double) { onScreen.pointerTurn(degrees: degrees, tilt: 0) }
+    func keyNorth() { onScreen.pointerNorth() }
     /// Where the map on screen looks (MapLibre zoom numbers on both).
     var camera: (lat: Double, lon: Double, zoom: Double) {
         look.on ? (web.center.latitude, web.center.longitude, web.zoomGL)

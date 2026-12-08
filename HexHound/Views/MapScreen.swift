@@ -20,6 +20,7 @@ private struct MapContent: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             LiveMapView(map: model.liveMap, is3D: model.map3D.on).ignoresSafeArea(edges: .top)
+                .background { MapKeys(map: model.liveMap) }
             if !model.map3D.dark {
                 // The app's status bar is light: a shade behind it keeps it readable on the light map.
                 LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .top, endPoint: .bottom)

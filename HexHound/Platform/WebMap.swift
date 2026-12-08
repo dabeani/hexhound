@@ -82,8 +82,10 @@ final class WebMap: NSObject {
         #if DEBUG
         if #available(iOS 16.4, *) { v.isInspectable = true }
         #endif
+        mouse = MouseControls(self, on: v)
         return v
     }
+    private var mouse: MouseControls?
 
     /// Loads the page the first time the 3D view is shown.
     private func start() {
@@ -395,6 +397,7 @@ final class WebMap: NSObject {
             push()
             if selectedLink != nil { runSelectLink() }
             run("hh.setCluster(\(cluster))")
+            run("hh.nativeMouse()")
         case "region":
             func d(_ k: String) -> Double? { (m[k] as? NSNumber)?.doubleValue }
             if let lat = d("lat"), let lon = d("lon") { center = CLLocationCoordinate2D(latitude: lat, longitude: lon) }
@@ -435,6 +438,60 @@ final class WebMap: NSObject {
         if nr != res { res = nr; rebuild() }
         onRegionChange?(visibleBBox(), z)
     }
+}
+
+// MARK: Mouse and keys (MouseControls)
+
+extension WebMap: PointerMap {
+    func pointerZoom(_ levels: Double, at p: CGPoint?, animated: Bool) {
+        guard ready, active else { return }
+        // Following a position, the zoom stays on "you".
+        let a = follow && me != nil ? nil : p
+        run("hh.zoomBy(\(levels),\(a.map { "\(Double($0.x))" } ?? "null"),\(a.map { "\(Double($0.y))" } ?? "null"),\(animated ? 300 : 0))")
+    }
+
+    func pointerPan(_ d: CGPoint, animated: Bool) {
+        guard ready, active else { return }
+        if follow { follow = false; onFollowChange?(false) }
+        run("hh.panBy(\(Double(d.x)),\(Double(d.y)),\(animated ? 400 : 0))")
+    }
+
+    func pointerTurn(degrees: Double, tilt: Double) {
+        guard ready, active, degrees != 0 || tilt != 0 else { return }
+        if degrees != 0 { handTurned() }
+        run("hh.turnBy(\(degrees),\(tilt))")
+    }
+
+    func pointerNorth() {
+        guard ready, active else { return }
+        handTurned()
+        run("hh.north()")
+    }
+
+    private func handTurned() {
+        guard headingUp else { return }
+        keepBearing = true
+        headingUp = false
+        onUserRotate?()
+    }
+
+    var pointerBearing: Double { bearing }
+
+    func pointerSpot(at p: CGPoint, _ done: @escaping @MainActor (MeshNode?, CLLocationCoordinate2D) -> Void) {
+        guard ready, active else { return }
+        view.evaluateJavaScript("hh.spot(\(Double(p.x)),\(Double(p.y)))") { [weak self] r, _ in
+            MainActor.assumeIsolated {
+                guard let self, let m = r as? [String: Any],
+                      let lat = (m["lat"] as? NSNumber)?.doubleValue, let lon = (m["lon"] as? NSNumber)?.doubleValue else { return }
+                done((m["pk"] as? String).flatMap { self.nodeByKey[$0] }, CLLocationCoordinate2D(latitude: lat, longitude: lon))
+            }
+        }
+    }
+
+    func pointerOpen(_ n: MeshNode) { onNodeTap?(n) }
+
+    /// The page's drag moves on the left button only.
+    func pointerRightButton(_ down: Bool) {}
 }
 
 /// The page's messages, without the web view keeping the map alive.

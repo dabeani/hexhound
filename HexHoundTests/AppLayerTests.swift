@@ -402,3 +402,29 @@ struct ViewerTests {
         #expect(s.corescopeProblem() == nil)
     }
 }
+
+@Suite("Mouse on the map")
+@MainActor
+struct MouseControlTests {
+    @Test func wheelZoomsInAwayFromYouAndIsCapped() {
+        #expect(MouseControls.wheelZoom(25) == 1)          // content moves down: zoom in
+        #expect(MouseControls.wheelZoom(-12.5) == -0.5)
+        #expect(MouseControls.wheelZoom(500) == MouseControls.wheelMax)
+        #expect(MouseControls.wheelZoom(0) == 0)
+    }
+
+    @Test func zoomAtThePointerKeepsThatSpotInPlace() {
+        let m = OSMMap()
+        m.view.frame = CGRect(x: 0, y: 0, width: 400, height: 400)
+        m.view.setCenter(CLLocationCoordinate2D(latitude: 51.0543, longitude: 3.7174), zoomLevel: 10, animated: false)
+        m.view.layoutIfNeeded()
+        m.pointerPan(.zero, animated: false)   // stops following
+        let p = CGPoint(x: 300, y: 120)
+        let before = m.view.convert(p, toCoordinateFrom: m.view)
+        m.pointerZoom(1, at: p, animated: false)
+        let after = m.view.convert(p, toCoordinateFrom: m.view)
+        #expect(abs(m.view.zoomLevel - 11) < 1e-9)
+        #expect(abs(before.latitude - after.latitude) < 1e-4 && abs(before.longitude - after.longitude) < 1e-4)
+        #expect(MouseControls.coordinateText(before).split(separator: ",").count == 2)
+    }
+}

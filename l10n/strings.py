@@ -838,6 +838,12 @@ S = {
     "radar.lg.noFix": ["No GPS fix: positions cannot be shown", "Kein GPS-Fix: Positionen können nicht gezeigt werden", "Geen GPS-fix: posities kunnen niet getoond worden", "Bez GPS: polohy nemožno zobraziť", "Nincs GPS: a helyek nem láthatók", "Bez GPS: polohy nelze zobrazit"],
     "radar.headingUp": ["Direction of travel up", "Fahrtrichtung oben", "Rijrichting boven", "Smer jazdy hore", "Haladási irány felül", "Směr jízdy nahoře"],
     "radar.northUp": ["North up", "Norden oben", "Noorden boven", "Sever hore", "Észak felül", "Sever nahoře"],
+    # Right-click menu on the map (MouseControls)
+    "mouse.open.fmt": ["Open %@", "%@ öffnen", "%@ openen", "Otvoriť %@", "%@ megnyitása", "Otevřít %@"],
+    "mouse.zoomIn": ["Zoom in here", "Hier hineinzoomen", "Hier inzoomen", "Priblížiť sem", "Nagyítás ide", "Přiblížit sem"],
+    "mouse.zoomOut": ["Zoom out", "Herauszoomen", "Uitzoomen", "Oddialiť", "Kicsinyítés", "Oddálit"],
+    "mouse.centre": ["Centre map here", "Karte hier zentrieren", "Kaart hier centreren", "Vycentrovať mapu sem", "Térkép középre ide", "Vycentrovat mapu sem"],
+    "mouse.copy": ["Copy coordinates", "Koordinaten kopieren", "Coördinaten kopiëren", "Kopírovať súradnice", "Koordináták másolása", "Kopírovat souřadnice"],
     "radar.orientHint": ["Switches between north up and direction of travel up", "Wechselt zwischen Norden oben und Fahrtrichtung oben", "Wisselt tussen noorden boven en rijrichting boven", "Prepína medzi severom hore a smerom jazdy hore", "Vált az észak felül és a haladási irány felül között", "Přepíná mezi severem nahoře a směrem jízdy nahoře"],
     "radar.close": ["Close", "Schließen", "Sluiten", "Zavrieť", "Bezárás", "Zavřít"],
     "radar.lg.distance": ["Distance", "Entfernung", "Afstand", "Vzdialenosť", "Távolság", "Vzdálenost"],

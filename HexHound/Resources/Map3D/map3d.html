@@ -988,6 +988,29 @@
                                         pitch: map.getPitch(), bearing: map.getBearing(), maxZoom: 15 });
     },
     setCluster(on) { S.cluster = !!on; applyCluster(); },
+    // Mouse, trackpad and keys come from the app (MouseControls.swift), the same on both
+    // maps: the page's own wheel zoom, right-drag turn and keys are off, so nothing moves twice.
+    nativeMouse() {
+      map.scrollZoom.disable(); map.dragRotate.disable(); map.keyboard.disable();
+      map.getContainer().addEventListener('contextmenu', e => e.preventDefault());
+    },
+    zoomBy(dz, x, y, ms) {
+      const o = { zoom: map.getZoom() + dz, duration: ms };
+      if (x != null) o.around = map.unproject([x, y]);
+      map.easeTo(o);
+    },
+    panBy(dx, dy, ms) { map.panBy([-dx, -dy], { duration: ms }); },
+    turnBy(db, dp) {
+      map.jumpTo({ bearing: map.getBearing() + db, pitch: Math.max(0, Math.min(map.getMaxPitch(), map.getPitch() + dp)) });
+    },
+    north() { map.easeTo({ bearing: 0, duration: 400 }); },
+    // The node (its key, or '') and the place under a point, for the right-click menu.
+    spot(x, y) {
+      const ids = ['hh-nodes', 'hh-cl-dots'].filter(id => map.getLayer(id));
+      const f = ids.length ? map.queryRenderedFeatures([[x - 16, y - 16], [x + 16, y + 16]], { layers: ids })[0] : null;
+      const ll = map.unproject([x, y]);
+      return { pk: f ? String(f.properties.pk) : '', lat: ll.lat, lon: ll.lng };
+    },
     resize() { map.resize(); },
   };
 })();
