@@ -18,6 +18,12 @@ struct HexHoundApp: App {
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
                 .radarType()
+                #if DEBUG
+                // -csPicker YES (screenshots): the CoreScope picker at once.
+                .sheet(isPresented: .constant(UserDefaults.standard.bool(forKey: "csPicker"))) {
+                    CoreScopePicker(http: model.http, current: "https://logger-at.meshcore.observer") { _ in }
+                }
+                #endif
         }
         .onChange(of: scenePhase) { model.scenePhaseChanged($0) }
     }

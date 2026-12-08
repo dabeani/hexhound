@@ -189,6 +189,7 @@ struct SetupView: View {
             }
             Section {
                 AddressField.corescope($form.corescopeUrl, focus: $focused)
+                CoreScopePickButton(url: $form.corescopeUrl, http: model.http)
             }
             Section {
                 ConnectionTestView(settings: form) { brokerTested = $0 }

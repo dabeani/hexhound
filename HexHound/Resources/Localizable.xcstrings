@@ -5167,6 +5167,457 @@
         }
       }
     },
+    "csdir.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najít CoreScope na meshcore.observer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope auf meshcore.observer suchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a CoreScope on meshcore.observer"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope keresése a meshcore.observer oldalon"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope zoeken op meshcore.observer"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nájsť CoreScope na meshcore.observer"
+          }
+        }
+      }
+    },
+    "csdir.coverage": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly, živé pakety a mapa pokrytí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes, Live-Pakete und Abdeckungskarte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes, live packets and coverage map"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csomópontok, élő csomagok és lefedettségi térkép"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes, live pakketten en dekkingskaart"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly, živé pakety a mapa pokrytia"
+          }
+        }
+      }
+    },
+    "csdir.error": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meshcore.observer se nepodařilo načíst. Zkontrolujte připojení k internetu a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meshcore.observer konnte nicht gelesen werden. Prüfe die Internetverbindung und versuche es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meshcore.observer could not be read. Check the internet connection and try again."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A meshcore.observer nem olvasható. Ellenőrizd az internetkapcsolatot, és próbáld újra."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meshcore.observer kon niet worden gelezen. Controleer de internetverbinding en probeer opnieuw."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meshcore.observer sa nepodarilo načítať. Skontrolujte pripojenie na internet a skúste znova."
+          }
+        }
+      }
+    },
+    "csdir.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seznam pochází z meshcore.observer. Každý server se zeptáme, zda je CoreScope; zobrazí se jen ty. Výběrem se doplní jeho adresa."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Liste stammt von meshcore.observer. Jeder Server wird gefragt, ob er ein CoreScope ist; nur diese werden gezeigt. Tippe einen an, um seine Adresse einzutragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The list comes from meshcore.observer. Each server is asked whether it is a CoreScope; only those are shown. Pick one to fill in its address."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lista a meshcore.observer oldalról származik. Minden szervert megkérdezünk, hogy CoreScope-e; csak ezek jelennek meg. Válassz egyet, és a címe bekerül."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De lijst komt van meshcore.observer. Elke server wordt gevraagd of het een CoreScope is; alleen die worden getoond. Kies er een om het adres in te vullen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoznam pochádza z meshcore.observer. Každý server sa opýtame, či je CoreScope; zobrazia sa len tie. Výberom sa doplní jeho adresa."
+          }
+        }
+      }
+    },
+    "csdir.inUse": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Používá se"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Verwendung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In use"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Használatban"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In gebruik"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Používa sa"
+          }
+        }
+      }
+    },
+    "csdir.loading": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čtu meshcore.observer a ptám se každého serveru …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meshcore.observer wird gelesen und jeder Server gefragt …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading meshcore.observer and asking each server …"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meshcore.observer olvasása, minden szerver lekérdezése …"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meshcore.observer lezen en elke server vragen …"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čítam meshcore.observer a pýtam sa každého servera …"
+          }
+        }
+      }
+    },
+    "csdir.nodesOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly a živé pakety (bez mapy pokrytí)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes und Live-Pakete (keine Abdeckungskarte)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes and live packets (no coverage map)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csomópontok és élő csomagok (lefedettségi térkép nélkül)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes en live pakketten (geen dekkingskaart)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly a živé pakety (bez mapy pokrytia)"
+          }
+        }
+      }
+    },
+    "csdir.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádný CoreScope neodpověděl. Zkuste později nebo zadejte adresu ručně."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein CoreScope hat geantwortet. Versuche es später oder gib die Adresse von Hand ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No CoreScope answered. Try again later or enter the address by hand."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy CoreScope sem válaszolt. Próbáld később, vagy írd be a címet kézzel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen CoreScope antwoordde. Probeer het later of vul het adres zelf in."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žiadny CoreScope neodpovedal. Skúste neskôr alebo zadajte adresu ručne."
+          }
+        }
+      }
+    },
+    "csdir.others.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenabízeno: další položky v seznamu (%d) jsou jiné mapy či logy nebo je nešlo ověřit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht angeboten: %d weitere Einträge der Liste sind andere Karten oder Logs oder waren nicht prüfbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not offered: %d more entries in the list are another kind of map or log, or could not be checked."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem szerepel: a lista további %d eleme más térkép vagy napló, vagy nem volt ellenőrizhető."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet aangeboden: %d andere items in de lijst zijn een ander soort kaart of log, of konden niet worden gecontroleerd."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neponúkané: ďalšie položky v zozname (%d) sú iné mapy či logy alebo sa nedali overiť."
+          }
+        }
+      }
+    },
+    "csdir.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkusit znovu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Újra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw proberen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skúsiť znova"
+          }
+        }
+      }
+    },
+    "csdir.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servery CoreScope"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope-Server"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope servers"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope szerverek"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope-servers"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servery CoreScope"
+          }
+        }
+      }
+    },
     "d.active": {
       "extractionState": "manual",
       "localizations": {

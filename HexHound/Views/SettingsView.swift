@@ -166,6 +166,7 @@ struct SettingsView: View {
     @ViewBuilder private var corescopeSection: some View {
         Section {
             AddressField.corescope($model.settingsDraft.corescopeUrl).id("corescope")
+            CoreScopePickButton(url: $model.settingsDraft.corescopeUrl, http: model.http)
         }
         Section { ConnectionTestView(settings: model.settingsDraft) }
     }
