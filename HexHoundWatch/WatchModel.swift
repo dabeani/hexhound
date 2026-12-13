@@ -87,7 +87,7 @@ final class WatchModel: NSObject {
     /// Asks the iPhone for the state now (opening the watch app does this).
     func refresh() {
         guard let s = session, s.activationState == .activated, s.isReachable else { return }
-        s.sendMessage(WatchCommand.refresh.message, replyHandler: { _ in }, errorHandler: nil)
+        s.sendMessage(WatchCommand.refresh.message, replyHandler: Self.ignoreReply, errorHandler: nil)
     }
 
     func send(_ cmd: WatchCommand) {
@@ -95,21 +95,31 @@ final class WatchModel: NSObject {
         guard s.isReachable else { show(WatchReply(ok: false, text: tr("watch.noPhone"))); WKInterfaceDevice.current().play(.failure); return }
         busy = true
         WKInterfaceDevice.current().play(.click)
-        s.sendMessage(cmd.message, replyHandler: { m in
-            let r = WatchReply.from(m)
-            Task { @MainActor in
-                WatchModel.shared.busy = false
-                if !r.text.isEmpty || !r.ok { WatchModel.shared.show(r) }
-                if !r.ok { WKInterfaceDevice.current().play(.failure) }
-            }
-        }, errorHandler: { e in
-            let text = e.localizedDescription
-            Task { @MainActor in
-                WatchModel.shared.busy = false
-                WatchModel.shared.show(WatchReply(ok: false, text: text))
-                WKInterfaceDevice.current().play(.failure)
-            }
-        })
+        s.sendMessage(cmd.message, replyHandler: Self.onReply, errorHandler: Self.onError)
+    }
+
+    // WatchConnectivity calls these on its own background queue. A closure written inside
+    // a main-actor method is main-actor isolated, and Swift 6 stops the app when it runs
+    // elsewhere (it crashed at launch on the real watch). So they are made here, outside
+    // the main actor, and hop over themselves.
+    nonisolated private static let ignoreReply: @Sendable ([String: Any]) -> Void = { _ in }
+
+    nonisolated private static let onReply: @Sendable ([String: Any]) -> Void = { m in
+        let r = WatchReply.from(m)
+        Task { @MainActor in
+            WatchModel.shared.busy = false
+            if !r.text.isEmpty || !r.ok { WatchModel.shared.show(r) }
+            if !r.ok { WKInterfaceDevice.current().play(.failure) }
+        }
+    }
+
+    nonisolated private static let onError: @Sendable (Error) -> Void = { e in
+        let text = e.localizedDescription
+        Task { @MainActor in
+            WatchModel.shared.busy = false
+            WatchModel.shared.show(WatchReply(ok: false, text: text))
+            WKInterfaceDevice.current().play(.failure)
+        }
     }
 
     private func show(_ r: WatchReply) {
