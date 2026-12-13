@@ -1006,3 +1006,14 @@ struct OptionalBrokerTests {
         #expect(s.problem() == nil && s.isConfigured)
     }
 }
+
+@Suite("MQTT only with a companion")
+struct BrokerWantedTests {
+    @Test func onlyWithASessionAndTheCompanionInReach() {
+        #expect(AppModel.brokerWanted(session: true, linkUp: true, hasConfig: true))
+        #expect(!AppModel.brokerWanted(session: false, linkUp: true, hasConfig: true))  // no session
+        #expect(!AppModel.brokerWanted(session: true, linkUp: false, hasConfig: true))  // companion out of reach
+        #expect(!AppModel.brokerWanted(session: true, linkUp: true, hasConfig: false))  // no broker set
+        #expect(!AppModel.brokerWanted(session: false, linkUp: false, hasConfig: true))
+    }
+}

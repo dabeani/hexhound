@@ -110,6 +110,17 @@ extension AppModel {
                 if s == .reconnecting, self.connected, self.linkLossStopMin == 0 {
                     Task { await self.stopForLostCompanion() }
                 }
+                // MQTT only while the companion is really there: a session riding out a
+                // drop closes the broker connection and opens it again when the link is back.
+                if s == .reconnecting, let p = self.publisher {
+                    self.dbg("companion out of reach — CoreScope connection closed until it is back", .st)
+                    p.end(); self.publisher = nil
+                    self.brokerState = .offline
+                    self.renderBroker()
+                }
+                if s == .connected, Self.brokerWanted(session: self.connected, linkUp: true, hasConfig: self.config != nil), self.publisher == nil {
+                    Task { _ = await self.startPublisher() }
+                }
             }
             try await ble.connect(to: id)
             setStep(s1, tr("step.connected"), .done)
@@ -357,7 +368,8 @@ extension AppModel {
             msgTick()
             // A publisher that never came up (broker unreachable at connect) is retried
             // once a minute, so the session heals without the user reconnecting.
-            if config != nil && publisher == nil && (lastConfigTryAt == nil || now - lastConfigTryAt! >= 60000) {
+            if Self.brokerWanted(session: connected, linkUp: linkUp, hasConfig: config != nil) && publisher == nil
+                && (lastConfigTryAt == nil || now - lastConfigTryAt! >= 60000) {
                 lastConfigTryAt = now
                 Task { _ = await self.startPublisher() }
             }

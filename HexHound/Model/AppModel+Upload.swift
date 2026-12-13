@@ -128,6 +128,12 @@ extension AppModel {
     /// Builds the MQTT publisher from the loaded config and connects it. Never adopts a
     /// publisher that is not connected: it has its own reconnect loop and reporting
     /// success for it once printed "CoreScope connected ✓" over a looping client.
+    /// The MQTT connection exists only while a companion session is on AND the companion
+    /// is in reach. Without one nothing connects; queued records wait for the next session.
+    nonisolated static func brokerWanted(session: Bool, linkUp: Bool, hasConfig: Bool) -> Bool {
+        session && linkUp && hasConfig
+    }
+
     func startPublisher() async -> Bool {
         if let p = publisher {
             if p.connected() { return true }
@@ -135,7 +141,7 @@ extension AppModel {
             p.end()
             publisher = nil
         }
-        guard let cfg = config, !cfg.mqttUrl.isEmpty else { return false }
+        guard let cfg = config, !cfg.mqttUrl.isEmpty, bleLinkUp() else { return false }
         let p = Publisher(url: cfg.mqttUrl, username: cfg.mqttUsername, password: cfg.mqttPassword, clientId: companionPubkey,
                           verifyTLS: cfg.mqttVerifyTLS)
         p.onStatus = { [weak self] s, arg, id in self?.onBrokerStatus(s, arg, id) }
@@ -145,6 +151,10 @@ extension AppModel {
         } catch {
             dbg("CoreScope connect failed: \(error)", .no)
             renderUplinkChip()
+            return false
+        }
+        if !bleLinkUp() { // the companion went while the broker answered
+            p.end(); if publisher === p { publisher = nil }
             return false
         }
         brokerState = .connect
@@ -302,7 +312,7 @@ extension AppModel {
         } else if o.reconnect {
             if let p = publisher {
                 if !p.reconnect() { dbg("a connection attempt is already under way — not starting a second one", .st) }
-            } else if connected {
+            } else if Self.brokerWanted(session: connected, linkUp: bleLinkUp(), hasConfig: config != nil) {
                 _ = await startPublisher()
             }
         }

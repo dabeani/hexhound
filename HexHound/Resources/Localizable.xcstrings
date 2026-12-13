@@ -11897,37 +11897,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Příjmy zůstávají v telefonu, dokud se nenahrají, takže bez signálu se nic neztratí. Odeslat je pošle hned; Zahodit je smaže. Čekají nejvýše 12 hodin, pak se zahodí. CoreScope, který přijímá jen propojené companiony, je nechá čekat, dokud se nepřihlásíte."
+            "value": "Příjmy zůstávají v telefonu, dokud se nenahrají, takže bez signálu se nic neztratí. Spojení s CoreScope je otevřené jen tehdy, když je companion připojený a v dosahu; bez něj se nic neodesílá. Odeslat je pošle hned; Zahodit je smaže. Čekají nejvýše 12 hodin, pak se zahodí. CoreScope, který přijímá jen propojené companiony, je nechá čekat, dokud se nepřihlásíte."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empfänge bleiben auf dem Telefon, bis sie hochgeladen sind, so geht ohne Netz nichts verloren. Jetzt senden schickt sie sofort; Verwerfen löscht sie. Sie warten höchstens 12 Stunden, dann werden sie verworfen. Ein CoreScope, das nur verknüpfte Companions annimmt, lässt sie warten, bis du dich anmeldest."
+            "value": "Empfänge bleiben auf dem Telefon, bis sie hochgeladen sind, so geht ohne Netz nichts verloren. Die Verbindung zu CoreScope besteht nur, solange ein Companion verbunden und in Reichweite ist; ohne ihn wird nichts gesendet. Jetzt senden schickt sie sofort; Verwerfen löscht sie. Sie warten höchstens 12 Stunden, dann werden sie verworfen. Ein CoreScope, das nur verknüpfte Companions annimmt, lässt sie warten, bis du dich anmeldest."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Receptions are kept on the phone until they are uploaded, so nothing is lost without signal. Push sends them now; Discard throws them away. They wait at most 12 hours, then they are dropped. A CoreScope that only accepts linked companions keeps them waiting until you log in."
+            "value": "Receptions are kept on the phone until they are uploaded, so nothing is lost without signal. The connection to CoreScope is open only while a companion is connected and in reach; without one, nothing is sent. Push sends them now; Discard throws them away. They wait at most 12 hours, then they are dropped. A CoreScope that only accepts linked companions keeps them waiting until you log in."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A vételek a telefonon maradnak, amíg fel nem töltődnek, így térerő nélkül sem vész el semmi. A Küldés most azonnal elküldi, az Elvetés törli őket. Legfeljebb 12 órát várnak, utána elvesznek. Ha a CoreScope csak kapcsolt companiont fogad, a belépésedig várnak."
+            "value": "A vételek a telefonon maradnak, amíg fel nem töltődnek, így térerő nélkül sem vész el semmi. A CoreScope-kapcsolat csak akkor él, amikor egy companion csatlakozik és hatótávon belül van; nélküle semmi sem megy el. A Küldés most azonnal elküldi, az Elvetés törli őket. Legfeljebb 12 órát várnak, utána elvesznek. Ha a CoreScope csak kapcsolt companiont fogad, a belépésedig várnak."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ontvangsten blijven op de telefoon tot ze zijn geüpload, zodat zonder bereik niets verloren gaat. Nu versturen stuurt ze meteen; Weggooien verwijdert ze. Ze wachten hoogstens 12 uur, daarna vallen ze weg. Een CoreScope die alleen gekoppelde companions aanneemt, laat ze wachten tot je inlogt."
+            "value": "Ontvangsten blijven op de telefoon tot ze zijn geüpload, zodat zonder bereik niets verloren gaat. De verbinding met CoreScope is er alleen zolang een companion verbonden en binnen bereik is; zonder companion wordt niets verstuurd. Nu versturen stuurt ze meteen; Weggooien verwijdert ze. Ze wachten hoogstens 12 uur, daarna vallen ze weg. Een CoreScope die alleen gekoppelde companions aanneemt, laat ze wachten tot je inlogt."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Príjmy zostávajú v telefóne, kým sa nenahrajú, takže bez signálu sa nič nestratí. Odoslať ich pošle hneď; Zahodiť ich vymaže. Čakajú najviac 12 hodín, potom sa zahodia. CoreScope, ktorý prijíma len prepojené companiony, ich nechá čakať, kým sa neprihlásite."
+            "value": "Príjmy zostávajú v telefóne, kým sa nenahrajú, takže bez signálu sa nič nestratí. Spojenie s CoreScope je otvorené iba vtedy, keď je companion pripojený a v dosahu; bez neho sa nič neodosiela. Odoslať ich pošle hneď; Zahodiť ich vymaže. Čakajú najviac 12 hodín, potom sa zahodia. CoreScope, ktorý prijíma len prepojené companiony, ich nechá čakať, kým sa neprihlásite."
           }
         }
       }
