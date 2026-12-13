@@ -42,7 +42,7 @@ struct BLEError: LocalizedError {
 final class BLETransport: NSObject, ObservableObject, FrameLink {
     /// The Bluetooth identifier of the companion used last (auto connect reconnects to it).
     nonisolated static let lastDeviceKey = "hexhound.lastCompanionDevice"
-    /// Where it was kept before 1.2.1. The app also keeps the companion's public key under that
+    /// Where it was kept before 1.3.0. The app also keeps the companion's public key under that
     /// name (the map's "only mine"), which overwrote it after every connect, so auto connect
     /// never found a companion to reconnect to. Read once, if it still holds an identifier.
     nonisolated static let oldDeviceKey = "hexhound.lastCompanion"
