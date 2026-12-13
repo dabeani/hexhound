@@ -19,18 +19,20 @@ final class DeviceStillTests: XCTestCase {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a)
     }
 
+    /// Watches a row under the uploads box ("Map behind the radar", in Look): records queued
+    /// and sent every few seconds made that box come and go, and everything under it jumped.
     func testSettingsHoldsStill() throws {
-        let app = launch("settings")
+        let app = launch("home")
+        app.tabBars.buttons["Settings"].tap(); sleep(2)
+        let probe = app.switches["Map behind the radar"].firstMatch
+        for _ in 0..<8 where !(probe.exists && probe.isHittable && probe.frame.minY > 200 && probe.frame.minY < 700) {
+            app.swipeUp(velocity: .slow); sleep(1)
+        }
         shot("settings-start")
-        app.swipeUp(velocity: .slow)
-        sleep(1)
-        let probe = app.staticTexts.allElementsBoundByIndex.first { $0.isHittable && $0.frame.minY > 250 && !$0.label.isEmpty }
-        let p = try XCTUnwrap(probe)
-        let label = p.label
         var ys: [Double] = []
-        for _ in 0..<15 { ys.append(p.frame.minY); sleep(1) }
-        shot("settings-after15s")
-        print("HHDEV settings probe '\(label)' y: \(ys)")
+        for _ in 0..<30 { ys.append(probe.frame.minY); sleep(1) }
+        shot("settings-after30s")
+        print("HHDEV settings probe y: \(ys)")
         XCTAssertLessThan((ys.max() ?? 0) - (ys.min() ?? 0), 2, "Settings moved while scrolled: \(ys)")
     }
 

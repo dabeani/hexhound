@@ -11,6 +11,15 @@ struct SettingsView: View {
     @State private var confirmSave = false
     @State private var confirmDiscard = false
     @FocusState private var focused: Bool
+    /// The uploads box on this page: shown once uploads are stuck, then kept until the page
+    /// is left. It used to come and go with every record queued and sent while driving
+    /// (every few seconds), and everything under it jumped up and down.
+    @State private var uploadsShown = false
+    private var uploadsStuck: Bool { Self.uploadsStuck(pending: model.pendingCount, brokerUp: model.brokerState == .connect) }
+
+    /// Uploads are stuck (worth showing here): records wait and the broker is not connected.
+    /// While it is connected they go out within seconds; Advanced always has the box.
+    nonisolated static func uploadsStuck(pending: Int, brokerUp: Bool) -> Bool { pending > 0 && !brokerUp }
 
     /// Connection fields typed but not saved (the rest saves as it changes).
     private var dirty: Bool { !model.settingsDraft.sameConnection(model.settings) }
@@ -51,7 +60,7 @@ struct SettingsView: View {
                     if dirty || !model.settingsMsg.isEmpty { saveSection }
                     testSection
                     if let a = model.accountModel { accountSection(a).id("account") }
-                    if model.pendingCount > 0 { UploadsSection(model: model) }
+                    if uploadsShown { UploadsSection(model: model) }
                     // 2. while driving, 3. the look, 4. the rest one tap further
                     drivingSection
                     lookSection
@@ -60,7 +69,9 @@ struct SettingsView: View {
                 }
             }}
             .radarList()
-            .onAppear { jump(proxy) }
+            .onAppear { jump(proxy); uploadsShown = uploadsStuck }
+            .onChange(of: uploadsStuck) { if $0 { uploadsShown = true } }
+            .onDisappear { uploadsShown = false }
             .onChange(of: model.settingsJump) { _ in jump(proxy) }
             #if DEBUG
             // -demoTab discover (simulator screenshots): open at the Discover rows.

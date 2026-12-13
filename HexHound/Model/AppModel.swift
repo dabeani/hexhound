@@ -606,15 +606,16 @@ final class AppModel: ObservableObject {
 
     // MARK: Debug log (app.js dbg)
 
+    /// One formatter for every log line (a new one per line cost more than the line).
+    private static let logTime: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm:ss"; return f }()
+
     func dbg(_ msg: String, _ level: LogLevel = .st) {
         logSeq += 1
         #if DEBUG
         print("HHLOG " + msg)   // the same line on the Xcode / devicectl console (checks on a USB phone)
         #endif
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm:ss"
         var l = logStore.lines
-        l.insert(LogLine(id: logSeq, text: "[" + f.string(from: Date()) + "] " + msg, level: level), at: 0)
+        l.insert(LogLine(id: logSeq, text: "[" + Self.logTime.string(from: Date()) + "] " + msg, level: level), at: 0)
         if l.count > Self.logLineCap { l.removeLast(l.count - Self.logLineCap) }
         logStore.lines = l
     }

@@ -188,7 +188,7 @@ struct HomeView: View {
                        heading: model.radarHeadingUp ? model.radarHeading : nil, track: model.radarHeading,
                        headingUp: $model.radarHeadingUp,
                        onDriveMode: model.connected || model.demoRunning ? { model.showDriveMode = true } : nil,
-                       maxSide: 300, label: { model.nodeLabel($0.key) }, mapBehind: model.radarMap)
+                       maxSide: 300, label: { model.nodeLabel($0.key) }, mapBehind: model.radarMap && !model.showDriveMode)
                 .padding(.horizontal, 8)
             if model.demoRunning {
                 Button { model.stopDemoDrive() } label: {

@@ -560,6 +560,15 @@ struct ViewerTests {
 }
 
 @Suite("Auto connect")
+/// Settings shows its uploads box only when uploads are stuck, not for every record in flight.
+struct SettingsUploadsTests {
+    @Test func onlyWhenStuck() {
+        #expect(!SettingsView.uploadsStuck(pending: 0, brokerUp: false))
+        #expect(!SettingsView.uploadsStuck(pending: 3, brokerUp: true))
+        #expect(SettingsView.uploadsStuck(pending: 3, brokerUp: false))
+    }
+}
+
 struct AutoConnectTests {
     /// The companion's public key once overwrote the remembered Bluetooth identifier under the
     /// same key: a public key is never taken for a device, and an old identifier still counts.
