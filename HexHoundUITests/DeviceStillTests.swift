@@ -26,7 +26,10 @@ final class DeviceStillTests: XCTestCase {
         app.tabBars.buttons["Settings"].tap(); sleep(2)
         let probe = app.switches["Map behind the radar"].firstMatch
         for _ in 0..<8 where !(probe.exists && probe.isHittable && probe.frame.minY > 200 && probe.frame.minY < 700) {
-            app.swipeUp(velocity: .slow); sleep(1)
+            // on the left edge, away from every switch (a swipe must never flip a setting)
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.75))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.3)))
+            sleep(1)
         }
         shot("settings-start")
         var ys: [Double] = []

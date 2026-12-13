@@ -17,7 +17,7 @@ struct DriveModeView: View {
                 if wide {
                     // landscape: the radar the full height on the right, the rest beside it
                     HStack(spacing: 20) {
-                        VStack(spacing: 12) { status; hero; grid; lastNode; Spacer(minLength: 0); buttons }
+                        VStack(spacing: 12) { status; counts; lastNode; Spacer(minLength: 0); buttons }
                             .frame(maxWidth: .infinity)
                         radar.frame(width: max(0, g.size.height - 40))
                     }
@@ -83,34 +83,10 @@ struct DriveModeView: View {
         .overlay(alignment: .leading) { Rectangle().fill(color).frame(width: 4) }
     }
 
-    private var hero: some View {
-        VStack(spacing: 0) {
-            Text("\(model.cRx)")
-                .font(.system(size: 110, weight: .bold, design: .monospaced))
-                .minimumScaleFactor(0.4).lineLimit(1)
-                .foregroundStyle(Theme.accent)
-                .shadow(color: Theme.accent.opacity(0.7), radius: 14)
-                .contentTransition(.numericText())
-                .animation(.easeOut, value: model.cRx)
-            Text(tr("home.receptions")).font(.headline).kerning(3).textCase(.uppercase).foregroundStyle(Theme.muted)
-        }
-        .frame(maxWidth: .infinity)
-        .radarPanel(padding: 14)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Portrait: all counts in one row, so the radar under them gets the room.
+    /// All counts in one row, so the radar gets the room (portrait and landscape).
     private var counts: some View {
         HStack(spacing: 8) {
             cell(model.cRx, tr("home.receptions"), Theme.accent)
-            cell(model.cHex, tr("home.hexCells"), Theme.accent)
-            cell(model.cNodes, tr("home.nodes"), Theme.accent)
-            if let f = model.cFresh { cell(f, tr("home.fresh"), Theme.ok) }
-        }
-    }
-
-    private var grid: some View {
-        HStack(spacing: 10) {
             cell(model.cHex, tr("home.hexCells"), Theme.accent)
             cell(model.cNodes, tr("home.nodes"), Theme.accent)
             if let f = model.cFresh { cell(f, tr("home.fresh"), Theme.ok) }
