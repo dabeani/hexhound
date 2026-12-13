@@ -291,6 +291,10 @@ struct SettingsView: View {
                 ForEach(MapStyle.allCases) { s in Text(tr(s.titleKey)).tag(s) }
             } label: { Label(tr("map.look"), systemImage: "map") }
             .helpButton(.mapLook)
+            if !Viewer.on {
+                Toggle(isOn: $model.radarMap) { Label(tr("set.radarMap"), systemImage: "map.circle") }
+                    .helpButton(.radarMap)
+            }
         } header: {
             Text(tr("set.look"))
         }

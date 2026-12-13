@@ -29,7 +29,7 @@ struct DriveModeView: View {
                         RadarScope(active: model.connected || model.demoRunning, blips: model.recent,
                                    positions: model.radarPositions, me: model.radarMe,
                                    heading: model.radarHeadingUp ? model.radarHeading : nil, track: model.radarHeading,
-                                   maxSide: 220)
+                                   maxSide: 220, mapBehind: model.radarMap)
                         Spacer(minLength: 0)
                         buttons
                     }

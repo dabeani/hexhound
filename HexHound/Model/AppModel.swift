@@ -220,6 +220,8 @@ final class AppModel: ObservableObject {
     @Published var showDriveMode = false
     /// Drive mode opens by itself once moving (DriveModeGate). On unless switched off.
     @Published var autoDriveMode = true { didSet { store.setItem("hexhound.autoDriveMode", autoDriveMode ? "1" : "0") } }
+    /// Apple's map faintly behind the radar (Settings › Look). New in 1.2: on unless switched off.
+    @Published var radarMap = true { didSet { store.setItem("hexhound.radarMap", radarMap ? "1" : "0") } }
     var driveGate = DriveModeGate()
     /// A demo drive is running (AppModel+Demo): screen only, nothing queued or uploaded.
     @Published var demoRunning = false
@@ -424,6 +426,7 @@ final class AppModel: ObservableObject {
                           roads: on("hexhound.map.show.roads"), borders: on("hexhound.map.show.borders"))
         liveMap.setShow(mapShow)
         autoDriveMode = store.getItem("hexhound.autoDriveMode") != "0"
+        radarMap = store.getItem("hexhound.radarMap") != "0"
         msgNotify = store.bool("hexhound.msgNotify")
         msgSound = store.bool("hexhound.msgSound")
         if let v = Self.storedLinkLossStop(new: store.getItem("hexhound.linkLossStop"), old: store.getItem("hexhound.linkLossStopMin")) {

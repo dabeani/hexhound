@@ -7,6 +7,7 @@
 // The sweep is decoration: it lights up blips as it passes. Still when idle or with
 // Reduce Motion on.
 import HexHoundKit
+import MapKit
 import SwiftUI
 
 struct RadarScope: View {
@@ -28,6 +29,8 @@ struct RadarScope: View {
     /// The radar's largest side (the legend and details come under it).
     var maxSide: CGFloat = .infinity
     var label: (HeardEntry) -> String = { $0.name.flatMap { $0.isEmpty ? nil : $0 } ?? String($0.key.prefix(8)) }
+    /// Apple's map faintly behind the scope (Settings › Look), while a position is known.
+    var mapBehind = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
@@ -41,6 +44,8 @@ struct RadarScope: View {
     /// Placed nodes use the inner 78 %; the band for unplaced ones sits at 88 %.
     private static let placedR = 0.78
     private static let bandR = 0.88
+    static var placedRatio: Double { placedR }
+    static var bandRatio: Double { bandR }
 
     /// Animates only when it can be seen: a session runs, the app is in front, this view
     /// is on screen (not behind another tab) and Reduce Motion is off.
@@ -83,6 +88,11 @@ struct RadarScope: View {
         return Layout(rangeM: range, nodes: out)
     }
 
+    /// Where the sweep is, as a fraction of a turn (one turn every `turnS`).
+    static func sweep(at date: Date) -> Double {
+        (date.timeIntervalSinceReferenceDate / turnS).truncatingRemainder(dividingBy: 1)
+    }
+
     private static func point(_ p: Placed, _ c: CGPoint, _ r: CGFloat) -> CGPoint {
         let a = p.angle * 2 * .pi - .pi / 2
         return CGPoint(x: c.x + r * p.radius * cos(a), y: c.y + r * p.radius * sin(a))
@@ -96,9 +106,30 @@ struct RadarScope: View {
         let lay = layout()
         VStack(spacing: 8) {
             GeometryReader { g in
-                TimelineView(.animation(minimumInterval: 1.0 / Self.fps, paused: paused)) { tl in
-                    Canvas { gc, size in
-                        draw(gc, size, lay, at: tl.date)
+                // Three layers, so a frame redraws only what moves (measured on an iPhone 16 Pro
+                // Max while connected: laying out the ring and compass texts every frame was
+                // ~60 % of the radar's work, the gradient sweep most of the rest):
+                // the face (rings, labels, ticks) is drawn when range or heading change; the
+                // sweep is turned by Core Animation in the render server (smooth at the
+                // screen's rate, no work for the app per frame); the blips and the centre are
+                // the only drawing per frame.
+                ZStack {
+                    if mapBehind, let me {
+                        // as far as the outer ring reaches (the rings are logarithmic, the map is not)
+                        let side = min(g.size.width, g.size.height)
+                        let r = side / 2 - 2
+                        RadarMap(center: me, spanM: side * lay.rangeM / (r * Self.placedR), heading: heading ?? 0)
+                            .opacity(0.4)
+                            .clipShape(Circle().inset(by: 2))
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                    RadarFace(rangeM: lay.rangeM, heading: heading ?? 0).equatable()
+                    if active { RadarSweep(turnS: Self.turnS, running: !paused) }
+                    TimelineView(.animation(minimumInterval: 1.0 / Self.fps, paused: paused)) { tl in
+                        Canvas { gc, size in
+                            draw(gc, size, lay, at: tl.date)
+                        }
                     }
                 }
                 .contentShape(Rectangle())
@@ -232,64 +263,7 @@ struct RadarScope: View {
     private func draw(_ gc: GraphicsContext, _ size: CGSize, _ lay: Layout, at date: Date) {
         let r = min(size.width, size.height) / 2 - 2
         let c = CGPoint(x: size.width / 2, y: size.height / 2)
-        let cyan = Theme.accent
-        let pr = r * Self.placedR
-
-        // Distance rings, labelled with what they stand for.
-        for f in [1 / 3.0, 2 / 3.0, 1.0] {
-            let rr = pr * f
-            gc.stroke(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr)),
-                      with: .color(cyan.opacity(f == 1 ? 0.4 : 0.18)), lineWidth: 1)
-            let d = RadarGeo.distance(atFraction: f, rangeM: lay.rangeM)
-            gc.draw(Text(RadarGeo.formatDistance(d)).font(.system(size: 9, design: .monospaced)).foregroundColor(cyan.opacity(0.6)),
-                    at: CGPoint(x: c.x + rr * 0.707 + 2, y: c.y - rr * 0.707 - 2), anchor: .bottomLeading)
-        }
-        // The band for nodes without a position.
-        let br = r * Self.bandR
-        gc.stroke(Path(ellipseIn: CGRect(x: c.x - br, y: c.y - br, width: 2 * br, height: 2 * br)),
-                  with: .color(cyan.opacity(0.22)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
-        // Rim and crosshair.
-        gc.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(cyan.opacity(0.45)), lineWidth: 1.5)
-        var cross = Path()
-        cross.move(to: CGPoint(x: c.x - pr, y: c.y)); cross.addLine(to: CGPoint(x: c.x + pr, y: c.y))
-        cross.move(to: CGPoint(x: c.x, y: c.y - pr)); cross.addLine(to: CGPoint(x: c.x, y: c.y + pr))
-        gc.stroke(cross, with: .color(cyan.opacity(0.1)), lineWidth: 1)
-        // Compass ticks every 10°, turned with the heading; N, E, S, W on the rim.
-        let turn = (heading ?? 0) * .pi / 180
-        var ticks = Path()
-        for i in 0..<36 {
-            let a = Double(i) / 36 * 2 * .pi - .pi / 2 - turn
-            let inner = r - (i % 9 == 0 ? 9 : i % 3 == 0 ? 6 : 3)
-            ticks.move(to: CGPoint(x: c.x + inner * cos(a), y: c.y + inner * sin(a)))
-            ticks.addLine(to: CGPoint(x: c.x + r * cos(a), y: c.y + r * sin(a)))
-        }
-        gc.stroke(ticks, with: .color(cyan.opacity(0.35)), lineWidth: 1)
-        for (i, l) in ["N", "E", "S", "W"].enumerated() {
-            let a = Double(i) * .pi / 2 - .pi / 2 - turn
-            let lr = r - 17
-            gc.draw(Text(l).font(.system(size: i == 0 ? 12 : 9, weight: .bold, design: .monospaced))
-                        .foregroundColor(i == 0 ? Theme.red : cyan.opacity(0.55)),
-                    at: CGPoint(x: c.x + lr * cos(a), y: c.y + lr * sin(a)))
-        }
-
-        // The sweep: a fading 60° wedge behind the leading edge.
-        let t = date.timeIntervalSinceReferenceDate
-        let sweep = active ? (t / Self.turnS).truncatingRemainder(dividingBy: 1) : 0.0
-        let lead = sweep * 2 * .pi - .pi / 2
-        if active {
-            let span = Double.pi / 3
-            var wedge = Path()
-            wedge.move(to: c)
-            wedge.addArc(center: c, radius: r, startAngle: .radians(lead - span), endAngle: .radians(lead), clockwise: false)
-            wedge.closeSubpath()
-            let g = Gradient(stops: [.init(color: cyan.opacity(0), location: 0), .init(color: cyan.opacity(0.3), location: 1)])
-            gc.fill(wedge, with: .conicGradient(g, center: c, angle: .radians(lead - span)))
-            var edge = Path()
-            edge.move(to: c)
-            edge.addLine(to: CGPoint(x: c.x + r * cos(lead), y: c.y + r * sin(lead)))
-            gc.stroke(edge, with: .color(cyan), lineWidth: 2)
-        }
-
+        let sweep = active ? Self.sweep(at: date) : 0.0
         // Blips.
         let now = Millis(date.timeIntervalSince1970 * 1000)
         for p in lay.nodes {
@@ -349,6 +323,190 @@ struct RadarScope: View {
             gc.fill(arrow.applying(CGAffineTransform(rotationAngle: a)).applying(CGAffineTransform(translationX: c.x, y: c.y)), with: .color(.white))
         } else {
             gc.fill(Path(CGRect(x: c.x - 4, y: c.y - 4, width: 8, height: 8)), with: .color(.white))
+        }
+    }
+}
+
+/// The radar's face: distance rings with their labels, the band for unplaced nodes, rim,
+/// crosshair, compass ticks and N/E/S/W. Equatable: redrawn only when the range or the
+/// heading changes, not every frame.
+private struct RadarFace: View, Equatable {
+    let rangeM: Double
+    let heading: Double
+
+    var body: some View {
+        Canvas { gc, size in
+            let r = min(size.width, size.height) / 2 - 2
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let cyan = Theme.accent
+            let pr = r * RadarScope.placedRatio
+        // Distance rings, labelled with what they stand for.
+        for f in [1 / 3.0, 2 / 3.0, 1.0] {
+            let rr = pr * f
+            gc.stroke(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr)),
+                      with: .color(cyan.opacity(f == 1 ? 0.4 : 0.18)), lineWidth: 1)
+            let d = RadarGeo.distance(atFraction: f, rangeM: rangeM)
+            gc.draw(Text(RadarGeo.formatDistance(d)).font(.system(size: 9, design: .monospaced)).foregroundColor(cyan.opacity(0.6)),
+                    at: CGPoint(x: c.x + rr * 0.707 + 2, y: c.y - rr * 0.707 - 2), anchor: .bottomLeading)
+        }
+        // The band for nodes without a position.
+        let br = r * RadarScope.bandRatio
+        gc.stroke(Path(ellipseIn: CGRect(x: c.x - br, y: c.y - br, width: 2 * br, height: 2 * br)),
+                  with: .color(cyan.opacity(0.22)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+        // Rim and crosshair.
+        gc.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(cyan.opacity(0.45)), lineWidth: 1.5)
+        var cross = Path()
+        cross.move(to: CGPoint(x: c.x - pr, y: c.y)); cross.addLine(to: CGPoint(x: c.x + pr, y: c.y))
+        cross.move(to: CGPoint(x: c.x, y: c.y - pr)); cross.addLine(to: CGPoint(x: c.x, y: c.y + pr))
+        gc.stroke(cross, with: .color(cyan.opacity(0.1)), lineWidth: 1)
+        // Compass ticks every 10°, turned with the heading; N, E, S, W on the rim.
+        let turn = heading * .pi / 180
+        var ticks = Path()
+        for i in 0..<36 {
+            let a = Double(i) / 36 * 2 * .pi - .pi / 2 - turn
+            let inner = r - (i % 9 == 0 ? 9 : i % 3 == 0 ? 6 : 3)
+            ticks.move(to: CGPoint(x: c.x + inner * cos(a), y: c.y + inner * sin(a)))
+            ticks.addLine(to: CGPoint(x: c.x + r * cos(a), y: c.y + r * sin(a)))
+        }
+        gc.stroke(ticks, with: .color(cyan.opacity(0.35)), lineWidth: 1)
+        for (i, l) in ["N", "E", "S", "W"].enumerated() {
+            let a = Double(i) * .pi / 2 - .pi / 2 - turn
+            let lr = r - 17
+            gc.draw(Text(l).font(.system(size: i == 0 ? 12 : 9, weight: .bold, design: .monospaced))
+                        .foregroundColor(i == 0 ? Theme.red : cyan.opacity(0.55)),
+                    at: CGPoint(x: c.x + lr * cos(a), y: c.y + lr * sin(a)))
+        }
+
+        }
+    }
+}
+
+/// The sweep: a fading 60° wedge behind a bright leading edge. Core Animation turns it
+/// (one turn every `turnS`, in phase with `RadarScope.sweep(at:)` so the blips light up as
+/// the edge passes); the app does nothing per frame for it.
+private struct RadarSweep: UIViewRepresentable {
+    let turnS: Double
+    let running: Bool
+
+    func makeUIView(context: Context) -> SweepView { SweepView() }
+    func updateUIView(_ v: SweepView, context: Context) { v.set(turnS: turnS, running: running) }
+
+    final class SweepView: UIView {
+        private let turner = CALayer()
+        private let wedge = CAGradientLayer()
+        private let wedgeMask = CAShapeLayer()
+        private let edge = CAShapeLayer()
+        private var turnS = 4.0
+        private var running = false
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            backgroundColor = .clear
+            let cyan = UIColor(red: 0, green: 0.898, blue: 1, alpha: 1)   // the scope's cyan (dark face)
+            wedge.type = .conic
+            wedge.startPoint = CGPoint(x: 0.5, y: 0.5)
+            wedge.endPoint = CGPoint(x: 0.5, y: 0)   // 0° points up, at the leading edge
+            // clockwise from the edge: bright at the edge going backwards is the end of the
+            // turn, so the last sixth fades in towards it
+            wedge.colors = [cyan.withAlphaComponent(0).cgColor, cyan.withAlphaComponent(0).cgColor,
+                            cyan.withAlphaComponent(0.3).cgColor]
+            wedge.locations = [0, NSNumber(value: 5.0 / 6), 1]
+            wedge.mask = wedgeMask
+            edge.strokeColor = cyan.cgColor
+            edge.lineWidth = 2
+            turner.addSublayer(wedge)
+            turner.addSublayer(edge)
+            layer.addSublayer(turner)
+            NotificationCenter.default.addObserver(self, selector: #selector(restart), name: UIApplication.willEnterForegroundNotification, object: nil)
+        }
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            CATransaction.begin(); CATransaction.setDisableActions(true)
+            let b = bounds
+            let r = min(b.width, b.height) / 2 - 2
+            let c = CGPoint(x: b.midX, y: b.midY)
+            turner.bounds = b
+            turner.position = c
+            wedge.frame = b
+            let p = UIBezierPath()
+            p.move(to: c)
+            p.addArc(withCenter: c, radius: r, startAngle: -.pi / 2 - .pi / 3, endAngle: -.pi / 2, clockwise: true)
+            p.close()
+            wedgeMask.path = p.cgPath
+            let e = UIBezierPath(); e.move(to: c); e.addLine(to: CGPoint(x: c.x, y: c.y - r))
+            edge.path = e.cgPath
+            CATransaction.commit()
+        }
+
+        override func didMoveToWindow() { super.didMoveToWindow(); restart() }
+
+        func set(turnS: Double, running: Bool) {
+            guard turnS != self.turnS || running != self.running else { return }
+            self.turnS = turnS
+            self.running = running
+            restart()
+        }
+
+        /// (Re)starts the turn in phase with the clock, or holds it where the clock says.
+        @objc func restart() {
+            turner.removeAnimation(forKey: "turn")
+            let phase = (Date().timeIntervalSinceReferenceDate / turnS).truncatingRemainder(dividingBy: 1)
+            CATransaction.begin(); CATransaction.setDisableActions(true)
+            turner.transform = CATransform3DMakeRotation(phase * 2 * .pi, 0, 0, 1)
+            CATransaction.commit()
+            guard running, window != nil else { return }
+            let a = CABasicAnimation(keyPath: "transform.rotation.z")
+            a.fromValue = phase * 2 * .pi
+            a.toValue = phase * 2 * .pi + 2 * .pi
+            a.duration = turnS
+            a.repeatCount = .infinity
+            a.isRemovedOnCompletion = false
+            turner.add(a, forKey: "turn")
+        }
+    }
+}
+
+/// Apple's map behind the scope: dark, muted, no points of interest, not touchable. It is
+/// moved only when the phone moved 1 % of the view or turned 2°, without animation, so it
+/// costs a redraw every few seconds while driving, not every frame.
+private struct RadarMap: UIViewRepresentable {
+    let center: LatLon
+    let spanM: Double
+    let heading: Double
+
+    final class Coordinator { var last: (lat: Double, lon: Double, span: Double, heading: Double)? }
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> MKMapView {
+        let m = MKMapView()
+        m.isUserInteractionEnabled = false
+        m.overrideUserInterfaceStyle = .dark
+        let cfg = MKStandardMapConfiguration(emphasisStyle: .muted)
+        cfg.pointOfInterestFilter = .excludingAll
+        m.preferredConfiguration = cfg
+        m.showsCompass = false
+        m.showsScale = false
+        m.showsUserLocation = false
+        return m
+    }
+
+    func updateUIView(_ m: MKMapView, context: Context) {
+        let c = context.coordinator
+        if let l = c.last {
+            let moved = RadarGeo.distanceM(LatLon(lat: l.lat, lon: l.lon), center)
+            var turned = abs(l.heading - heading).truncatingRemainder(dividingBy: 360)
+            if turned > 180 { turned = 360 - turned }
+            guard moved > spanM * 0.01 || abs(l.span - spanM) > spanM * 0.01 || turned > 2 else { return }
+        }
+        c.last = (center.lat, center.lon, spanM, heading)
+        let coord = CLLocationCoordinate2D(latitude: center.lat, longitude: center.lon)
+        m.setRegion(MKCoordinateRegion(center: coord, latitudinalMeters: spanM, longitudinalMeters: spanM), animated: false)
+        if heading != 0, let cam = m.camera.copy() as? MKMapCamera {
+            cam.heading = heading
+            m.setCamera(cam, animated: false)
         }
     }
 }

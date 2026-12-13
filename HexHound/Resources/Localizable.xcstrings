@@ -11399,6 +11399,47 @@
         }
       }
     },
+    "help.radarMap": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazí mapu Apple slabě za radarem, vycentrovanou na vás a otočenou se směrem jízdy, když je zapnutý směr nahoru, abyste viděli silnice kolem bodů. Sahá po vnější kruh. Kruhy jsou logaritmické (blízké uzly mají víc místa), mapa ne, takže blízký uzel je o kousek dál než na mapě. Mapa se při jízdě posouvá jen každých pár sekund, aby telefon zůstal chladný. Vypnuto: čistý radar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt die Apple-Karte blass hinter dem Radar, auf dich zentriert und bei Fahrtrichtung oben mitgedreht, damit du die Straßen rund um die Punkte siehst. Sie reicht bis zum äußeren Ring. Die Ringe sind logarithmisch (nahe Nodes bekommen mehr Platz), die Karte nicht, daher sitzt ein naher Node etwas weiter außen als auf der Karte. Die Karte wird beim Fahren nur alle paar Sekunden bewegt, damit das Telefon kühl bleibt. Aus: das reine Radar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows Apple's map faintly behind the radar, centred on you and turned with the heading when heading-up is on, so you see the roads around the blips. It reaches as far as the outer ring. The rings are logarithmic (close nodes get more room) and the map is not, so a node near you sits a little further out than on the map. The map is moved only every few seconds while driving, to keep the phone cool. Off: the plain radar."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halványan mutatja az Apple térképet a radar mögött, rád középre igazítva, és menetirány-felül módban elforgatva, így látod az utakat a pontok körül. A külső gyűrűig ér. A gyűrűk logaritmikusak (a közeli csomópontok több helyet kapnak), a térkép nem, ezért egy közeli csomópont kicsit kijjebb van, mint a térképen. Vezetés közben a térkép csak néhány másodpercenként mozdul, hogy a telefon hűvös maradjon. Ki: a sima radar."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toont de Apple-kaart vaag achter de radar, gecentreerd op jou en meegedraaid als rijrichting boven aan staat, zodat je de wegen rond de stippen ziet. Ze reikt tot de buitenste ring. De ringen zijn logaritmisch (nabije nodes krijgen meer ruimte), de kaart niet, dus een node dichtbij staat iets verder naar buiten dan op de kaart. De kaart wordt tijdens het rijden maar om de paar seconden verschoven, zodat de telefoon koel blijft. Uit: de kale radar."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazí mapu Apple slabo za radarom, vycentrovanú na vás a otočenú so smerom jazdy, keď je zapnutý smer hore, aby ste videli cesty okolo bodov. Siaha po vonkajší kruh. Kruhy sú logaritmické (blízke uzly majú viac miesta), mapa nie, takže blízky uzol je o kúsok ďalej než na mape. Mapa sa pri jazde posúva len každých pár sekúnd, aby telefón ostal chladný. Vypnuté: čistý radar."
+          }
+        }
+      }
+    },
     "help.regionDiscovery": {
       "extractionState": "manual",
       "localizations": {
@@ -27518,37 +27559,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Režim jízdy při pohybu"
+            "value": "Automaticky otevřít režim jízdy"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fahrmodus beim Fahren"
+            "value": "Fahrmodus automatisch öffnen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drive mode when moving"
+            "value": "Open drive mode automatically"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vezetési mód mozgáskor"
+            "value": "Vezetési mód automatikus megnyitása"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rijmodus tijdens het rijden"
+            "value": "Rijmodus automatisch openen"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Režim jazdy pri pohybe"
+            "value": "Automaticky otvoriť režim jazdy"
           }
         }
       }
@@ -29927,6 +29968,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Odošlú sa pri ďalšom pripojení."
+          }
+        }
+      }
+    },
+    "set.radarMap": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa za radarem"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte hinter dem Radar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map behind the radar"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Térkép a radar mögött"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaart achter de radar"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa za radarom"
           }
         }
       }
