@@ -38,6 +38,26 @@ struct ObserverTests {
                 == #"{"status":"online","timestamp":"T","origin":"BMK","origin_id":""# + pk + #"","client_version":"HexHound/1.2.0"}"#)
     }
 
+    @Test func statusCarriesTheDevice() {
+        var d = Observer.Device()
+        d.model = "Heltec V3"; d.firmware = "v1.11.0"; d.radio = "869.525,250,11,5"; d.repeats = false
+        d.batteryMv = 4012; d.uptimeSecs = 3600; d.noiseFloor = -112; d.txAirSecs = 12; d.rxAirSecs = 340
+        d.recvErrors = 3; d.packetsSent = 20; d.packetsRecv = 900
+        let rec = Observer.statusRecord(region: "VIE", clientVersion: "HexHound/1.3.0", device: d, nowISO: "T")
+        #expect(JSONValue.object(Publisher.payloadFor(pk, rec, name: "BMK")).stringify()
+                == #"{"status":"online","timestamp":"T","origin":"BMK","origin_id":""# + pk
+                + #"","client_version":"HexHound/1.3.0","model":"Heltec V3","firmware_version":"v1.11.0","radio":"869.525,250,11,5","repeat":"off","#
+                + #""stats":{"battery_mv":4012,"uptime_secs":3600,"noise_floor":-112,"tx_air_secs":12,"rx_air_secs":340,"recv_errors":3,"packets_sent":20,"packets_recv":900}}"#)
+    }
+
+    @Test func statusLeavesUnknownsOut() {
+        var d = Observer.Device()
+        d.model = "T-Beam"; d.noiseFloor = 0 // 0 = the radio has not measured yet
+        let rec = Observer.statusRecord(region: "VIE", clientVersion: "HexHound/1.3.0", device: d, nowISO: "T")
+        #expect(JSONValue.object(Publisher.payloadFor(pk, rec, name: "")).stringify()
+                == #"{"status":"online","timestamp":"T","origin_id":""# + pk + #"","client_version":"HexHound/1.3.0","model":"T-Beam"}"#)
+    }
+
     @Test func coverageTopicsUnchanged() {
         #expect(Publisher.topicFor(pk, JSONObject([("raw", .string("ab"))])) == "meshcore/client/" + pk + "/packets")
     }

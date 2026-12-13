@@ -185,10 +185,39 @@ extension AppModel {
 
     /// The companion as an observer (/status), when the upload connection comes up or the
     /// observer switch or region changes. Nothing without a companion or region code.
+    /// Every 5 minutes while connected, so the observer page shows a live battery, uptime
+    /// and noise floor (a MeshCore observer sends its own status about as often).
+    static let observerStatusEveryMs: Millis = 300_000
+
     func observerAnnounce() {
         guard connected, !companionPubkey.isEmpty, let cfg = config, cfg.observerActive else { return }
-        enqueue(Observer.statusRecord(region: cfg.observerRegion, clientVersion: "HexHound/" + version, nowISO: isoString(nowMs())))
-        dbg("observer: adverts go to meshcore/" + cfg.observerRegion + "/…/packets as " + (companionName.isEmpty ? "the companion" : companionName), .st)
+        let first = lastObserverStatusAt == 0
+        lastObserverStatusAt = nowMs()
+        Task {
+            let d = await observerDeviceNow()
+            guard connected, let cfg = config, cfg.observerActive else { return }
+            enqueue(Observer.statusRecord(region: cfg.observerRegion, clientVersion: "HexHound/" + version, device: d, nowISO: isoString(nowMs())))
+            if first { dbg("observer: adverts go to meshcore/" + cfg.observerRegion + "/…/packets as " + (companionName.isEmpty ? "the companion" : companionName), .st) }
+        }
+    }
+
+    /// The facts from connect plus the companion's counters, asked for now. A counter the
+    /// companion does not answer (old firmware, link down, signing) is left out.
+    func observerDeviceNow() async -> Observer.Device {
+        var d = observerDevice
+        guard bleLinkUp(), !signing, (fwVer ?? RfStats.minFw) >= RfStats.minFw else { return d }
+        var core: RfCore?, radio: RfRadio?
+        if case .core(let c)? = await askStats(RfStats.statsCore) {
+            core = c; d.batteryMv = Int(c.batteryMv); d.uptimeSecs = Int(c.uptimeSecs)
+        }
+        if case .radio(let r)? = await askStats(RfStats.statsRadio) {
+            radio = r; d.noiseFloor = Int(r.noiseFloor); d.txAirSecs = Int(r.txAirSecs); d.rxAirSecs = Int(r.rxAirSecs)
+        }
+        if case .packets(let p)? = await askStats(RfStats.statsPackets) {
+            d.packetsRecv = Int(p.recv); d.packetsSent = Int(p.sent); d.recvErrors = p.recvErrors.map { Int($0) }
+        }
+        noteDeviceStats(core: core, radio: radio) // the Device card gets the fresh values too
+        return d
     }
 
     // MARK: Drain

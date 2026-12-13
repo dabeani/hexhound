@@ -120,6 +120,9 @@ extension AppModel {
             companionPubkey = info.pubkey.lowercased()
             store.setItem(Self.companionPubkeyKey, companionPubkey) // the Map's "mine" coverage filter
             companionName = info.name
+            observerDevice = Observer.Device()
+            observerDevice.radio = info.radio
+            lastObserverStatusAt = 0
             setStep(s2, tr("step.companion.fmt", info.name.isEmpty ? tr("step.unnamed") : info.name), .done)
             companionInfo = (info.name.isEmpty ? "" : info.name + " · ") + String(companionPubkey.prefix(20)) + "…"
             dbg("SELF_INFO → " + (info.name.isEmpty ? "(unnamed)" : info.name) + " " + companionPubkey)
@@ -141,6 +144,9 @@ extension AppModel {
                     dbg("path-hash mode already \(di.pathHashMode!) (\(di.pathHashMode! + 1)-byte)")
                 }
                 fwVer = di.fwVer
+                observerDevice.model = di.model
+                observerDevice.firmware = di.firmware
+                observerDevice.repeats = di.repeats
                 pathHashMode = (di.pathHashMode == nil || di.pathHashMode == 0) ? 1 : di.pathHashMode
                 regions.supported = di.fwVer >= Uplink.regionDiscoveryMinFw
                 ping.maxChannels = di.maxChannels
@@ -345,6 +351,7 @@ extension AppModel {
         linkAlarmTick(now)
         if linkUp {
             if connected { healthTick(now) }
+            if connected, now - lastObserverStatusAt >= Self.observerStatusEveryMs { observerAnnounce() }
             regionTick(now)
             pingTick(now)
             msgTick()

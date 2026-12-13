@@ -303,6 +303,10 @@ final class AppModel: ObservableObject {
     var lastWidgetWriteAt: Millis = 0
     var didStart = false
     var lastHealthAt: Millis = 0
+    /// What the companion told us about itself at connect (board, firmware, radio), for the
+    /// observer status; the counters are read fresh for each status.
+    var observerDevice = Observer.Device()
+    var lastObserverStatusAt: Millis = 0
     var lastRssiAt: Millis = 0
     var batteryAlarm = BatteryAlarm()
     var linkAlarm = LinkAlarm()

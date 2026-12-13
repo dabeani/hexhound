@@ -242,13 +242,21 @@ public final class Publisher: PublisherLike {
     }
 
     /// The companion as an observer: online, its name and key, and the app that sends.
+    /// Same shape as a MeshCore observer's own /status: device facts at the top level,
+    /// counters nested under "stats" (left out when none are known).
     public static func buildObserverStatusPayload(_ rxPubkey: String, _ rec: JSONObject, name: String) -> JSONObject {
-        JSONObject([
+        let stats = JSONObject(Observer.statsKeys.map { ($0, f(rec, $0)) })
+        return JSONObject([
             ("status", "online"),
             ("timestamp", f(rec, "at")),
             ("origin", origin(name)),
             ("origin_id", .string(rxPubkey)),
             ("client_version", f(rec, "client_version")),
+            ("model", f(rec, "model")),
+            ("firmware_version", f(rec, "firmware_version")),
+            ("radio", f(rec, "radio")),
+            ("repeat", f(rec, "repeat")),
+            ("stats", stats.count == 0 ? nil : .object(stats)),
         ])
     }
 
