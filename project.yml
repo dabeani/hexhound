@@ -222,6 +222,19 @@ targets:
         CODE_SIGN_STYLE: Automatic
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/HexHound.app/HexHound
         BUNDLE_LOADER: $(TEST_HOST)
+  HexHoundUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: HexHoundUITests
+    dependencies:
+      - target: HexHound
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: at.1tld.hexhound.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        TEST_TARGET_NAME: HexHound
 schemes:
   HexHound:
     build:
@@ -235,6 +248,14 @@ schemes:
         - HexHoundTests
     archive:
       config: Release
+  HexHoundUI:
+    build:
+      targets:
+        HexHound: all
+    test:
+      config: Debug
+      targets:
+        - HexHoundUITests
   HexHoundTV:
     build:
       targets:

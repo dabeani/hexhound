@@ -1,11 +1,15 @@
 // HexHound for iOS: mobile RX coverage capture for CoreScope. A MeshCore companion
 // over Bluetooth, the phone's GPS, an offline queue and MQTT to the CoreScope ingestor.
+import HexHoundKit
 import SwiftUI
 import UIKit
 
 @main
 struct HexHoundApp: App {
-    @StateObject private var model = AppModel.shared
+    // Held, not observed: as a @StateObject every GPS fix and packet rebuilt the whole window
+    // from here, which reset an open menu (the map's layers) and made Settings jump.
+    // The screens observe the model themselves.
+    private let model = AppModel.shared
     @Environment(\.scenePhase) private var scenePhase
 
     init() { Theme.applyBars() }
@@ -84,7 +88,31 @@ struct RadarRows<Content: View>: View {
 
 struct RootView: View {
     @EnvironmentObject var model: AppModel
+
+    /// The frame (tabs, banner, sheets) is redrawn only when one of these changes. Redrawn
+    /// with every GPS fix and packet, it reset a menu that was open on the map back to its top.
+    struct Shown: Equatable {
+        var tab: Tab, linkChip: String, devicePicker: Bool, setup: Bool, driveMode: Bool, tour: Bool
+        var drive: DriveSummary.ID?, backgroundTip: Bool
+        @MainActor init(_ m: AppModel) {
+            tab = m.tab; linkChip = m.linkChip; devicePicker = m.showDevicePicker; setup = m.showSetup
+            driveMode = m.showDriveMode; tour = m.showTour; drive = m.finishedDrive?.id; backgroundTip = m.showBackgroundTip
+        }
+    }
+
+    var body: some View { RootFrame(model: model, shown: Shown(model)).equatable() }
+}
+
+private struct RootFrame: View, Equatable {
+    let model: AppModel
+    let shown: RootView.Shown
     @Environment(\.horizontalSizeClass) private var hSize
+
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.shown == b.shown }
+
+    private func bind<T>(_ k: ReferenceWritableKeyPath<AppModel, T>) -> Binding<T> {
+        Binding(get: { model[keyPath: k] }, set: { model[keyPath: k] = $0 })
+    }
 
     var body: some View {
         Group {
@@ -105,21 +133,21 @@ struct RootView: View {
                     .padding(.bottom, hSize == .regular ? 0 : 50)
             }
         }
-        .sheet(isPresented: $model.showDevicePicker, onDismiss: { model.ble.stopScan() }) {
+        .sheet(isPresented: bind(\.showDevicePicker), onDismiss: { model.ble.stopScan() }) {
             DevicePickerView(ble: model.ble)
         }
-        .fullScreenCover(isPresented: $model.showSetup) { SetupView(gps: model.gps) }
+        .fullScreenCover(isPresented: bind(\.showSetup)) { SetupView(gps: model.gps) }
         .background {
             // A second full-screen cover needs its own anchor view.
-            Color.clear.fullScreenCover(isPresented: $model.showDriveMode) { DriveModeView().environmentObject(model) }
+            Color.clear.fullScreenCover(isPresented: bind(\.showDriveMode)) { DriveModeView().environmentObject(model) }
         }
         .background {
-            Color.clear.fullScreenCover(isPresented: $model.showTour) { TourView().environmentObject(model) }
+            Color.clear.fullScreenCover(isPresented: bind(\.showTour)) { TourView().environmentObject(model) }
         }
         .onOpenURL { model.handleURL($0) }
         .onAppear { model.applyAppearance() }
-        .sheet(item: $model.finishedDrive) { DriveSummarySheet(summary: $0) }
-        .alert(tr("tip.title"), isPresented: $model.showBackgroundTip) {
+        .sheet(item: bind(\.finishedDrive)) { DriveSummarySheet(summary: $0) }
+        .alert(tr("tip.title"), isPresented: bind(\.showBackgroundTip)) {
             Button(tr("tip.ok")) { model.backgroundTipAcknowledged() }
             Button(tr("common.cancel"), role: .cancel) {}
         } message: {
@@ -128,7 +156,7 @@ struct RootView: View {
     }
 
     private var tabs: some View {
-        TabView(selection: $model.tab) {
+        TabView(selection: bind(\.tab)) {
             if Viewer.on {
                 // The Mac: the map and the CoreScope settings only.
                 MapScreen()
