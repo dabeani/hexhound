@@ -9,6 +9,16 @@ import WidgetKit
 extension AppModel {
     static let autoConnectKey = "hexhound.autoConnect"
     static let setupDoneKey = "hexhound.setupDone"
+    static let tourSeenKey = "hexhound.tourSeen"
+
+    /// The tour is closed (done or skipped): on a first start the setup follows.
+    func tourFinished() {
+        store.setBool(Self.tourSeenKey, true)
+        showTour = false
+        guard !store.bool(Self.setupDoneKey) && !settings.isConfigured else { return }
+        // after the tour's cover is gone, or the setup's cannot present
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.showSetup = true }
+    }
     static let sessionSaveMs: Millis = 60_000
 
     // MARK: Drive history

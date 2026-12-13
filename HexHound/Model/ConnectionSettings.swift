@@ -40,6 +40,35 @@ struct ConnectionSettings: Equatable {
 
     var isConfigured: Bool { !mqttUrl.trimmingCharacters(in: .whitespaces).isEmpty }
 
+    /// The connection: broker and CoreScope. Saved with "Check & save" in Settings, as it
+    /// restarts the session; everything else saves as it changes (`takeFeatures`).
+    func sameConnection(_ o: ConnectionSettings) -> Bool {
+        mqttUrl == o.mqttUrl && mqttUsername == o.mqttUsername && mqttPassword == o.mqttPassword
+            && mqttVerifyTLS == o.mqttVerifyTLS && corescopeUrl == o.corescopeUrl
+    }
+
+    mutating func takeConnection(from d: ConnectionSettings) {
+        mqttUrl = d.mqttUrl; mqttUsername = d.mqttUsername; mqttPassword = d.mqttPassword
+        mqttVerifyTLS = d.mqttVerifyTLS; corescopeUrl = d.corescopeUrl
+    }
+
+    /// The features from the Settings form, as far as they are valid. `typing`: a text or
+    /// number field is still being edited, so only the switches are taken (a half-typed
+    /// ping channel must never be written to the companion).
+    mutating func takeFeatures(from d: ConnectionSettings, typing: Bool) {
+        fullRfLog = d.fullRfLog; rfSampler = d.rfSampler; regionDiscovery = d.regionDiscovery
+        nodeNames = d.nodeNames; verifyAdverts = d.verifyAdverts; autoDiscover = d.autoDiscover
+        if !typing {
+            if DiscoverPlan.everyMValid(d.discoverEveryM) { discoverEveryM = d.discoverEveryM }
+            if DiscoverPlan.gapSValid(d.discoverGapS) { discoverGapS = d.discoverGapS }
+            let ch = d.uplinkChannel.trimmingCharacters(in: .whitespaces)
+            if Self.pingChannelValid(ch) { uplinkChannel = ch }
+            uplinkScope = d.uplinkScope.trimmingCharacters(in: .whitespaces)
+        }
+        // never on with a channel the companion could not take
+        uplinkPing = d.uplinkPing && Self.pingChannelValid(uplinkChannel)
+    }
+
     /// The settings as a config.json-shaped object (never logged: it holds the password).
     func asConfigObject() -> JSONObject {
         JSONObject([

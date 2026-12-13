@@ -350,6 +350,37 @@ struct DiscoverSettingsTests {
         #expect(s.problem() != nil)
     }
 
+    /// Settings save switches as they change; a field being typed waits, and an invalid
+    /// value never replaces the last good one (a half-typed ping channel never reaches the
+    /// companion). The connection is saved only by its own button.
+    @Test func featuresSaveAsTheyChangeConnectionWaits() {
+        let saved = ConnectionSettings()
+        var form = saved
+        form.uplinkPing = true
+        form.uplinkChannel = "#"            // half typed
+        form.discoverEveryM = 7             // half typed
+        form.mqttUrl = "mqtts://b.example.org:8883"
+        var next = saved
+        next.takeFeatures(from: form, typing: true)
+        #expect(next.uplinkPing && next.uplinkChannel == "#hexhound" && next.discoverEveryM == saved.discoverEveryM)
+        #expect(next.mqttUrl.isEmpty)       // the connection is not taken
+        next.takeFeatures(from: form, typing: false)
+        #expect(next.uplinkChannel == "#hexhound")   // still invalid: the last good one stays
+        form.uplinkChannel = " #drive "
+        form.discoverEveryM = 750
+        next.takeFeatures(from: form, typing: false)
+        #expect(next.uplinkChannel == "#drive" && next.discoverEveryM == 750)
+        // a stored channel that is not valid never turns the ping on
+        var bad = saved
+        bad.uplinkChannel = "nohash"
+        bad.takeFeatures(from: form, typing: true)
+        #expect(!bad.uplinkPing)
+        #expect(!form.sameConnection(saved))
+        var c = saved
+        c.takeConnection(from: form)
+        #expect(c.sameConnection(form) && c.uplinkChannel == saved.uplinkChannel)
+    }
+
     @Test func savedAndLoadedOutsideTheConfig() throws {
         let suite = "hexhound.test.discover"
         let d = try #require(UserDefaults(suiteName: suite))
@@ -525,6 +556,22 @@ struct ViewerTests {
         #expect(s.corescopeProblem() != nil)
         s.corescopeUrl = "cs.example.org"
         #expect(s.corescopeProblem() == nil)
+    }
+}
+
+@Suite("Tour and legend")
+@MainActor
+struct TourLegendTests {
+    /// Three cards each for the phone and the Mac, every one with a title and a text in
+    /// every language; the legend's keys exist too.
+    @Test func everyCardAndLegendRowIsTranslated() {
+        for viewer in [false, true] {
+            let cards = TourView.cards(viewer: viewer)
+            #expect(cards.count == 3)
+            for c in cards { #expect(!c.title.hasPrefix("tour.") && !c.body.hasPrefix("tour.")) }
+        }
+        for b in 0...4 { #expect(!tr(LegendView.bandKey(b)).hasPrefix("legend.")) }
+        for r in Theme.roleColors { #expect(!tr(LegendView.roleKey(r.role)).hasPrefix("role.")) }
     }
 }
 

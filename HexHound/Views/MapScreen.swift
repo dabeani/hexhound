@@ -64,6 +64,15 @@ private struct MapContent: View {
                         .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel(tr("search.title"))
+                // what the colours, dots and lines mean
+                Button { legendOpen = true } label: {
+                    Image(systemName: "list.bullet.rectangle")
+                        .font(.title3)
+                        .frame(width: 22, height: 22)
+                        .padding(10)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .accessibilityLabel(tr("legend.title"))
                 // Their own views, redrawn only when what they show changes: the screen
                 // redraws about once a second while driving, and an open menu rebuilt under
                 // the finger jumped while it was being scrolled.
@@ -74,17 +83,22 @@ private struct MapContent: View {
         }
         // No base map (no network): say so, it comes back on its own.
         .overlay(alignment: .top) {
-            if model.mapOffline {
-                Label(tr("map.offline"), systemImage: "wifi.slash")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.amber)
-                    .padding(.horizontal, 12).padding(.vertical, 7)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .padding(.top, 8)
-                    .transition(.opacity)
-                    .accessibilityAddTraits(.isStaticText)
+            VStack(spacing: 8) {
+                if model.mapOffline {
+                    Label(tr("map.offline"), systemImage: "wifi.slash")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.amber)
+                        .padding(.horizontal, 12).padding(.vertical, 7)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .transition(.opacity)
+                        .accessibilityAddTraits(.isStaticText)
+                }
+                if mouseTip { mouseTipCard }
+                if model.settings.corescopeUrl.isEmpty { noMapCard }
             }
+            .padding(.top, 8)
         }
+        .animation(.easeInOut(duration: 0.25), value: mouseTip)
         .animation(.easeInOut(duration: 0.25), value: model.mapOffline)
         .overlay(alignment: .bottom) {
             Group {
@@ -105,6 +119,9 @@ private struct MapContent: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: coverage.selectedLink)
+        .sheet(isPresented: $legendOpen) {
+            LegendSheet(capture: !Viewer.on, days: coverage.days).presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $searching) {
             NodeSearch(coverage: coverage) { n in
                 searching = false
@@ -134,6 +151,7 @@ private struct MapContent: View {
             coverage.visible = true; model.updateMapLocator()
             #if DEBUG
             if UserDefaults.standard.string(forKey: "mapSearch") != nil { searching = true }
+            if UserDefaults.standard.bool(forKey: "mapLegend") { legendOpen = true }
             #endif
         }
         .onDisappear { coverage.visible = false; model.saveViewerCamera(); model.updateMapLocator() }
@@ -154,6 +172,44 @@ private struct MapContent: View {
     static let debugTall = false
     #endif
     @State private var searching = false
+    @State private var legendOpen = false
+    /// The Mac's first map: how the mouse works, until closed once.
+    @AppStorage("hexhound.mouseTipSeen") private var mouseTipSeen = false
+    private var mouseTip: Bool { Viewer.on && !mouseTipSeen }
+
+    /// No CoreScope address: the map has nothing of the mesh to show. Say why, and where to fix it.
+    private var noMapCard: some View {
+        Button { model.tab = .settings; model.settingsJump = "corescope" } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "map").font(.title3).foregroundStyle(Theme.amber)
+                Text(tr("map.empty")).font(.footnote).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .frame(maxWidth: 460)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 70)
+    }
+
+    private var mouseTipCard: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "computermouse").font(.title3).foregroundStyle(Theme.accent)
+            Text(tr("mouse.tip")).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            Button { mouseTipSeen = true } label: {
+                Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.secondary)
+                    .frame(width: 28, height: 28).contentShape(Rectangle())
+            }
+            .accessibilityLabel(tr("map.infoBar.close"))
+        }
+        .padding(.leading, 12).padding(.vertical, 6)
+        .frame(maxWidth: 460)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .padding(.horizontal, 70)
+        .transition(.opacity)
+    }
     @State private var flashTask: Task<Void, Never>?
 
     private func showFlash(_ text: String) {

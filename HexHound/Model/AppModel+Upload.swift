@@ -62,8 +62,37 @@ extension AppModel {
         settingsMsg = wasConnected ? tr("set.savedReconnect") : tr("set.saved")
     }
 
+    /// Settings' "Check & save": the connection fields only (the features are saved already).
+    func saveConnection() async {
+        saveFeatures()
+        var next = settings
+        next.takeConnection(from: settingsDraft)
+        settingsDraft = next
+        await saveSettings()
+    }
+
+    /// The switches and numbers below the connection, saved as they change: no Save button,
+    /// no restart. A changed ping channel or scope is set up again on the next ping.
+    func saveFeatures(typing: Bool = false) {
+        var next = settings
+        next.takeFeatures(from: settingsDraft, typing: typing)
+        guard next != settings else { return }
+        if next.uplinkPing != settings.uplinkPing || next.uplinkChannel != settings.uplinkChannel
+            || next.uplinkScope != settings.uplinkScope {
+            ping.setupTried = false
+            ping.ready = false
+        }
+        settings = next
+        settings.save(store)
+        applySettings()
+        dbg("settings: features saved", .st)
+    }
+
+    /// Throws away connection fields typed but not saved.
     func discardSettingsDraft() {
-        settingsDraft = settings
+        var d = settingsDraft
+        d.takeConnection(from: settings)
+        settingsDraft = d
         settingsMsg = ""
     }
 

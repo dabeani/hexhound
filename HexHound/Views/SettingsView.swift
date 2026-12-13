@@ -6,16 +6,14 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
-    /// Basic shows what a driver needs; Expert adds the tuning and diagnostics.
-    @AppStorage("hexhound.expert") private var expert = false
     @State private var email = ""
     @State private var password = ""
     @State private var confirmSave = false
-    @State private var shareURL: URL?
     @State private var confirmDiscard = false
     @FocusState private var focused: Bool
 
-    private var dirty: Bool { model.settingsDraft != model.settings }
+    /// Connection fields typed but not saved (the rest saves as it changes).
+    private var dirty: Bool { !model.settingsDraft.sameConnection(model.settings) }
     /// mqtt:// or ws:// on a port that is normally TLS (8883, 8084, 443): almost always a
     /// missing "s", and the connection would fail without saying why.
     private var tlsPortHint: String? {
@@ -42,24 +40,26 @@ struct SettingsView: View {
                     viewerSection
                     corescopeSection
                     if dirty || !model.settingsMsg.isEmpty { saveSection }
+                    testSection
                     lookSection
                     aboutSection
                 } else {
-                companionSection
-                corescopeSection   // step 1: the map
-                brokerSection.id("broker")   // step 2: coverage mapping
-                if let a = model.accountModel { accountSection(a).id("account") }
-                featuresSection
-                if dirty || !model.settingsMsg.isEmpty { saveSection }
-                if expert || model.pendingCount > 0 { uploadSection }
-                captureSection
-                diagnosticsSection
-                expertSection
-                lookSection
-                aboutSection
+                    // 1. the connection: radio, map, mapping (saved with one button)
+                    companionSection
+                    corescopeSection   // step 1: the map
+                    brokerSection.id("broker")   // step 2: coverage mapping
+                    if dirty || !model.settingsMsg.isEmpty { saveSection }
+                    testSection
+                    if let a = model.accountModel { accountSection(a).id("account") }
+                    if model.pendingCount > 0 { UploadsSection(model: model) }
+                    // 2. while driving, 3. the look, 4. the rest one tap further
+                    drivingSection
+                    lookSection
+                    advancedSection
+                    aboutSection
                 }
             }}
-.radarList()
+            .radarList()
             .onAppear { jump(proxy) }
             .onChange(of: model.settingsJump) { _ in jump(proxy) }
             #if DEBUG
@@ -71,14 +71,19 @@ struct SettingsView: View {
             }
             #endif
             }
+            .autosavesFeatures(model, focused: focused)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(tr("tab.settings"))
             .confirmationDialog(tr("set.applyTitle"), isPresented: $confirmSave, titleVisibility: .visible) {
-                Button(tr("set.applyButton"), role: .destructive) { Task { await model.saveSettings() } }
+                Button(tr("set.applyButton"), role: .destructive) { Task { await model.saveConnection() } }
             } message: {
                 Text(tr("set.applyMsg"))
             }
-            .sheet(item: $shareURL) { url in ShareSheet(items: [LogShareItem(url: url)]) }
+            #if DEBUG
+            .navigationDestination(isPresented: .constant(UserDefaults.standard.bool(forKey: "settingsAdvanced"))) {
+                AdvancedSettingsView()
+            }
+            #endif
         }
     }
 
@@ -117,10 +122,6 @@ struct SettingsView: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             .disabled(model.connecting)
-        } header: {
-            HelpHeader(tr("set.companion"), .companion)
-        }
-        Section {
             ForEach(model.progress) { s in
                 Text(s.text)
                     .font(.footnote)
@@ -130,6 +131,8 @@ struct SettingsView: View {
             LabeledContent(tr("set.companion"), value: model.companionInfo).font(.footnote)
             if !model.hashInfo.isEmpty { Text(model.hashInfo).font(.footnote).foregroundStyle(Theme.muted) }
             Toggle(tr("set.autoConnect"), isOn: $model.autoConnect).helpButton(.autoConnect)
+        } header: {
+            HelpHeader(tr("set.companion"), .companion)
         }
     }
 
@@ -140,14 +143,16 @@ struct SettingsView: View {
                 .focused($focused)
             TextField(tr("set.username"), text: $model.settingsDraft.mqttUsername)
                 .textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
+                .focused($focused)
             SecureField(tr("set.password"), text: $model.settingsDraft.mqttPassword)
                 .textContentType(.password)
+                .focused($focused)
             // Never disabled: a greyed-out switch with no reason read as broken. A URL without
             // TLS gets a note instead (footer below).
             Toggle(tr("set.verifyTLS"), isOn: $model.settingsDraft.mqttVerifyTLS).helpButton(.verifyTLS)
             LabeledContent(tr("set.status"), value: model.brokerStatus).font(.footnote)
         } header: {
-            HelpHeader(tr("set.broker"), .broker)
+            HelpHeader(tr("set.step2"), .broker)
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if model.settingsDraft.mqttUrl.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -165,116 +170,37 @@ struct SettingsView: View {
         }
     }
 
-    @ViewBuilder private var corescopeSection: some View {
+    private var corescopeSection: some View {
         Section {
-            AddressField.corescope($model.settingsDraft.corescopeUrl).id("corescope")
+            AddressField.corescope($model.settingsDraft.corescopeUrl, focus: $focused).id("corescope")
             CoreScopePickButton(url: $model.settingsDraft.corescopeUrl, http: model.http)
                 .frame(maxWidth: .infinity, alignment: .leading).helpButton(.csPicker)
+        } header: {
+            if !Viewer.on { HelpHeader(tr("set.step1"), .corescope) }
         }
+    }
+
+    private var testSection: some View {
         Section { ConnectionTestView(settings: model.settingsDraft).frame(maxWidth: .infinity, alignment: .leading).helpButton(.connTest) }
     }
 
-    private var featuresSection: some View {
-        Section {
-            if expert {
-                Toggle(tr("feat.fullRfLog"), isOn: $model.settingsDraft.fullRfLog).helpButton(.fullRfLog)
-                Toggle(tr("feat.rfSampler"), isOn: $model.settingsDraft.rfSampler).helpButton(.rfSampler)
-                Toggle(tr("feat.regionDiscovery"), isOn: $model.settingsDraft.regionDiscovery).helpButton(.regionDiscovery)
-                Toggle(tr("feat.nodeNames"), isOn: $model.settingsDraft.nodeNames).helpButton(.nodeNames)
-                Toggle(tr("feat.verifyAdverts"), isOn: $model.settingsDraft.verifyAdverts).helpButton(.verifyAdverts)
-            }
-            Toggle(tr("feat.discover"), isOn: $model.settingsDraft.autoDiscover).helpButton(.discover).id("discover")
-            if model.settingsDraft.autoDiscover && expert {
-                numberRow(tr("feat.discoverEvery"), value: $model.settingsDraft.discoverEveryM, unit: "m")
-                numberRow(tr("feat.discoverGap"), value: $model.settingsDraft.discoverGapS, unit: "s").helpButton(.discoverTiming)
-                if model.settingsDraft.discoverGapS < DiscoverPlan.warnBelowS {
-                    Label(tr("feat.discoverWarn"), systemImage: "exclamationmark.triangle.fill")
-                        .font(.footnote).foregroundStyle(Theme.amber)
-                }
-                Text(tr("feat.discoverHelp.fmt", DiscoverPlan.minEveryM, DiscoverPlan.maxEveryM, DiscoverPlan.minGapS, DiscoverPlan.maxGapS))
-                    .font(.footnote).foregroundStyle(Theme.muted)
-            }
-            // Shown while it is on even outside Expert, so its channel can always be changed.
-            if expert || model.settingsDraft.uplinkPing {
-                Toggle(tr("feat.uplinkPing"), isOn: $model.settingsDraft.uplinkPing).helpButton(.uplinkPing)
-            }
-            if model.settingsDraft.uplinkPing {
-                LabeledContent {
-                    TextField("#hexhound", text: $model.settingsDraft.uplinkChannel)
-                        .multilineTextAlignment(.trailing)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .foregroundStyle(Theme.accent)
-                        .focused($focused)
-                } label: {
-                    Text(tr("feat.pingChannel")).fixedSize()
-                }
-                .helpButton(.pingChannel)
-                if !ConnectionSettings.pingChannelValid(model.settingsDraft.uplinkChannel) {
-                    Label(tr("set.err.pingChannel"), systemImage: "exclamationmark.triangle.fill")
-                        .font(.footnote).foregroundStyle(Theme.amber)
-                }
-                LabeledContent {
-                    TextField(tr("feat.scopeShort"), text: $model.settingsDraft.uplinkScope)
-                        .multilineTextAlignment(.trailing)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .foregroundStyle(Theme.accent)
-                        .focused($focused)
-                } label: {
-                    Text(tr("feat.pingScope")).fixedSize()
-                }
-                .helpButton(.pingScope)
-            }
-        } header: {
-            Text(tr("set.features"))
-        } footer: {
-            Text(expert ? tr("feat.footer") : tr("feat.basicFooter"))
-        }
-    }
-
-    /// A free whole-number field (Discover distance and shortest time); the range is
-    /// checked on Save (ConnectionSettings.problem names it).
-    private func numberRow(_ title: String, value: Binding<Int>, unit: String) -> some View {
-        LabeledContent(title) {
-            HStack(spacing: 4) {
-                TextField(title, value: value, format: .number.grouping(.never))
-                    .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(maxWidth: 90)
-                    .focused($focused)
-                Text(unit).foregroundStyle(Theme.muted)
-            }
-        }
-    }
-
+    /// Right under the connection fields: they restart a running drive, so they wait for this
+    /// button. Everything else in Settings saves as it changes.
     private var saveSection: some View {
         Section {
             if dirty {
-                Button(tr("set.save")) {
+                Text(tr("set.notSaved")).font(.footnote).foregroundStyle(Theme.amber)
+                Button {
                     focused = false
-                    if model.connected { confirmSave = true } else { Task { await model.saveSettings() } }
+                    if model.connected { confirmSave = true } else { Task { await model.saveConnection() } }
+                } label: {
+                    Label(tr("set.saveConnection"), systemImage: "checkmark.circle.fill").font(.body.weight(.semibold))
                 }
-                .font(.body.weight(.semibold))
                 Button(tr("set.discardChanges"), role: .destructive) { model.discardSettingsDraft() }
             }
             if !model.settingsMsg.isEmpty {
                 Text(model.settingsMsg).font(.footnote).foregroundStyle(model.settingsMsgIsError ? Theme.red : Theme.ok)
             }
-        }
-    }
-
-    private var uploadSection: some View {
-        Section {
-            LabeledContent(tr("set.pending"), value: tr("set.pendingSize.fmt", model.pendingCount,
-                                                        ByteCountFormatter.string(fromByteCount: Int64(model.queueBytes), countStyle: .file)))
-            Button(tr("set.push")) { Task { await model.pushNow() } }
-                .disabled(!model.connected || model.pendingCount == 0)
-            Button(tr("set.discard"), role: .destructive) { confirmDiscard = true }
-                .disabled(model.pendingCount == 0)
-        } header: {
-            HelpHeader(tr("set.uploads"), .uploads)
-        } footer: {
-            if !model.connected { Text(tr("set.queueNextConnect")) }
-        }
-        .confirmationDialog(tr("set.discardConfirm.fmt", model.pendingCount), isPresented: $confirmDiscard, titleVisibility: .visible) {
-            Button(tr("set.discard"), role: .destructive) { Task { await model.discardQueue() } }
         }
     }
 
@@ -311,10 +237,10 @@ struct SettingsView: View {
         }
     }
 
-    private var captureSection: some View {
+    /// What happens on the road: sounds, vibration, messages, discover.
+    private var drivingSection: some View {
         Section {
             Toggle(tr("set.sound"), isOn: Binding(get: { model.soundEnabled }, set: { model.setSound($0) })).helpButton(.sound)
-            Toggle(tr("set.autoDriveMode"), isOn: $model.autoDriveMode).helpButton(.autoDriveMode)
             Toggle(tr("set.haptics"), isOn: Binding(get: { model.haptics }, set: { model.haptics = $0; if $0 { hexHaptic.impactOccurred() } })).helpButton(.haptics)
             if model.haptics {
                 // what vibrates; each tried once when switched on
@@ -325,47 +251,32 @@ struct SettingsView: View {
                 Toggle(tr("set.buzz.nodes"), isOn: Binding(get: { model.buzzNodes }, set: { model.buzzNodes = $0; if $0 { Buzz.node.play() } }))
                     .padding(.leading, 16).helpButton(.buzzNodes)
             }
+            Toggle(tr("set.autoDriveMode"), isOn: $model.autoDriveMode).helpButton(.autoDriveMode)
             Toggle(tr("set.msgNotify"), isOn: $model.msgNotify).helpButton(.msgNotify)
             Toggle(tr("set.msgSound"), isOn: Binding(get: { model.msgSound }, set: { model.setMsgSound($0) }))
                 .disabled(!model.msgNotify)
-            if expert {
-                Picker(tr("set.linkLoss"), selection: $model.linkLossStopMin) {
-                    Text(tr("set.linkLoss.immediately")).tag(0)
-                    ForEach([2, 5, 10, 30], id: \.self) { Text(tr("set.linkLoss.min.fmt", $0)).tag($0) }
-                    Text(tr("set.linkLoss.never")).tag(-1)
+            Toggle(tr("feat.discover"), isOn: $model.settingsDraft.autoDiscover).helpButton(.discover).id("discover")
+            if model.settings.uplinkPing {
+                NavigationLink { AdvancedSettingsView() } label: {
+                    LabeledContent(tr("feat.uplinkPing"), value: model.settings.uplinkChannel)
                 }
-                .helpButton(.linkLoss)
-                BackgroundGPSRow(gps: model.gps).helpButton(.bgGps)
             }
         } header: {
-            Text(tr("set.capture"))
+            Text(tr("set.driving"))
+        } footer: {
+            Text(tr("set.autosaved"))
         }
     }
 
-    private var expertSection: some View {
+    /// Everything a driver rarely needs, one tap away instead of a long list.
+    private var advancedSection: some View {
         Section {
-            Toggle(isOn: $expert.animation()) {
-                Label(tr("set.expert"), systemImage: "slider.horizontal.below.square.and.square.filled")
+            NavigationLink { AdvancedSettingsView() } label: {
+                Label(tr("set.advanced"), systemImage: "wrench.and.screwdriver")
             }
-            .helpButton(.expert)
-        }
-    }
-
-    private var diagnosticsSection: some View {
-        Section(tr("set.diagnostics")) {
-            if expert {
-                if model.fullRfLogInfo { Text(tr("set.fullRfLogOn")).font(.footnote).foregroundStyle(Theme.muted) }
-                if let rf = model.rfSamplerInfo, !rf.isEmpty { Text(rf).font(.footnote).foregroundStyle(Theme.muted) }
-                if let r = model.regionsInfo { Text(r).font(.footnote).foregroundStyle(Theme.muted) }
-                Toggle(tr("set.verbose"), isOn: $model.verbose).helpButton(.verbose)
-                LogLink(log: model.logStore).helpButton(.debugLog)
-            }
-            Button(tr("set.shareLog")) {
-                shareURL = try? writeShareFile(model.buildShareText())
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .helpButton(.shareLog)
-            if expert && model.pingNowVisible { Button(tr("set.pingNow")) { model.pingNow() } }
+            .helpButton(.advanced)
+        } footer: {
+            Text(tr("set.advanced.footer"))
         }
     }
 
@@ -387,18 +298,182 @@ struct SettingsView: View {
 
     private var aboutSection: some View {
         Section {
-            LabeledContent(tr("set.version"), value: model.version + " (" + model.build + ")")
+            Button { model.showTour = true } label: { Label(tr("tour.again"), systemImage: "sparkles.rectangle.stack") }
+            if !Viewer.on { Button { model.showSetup = true } label: { Label(tr("set.rerunSetup"), systemImage: "wand.and.stars") } }
             Link(destination: URL(string: "https://buymeacoffee.com/bmks")!) {
                 Label(tr("set.coffee"), systemImage: "cup.and.saucer.fill")
             }
             .helpButton(.coffee)
             Link(tr("set.privacy"), destination: URL(string: "https://github.com/dabeani/hexhound/blob/main/privacy-policy.md")!)
-            if !Viewer.on { Button(tr("set.rerunSetup")) { model.showSetup = true } }
+            LabeledContent(tr("set.version"), value: model.version + " (" + model.build + ")")
         } header: {
-            Text(tr("set.about"))
+            Text(tr("set.aboutHelp"))
         } footer: {
             Text(tr("set.credit"))
         }
+    }
+}
+
+/// Settings › Advanced & troubleshooting: the transmitting features and their tuning, the
+/// recording options, the upload queue and the logs. Saved as they change, like Settings.
+struct AdvancedSettingsView: View {
+    @EnvironmentObject var model: AppModel
+    @State private var shareURL: URL?
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        Form { RadarRows {
+            transmitSection
+            recordSection
+            connectionSection
+            UploadsSection(model: model)
+            troubleSection
+        }}
+        .radarList()
+        .autosavesFeatures(model, focused: focused)
+        .scrollDismissesKeyboard(.interactively)
+        .navigationTitle(tr("set.advanced"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $shareURL) { url in ShareSheet(items: [LogShareItem(url: url)]) }
+    }
+
+    /// The features that send on the mesh and use other people's airtime.
+    private var transmitSection: some View {
+        Section {
+            Toggle(tr("feat.uplinkPing"), isOn: $model.settingsDraft.uplinkPing).helpButton(.uplinkPing)
+            if model.settingsDraft.uplinkPing {
+                LabeledContent {
+                    TextField("#hexhound", text: $model.settingsDraft.uplinkChannel)
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .foregroundStyle(Theme.accent)
+                        .focused($focused)
+                } label: {
+                    Text(tr("feat.pingChannel")).fixedSize()
+                }
+                .helpButton(.pingChannel)
+                if !ConnectionSettings.pingChannelValid(model.settingsDraft.uplinkChannel) {
+                    Label(tr("set.err.pingChannel"), systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote).foregroundStyle(Theme.amber)
+                }
+                LabeledContent {
+                    TextField(tr("feat.scopeShort"), text: $model.settingsDraft.uplinkScope)
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .foregroundStyle(Theme.accent)
+                        .focused($focused)
+                } label: {
+                    Text(tr("feat.pingScope")).fixedSize()
+                }
+                .helpButton(.pingScope)
+            }
+            Toggle(tr("feat.regionDiscovery"), isOn: $model.settingsDraft.regionDiscovery).helpButton(.regionDiscovery)
+            Toggle(tr("feat.nodeNames"), isOn: $model.settingsDraft.nodeNames).helpButton(.nodeNames)
+            Toggle(tr("feat.discover"), isOn: $model.settingsDraft.autoDiscover).helpButton(.discover)
+            if model.settingsDraft.autoDiscover {
+                numberRow(tr("feat.discoverEvery"), value: $model.settingsDraft.discoverEveryM, unit: "m")
+                numberRow(tr("feat.discoverGap"), value: $model.settingsDraft.discoverGapS, unit: "s").helpButton(.discoverTiming)
+                if model.settingsDraft.discoverGapS < DiscoverPlan.warnBelowS {
+                    Label(tr("feat.discoverWarn"), systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote).foregroundStyle(Theme.amber)
+                }
+                Text(tr("feat.discoverHelp.fmt", DiscoverPlan.minEveryM, DiscoverPlan.maxEveryM, DiscoverPlan.minGapS, DiscoverPlan.maxGapS))
+                    .font(.footnote).foregroundStyle(Theme.muted)
+            }
+        } header: {
+            Text(tr("set.transmit"))
+        } footer: {
+            Text(tr("feat.footer"))
+        }
+    }
+
+    private var recordSection: some View {
+        Section {
+            Toggle(tr("feat.fullRfLog"), isOn: $model.settingsDraft.fullRfLog).helpButton(.fullRfLog)
+            Toggle(tr("feat.rfSampler"), isOn: $model.settingsDraft.rfSampler).helpButton(.rfSampler)
+            Toggle(tr("feat.verifyAdverts"), isOn: $model.settingsDraft.verifyAdverts).helpButton(.verifyAdverts)
+        } header: {
+            Text(tr("set.recording"))
+        }
+    }
+
+    private var connectionSection: some View {
+        Section {
+            Picker(tr("set.linkLoss"), selection: $model.linkLossStopMin) {
+                Text(tr("set.linkLoss.immediately")).tag(0)
+                ForEach([2, 5, 10, 30], id: \.self) { Text(tr("set.linkLoss.min.fmt", $0)).tag($0) }
+                Text(tr("set.linkLoss.never")).tag(-1)
+            }
+            .helpButton(.linkLoss)
+            BackgroundGPSRow(gps: model.gps).helpButton(.bgGps)
+        } header: {
+            Text(tr("set.companion"))
+        }
+    }
+
+    private var troubleSection: some View {
+        Section {
+            if model.fullRfLogInfo { Text(tr("set.fullRfLogOn")).font(.footnote).foregroundStyle(Theme.muted) }
+            if let rf = model.rfSamplerInfo, !rf.isEmpty { Text(rf).font(.footnote).foregroundStyle(Theme.muted) }
+            if let r = model.regionsInfo { Text(r).font(.footnote).foregroundStyle(Theme.muted) }
+            Button(tr("set.shareLog")) {
+                shareURL = try? writeShareFile(model.buildShareText())
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .helpButton(.shareLog)
+            Toggle(tr("set.verbose"), isOn: $model.verbose).helpButton(.verbose)
+            LogLink(log: model.logStore).helpButton(.debugLog)
+            if model.pingNowVisible { Button(tr("set.pingNow")) { model.pingNow() } }
+        } header: {
+            Text(tr("set.troubleshooting"))
+        }
+    }
+
+    /// A free whole-number field (Discover distance and shortest time); out of range, the
+    /// last good value stays saved and the row says the range below.
+    private func numberRow(_ title: String, value: Binding<Int>, unit: String) -> some View {
+        LabeledContent(title) {
+            HStack(spacing: 4) {
+                TextField(title, value: value, format: .number.grouping(.never))
+                    .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(maxWidth: 90)
+                    .focused($focused)
+                Text(unit).foregroundStyle(Theme.muted)
+            }
+        }
+    }
+}
+
+/// Receptions waiting for upload: send now or throw away.
+private struct UploadsSection: View {
+    @ObservedObject var model: AppModel
+    @State private var confirmDiscard = false
+
+    var body: some View {
+        Section {
+            LabeledContent(tr("set.pending"), value: tr("set.pendingSize.fmt", model.pendingCount,
+                                                        ByteCountFormatter.string(fromByteCount: Int64(model.queueBytes), countStyle: .file)))
+            Button(tr("set.push")) { Task { await model.pushNow() } }
+                .disabled(!model.connected || model.pendingCount == 0)
+            Button(tr("set.discard"), role: .destructive) { confirmDiscard = true }
+                .disabled(model.pendingCount == 0)
+        } header: {
+            HelpHeader(tr("set.uploads"), .uploads)
+        } footer: {
+            if !model.connected { Text(tr("set.queueNextConnect")) }
+        }
+        .confirmationDialog(tr("set.discardConfirm.fmt", model.pendingCount), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(tr("set.discard"), role: .destructive) { Task { await model.discardQueue() } }
+        }
+    }
+}
+
+private extension View {
+    /// Settings save as they change: switches at once, a text or number field when it is
+    /// left (focus gone) or the page closes. The connection fields wait for their button.
+    func autosavesFeatures(_ model: AppModel, focused: Bool) -> some View {
+        onChange(of: model.settingsDraft) { _ in model.saveFeatures(typing: focused) }
+            .onChange(of: focused) { f in if !f { model.saveFeatures() } }
+            .onDisappear { model.saveFeatures() }
     }
 }
 

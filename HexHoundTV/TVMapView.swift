@@ -224,6 +224,14 @@ struct TVSidebar: View {
                     TVFocusLabel(title: tr("help.menu"), icon: "questionmark.circle", focused: focus == "help")
                 }
                 .focused($focus, equals: "help")
+                NavigationLink {
+                    LegendView(capture: false, days: model.coverageDays, columns: true)
+                        .padding(.horizontal, 80)
+                        .navigationTitle(tr("legend.title"))
+                } label: {
+                    TVFocusLabel(title: tr("legend.title"), icon: "list.bullet.rectangle", focused: focus == "legend")
+                }
+                .focused($focus, equals: "legend")
             }
             if !model.favoriteNodes.isEmpty {
                 Section(tr("fav.title")) {

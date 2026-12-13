@@ -18,6 +18,14 @@ struct NerdView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 12) {
+                    if !model.connected && !model.demoRunning {
+                        // nothing live without a radio: say so instead of a page of dashes
+                        Card {
+                            Label(tr("nerd.empty"), systemImage: "antenna.radiowaves.left.and.right.slash")
+                                .font(.footnote)
+                                .foregroundStyle(Theme.muted)
+                        }
+                    }
                     sessionCard
                     companionCard
                     radioCard

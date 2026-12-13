@@ -70,4 +70,19 @@ struct CockpitAccountTests {
         #expect(Cockpit.status(connected: true, linkUp: true, gpsOk: true, upload: .ok, parked: true, pending: 0, account: .login) == .loginNeeded)
         #expect(Cockpit.Status.loginNeeded.isProblem && Cockpit.Status.held(pending: 1).isProblem)
     }
+
+    @Test func nextSaysTheOneThingToDoNow() {
+        func n(_ st: Cockpit.Step, off: Bool = false, known: Bool = false, rx: Int = 0, status: Cockpit.Status = .idle) -> Cockpit.Next {
+            Cockpit.next(step: st, mappingOff: off, knowsCompanion: known, receptions: rx, status: status)
+        }
+        #expect(n(.setUp) == .setUp)
+        #expect(n(.setUp, off: true) == .addBroker)
+        #expect(n(.connect) == .connect)
+        #expect(n(.connect, known: true) == .connectKnown)
+        #expect(n(.connecting) == .connecting)
+        #expect(n(.driving, status: .allGood(pending: 0)) == .listen)
+        #expect(n(.driving, rx: 12, status: .allGood(pending: 0)) == .mapping(receptions: 12))
+        #expect(n(.driving, rx: 12, status: .parked) == .parked)
+        #expect(n(.driving, rx: 12, status: .noGPS) == .fix)   // the status line names the problem
+    }
 }

@@ -193,6 +193,8 @@ final class AppModel: ObservableObject {
     @Published var queueBytes = 0
     @Published var autoConnect = false { didSet { store.setBool(Self.autoConnectKey, autoConnect) } }
     @Published var showSetup = false
+    /// The first-start tour (three cards); Settings › About & help opens it again.
+    @Published var showTour = false
     /// A setup address from a scanned hexhound://setup link: the setup opens and imports it.
     @Published var setupAddress: String?
     // Device card, "Who hears me?", first-ever cells, the drive-end summary
@@ -490,10 +492,15 @@ final class AppModel: ObservableObject {
         pruneQueue()
         publishWidgetState(force: true)
         // First launch: the setup screen (explains the permissions, asks for the servers).
-        if !store.bool(Self.setupDoneKey) && !settings.isConfigured { showSetup = true }
+        // First launch: the tour, then the setup (explains the permissions, asks for the servers).
+        // Someone who updates has set up already and never sees the tour on its own.
+        if !store.bool(Self.setupDoneKey) && !settings.isConfigured {
+            if store.bool(Self.tourSeenKey) { showSetup = true } else { showTour = true }
+        }
         else { maybeAutoConnect() }
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "showSetup") { showSetup = true }   // -showSetup YES (screenshots)
+        if UserDefaults.standard.bool(forKey: "showTour") { showTour = true }     // -showTour YES (screenshots)
         if UserDefaults.standard.bool(forKey: "demoDevice") { loadDeviceDemo() }  // -demoDevice YES (simulator, no companion)
         #endif
     }

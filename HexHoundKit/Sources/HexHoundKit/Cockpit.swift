@@ -17,6 +17,31 @@ public enum Cockpit {
         return configured ? .connect : .setUp
     }
 
+    /// Home's "what's next" line under the big button: the one thing to do now, in words.
+    public enum Next: Equatable, Sendable {
+        case setUp                  // nothing set up yet
+        case addBroker              // the map works; mapping needs the MQTT broker
+        case connect                // ready: switch the radio on and start
+        case connectKnown           // ready, the radio used last is remembered
+        case connecting
+        case listen                 // driving, nothing heard yet
+        case mapping(receptions: Int)
+        case parked                 // driving, standing still
+        case fix                    // driving with a problem: the status line above says which
+    }
+
+    public static func next(step: Step, mappingOff: Bool, knowsCompanion: Bool, receptions: Int, status: Status) -> Next {
+        switch step {
+        case .setUp: return mappingOff ? .addBroker : .setUp
+        case .connect: return knowsCompanion ? .connectKnown : .connect
+        case .connecting: return .connecting
+        case .driving:
+            if status.isProblem { return .fix }
+            if status == .parked { return .parked }
+            return receptions > 0 ? .mapping(receptions: receptions) : .listen
+        }
+    }
+
     /// The one status line: the most important problem, or "all good".
     public enum Status: Equatable, Sendable {
         case idle                  // no session

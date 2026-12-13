@@ -197,6 +197,7 @@ struct HomeView: View {
                 .buttonStyle(RadarButtonStyle(color: Theme.blue))
             } else {
                 bigButton
+                nextLine
                 if model.cockpitStep == .connect || model.cockpitStep == .setUp {
                     Button { model.startDemoDrive() } label: {
                         Label(tr("demo.try"), systemImage: "sparkles").font(.footnote.weight(.semibold))
@@ -301,6 +302,35 @@ struct HomeView: View {
         .disabled(step == .connecting)
     }
 
+    /// The one thing to do now, in plain words, under the big button.
+    private var nextLine: some View {
+        let n = Cockpit.next(step: model.cockpitStep, mappingOff: model.mappingOff,
+                             knowsCompanion: model.cockpitKnowsCompanion && !model.companionName.isEmpty,
+                             receptions: model.cRx, status: model.cockpitStatus)
+        let (icon, text): (String, String) = {
+            switch n {
+            case .setUp: return ("list.number", tr("next.setUp"))
+            case .addBroker: return ("icloud.slash", tr("next.addBroker"))
+            case .connect: return ("power", tr("next.connect"))
+            case .connectKnown: return ("power", tr("next.connectKnown.fmt", model.companionName))
+            case .connecting: return ("antenna.radiowaves.left.and.right", tr("next.connecting"))
+            case .listen: return ("ear", tr("next.listen"))
+            case .mapping(let r): return ("checkmark.circle", tr("next.mapping.fmt", r))
+            case .parked: return ("parkingsign.circle", tr("next.parked"))
+            case .fix: return ("exclamationmark.triangle", tr("next.fix"))
+            }
+        }()
+        return Label {
+            Text(text).fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: icon).foregroundStyle(Theme.accent)
+        }
+        .font(.footnote)
+        .foregroundStyle(.primary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
     /// How many detail chips the status line hides.
     private var detailCount: Int {
         var n = 0
@@ -342,7 +372,7 @@ struct HomeView: View {
     private var recentCard: some View {
         Card(title: tr("home.recent")) {
             if model.recent.isEmpty {
-                Text(tr("home.nothingYet")).font(.footnote).foregroundStyle(Theme.muted)
+                Text(model.connected ? tr("home.empty.driving") : tr("home.empty.idle")).font(.footnote).foregroundStyle(Theme.muted)
             }
             ForEach(model.recent, id: \.key) { e in
                 HStack(spacing: 8) {

@@ -3574,37 +3574,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojí váš companion přes Bluetooth"
+            "value": "Připojí vaše rádio přes Bluetooth"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbindet deinen Companion über Bluetooth"
+            "value": "Verbindet dein Funkgerät über Bluetooth"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connects your companion over Bluetooth"
+            "value": "Connects your radio over Bluetooth"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bluetooth-on csatlakoztatja a companiont"
+            "value": "Bluetooth-on csatlakoztatja a rádiót"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbindt je companion via Bluetooth"
+            "value": "Verbindt je radio via Bluetooth"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pripojí váš companion cez Bluetooth"
+            "value": "Pripojí vaše rádio cez Bluetooth"
           }
         }
       }
@@ -3697,37 +3697,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klepni: přidej MQTT broker. Mapa jde."
+            "value": "Klepni: přidej mapovací server (MQTT). Mapa jde."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippen: MQTT-Broker eintragen. Karte geht."
+            "value": "Tippen: Kartierungs-Server (MQTT) eintragen. Karte geht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap: add an MQTT broker. The Map works."
+            "value": "Tap: add the mapping server (MQTT). The map works."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koppints: MQTT bróker. A térkép megy."
+            "value": "Koppints: térképező szerver (MQTT). A térkép megy."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tik: voeg MQTT-broker toe. Kaart werkt."
+            "value": "Tik: voeg de karteringsserver (MQTT) toe. Kaart werkt."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ťukni: pridaj MQTT broker. Mapa ide."
+            "value": "Ťukni: pridaj mapovací server (MQTT). Mapa ide."
           }
         }
       }
@@ -8084,37 +8084,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "Vaše rádio"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "Dein Funkgerät"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "Your radio"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "A rádiód"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "Je radio"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "Vaše rádio"
           }
         }
       }
@@ -8771,47 +8771,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Obľúbené"
-          }
-        }
-      }
-    },
-    "feat.basicFooter": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Další funkce (úplný RF log, zjišťování regionů, uplink ping a jejich ladění) jsou níže v Expertním nastavení."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weitere Funktionen (volles RF-Log, Regionen-Erkennung, Uplink-Ping und deren Feineinstellung) findest du unten unter Experten-Einstellungen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "More features (full RF log, region discovery, uplink ping and their tuning) are under Expert settings below."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "További funkciók (teljes RF napló, régiófelderítés, uplink ping és finomhangolásuk) lent, a Szakértői beállításoknál."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meer functies (volledige RF-log, regio-ontdekking, uplink-ping en hun afstelling) staan hieronder onder Expert-instellingen."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ďalšie funkcie (úplný RF log, zisťovanie regiónov, uplink ping a ich ladenie) sú nižšie v Expertných nastaveniach."
           }
         }
       }
@@ -9632,6 +9591,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Váš účet na webe CoreScope. Po prihlásení sa pripojený companion automaticky prepojí s vami (podpíše výzvu), takže CoreScope vie, že príjmy sú vaše. Niektoré CoreScope prijímajú len od prepojených companionov; vaše príjmy potom čakajú v telefóne, kým sa neprihlásite. Heslo sa neukladá."
+          }
+        }
+      }
+    },
+    "help.advanced": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vše, co při jízdě potřebujete jen zřídka, o jedno klepnutí dál, aby nastavení zůstalo krátké: funkce, které vysílají v síti (uplink ping, zjišťování regionů, jména uzlů, vzdálenost a časování Discover), možnosti záznamu (úplný RF log, RF sampler, kontrola advertů), co se stane při výpadku spojení s rádiem, čekající příjmy a ladicí log ke sdílení, když se něco pokazí. Změny se tam ukládají hned, jako tady."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles, was man beim Fahren selten braucht, einen Tipp entfernt, damit die Einstellungen kurz bleiben: Funktionen, die im Mesh senden (Uplink-Ping, Regionen-Erkennung, Node-Namen, Discover-Abstand und -Takt), Aufzeichnungsoptionen (volles RF-Log, RF-Sampler, Advert-Prüfung), was passiert, wenn die Verbindung zum Funkgerät abreißt, wartende Empfänge und das Debug-Log zum Teilen, wenn etwas schiefgeht. Änderungen dort werden sofort gespeichert, wie hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything a driver rarely needs, one tap away so Settings stays short: the features that transmit on the mesh (uplink ping, region discovery, node names, discover distance and timing), recording options (full RF log, RF sampler, advert checks), what happens when the radio connection drops, receptions waiting for upload, and the debug log to share when something goes wrong. Changes there are saved straight away, like here."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden, amire vezetés közben ritkán van szükség, egy koppintásnyira, hogy a beállítások rövidek maradjanak: a hálón adó funkciók (uplink ping, régiófelderítés, csomópontnevek, Discover távolság és ütemezés), rögzítési beállítások (teljes RF napló, RF mintavevő, advert-ellenőrzés), mi történik, ha megszakad a rádiókapcsolat, a feltöltésre váró vételek és a hibanapló megosztáshoz, ha valami elromlik. Az ottani változások azonnal mentődnek, mint itt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles wat je bij het rijden zelden nodig hebt, één tik verder zodat Instellingen kort blijft: functies die op het mesh zenden (uplink-ping, regio-ontdekking, nodenamen, Discover-afstand en -timing), opname-opties (volledig RF-log, RF-sampler, advertcontrole), wat er gebeurt als de radioverbinding wegvalt, wachtende ontvangsten en het debuglog om te delen als er iets misgaat. Wijzigingen daar worden meteen opgeslagen, zoals hier."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všetko, čo pri jazde treba len zriedka, o jedno ťuknutie ďalej, aby nastavenia ostali krátke: funkcie, ktoré vysielajú v sieti (uplink ping, zisťovanie regiónov, mená uzlov, vzdialenosť a časovanie Discover), možnosti záznamu (úplný RF log, RF sampler, kontrola advertov), čo sa stane pri výpadku spojenia s rádiom, čakajúce príjmy a ladiaci log na zdieľanie, keď sa niečo pokazí. Zmeny sa tam ukladajú hneď, ako tu."
           }
         }
       }
@@ -10497,47 +10497,6 @@
         }
       }
     },
-    "help.expert": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zobrazí další nastavení: více funkcí (úplný RF log, zjišťování regionů, jména uzlů, kontrola advertů, uplink ping), vzdálenost a časování discover, frontu nahrávání, chování při ztrátě spojení a ladicí log. Vypnuto ponechá krátký seznam."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeigt die zusätzlichen Einstellungen: weitere Funktionen (volles RF-Log, Regionserkennung, Node-Namen, Advert-Prüfung, Uplink-Ping), Discover-Abstand und -Takt, die Upload-Warteschlange, das Verhalten bei Verbindungsverlust und das Debug-Log. Aus zeigt die kurze Liste."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shows the extra settings: more features (full RF log, region discovery, node names, advert checks, uplink ping), discover distance and timing, the upload queue, link-loss timing and the debug log. Off keeps the short list."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Megmutatja a további beállításokat: több funkció (teljes RF napló, régiófelderítés, csomópontnevek, advert-ellenőrzés, uplink ping), a discover távolsága és időzítése, a feltöltési sor, a kapcsolatvesztés kezelése és a hibakereső napló. Kikapcsolva a rövid lista marad."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toont de extra instellingen: meer functies (volledige RF-log, regio-ontdekking, nodenamen, advertcontrole, uplink-ping), discover-afstand en -timing, de uploadwachtrij, gedrag bij verbindingsverlies en de debuglog. Uit houdt de korte lijst."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zobrazí ďalšie nastavenia: viac funkcií (úplný RF log, zisťovanie regiónov, mená uzlov, kontrola advertov, uplink ping), vzdialenosť a časovanie discover, frontu nahrávania, správanie pri strate spojenia a ladiaci log. Vypnuté ponechá krátky zoznam."
-          }
-        }
-      }
-    },
     "help.follow": {
       "extractionState": "manual",
       "localizations": {
@@ -10780,6 +10739,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Najrýchlejšie nastavenie: prevádzkovateľ mapovania vám dá webovú adresu s config.json. HexHound z nej načíta broker, prihlásenie a adresu CoreScope a vyplní polia nižšie. Nemáte takú adresu? Vyplňte polia ručne."
+          }
+        }
+      }
+    },
+    "help.legend": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tlačítko se seznamem na mapě vysvětlí každou barvu, tečku a čáru: jak dobře byla buňka slyšet, které buňky jsou z CoreScope a které z vaší jízdy, role uzlů, skupiny, sousedy, důležitá spojení a živé pakety."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Listen-Knopf auf der Karte erklärt jede Farbe, jeden Punkt und jede Linie: wie gut eine Zelle gehört wurde, welche Zellen von CoreScope und welche von deiner Fahrt stammen, Node-Rollen, Gruppen, Nachbarn, wichtige Verbindungen und Live-Pakete."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The list button on the map explains every colour, dot and line: how well a cell was heard, which cells come from CoreScope and which from your drive, node roles, groups, neighbours, important links and live packets."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A térkép lista gombja elmagyaráz minden színt, pontot és vonalat: mennyire jól hallatszott egy cella, melyik cella a CoreScope-ból és melyik az utadból származik, a csomópontok szerepét, a csoportokat, a szomszédokat, a fontos kapcsolatokat és az élő csomagokat."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De lijstknop op de kaart legt elke kleur, stip en lijn uit: hoe goed een cel werd gehoord, welke cellen van CoreScope komen en welke van je rit, noderollen, groepen, buren, belangrijke verbindingen en live pakketten."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tlačidlo so zoznamom na mape vysvetlí každú farbu, bodku a čiaru: ako dobre bola bunka počuť, ktoré bunky sú z CoreScope a ktoré z vašej jazdy, roly uzlov, skupiny, susedov, dôležité spojenia a živé pakety."
           }
         }
       }
@@ -12102,37 +12102,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím žádné jízdy. Každá relace, která něco zachytí, se uloží sem."
+            "value": "Zatím žádné jízdy: spusťte jednu na Domů. Každá jízda, která něco slyší, se tu uloží."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch keine Fahrten. Jede Sitzung, die etwas hört, wird hier gespeichert."
+            "value": "Noch keine Fahrten: Starte eine auf Start. Jede Fahrt, die etwas hört, wird hier gespeichert."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No drives yet. Every capture session that hears something is kept here."
+            "value": "No drives yet: start one from Home. Every drive that hears something is kept here."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Még nincs út. Minden munkamenet, amely hall valamit, itt megmarad."
+            "value": "Még nincs út: indíts egyet a Kezdőlapon. Minden út, amely hall valamit, itt marad."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nog geen ritten. Elke sessie die iets hoort, wordt hier bewaard."
+            "value": "Nog geen ritten: start er een op Home. Elke rit die iets hoort, wordt hier bewaard."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatiaľ žiadne jazdy. Každá relácia, ktorá niečo zachytí, sa uloží sem."
+            "value": "Zatiaľ žiadne jazdy: spustite jednu na Domove. Každá jazda, ktorá niečo počuje, sa tu uloží."
           }
         }
       }
@@ -12506,6 +12506,88 @@
         }
       }
     },
+    "home.empty.driving": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslouchá… uzly, které rádio slyší, se zobrazí tady."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hört zu… Nodes, die dein Funkgerät hört, erscheinen hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening… nodes your radio hears show up here."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Figyel… a rádiód által hallott csomópontok itt jelennek meg."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luistert… nodes die je radio hoort, verschijnen hier."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počúva… uzly, ktoré rádio počuje, sa zobrazia tu."
+          }
+        }
+      }
+    },
+    "home.empty.idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly, které rádio slyší, se zobrazí tady. Spusťte jízdu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes, die dein Funkgerät hört, erscheinen hier. Starte eine Fahrt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes your radio hears show up here. Start a drive to begin."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rádiód által hallott csomópontok itt jelennek meg. Indíts egy utat."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes die je radio hoort, verschijnen hier. Start een rit om te beginnen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly, ktoré rádio počuje, sa zobrazia tu. Spustite jazdu."
+          }
+        }
+      }
+    },
     "home.fresh": {
       "extractionState": "manual",
       "localizations": {
@@ -12707,47 +12789,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "uzly"
-          }
-        }
-      }
-    },
-    "home.nothingYet": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "— zatím nic —"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "— noch nichts —"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "— nothing yet —"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "— még semmi —"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "— nog niets —"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "— zatiaľ nič —"
           }
         }
       }
@@ -14761,6 +14802,1072 @@
         }
       }
     },
+    "legend.band0": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slyšet, bez hodnoty signálu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört, ohne Signalwert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heard, no signal value"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hallott, jelérték nélkül"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehoord, zonder signaalwaarde"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počuť, bez hodnoty signálu"
+          }
+        }
+      }
+    },
+    "legend.band1": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silný: 5 dB a víc"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stark: 5 dB oder mehr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong: 5 dB or more"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erős: 5 dB vagy több"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sterk: 5 dB of meer"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silný: 5 dB a viac"
+          }
+        }
+      }
+    },
+    "legend.band2": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dobrý: −3 až 5 dB"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gut: −3 bis 5 dB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good: −3 to 5 dB"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jó: −3 és 5 dB között"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goed: −3 tot 5 dB"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dobrý: −3 až 5 dB"
+          }
+        }
+      }
+    },
+    "legend.band3": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slabý: −10 až −3 dB"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwach: −10 bis −3 dB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weak: −10 to −3 dB"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gyenge: −10 és −3 dB között"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwak: −10 tot −3 dB"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slabý: −10 až −3 dB"
+          }
+        }
+      }
+    },
+    "legend.band4": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velmi slabý: pod −10 dB"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sehr schwach: unter −10 dB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faint: below −10 dB"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halvány: −10 dB alatt"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeer zwak: onder −10 dB"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veľmi slabý: pod −10 dB"
+          }
+        }
+      }
+    },
+    "legend.bright": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výrazné: slyšet na této jízdě"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kräftig: auf dieser Fahrt gehört"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bright: heard on this drive"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élénk: ezen az úton hallott"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fel: gehoord op deze rit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výrazné: počuť na tejto jazde"
+          }
+        }
+      }
+    },
+    "legend.cells": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buňky pokrytí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abdeckungs-Zellen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coverage cells"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lefedettségi cellák"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dekkingscellen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunky pokrytia"
+          }
+        }
+      }
+    },
+    "legend.cells.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barva říká, jak dobře tam rádio slyšelo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Farbe sagt, wie gut das Funkgerät dort gehört hat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The colour says how well the radio heard there."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A szín azt mutatja, mennyire jól hallott ott a rádió."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De kleur zegt hoe goed de radio daar hoorde."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farba hovorí, ako dobre tam rádio počulo."
+          }
+        }
+      }
+    },
+    "legend.gap": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šedé s přerušovaným červeným okrajem: projeto, nic neslyšet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grau mit gestricheltem rotem Rand: befahren, nichts gehört"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grey with a dashed red edge: driven, nothing heard"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szürke, szaggatott piros szegéllyel: bejárt, semmi nem hallatszott"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grijs met gestippelde rode rand: gereden, niets gehoord"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sivé s prerušovaným červeným okrajom: prejdené, nič nepočuť"
+          }
+        }
+      }
+    },
+    "legend.group": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oranžový kruh s číslem: uzly seskupené při oddálení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oranger Kreis mit Zahl: herausgezoomt gruppierte Nodes"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orange circle with a number: nodes grouped when zoomed out"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Narancs kör számmal: kicsinyítve csoportosított csomópontok"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oranje cirkel met getal: nodes gegroepeerd bij uitzoomen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oranžový kruh s číslom: uzly zoskupené pri oddialení"
+          }
+        }
+      }
+    },
+    "legend.important": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Důležitá spojení sítě"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wichtige Verbindungen des Mesh"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Important links of the mesh"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A háló fontos kapcsolatai"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belangrijke verbindingen van het mesh"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dôležité spojenia siete"
+          }
+        }
+      }
+    },
+    "legend.lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čáry"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linien"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lines"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vonalak"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lijnen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čiary"
+          }
+        }
+      }
+    },
+    "legend.live": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Živé pakety"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-Pakete"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live packets"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élő csomagok"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live pakketten"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Živé pakety"
+          }
+        }
+      }
+    },
+    "legend.live.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tečky letící od uzlu k uzlu, když jsou pakety slyšet, barevně podle typu:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punkte, die von Node zu Node fliegen, während Pakete gehört werden, nach Typ gefärbt:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dots flying from node to node as packets are heard, coloured by type:"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csomópontról csomópontra repülő pontok, ahogy a csomagok hallatszanak, típus szerint színezve:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stippen die van node naar node vliegen terwijl pakketten worden gehoord, gekleurd per type:"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bodky letiace od uzla k uzlu, keď sa pakety počujú, farebne podľa typu:"
+          }
+        }
+      }
+    },
+    "legend.neighbours": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sousedé klepnutého uzlu: jasnější je silnější"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachbarn des angetippten Node: heller ist stärker"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neighbours of the tapped node: brighter is stronger"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A koppintott csomópont szomszédai: a világosabb erősebb"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buren van de getikte node: helderder is sterker"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Susedia ťuknutého uzla: jasnejšie je silnejšie"
+          }
+        }
+      }
+    },
+    "legend.nodes": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly podle role"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes, nach Rolle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes, by role"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csomópontok szerep szerint"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes, per rol"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly podľa roly"
+          }
+        }
+      }
+    },
+    "legend.pale.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bledé: z CoreScope, poslední dny: %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blass: von CoreScope, letzte %d Tage"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pale: from CoreScope, last %d days"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halvány: a CoreScope-ból, utolsó %d nap"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaag: van CoreScope, laatste %d dagen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bledé: z CoreScope, posledné dni: %d"
+          }
+        }
+      }
+    },
+    "legend.pkt.advert": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advert (uzel se ohlašuje)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advert (ein Node meldet sich)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advert (a node announcing itself)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advert (egy csomópont bejelentkezik)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advert (een node meldt zich)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advert (uzol sa ohlasuje)"
+          }
+        }
+      }
+    },
+    "legend.pkt.direct": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přímá zpráva"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direktnachricht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct message"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Közvetlen üzenet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct bericht"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priama správa"
+          }
+        }
+      }
+    },
+    "legend.pkt.group": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zpráva v kanálu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanal-Nachricht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Channel message"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csatornaüzenet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanaalbericht"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Správa v kanáli"
+          }
+        }
+      }
+    },
+    "legend.pkt.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vše ostatní (potvrzení, cesty, požadavky…)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles andere (Bestätigungen, Pfade, Anfragen…)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anything else (acks, paths, requests…)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden más (nyugták, útvonalak, kérések…)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al het andere (bevestigingen, paden, verzoeken…)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všetko ostatné (potvrdenia, cesty, požiadavky…)"
+          }
+        }
+      }
+    },
+    "legend.selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vybraný uzel nebo spojení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählter Node oder Verbindung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected node or link"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kijelölt csomópont vagy kapcsolat"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geselecteerde node of verbinding"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vybraný uzol alebo spojenie"
+          }
+        }
+      }
+    },
+    "legend.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co ukazuje mapa"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was die Karte zeigt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the map shows"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit mutat a térkép"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat de kaart toont"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čo ukazuje mapa"
+          }
+        }
+      }
+    },
+    "legend.trail": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše stopa na této jízdě"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Spur auf dieser Fahrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your trail on this drive"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A nyomvonalad ezen az úton"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je spoor op deze rit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaša stopa na tejto jazde"
+          }
+        }
+      }
+    },
+    "legend.you": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše poloha; šipka ukazuje směr jízdy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Position; der Pfeil zeigt deine Fahrtrichtung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your position; the arrow points where you're heading"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A helyzeted; a nyíl a haladási irányt mutatja"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je positie; de pijl wijst waar je heen gaat"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaša poloha; šípka ukazuje smer jazdy"
+          }
+        }
+      }
+    },
+    "legend.youTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jij"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vy"
+          }
+        }
+      }
+    },
     "link.affinity.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -16110,6 +17217,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Očíslované kruhy pod zoomom 8; ťuknutím priblížite"
+          }
+        }
+      }
+    },
+    "map.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím žádná adresa CoreScope, mapa proto neukazuje síť. Klepněte a nastavte ji v Nastavení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine CoreScope-Adresse, daher zeigt die Karte kein Mesh. Tippen, um sie in den Einstellungen einzutragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No CoreScope address yet, so the map has no mesh to show. Tap to set it in Settings."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Még nincs CoreScope cím, így a térkép nem mutat hálót. Koppints, és add meg a Beállításokban."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen CoreScope-adres, dus de kaart toont geen mesh. Tik om het in te stellen bij Instellingen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatiaľ žiadna adresa CoreScope, mapa preto neukazuje sieť. Ťuknite a nastavte ju v Nastaveniach."
           }
         }
       }
@@ -18041,6 +19189,47 @@
         }
       }
     },
+    "mouse.tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolečko přibližuje · tažení posouvá · tažení pravým (nebo ⌥) otáčí a ve 3D naklání · pravý klik pro víc"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rad zoomt · Ziehen verschiebt · rechts ziehen (oder ⌥ ziehen) dreht und neigt in 3D · Rechtsklick für mehr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wheel zooms · drag moves · right drag (or ⌥ drag) turns and tilts in 3D · right click for more"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görgő nagyít · húzás mozgat · jobb gombos (vagy ⌥) húzás forgat és 3D-ben dönt · jobb kattintás: több"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiel zoomt · slepen verschuift · rechts slepen (of ⌥ slepen) draait en kantelt in 3D · rechtsklik voor meer"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koliesko približuje · ťahanie posúva · ťahanie pravým (alebo ⌥) otáča a v 3D nakláňa · pravý klik pre viac"
+          }
+        }
+      }
+    },
     "mouse.zoomIn": {
       "extractionState": "manual",
       "localizations": {
@@ -18129,37 +19318,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Žádný broker: mapování pokrytí je vypnuté. Mapa funguje."
+            "value": "Žádný mapovací server: mapování pokrytí je vypnuté. Mapa funguje."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein Broker: Kartieren der Abdeckung ist aus. Die Karte funktioniert."
+            "value": "Kein Kartierungs-Server: Kartieren der Abdeckung ist aus. Die Karte funktioniert."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No broker: coverage mapping is off. The map works."
+            "value": "No mapping server: coverage mapping is off. The map works."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nincs bróker: a lefedettség térképezése ki van kapcsolva. A térkép működik."
+            "value": "Nincs térképező szerver: a lefedettség térképezése ki van kapcsolva. A térkép működik."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geen broker: dekking in kaart brengen staat uit. De kaart werkt."
+            "value": "Geen karteringsserver: dekking in kaart brengen staat uit. De kaart werkt."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Žiadny broker: mapovanie pokrytia je vypnuté. Mapa funguje."
+            "value": "Žiadny mapovací server: mapovanie pokrytia je vypnuté. Mapa funguje."
           }
         }
       }
@@ -18170,37 +19359,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Co je MQTT broker?"
+            "value": "Co je mapovací server (MQTT)?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was ist der MQTT-Broker?"
+            "value": "Was ist der Kartierungs-Server (MQTT)?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What is the MQTT broker?"
+            "value": "What is the mapping server (MQTT)?"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mi az MQTT bróker?"
+            "value": "Mi a térképező szerver (MQTT)?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wat is de MQTT-broker?"
+            "value": "Wat is de karteringsserver (MQTT)?"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čo je MQTT broker?"
+            "value": "Čo je mapovací server (MQTT)?"
           }
         }
       }
@@ -19435,6 +20624,47 @@
         }
       }
     },
+    "nerd.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádio není připojené: živé hodnoty se tu doplní, když běží jízda (nebo během ukázkové jízdy)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Funkgerät verbunden: Die Live-Werte hier füllen sich, sobald eine Fahrt läuft (oder während der Demo-Fahrt)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No radio connected: the live values here fill in once a drive runs (or during the demo drive)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nincs csatlakoztatott rádió: az élő értékek akkor töltődnek ki, amikor fut egy út (vagy a bemutató út alatt)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen radio verbonden: de live waarden hier vullen zich zodra een rit loopt (of tijdens de demorit)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádio nie je pripojené: živé hodnoty sa tu doplnia, keď beží jazda (alebo počas ukážkovej jazdy)."
+          }
+        }
+      }
+    },
     "nerd.firmware": {
       "extractionState": "manual",
       "localizations": {
@@ -20425,37 +21655,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím žádné pakety."
+            "value": "Zatím žádné pakety. Zobrazí se, jakmile rádio něco uslyší."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch keine Pakete."
+            "value": "Noch keine Pakete. Sie erscheinen, sobald dein Funkgerät etwas hört."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No packets yet."
+            "value": "No packets yet. They show up as soon as your radio hears something."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Még nincs csomag."
+            "value": "Még nincs csomag. Megjelennek, amint a rádiód hall valamit."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nog geen pakketten."
+            "value": "Nog geen pakketten. Ze verschijnen zodra je radio iets hoort."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatiaľ žiadne pakety."
+            "value": "Zatiaľ žiadne pakety. Zobrazia sa, hneď ako rádio niečo začuje."
           }
         }
       }
@@ -21891,6 +23121,375 @@
           "stringUnit": {
             "state": "translated",
             "value": "bez názvu"
+          }
+        }
+      }
+    },
+    "next.addBroker": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresu a přihlášení mapovacího serveru vám dá provozovatel CoreScope. Do té doby mapa už ukazuje síť."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse und Login des Kartierungs-Servers gibt dir der CoreScope-Betreiber. Bis dahin zeigt die Karte schon das Mesh."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your CoreScope operator gives you the mapping server's address and login. Until then, the Map tab already shows the mesh."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A térképező szerver címét és belépését a CoreScope üzemeltetője adja. Addig is a Térkép már mutatja a hálót."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres en login van de karteringsserver krijg je van de CoreScope-beheerder. Tot dan toont de kaart al het mesh."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresu a prihlásenie mapovacieho servera vám dá prevádzkovateľ CoreScope. Dovtedy mapa už ukazuje sieť."
+          }
+        }
+      }
+    },
+    "next.connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dále: zapněte rádio a klepněte na Spustit jízdu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes: Funkgerät einschalten, dann Fahrt starten tippen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next: switch on your radio, then tap Start drive."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Következő: kapcsold be a rádiót, majd koppints az Út indítására."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgende: zet je radio aan en tik op Rit starten."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ďalej: zapnite rádio a ťuknite na Spustiť jazdu."
+          }
+        }
+      }
+    },
+    "next.connectKnown.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dále: zapněte %@ a klepněte na Spustit jízdu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes: %@ einschalten, dann Fahrt starten tippen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next: switch on %@, then tap Start drive."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Következő: kapcsold be: %@, majd koppints az Út indítására."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgende: zet %@ aan en tik op Rit starten."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ďalej: zapnite %@ a ťuknite na Spustiť jazdu."
+          }
+        }
+      }
+    },
+    "next.connecting": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připojuji se k rádiu přes Bluetooth. Mějte ho blízko a zapnuté."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde mit deinem Funkgerät über Bluetooth. Lass es nah und eingeschaltet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting to your radio over Bluetooth. Keep it close and switched on."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csatlakozás a rádióhoz Bluetooth-on. Legyen közel és bekapcsolva."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinden met je radio via Bluetooth. Houd hem dichtbij en aan."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripájam sa k rádiu cez Bluetooth. Majte ho blízko a zapnuté."
+          }
+        }
+      }
+    },
+    "next.fix": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Něco vyžaduje pozornost: řádek nahoře řekne co."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas braucht Aufmerksamkeit: Die Zeile oben sagt, was."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something needs attention: the line at the top says what."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valami figyelmet igényel: a felső sor megmondja, mi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er vraagt iets aandacht: de regel bovenaan zegt wat."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niečo si vyžaduje pozornosť: riadok hore povie čo."
+          }
+        }
+      }
+    },
+    "next.listen": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslouchá. Jeďte: co rádio slyší, se zobrazí tady a na mapě."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hört zu. Fahr los: Was dein Funkgerät hört, erscheint hier und auf der Karte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening. Drive on: what your radio hears shows up here and on the map."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Figyel. Vezess tovább: amit a rádió hall, itt és a térképen jelenik meg."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luistert. Rij verder: wat je radio hoort, verschijnt hier en op de kaart."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počúva. Jazdite: čo rádio počuje, sa zobrazí tu a na mape."
+          }
+        }
+      }
+    },
+    "next.mapping.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapování běží: zatím příjmů: %d. Uvidíte je na mapě."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartieren läuft: bisher %d Empfänge. Zu sehen auf der Karte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapping is on: %d receptions so far. See them on the Map."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A térképezés fut: eddig %d vétel. A térképen láthatod őket."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In kaart brengen loopt: tot nu toe %d ontvangsten. Te zien op de kaart."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapovanie beží: zatiaľ príjmov: %d. Uvidíte ich na mape."
+          }
+        }
+      }
+    },
+    "next.parked": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stojíte: nic se nezaznamenává, dokud nepojedete dál."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Stand: Es wird nichts aufgezeichnet, bis du weiterfährst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standing still: nothing is recorded until you drive on."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Állsz: semmi nem rögzül, amíg nem indulsz tovább."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stilstaand: er wordt niets opgeslagen tot je verder rijdt."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stojíte: nič sa nezaznamenáva, kým nepokračujete v jazde."
+          }
+        }
+      }
+    },
+    "next.setUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dva kroky: mapa (adresa CoreScope vaší sítě), potom mapování pokrytí. Klepněte na tlačítko výše."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei Schritte: die Karte (CoreScope-Adresse deines Mesh), dann das Kartieren. Tippe oben auf den Knopf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two steps: the map (your mesh's CoreScope address), then coverage mapping. Tap the button above."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Két lépés: a térkép (a hálód CoreScope címe), aztán a térképezés. Koppints a fenti gombra."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twee stappen: de kaart (CoreScope-adres van je mesh), dan het in kaart brengen. Tik op de knop hierboven."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dva kroky: mapa (adresa CoreScope vašej siete), potom mapovanie pokrytia. Ťuknite na tlačidlo vyššie."
           }
         }
       }
@@ -25339,6 +26938,47 @@
         }
       }
     },
+    "set.aboutHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O aplikaci a nápověda"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info & Hilfe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About & help"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Névjegy és súgó"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over & hulp"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O aplikácii a pomoc"
+          }
+        }
+      }
+    },
     "set.account": {
       "extractionState": "manual",
       "localizations": {
@@ -25376,6 +27016,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "CoreScope účet"
+          }
+        }
+      }
+    },
+    "set.advanced": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozšířené a řešení potíží"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erweitert & Fehlersuche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advanced & troubleshooting"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haladó és hibaelhárítás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geavanceerd & problemen oplossen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozšírené a riešenie problémov"
+          }
+        }
+      }
+    },
+    "set.advanced.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funkce, které vysílají v síti, možnosti záznamu, čekající příjmy a ladicí log."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funktionen, die im Mesh senden, Aufzeichnungsoptionen, wartende Empfänge und das Debug-Log."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Features that transmit on the mesh, recording options, receptions waiting for upload and the debug log."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hálón adó funkciók, rögzítési beállítások, feltöltésre váró vételek és a hibanapló."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Functies die op het mesh zenden, opname-opties, wachtende ontvangsten en het debuglog."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funkcie, ktoré vysielajú v sieti, možnosti záznamu, čakajúce príjmy a ladiaci log."
           }
         }
       }
@@ -25790,6 +27512,47 @@
         }
       }
     },
+    "set.autosaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Změny zde se ukládají hned."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen hier werden sofort gespeichert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes here are saved straight away."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az itteni változások azonnal mentődnek."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzigingen hier worden meteen opgeslagen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmeny tu sa ukladajú hneď."
+          }
+        }
+      }
+    },
     "set.bgGps": {
       "extractionState": "manual",
       "localizations": {
@@ -26001,37 +27764,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT broker"
+            "value": "Mapovací server (MQTT)"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT-Broker"
+            "value": "Kartierungs-Server (MQTT)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT broker"
+            "value": "Mapping server (MQTT)"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT bróker"
+            "value": "Térképező szerver (MQTT)"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT-broker"
+            "value": "Karteringsserver (MQTT)"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT broker"
+            "value": "Mapovací server (MQTT)"
           }
         }
       }
@@ -26288,37 +28051,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "Vaše rádio"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "Dein Funkgerät"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "Your radio"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "A rádiód"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "Je radio"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion"
+            "value": "Vaše rádio"
           }
         }
       }
@@ -26329,37 +28092,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojit companion (Bluetooth)"
+            "value": "Připojit rádio (Bluetooth)"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion verbinden (Bluetooth)"
+            "value": "Funkgerät verbinden (Bluetooth)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect companion (Bluetooth)"
+            "value": "Connect your radio (Bluetooth)"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion csatlakoztatása (Bluetooth)"
+            "value": "Rádió csatlakoztatása (Bluetooth)"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion verbinden (Bluetooth)"
+            "value": "Radio verbinden (Bluetooth)"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pripojiť companion (Bluetooth)"
+            "value": "Pripojiť rádio (Bluetooth)"
           }
         }
       }
@@ -26651,6 +28414,47 @@
         }
       }
     },
+    "set.driving": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Během jízdy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Während der Fahrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While driving"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vezetés közben"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tijdens het rijden"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počas jazdy"
+          }
+        }
+      }
+    },
     "set.email": {
       "extractionState": "manual",
       "localizations": {
@@ -26934,47 +28738,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kanál pre ping: \"#\" a názov bez medzier, napr. #hexhound"
-          }
-        }
-      }
-    },
-    "set.expert": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expertní nastavení"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Experten-Einstellungen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expert settings"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Szakértői beállítások"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expert-instellingen"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expertné nastavenia"
           }
         }
       }
@@ -27717,6 +29480,47 @@
         }
       }
     },
+    "set.notSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresa nebo přihlášení změněno, zatím neuloženo. Uložení restartuje probíhající jízdu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse oder Login geändert, noch nicht gespeichert. Speichern startet eine laufende Fahrt neu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address or login changed, not saved yet. Saving restarts a running drive."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cím vagy belépés módosult, még nincs mentve. A mentés újraindítja a futó utat."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres of login gewijzigd, nog niet opgeslagen. Opslaan herstart een lopende rit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresa alebo prihlásenie zmenené, ešte neuložené. Uloženie reštartuje prebiehajúcu jazdu."
+          }
+        }
+      }
+    },
     "set.nothingChanged": {
       "extractionState": "manual",
       "localizations": {
@@ -28086,6 +29890,47 @@
         }
       }
     },
+    "set.recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufzeichnung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rögzítés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opname"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznam"
+          }
+        }
+      }
+    },
     "set.rerunSetup": {
       "extractionState": "manual",
       "localizations": {
@@ -28205,6 +30050,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uložiť nastavenia"
+          }
+        }
+      }
+    },
+    "set.saveConnection": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložit připojení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung speichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save connection"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapcsolat mentése"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinding opslaan"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložiť pripojenie"
           }
         }
       }
@@ -28461,37 +30347,119 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Žádný MQTT broker: mapování pokrytí je vypnuté. Mapa, uzly a živé pakety fungují; přidej broker v Nastavení pro mapování do CoreScope."
+            "value": "Žádný mapovací server: mapování je vypnuté. Mapa, uzly a živé pakety fungují; přidejte mapovací server (MQTT) níže v kroku 2 a pokrytí se bude mapovat do CoreScope."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein MQTT-Broker: Kartieren der Abdeckung ist aus. Karte, Nodes und Live-Pakete funktionieren; Broker in den Einstellungen eintragen, um in CoreScope zu kartieren."
+            "value": "Kein Kartierungs-Server: Kartieren ist aus. Karte, Nodes und Live-Pakete funktionieren; trag den Kartierungs-Server (MQTT) unten bei Schritt 2 ein, um Abdeckung in CoreScope zu kartieren."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No MQTT broker: coverage mapping is off. The map, nodes and live packets work; add a broker in Settings to map coverage into CoreScope."
+            "value": "No mapping server: coverage mapping is off. The map, nodes and live packets work; add the mapping server (MQTT) under Step 2 below to map coverage into CoreScope."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nincs MQTT bróker: a lefedettség térképezése ki van kapcsolva. A térkép, a csomópontok és az élő csomagok működnek; adj meg brókert a Beállításokban a CoreScope-ba térképezéshez."
+            "value": "Nincs térképező szerver: a térképezés ki van kapcsolva. A térkép, a csomópontok és az élő csomagok működnek; add meg a térképező szervert (MQTT) lent a 2. lépésnél, hogy a lefedettség a CoreScope-ba kerüljön."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geen MQTT-broker: dekking in kaart brengen staat uit. Kaart, nodes en live-pakketten werken; voeg een broker toe in Instellingen om in CoreScope in kaart te brengen."
+            "value": "Geen karteringsserver: in kaart brengen staat uit. Kaart, nodes en live pakketten werken; voeg de karteringsserver (MQTT) hieronder bij stap 2 toe om dekking in CoreScope in kaart te brengen."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Žiadny MQTT broker: mapovanie pokrytia je vypnuté. Mapa, uzly a živé pakety fungujú; pridaj broker v Nastaveniach na mapovanie do CoreScope."
+            "value": "Žiadny mapovací server: mapovanie je vypnuté. Mapa, uzly a živé pakety fungujú; pridajte mapovací server (MQTT) nižšie v kroku 2 a pokrytie sa bude mapovať do CoreScope."
+          }
+        }
+      }
+    },
+    "set.step1": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krok 1 · Mapa (CoreScope)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt 1 · Karte (CoreScope)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 1 · Map (CoreScope)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. lépés · Térkép (CoreScope)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stap 1 · Kaart (CoreScope)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krok 1 · Mapa (CoreScope)"
+          }
+        }
+      }
+    },
+    "set.step2": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krok 2 · Mapování pokrytí (MQTT)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt 2 · Abdeckung kartieren (MQTT)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 2 · Coverage mapping (MQTT)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. lépés · Lefedettség térképezése (MQTT)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stap 2 · Dekking in kaart brengen (MQTT)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krok 2 · Mapovanie pokrytia (MQTT)"
           }
         }
       }
@@ -28574,6 +30542,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tento port sa bežne používa s TLS. Mysleli ste %@? Bez neho spojenie zlyhá."
+          }
+        }
+      }
+    },
+    "set.transmit": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vysílá v síti"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet im Mesh"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends on the mesh"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad a hálón"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zendt op het mesh"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vysiela v sieti"
+          }
+        }
+      }
+    },
+    "set.troubleshooting": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Řešení potíží"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlersuche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Troubleshooting"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hibaelhárítás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problemen oplossen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riešenie problémov"
           }
         }
       }
@@ -29445,37 +31495,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT broker"
+            "value": "Mapovací server (MQTT)"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT-Broker"
+            "value": "Kartierungs-Server (MQTT)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT broker"
+            "value": "Mapping server (MQTT)"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT bróker"
+            "value": "Térképező szerver (MQTT)"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT-broker"
+            "value": "Karteringsserver (MQTT)"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "MQTT broker"
+            "value": "Mapovací server (MQTT)"
           }
         }
       }
@@ -31700,37 +33750,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vše v pořádku: %d na cestě k brokeru"
+            "value": "Vše v pořádku: %d na cestě k mapovacímu serveru"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alles gut: %d unterwegs zum Broker"
+            "value": "Alles gut: %d unterwegs zum Kartierungs-Server"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All good: %d on the way to the broker"
+            "value": "All good: %d on the way to the mapping server"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minden rendben: %d úton a brókerhez"
+            "value": "Minden rendben: %d úton a térképező szerverhez"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alles goed: %d onderweg naar de broker"
+            "value": "Alles goed: %d onderweg naar de karteringsserver"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Všetko v poriadku: %d na ceste k brokeru"
+            "value": "Všetko v poriadku: %d na ceste k mapovaciemu serveru"
           }
         }
       }
@@ -31905,37 +33955,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spojení s companionem ztraceno, připojuji znovu…"
+            "value": "Spojení s rádiem ztraceno, připojuji znovu…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbindung zum Companion verloren, verbinde neu…"
+            "value": "Verbindung zum Funkgerät verloren, verbinde neu…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Companion link lost, reconnecting…"
+            "value": "Radio connection lost, reconnecting…"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Megszakadt a kapcsolat a companionnal, újracsatlakozás…"
+            "value": "Megszakadt a kapcsolat a rádióval, újracsatlakozás…"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinding met companion kwijt, opnieuw verbinden…"
+            "value": "Verbinding met de radio kwijt, opnieuw verbinden…"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spojenie s companionom stratené, pripájam znova…"
+            "value": "Spojenie s rádiom stratené, pripájam znova…"
           }
         }
       }
@@ -32110,37 +34160,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojuji znovu k brokeru: %d čeká"
+            "value": "Připojuji znovu k mapovacímu serveru: %d čeká"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinde neu mit dem Broker: %d warten"
+            "value": "Verbinde neu mit dem Kartierungs-Server: %d warten"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reconnecting to the broker: %d waiting"
+            "value": "Reconnecting to the mapping server: %d waiting"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Újracsatlakozás a brókerhez: %d vár"
+            "value": "Újracsatlakozás a térképező szerverhez: %d vár"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opnieuw verbinden met de broker: %d wachten"
+            "value": "Opnieuw verbinden met de karteringsserver: %d wachten"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pripájam znova k brokeru: %d čaká"
+            "value": "Pripájam znova k mapovaciemu serveru: %d čaká"
           }
         }
       }
@@ -34273,6 +36323,621 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zaznamenávanie pri vypnutej obrazovke"
+          }
+        }
+      }
+    },
+    "tour.1.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše rádio MeshCore jede s vámi. HexHound si zapíše každý uzel, který slyší, a kde jste právě byli, a zakreslí to do společné mapy, aby každý viděl, kam síť dosáhne a kam ještě ne."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein MeshCore-Funkgerät fährt mit. HexHound merkt sich jeden Node, den es hört, und wo du in dem Moment warst, und trägt das in eine gemeinsame Karte ein. So sieht jeder, wohin das Mesh reicht und wohin noch nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your MeshCore radio rides along. HexHound notes every node it hears and where you were at that moment, and puts it on a shared map, so everyone can see where the mesh reaches and where it doesn't yet."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A MeshCore rádiód veled utazik. A HexHound feljegyez minden csomópontot, amit hall, és hogy épp hol voltál, majd felteszi egy közös térképre, így mindenki látja, hová ér el a háló és hová még nem."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je MeshCore-radio rijdt mee. HexHound noteert elke node die hij hoort en waar je op dat moment was, en zet het op een gedeelde kaart, zodat iedereen ziet waar het mesh komt en waar nog niet."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše rádio MeshCore jazdí s vami. HexHound si zapíše každý uzol, ktorý počuje, a kde ste práve boli, a zakreslí to do spoločnej mapy, aby každý videl, kam sieť dosiahne a kam ešte nie."
+          }
+        }
+      }
+    },
+    "tour.1.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co dělá HexHound"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was HexHound macht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What HexHound does"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit csinál a HexHound"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat HexHound doet"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čo robí HexHound"
+          }
+        }
+      }
+    },
+    "tour.2.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Mapa: adresa CoreScope vaší sítě. Pak uvidíte uzly, pokrytí, spojení a živé pakety.\n\n2. Mapování pokrytí: mapovací server (MQTT), který vám dá provozovatel CoreScope. Přenese, co rádio slyší, do společné mapy. I bez něj mapa funguje."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Die Karte: die CoreScope-Adresse deines Mesh. Dann siehst du Nodes, Abdeckung, Verbindungen und Live-Pakete.\n\n2. Kartieren: der Kartierungs-Server (MQTT), den dir der CoreScope-Betreiber gibt. Er bringt, was dein Funkgerät hört, in die gemeinsame Karte. Ohne ihn funktioniert die Karte trotzdem."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. The map: your mesh's CoreScope address. Then you see nodes, coverage, links and live packets.\n\n2. Coverage mapping: the mapping server (MQTT) your CoreScope operator gives you. It takes what your radio hears into the shared map. Without it, the map still works."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. A térkép: a hálód CoreScope címe. Ezután látod a csomópontokat, a lefedettséget, a kapcsolatokat és az élő csomagokat.\n\n2. Térképezés: a térképező szerver (MQTT), amit a CoreScope üzemeltetője ad. Ez viszi a közös térképre, amit a rádiód hall. Nélküle is működik a térkép."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. De kaart: het CoreScope-adres van je mesh. Dan zie je nodes, dekking, verbindingen en live pakketten.\n\n2. In kaart brengen: de karteringsserver (MQTT) die je van de CoreScope-beheerder krijgt. Die brengt wat je radio hoort naar de gedeelde kaart. Zonder werkt de kaart ook."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Mapa: adresa CoreScope vašej siete. Potom uvidíte uzly, pokrytie, spojenia a živé pakety.\n\n2. Mapovanie pokrytia: mapovací server (MQTT), ktorý vám dá prevádzkovateľ CoreScope. Prenesie, čo rádio počuje, do spoločnej mapy. Aj bez neho mapa funguje."
+          }
+        }
+      }
+    },
+    "tour.2.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dva kroky nastavení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei Schritte zum Einrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two steps to set up"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Két lépés a beállításhoz"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twee stappen om in te stellen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dva kroky nastavenia"
+          }
+        }
+      }
+    },
+    "tour.3.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapněte rádio, na Domů klepněte na Spustit jízdu a jeďte. Vibrace nebo zvuk ohlásí nová místa. Na konci klepněte na Ukončit jízdu; při výpadku spojení se nic neztratí.\n\nJeště nemáte rádio? Na Domů je ukázková jízda.\n\n? u všeho to vysvětlí a tlačítko legendy na mapě řekne, co znamenají barvy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funkgerät einschalten, auf Start Fahrt starten tippen und losfahren. Vibration oder Ton melden neue Orte. Am Ende Fahrt beenden tippen; reißt die Verbindung ab, geht nichts verloren.\n\nNoch kein Funkgerät? Auf Start gibt es eine Demo-Fahrt.\n\nDas ? neben allem erklärt es, und der Legenden-Knopf der Karte sagt, was die Farben bedeuten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch on your radio, tap Start drive on Home and drive. A vibration or sound tells you about new places. Tap Stop drive when you're done; nothing is lost if the connection drops.\n\nNo radio yet? Home has a demo drive.\n\nThe ? next to anything explains it, and the map's legend button says what the colours mean."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapcsold be a rádiót, a Kezdőlapon koppints az Út indítására, és vezess. Rezgés vagy hang jelzi az új helyeket. A végén koppints az Út befejezésére; ha megszakad a kapcsolat, semmi nem vész el.\n\nMég nincs rádiód? A Kezdőlapon van bemutató út.\n\nA ? mindenhol elmagyarázza, a térkép jelmagyarázat-gombja pedig megmondja, mit jelentenek a színek."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet je radio aan, tik op Home op Rit starten en rij. Een trilling of geluid meldt nieuwe plekken. Tik op Rit stoppen als je klaar bent; valt de verbinding weg, dan gaat niets verloren.\n\nNog geen radio? Home heeft een demorit.\n\nHet ? naast alles legt het uit, en de legendaknop van de kaart zegt wat de kleuren betekenen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapnite rádio, na Domove ťuknite na Spustiť jazdu a jazdite. Vibrácia alebo zvuk ohlási nové miesta. Na konci ťuknite na Ukončiť jazdu; pri výpadku spojenia sa nič nestratí.\n\nEšte nemáte rádio? Na Domove je ukážková jazda.\n\n? pri všetkom to vysvetlí a tlačidlo legendy na mape povie, čo znamenajú farby."
+          }
+        }
+      }
+    },
+    "tour.3.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spustit jízdu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Fahrt starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a drive"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Út indítása"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een rit starten"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spustiť jazdu"
+          }
+        }
+      }
+    },
+    "tour.again": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znovu ukázat prohlídku"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rundgang erneut zeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the tour again"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bemutató újra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondleiding opnieuw tonen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znova ukázať prehliadku"
+          }
+        }
+      }
+    },
+    "tour.go": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jdeme na to"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los geht's"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let's go"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kezdjük"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aan de slag"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poďme na to"
+          }
+        }
+      }
+    },
+    "tour.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Další"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tovább"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgende"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ďalej"
+          }
+        }
+      }
+    },
+    "tour.v1.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokrytí, uzly, živé pakety a spojení vaší sítě, plošně i ve 3D. Nic se tu nezaznamenává: jízdu a mapování pokrytí dělá aplikace pro iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abdeckung, Nodes, Live-Pakete und Verbindungen deines Mesh, flach und in 3D. Hier wird nichts aufgezeichnet: Fahren und Kartieren macht die iPhone-App."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coverage, nodes, live packets and links of your mesh, flat and in 3D. Nothing is recorded here: driving and mapping coverage is the iPhone app's job."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hálód lefedettsége, csomópontjai, élő csomagjai és kapcsolatai, síkban és 3D-ben. Itt semmi nem rögzül: a vezetés és a térképezés az iPhone-alkalmazás dolga."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dekking, nodes, live pakketten en verbindingen van je mesh, plat en in 3D. Hier wordt niets opgenomen: rijden en dekking in kaart brengen doet de iPhone-app."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokrytie, uzly, živé pakety a spojenia vašej siete, plošne aj v 3D. Nič sa tu nezaznamenáva: jazdu a mapovanie pokrytia robí aplikácia pre iPhone."
+          }
+        }
+      }
+    },
+    "tour.v1.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa CoreScope na vašem Macu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die CoreScope-Karte auf deinem Mac"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope's map on your Mac"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A CoreScope térképe a Maceden"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De CoreScope-kaart op je Mac"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa CoreScope na vašom Macu"
+          }
+        }
+      }
+    },
+    "tour.v2.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadejte adresu CoreScope vaší sítě v Nastavení nebo si vyberte ze seznamu. To je celé nastavení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trag die CoreScope-Adresse deines Mesh in den Einstellungen ein oder wähl eine aus der Liste dort. Mehr ist nicht einzurichten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your mesh's CoreScope address in Settings, or pick one from the list there. That's all the setup."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add meg a hálód CoreScope címét a Beállításokban, vagy válassz a listából. Ennyi a beállítás."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vul het CoreScope-adres van je mesh in bij Instellingen, of kies er een uit de lijst daar. Meer hoef je niet in te stellen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadajte adresu CoreScope vašej siete v Nastaveniach alebo si vyberte zo zoznamu. To je celé nastavenie."
+          }
+        }
+      }
+    },
+    "tour.v2.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedna adresa"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Adresse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One address"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy cím"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eén adres"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedna adresa"
+          }
+        }
+      }
+    },
+    "tour.v3.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolečko přibližuje tam, kde je ukazatel. Tažení posouvá mapu. Tažení pravým nebo s podrženým ⌥ ji otáčí a ve 3D naklání. Pravý klik otevře menu.\n\nŠipky posouvají, ⌘+ a ⌘- přibližují, ⌥↑ a ⌥↓ naklánějí ve 3D."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Rad zoomt dort, wo der Zeiger ist. Ziehen verschiebt die Karte. Ziehen mit rechts oder mit gehaltener ⌥-Taste dreht sie und neigt sie in 3D. Ein Rechtsklick öffnet ein Menü.\n\nPfeile verschieben, ⌘+ und ⌘- zoomen, ⌥↑ und ⌥↓ neigen in 3D."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The wheel zooms where the pointer is. Dragging moves the map. A right drag, or a drag with ⌥ held, turns it and tilts it in 3D. A right click opens a menu.\n\nArrows move, ⌘+ and ⌘- zoom, ⌥↑ and ⌥↓ tilt in 3D."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A görgő ott nagyít, ahol a mutató van. Húzással mozog a térkép. Jobb gombos vagy ⌥ lenyomva tartott húzással forog, 3D-ben dől is. Jobb kattintás menüt nyit.\n\nA nyilak mozgatnak, ⌘+ és ⌘- nagyít, ⌥↑ és ⌥↓ dönt 3D-ben."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het wiel zoomt waar de aanwijzer staat. Slepen verschuift de kaart. Rechts slepen, of slepen met ⌥ ingedrukt, draait haar en kantelt in 3D. Rechtsklikken opent een menu.\n\nPijlen verschuiven, ⌘+ en ⌘- zoomen, ⌥↑ en ⌥↓ kantelen in 3D."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koliesko približuje tam, kde je ukazovateľ. Ťahanie posúva mapu. Ťahanie pravým alebo s podržaným ⌥ ju otáča a v 3D nakláňa. Pravý klik otvorí menu.\n\nŠípky posúvajú, ⌘+ a ⌘- približujú, ⌥↑ a ⌥↓ nakláňajú v 3D."
+          }
+        }
+      }
+    },
+    "tour.v3.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Myš a klávesy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maus und Tasten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mouse and keys"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egér és billentyűk"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muis en toetsen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Myš a klávesy"
           }
         }
       }

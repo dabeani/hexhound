@@ -113,6 +113,9 @@ struct RootView: View {
             // A second full-screen cover needs its own anchor view.
             Color.clear.fullScreenCover(isPresented: $model.showDriveMode) { DriveModeView().environmentObject(model) }
         }
+        .background {
+            Color.clear.fullScreenCover(isPresented: $model.showTour) { TourView().environmentObject(model) }
+        }
         .onOpenURL { model.handleURL($0) }
         .onAppear { model.applyAppearance() }
         .sheet(item: $model.finishedDrive) { DriveSummarySheet(summary: $0) }

@@ -176,7 +176,7 @@ extension HelpTopic {
     static let verbose = HelpTopic("verbose", "set.verbose")
     static let shareLog = HelpTopic("shareLog", "set.shareLog")
     static let debugLog = HelpTopic("debugLog", "log.title")
-    static let expert = HelpTopic("expert", "set.expert")
+    static let advanced = HelpTopic("advanced", "set.advanced")
     static let viewer = HelpTopic("viewer", "viewer.title")
     static let appearance = HelpTopic("appearance", "set.appearance")
     static let coffee = HelpTopic("coffee", "set.coffee")
@@ -198,19 +198,20 @@ extension HelpTopic {
     static let search = HelpTopic("search", "search.title")
     static let tvMove = HelpTopic("tvMove", "tv.move")
     static let tvMapLook = HelpTopic("tvMapLook", "map.look")
+    static let legend = HelpTopic("legend", "legend.title")
 
     /// Every topic (tests: each has a title and a text in every language).
     static let all: [HelpTopic] = [companion, autoConnect, broker, verifyTLS, corescope, csPicker, connTest, importAddress, account,
                                    fullRfLog, rfSampler, regionDiscovery, nodeNames, verifyAdverts, discover, discoverTiming, uplinkPing, pingChannel, pingScope,
-                                   uploads, sound, autoDriveMode, haptics, buzzFirstEver, buzzCells, buzzNodes, msgNotify, linkLoss, bgGps, verbose, shareLog, debugLog, expert,
+                                   uploads, sound, autoDriveMode, haptics, buzzFirstEver, buzzCells, buzzNodes, msgNotify, linkLoss, bgGps, verbose, shareLog, debugLog, advanced,
                                    viewer, appearance, coffee, covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap,
-                                   map3d, mapLook, follow, headingUp, search, tvMove, tvMapLook]
+                                   map3d, mapLook, follow, headingUp, search, tvMove, tvMapLook, legend]
 
     /// The phone's layers menu, explained at once.
     static let layersMenu: [HelpTopic] = [covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, mapLook, showOnMap]
     /// The Apple TV's sidebar (its own layers, and moving the map with the remote).
-    static let tvSidebar: [HelpTopic] = [tvMove, covPeriod, gaps, nodes, cluster, nodeLabel, neighbors, links, livePackets, tvMapLook, search]
+    static let tvSidebar: [HelpTopic] = [tvMove, legend, covPeriod, gaps, nodes, cluster, nodeLabel, neighbors, links, livePackets, tvMapLook, search]
     /// The 3D menu and the map's buttons (the Mac viewer has no GPS to follow or turn by).
-    static let mapButtons: [HelpTopic] = [follow, headingUp, search, map3d, mapLook]
+    static let mapButtons: [HelpTopic] = [follow, headingUp, search, legend, map3d, mapLook]
     static func mapButtons(viewer: Bool) -> [HelpTopic] { viewer ? mapButtons.filter { $0 != follow && $0 != headingUp } : mapButtons }
 }
