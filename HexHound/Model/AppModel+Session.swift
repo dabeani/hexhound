@@ -98,11 +98,36 @@ extension AppModel {
 
     /// At launch (in the foreground only: iOS starts location only for an app on screen),
     /// reconnects the companion used last when the user turned it on.
+    /// Auto-connect, when the app opens or comes back on screen, or the switch goes on. The
+    /// radio may still be off or out of range: while the app stays on screen it tries again
+    /// every 30 s until the radio answers.
     func maybeAutoConnect() {
-        guard !Viewer.on, autoConnect, !connected, !connecting, UIApplication.shared.applicationState != .background,
-              store.bool(Self.backgroundTipKey), let id = ble.rememberedCompanion() else { return }
+        guard autoConnectTask == nil, autoConnectMay(), let id = ble.rememberedCompanion() else { return }
         dbg("auto-connect: the companion used last", .st)
-        Task { await connectAll(id) }
+        autoConnectTask = Task { [weak self] in
+            while let self, !Task.isCancelled {
+                await self.connectAll(id)
+                if self.connected || Task.isCancelled { break }
+                self.statusLine = tr("auto.retry.fmt", Self.autoConnectRetryMs / 1000)
+                await sleepMs(Double(Self.autoConnectRetryMs))
+                guard !Task.isCancelled, self.autoConnectMay() else { break }
+            }
+            self?.autoConnectTask = nil
+        }
+    }
+
+    static let autoConnectRetryMs = 30_000
+
+    private func autoConnectMay() -> Bool {
+        Self.autoConnectMay(on: autoConnect, viewer: Viewer.on, busy: connected || connecting,
+                            onScreen: UIApplication.shared.applicationState != .background, held: autoConnectHeld,
+                            tipSeen: store.bool(Self.backgroundTipKey), remembered: ble.rememberedCompanion() != nil)
+    }
+
+    /// Whether auto-connect may try now.
+    nonisolated static func autoConnectMay(on: Bool, viewer: Bool, busy: Bool, onScreen: Bool, held: Bool,
+                                           tipSeen: Bool, remembered: Bool) -> Bool {
+        on && !viewer && !busy && onScreen && !held && tipSeen && remembered
     }
 
     // MARK: URLs, Shortcuts, widgets, CarPlay

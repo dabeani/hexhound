@@ -1641,6 +1641,47 @@
         }
       }
     },
+    "auto.retry.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádio neodpovědělo. Automatické připojení to zkusí znovu každých %d s, dokud je HexHound otevřený."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Funkgerät hat nicht geantwortet. Automatisch verbinden versucht es alle %d s erneut, solange HexHound offen ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your radio did not answer. Auto connect tries again every %d s while HexHound is open."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rádió nem válaszolt. Az automatikus csatlakozás %d másodpercenként újrapróbálja, amíg a HexHound nyitva van."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je radio antwoordde niet. Automatisch verbinden probeert het elke %d s opnieuw zolang HexHound open is."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádio neodpovedalo. Automatické pripojenie to skúsi znova každých %d s, kým je HexHound otvorený."
+          }
+        }
+      }
+    },
     "autoStop.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -9683,37 +9724,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ve výchozím stavu vypnuto. Je-li zapnuto, HexHound se po otevření hned připojí k naposledy použitému companionu a záznam se spustí bez klepnutí."
+            "value": "Výchozí stav vypnuto. Je-li zapnuto, HexHound se sám připojí k naposledy použitému rádiu: při otevření, když se aplikace vrátí na obrazovku, a hned po zapnutí této volby. Je-li rádio ještě vypnuté nebo mimo dosah, zkouší to každých 30 sekund, dokud je aplikace otevřená, než rádio odpoví. Po jízdě, kterou jste sami ukončili, počká, než byl HexHound na pozadí, aby se hned nespustila další."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Standardmäßig aus. Wenn an, verbindet sich HexHound beim Öffnen sofort mit dem zuletzt genutzten Companion, und die Aufzeichnung startet ohne Tippen."
+            "value": "Standardmäßig aus. Wenn an, verbindet HexHound das zuletzt genutzte Funkgerät von selbst: beim Öffnen, wenn die App wieder auf den Bildschirm kommt, und sofort beim Einschalten dieser Option. Ist das Funkgerät noch aus oder außer Reichweite, versucht es HexHound alle 30 Sekunden erneut, solange die App offen ist, bis das Funkgerät antwortet. Nach einer von dir beendeten Fahrt wartet es, bis HexHound im Hintergrund war, damit nicht sofort wieder eine startet."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Off by default. When on, opening HexHound connects the companion used last right away, so a capture starts without a tap."
+            "value": "Off by default. When on, HexHound connects the radio used last by itself: when the app opens, when it comes back on screen, and right when you switch this on. If the radio is still off or out of range, it tries again every 30 seconds while HexHound is on screen, until the radio answers. After you stop a drive yourself, it waits until HexHound has been in the background, so it does not start again at once."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alapból ki. Ha be van kapcsolva, a HexHound megnyitáskor azonnal csatlakozik a legutóbb használt companionhoz, így a rögzítés koppintás nélkül indul."
+            "value": "Alapból ki. Bekapcsolva a HexHound magától csatlakozik a legutóbb használt rádióhoz: megnyitáskor, amikor az alkalmazás újra a képernyőre kerül, és rögtön, amikor ezt bekapcsolod. Ha a rádió még ki van kapcsolva vagy hatótávon kívül van, 30 másodpercenként újrapróbálja, amíg az alkalmazás nyitva van, míg a rádió nem válaszol. Ha te állítottad le az utat, megvárja, hogy a HexHound a háttérben legyen, így nem indul rögtön újra."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Standaard uit. Indien aan verbindt HexHound bij het openen meteen met de laatst gebruikte companion, zodat een opname zonder tikken start."
+            "value": "Standaard uit. Indien aan verbindt HexHound zelf met de laatst gebruikte radio: bij openen, als de app weer op het scherm komt, en meteen als je dit aanzet. Staat de radio nog uit of buiten bereik, dan probeert HexHound het elke 30 seconden opnieuw zolang de app open is, tot de radio antwoordt. Na een rit die je zelf stopte, wacht het tot HexHound op de achtergrond is geweest, zodat er niet meteen weer een start."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Predvolene vypnuté. Ak je zapnuté, HexHound sa po otvorení hneď pripojí k naposledy použitému companionu a záznam sa spustí bez ťuknutia."
+            "value": "Predvolene vypnuté. Ak je zapnuté, HexHound sa sám pripojí k naposledy použitému rádiu: pri otvorení, keď sa aplikácia vráti na obrazovku, a hneď po zapnutí tejto voľby. Ak je rádio ešte vypnuté alebo mimo dosahu, skúša to každých 30 sekúnd, kým je aplikácia otvorená, až kým rádio neodpovie. Po jazde, ktorú ste sami ukončili, počká, kým HexHound nebol na pozadí, aby sa hneď nespustila ďalšia."
           }
         }
       }

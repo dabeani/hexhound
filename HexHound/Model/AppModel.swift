@@ -191,7 +191,18 @@ final class AppModel: ObservableObject {
     @Published var driveSummaries: [DriveSummary] = []
     @Published var showHistory = false
     @Published var queueBytes = 0
-    @Published var autoConnect = false { didSet { store.setBool(Self.autoConnectKey, autoConnect) } }
+    @Published var autoConnect = false {
+        didSet {
+            store.setBool(Self.autoConnectKey, autoConnect)
+            // switched on: try now, not only at the next launch (not while init loads it)
+            if autoConnect && !oldValue && didStart { autoConnectHeld = false; maybeAutoConnect() }
+            if !autoConnect { autoConnectTask?.cancel(); autoConnectTask = nil }
+        }
+    }
+    /// A drive stopped by hand: auto-connect waits until the app was in the background.
+    var autoConnectHeld = false
+    /// Auto-connect's tries while the app is on screen (one every `autoConnectRetryMs`).
+    var autoConnectTask: Task<Void, Never>?
     @Published var showSetup = false
     /// The first-start tour (three cards); Settings › About & help opens it again.
     @Published var showTour = false
@@ -491,7 +502,6 @@ final class AppModel: ObservableObject {
         loadSessions()
         pruneQueue()
         publishWidgetState(force: true)
-        // First launch: the setup screen (explains the permissions, asks for the servers).
         // First launch: the tour, then the setup (explains the permissions, asks for the servers).
         // Someone who updates has set up already and never sees the tour on its own.
         if !store.bool(Self.setupDoneKey) && !settings.isConfigured {
@@ -612,8 +622,13 @@ final class AppModel: ObservableObject {
             saveViewerCamera()
             dbg(connected ? "app in the background (screen off or another app), capture goes on" : "app in the background", .st)
             bgSpell = connected ? Background.startSpell(nowMs()) : nil
+            // off screen: no tries; back on screen, a drive stopped by hand may connect again
+            autoConnectTask?.cancel()
+            autoConnectTask = nil
+            autoConnectHeld = false
         case .active:
             showPendingDriveSummary()
+            if didStart { maybeAutoConnect() }   // back on screen, not only at launch
             guard inBackground else { return }
             inBackground = false
             dbg("app on screen again", .st)

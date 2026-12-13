@@ -559,6 +559,26 @@ struct ViewerTests {
     }
 }
 
+@Suite("Auto connect")
+struct AutoConnectTests {
+    /// It tries whenever the app is on screen with the switch on and a radio remembered,
+    /// not while a connect runs, and not right after a drive was stopped by hand.
+    @Test func triesOnlyWhenItShould() {
+        func may(on: Bool = true, viewer: Bool = false, busy: Bool = false, onScreen: Bool = true, held: Bool = false,
+                 tip: Bool = true, remembered: Bool = true) -> Bool {
+            AppModel.autoConnectMay(on: on, viewer: viewer, busy: busy, onScreen: onScreen, held: held, tipSeen: tip, remembered: remembered)
+        }
+        #expect(may())
+        #expect(!may(on: false))
+        #expect(!may(viewer: true))
+        #expect(!may(busy: true))
+        #expect(!may(onScreen: false))
+        #expect(!may(held: true))       // stopped by hand: not straight back on
+        #expect(!may(tip: false))
+        #expect(!may(remembered: false))
+    }
+}
+
 @Suite("Tour and legend")
 @MainActor
 struct TourLegendTests {

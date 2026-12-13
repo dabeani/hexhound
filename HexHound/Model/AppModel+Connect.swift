@@ -14,6 +14,7 @@ extension AppModel {
         guard !Viewer.on else { return }
         if connected {
             dbg("Disconnect pressed: capture stopped", .st)
+            holdAutoConnect()
             Task { await disconnectAll() }
             return
         }
@@ -51,7 +52,15 @@ extension AppModel {
     /// next connect.
     func stopCapture() async {
         dbg("Stop pressed", .st)
+        holdAutoConnect()
         await disconnectAll()
+    }
+
+    /// Stopped by hand: auto-connect must not start the drive again at once.
+    func holdAutoConnect() {
+        autoConnectHeld = true
+        autoConnectTask?.cancel()
+        autoConnectTask = nil
     }
 
     // MARK: connectAll
@@ -232,6 +241,7 @@ extension AppModel {
         statusLine = text
         infoChip = text
         Notifier.post(text, id: "hexhound.autostop")
+        maybeAutoConnect()   // the radio switched off or out of range: connect again when it is back
     }
 
     // MARK: GPS follows the companion link
