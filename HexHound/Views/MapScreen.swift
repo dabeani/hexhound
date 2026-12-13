@@ -78,6 +78,7 @@ private struct MapContent: View {
                 // the finger jumped while it was being scrolled.
                 View3DMenu(model: model, look: model.map3D).equatable()
                 LayerMenu(model: model, coverage: coverage, now: LayerMenu.Snapshot(coverage, model.mapShow, model.map3D.style)).equatable()
+                    .overlay(alignment: .bottomLeading) { LoadingDot(coverage: coverage) }
             }
             .padding()
         }
@@ -313,6 +314,23 @@ private struct View3DMenu: View, Equatable {
     }
 }
 
+/// Coverage loading: a small spinner beside the layers button, outside the menu, so the
+/// open menu does not change with every reload.
+private struct LoadingDot: View {
+    @ObservedObject var coverage: CoverageLayer
+    var body: some View {
+        if coverage.loading {
+            ProgressView()
+                .controlSize(.mini)
+                .padding(3)
+                .background(.ultraThinMaterial, in: Circle())
+                .offset(x: -4, y: 4)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
 /// The base map, in both map menus: dark, light or topographic.
 private struct MapStylePicker: View {
     let model: AppModel
@@ -334,11 +352,13 @@ private struct LayerMenu: View, Equatable {
     struct Snapshot: Equatable {
         var source: CoverageLayer.Source, days: Int, gaps: Bool, nodes: Bool, nodeLabel: NodeLabelMode
         var cluster: Bool, live: Bool, grouped: Bool, neighbors: Bool, links: Bool, linkRank: LinkRank, linkTop: Int
-        var infoBar: Bool, loading: Bool, show: MapShow, style: MapStyle
+        // (not `loading`: it flips with every reload while driving, and each flip rebuilt the
+        // open menu under the finger, so it could hardly be scrolled; the spinner sits outside)
+        var infoBar: Bool, show: MapShow, style: MapStyle
         @MainActor init(_ c: CoverageLayer, _ show: MapShow, _ style: MapStyle) {
             source = c.source; days = c.days; gaps = c.gaps; nodes = c.nodes; nodeLabel = c.nodeLabel
             cluster = c.cluster; live = c.live; grouped = c.grouped; neighbors = c.neighbors; links = c.links; linkRank = c.linkRank
-            linkTop = c.linkTop; infoBar = c.infoBar; loading = c.loading; self.show = show; self.style = style
+            linkTop = c.linkTop; infoBar = c.infoBar; self.show = show; self.style = style
         }
     }
 
@@ -426,7 +446,7 @@ private struct LayerMenu: View, Equatable {
                 Button { helpOpen = true } label: { Label(tr("help.menu"), systemImage: "questionmark.circle") }
             }
         } label: {
-            Image(systemName: coverage.loading ? "arrow.triangle.2.circlepath" : "square.3.layers.3d")
+            Image(systemName: "square.3.layers.3d")
                 .font(.title3)
                 .frame(width: 22, height: 22)
                 .padding(10)
