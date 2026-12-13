@@ -42,6 +42,9 @@ extension AppModel {
         w.blips = r.blips
         w.rangeM = r.rangeM
         w.heading = radarHeading
+        w.me = radarMe.map(WatchPoint.init)
+        w.cells = hexOrder
+        w.freshCells = Array(fresh.fresh.sorted().suffix(WatchState.maxCells))
         w.canStart = ble.rememberedCompanion() != nil
         return w
     }

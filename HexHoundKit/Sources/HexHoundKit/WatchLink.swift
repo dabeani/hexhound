@@ -4,6 +4,14 @@
 // the tests share one definition. Nothing secret goes to the watch: no keys, no broker.
 import Foundation
 
+/// A place on the map (degrees). Goes only over the phone–watch link.
+public struct WatchPoint: Codable, Equatable, Sendable {
+    public var lat: Double
+    public var lon: Double
+    public init(lat: Double, lon: Double) { self.lat = lat; self.lon = lon }
+    public init(_ p: LatLon) { lat = p.lat; lon = p.lon }
+}
+
 /// One node on the watch's radar and in its list.
 public struct WatchBlip: Codable, Equatable, Sendable, Identifiable {
     public var id: String          // the Recent key (short node id)
@@ -19,11 +27,14 @@ public struct WatchBlip: Codable, Equatable, Sendable, Identifiable {
     public var bearing: Double?
     public var distanceM: Double?
     public var secondsAgo: Int
+    /// The node's position, for the map page; nil when unknown.
+    public var position: WatchPoint?
 
     public init(id: String, name: String, snr: Double?, count: Int, fresh: Bool, radius: Double?, bearing: Double?,
-                distanceM: Double?, secondsAgo: Int) {
+                distanceM: Double?, secondsAgo: Int, position: WatchPoint? = nil) {
         self.id = id; self.name = name; self.snr = snr; self.count = count; self.fresh = fresh
         self.radius = radius; self.bearing = bearing; self.distanceM = distanceM; self.secondsAgo = secondsAgo
+        self.position = position
     }
 
     /// Where it sits on screen, as a fraction of a turn clockwise from the top.
@@ -58,6 +69,12 @@ public struct WatchState: Codable, Equatable, Sendable {
     public var rangeM: Double?
     /// Direction of travel in degrees, nil when standing or unknown.
     public var heading: Double?
+    /// Where the phone is (map page); nil without a fix.
+    public var me: WatchPoint?
+    /// This drive's hex cells, newest last (at most maxCells), and the first-ever cells
+    /// (nobody had covered them; a finer grid). HexGrid ids, drawn with HexGrid.hexBoundary.
+    public var cells: [String] = []
+    public var freshCells: [String] = []
     public var blips: [WatchBlip] = []
     /// The phone knows a companion to reconnect to: Start works from the watch.
     public var canStart = false
@@ -67,6 +84,17 @@ public struct WatchState: Codable, Equatable, Sendable {
 
     /// The most blips sent: a watch face has room for that many, and the message stays small.
     public static let maxBlips = 24
+    /// The most cells sent: enough for a long drive around the watch's map, about 6 KB.
+    public static let maxCells = 300
+
+    /// Keeps the order cells were added in, for "the newest maxCells": what is still in
+    /// the set stays where it was, what is new is appended (several at once sorted, e.g. a
+    /// demo restoring the drive's cells).
+    public static func cellOrder(_ order: [String], old: Set<String>, new: Set<String>, max: Int = maxCells) -> [String] {
+        if new == old { return order }
+        let out = order.filter { new.contains($0) } + new.subtracting(old).sorted()
+        return out.count > max ? Array(out.suffix(max)) : out
+    }
 
     public static let contextKey = "s"
 
@@ -110,7 +138,7 @@ public struct WatchState: Codable, Equatable, Sendable {
                 b = x.b
             }
             return WatchBlip(id: e.key, name: label(e), snr: e.snr, count: e.count, fresh: ago < 3,
-                             radius: r, bearing: b, distanceM: d, secondsAgo: ago)
+                             radius: r, bearing: b, distanceM: d, secondsAgo: ago, position: positions[e.key].map(WatchPoint.init))
         }
         return (out, range)
     }

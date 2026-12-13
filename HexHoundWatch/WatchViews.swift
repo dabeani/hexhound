@@ -24,12 +24,13 @@ enum WTheme {
 
 /// The help topics on the watch: title key and text key (help.watch.<id>).
 enum WatchHelpTopic: String, CaseIterable, Identifiable {
-    case status, radar, heard, controls, settings, vibrate, complication
+    case status, radar, map, heard, controls, settings, vibrate, complication
     var id: String { rawValue }
     var title: String {
         switch self {
         case .status: return tr("watch.page.status")
         case .radar: return tr("watch.page.radar")
+        case .map: return tr("watch.page.map")
         case .heard: return tr("watch.page.heard")
         case .controls: return tr("watch.page.controls")
         case .settings: return tr("watch.page.settings")
@@ -70,17 +71,15 @@ extension View {
 struct WatchRootView: View {
     @State private var model = WatchModel.shared
     @Environment(\.scenePhase) private var phase
-    /// DEBUG: `-watchPage N` opens page N (screenshots).
-    @State private var page = UserDefaults.standard.integer(forKey: "watchPage")
-
     var body: some View {
         NavigationStack {
-            TabView(selection: $page) {
+            TabView(selection: $model.page) {
                 StatusPage(model: model).watchHelp(.status).tag(0)
                 RadarPage(model: model).watchHelp(.radar).tag(1)
-                HeardPage(model: model).watchHelp(.heard).tag(2)
-                ControlsPage(model: model).watchHelp(.controls).tag(3)
-                SettingsPage(model: model).watchHelp(.settings).tag(4)
+                MapPage(model: model).watchHelp(.map).tag(WatchModel.mapPage)
+                HeardPage(model: model).watchHelp(.heard).tag(3)
+                ControlsPage(model: model).watchHelp(.controls).tag(4)
+                SettingsPage(model: model).watchHelp(.settings).tag(5)
             }
             .tabViewStyle(.verticalPage)
         }
@@ -291,10 +290,21 @@ struct HeardPage: View {
                 Text(tr("watch.heard.none")).font(.footnote).foregroundStyle(.secondary)
             }
             ForEach(blips) { b in
+                Button { model.showOnMap(b) } label: { row(b) }
+                    .disabled(b.position == nil)
+                    .accessibilityHint(b.position == nil ? tr("watch.noPosition") : tr("watch.showOnMap"))
+            }
+        }
+        .navigationTitle(tr("watch.page.heard"))
+    }
+
+    private func row(_ b: WatchBlip) -> some View {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 4) {
                         Circle().fill(WTheme.snr(b.snr)).frame(width: 7, height: 7)
                         Text(b.name).font(.footnote.weight(.semibold)).lineLimit(1)
+                        Spacer(minLength: 0)
+                        if b.position != nil { Image(systemName: "map").font(.caption2).foregroundStyle(WTheme.accent) }
                     }
                     HStack(spacing: 6) {
                         Text(WTheme.snrText(b.snr)).foregroundStyle(WTheme.snr(b.snr))
@@ -305,9 +315,7 @@ struct HeardPage: View {
                     }
                     .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                 }
-            }
-        }
-        .navigationTitle(tr("watch.page.heard"))
+                .opacity(b.position == nil ? 0.75 : 1)
     }
 
     /// Seconds ago when sent, plus the time since (the phone does not resend just for that).
@@ -364,6 +372,8 @@ struct SettingsPage: View {
     @Bindable var model: WatchModel
     @AppStorage("watch.headingUp") private var headingUp = false
     @AppStorage("watch.sweep") private var sweep = true
+    @AppStorage("watch.map3d") private var threeD = true
+    @AppStorage("watch.mapLook") private var look = "standard"
 
     var body: some View {
         List {
@@ -378,6 +388,15 @@ struct SettingsPage: View {
                 Toggle(tr("watch.headingUp"), isOn: $headingUp)
                 Toggle(tr("watch.sweep"), isOn: $sweep)
             } header: { Text(tr("watch.page.radar")) }
+            Section {
+                Toggle(tr("watch.map3d"), isOn: $threeD)
+                Picker(tr("watch.mapLook"), selection: $look) {
+                    Text(tr("watch.look.standard")).tag("standard")
+                    Text(tr("watch.look.imagery")).tag("imagery")
+                    Text(tr("watch.look.hybrid")).tag("hybrid")
+                }
+                NavigationLink { WatchHelpView(topic: .map) } label: { Label(tr("watch.help"), systemImage: "questionmark.circle") }
+            } header: { Text(tr("watch.page.map")) }
             Section {
                 NavigationLink { WatchHelpView(topic: .complication) } label: { Label(tr("watch.complication"), systemImage: "applewatch.watchface") }
             }

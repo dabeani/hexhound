@@ -51,6 +51,33 @@ struct WatchLinkTests {
         #expect(n.rangeM == nil && n.blips.allSatisfy { $0.radius == nil })
     }
 
+    @Test func blipsCarryPositionsForTheMap() {
+        let p = LatLon(lat: 48.21, lon: 16.37)
+        let e = HeardEntry(key: "aa11", keylen: 2, count: 1, snr: 1, rssi: nil, src: .advert, last: 0)
+        let withFix = WatchState.blips(recent: [e], positions: ["aa11": p], me: LatLon(lat: 48.2, lon: 16.37), now: 0, label: { $0.key })
+        #expect(withFix.blips[0].position == WatchPoint(lat: 48.21, lon: 16.37))
+        // the map shows a known node even before the phone has a fix
+        let noFix = WatchState.blips(recent: [e], positions: ["aa11": p], me: nil, now: 0, label: { $0.key })
+        #expect(noFix.blips[0].position == WatchPoint(p) && noFix.blips[0].radius == nil)
+    }
+
+    @Test func cellOrderKeepsTheNewest() {
+        var set = Set<String>(), order: [String] = []
+        for i in 0..<5 {
+            let old = set; set.insert("c\(i)")
+            order = WatchState.cellOrder(order, old: old, new: set, max: 3)
+        }
+        #expect(order == ["c2", "c3", "c4"])
+        // the same cell again changes nothing
+        order = WatchState.cellOrder(order, old: set, new: set, max: 3)
+        #expect(order == ["c2", "c3", "c4"])
+        // a reset empties it; a restored set comes back sorted
+        #expect(WatchState.cellOrder(order, old: set, new: [], max: 3).isEmpty)
+        #expect(WatchState.cellOrder([], old: [], new: ["b", "a"], max: 3) == ["a", "b"])
+        let s = state { $0.cells = ["10:1:2"]; $0.freshCells = ["13:5:6"]; $0.me = WatchPoint(lat: 1, lon: 2) }
+        #expect(WatchState.decode(s.encoded()) == s)
+    }
+
     @Test func blipsAreCapped() {
         let many = (0..<40).map { HeardEntry(key: String(format: "%04x", $0), keylen: 2, count: 1, snr: nil, rssi: nil, src: .advert, last: 0) }
         #expect(WatchState.blips(recent: many, positions: [:], me: nil, now: 0, label: { $0.key }).blips.count == WatchState.maxBlips)

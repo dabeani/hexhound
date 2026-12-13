@@ -252,7 +252,9 @@ final class AppModel: ObservableObject {
     /// Adverts queued for the observer topic this session (Settings › Advanced shows it).
     @Published var observerSent = 0
     var nodeKeys: [String] = []
-    var hexCells = Set<String>()
+    var hexCells = Set<String>() { didSet { hexOrder = WatchState.cellOrder(hexOrder, old: oldValue, new: hexCells) } }
+    /// The newest cells in the order they were added (the watch's map draws them).
+    var hexOrder: [String] = []
     var rxTimes: [Millis] = []
     var lastUploadAt: Millis?
     var brokerState: PublisherState = .offline

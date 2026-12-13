@@ -20,6 +20,20 @@ final class WatchModel: NSObject {
     /// The iPhone's answer to the last command, shown for a few seconds.
     var reply: WatchReply?
     var busy = false
+    /// The page on screen (Status 0, Radar 1, Map 2, Heard 3, Controls 4, Settings 5);
+    /// DEBUG `-watchPage N` opens page N.
+    var page = UserDefaults.standard.integer(forKey: "watchPage")
+    /// A node tapped in Heard: the map centres on it until the location button.
+    var focus: String?
+
+    static let mapPage = 2
+
+    /// Heard → Map: only for a node whose position is known.
+    func showOnMap(_ b: WatchBlip) {
+        guard b.position != nil else { return }
+        focus = b.id
+        page = Self.mapPage
+    }
 
     var buzzNodes: Bool { didSet { save("watch.buzz.nodes", buzzNodes) } }
     var buzzFirstEver: Bool { didSet { save("watch.buzz.firstEver", buzzFirstEver) } }
@@ -47,6 +61,7 @@ final class WatchModel: NSObject {
         }
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "watchDemo") { state = Self.sample(); hasState = true; phoneReachable = true } // -watchDemo YES
+        if let f = UserDefaults.standard.string(forKey: "watchFocus") { focus = f; page = Self.mapPage } // -watchFocus <node id>
         #endif
     }
 
@@ -58,13 +73,23 @@ final class WatchModel: NSObject {
         s.receptions = 214; s.hexCells = 38; s.nodes = 17; s.fresh = 4; s.pending = 3
         s.linkUp = true; s.brokerUp = true; s.gpsOk = true; s.battery = 76
         s.lastNode = "Kahlenberg"; s.lastSnr = 6.25; s.rangeM = 5_000; s.sentAt = Date()
+        let me = LatLon(lat: 48.2082, lon: 16.3738) // Stephansplatz (public landmark)
+        s.me = WatchPoint(me); s.heading = 30
+        s.cells = (0..<14).map { HexGrid.hexCellAt(lat: me.lat - 0.004 + Double($0) * 0.0006, lon: me.lon - 0.003 + Double($0) * 0.0004, res: 10) }
+        s.freshCells = [HexGrid.hexCellAt(lat: me.lat + 0.0035, lon: me.lon + 0.0022, res: FreshCells.res)]
         let names = ["Kahlenberg", "Donauturm", "Bisamberg", "Prater", "Leopoldsberg", "Hermannskogel", "Wienerberg"]
         s.blips = names.enumerated().map { i, n in
             WatchBlip(id: String(format: "%02x%02x", i, i * 7), name: n, snr: [8, 4, -2, -6, -12, 1, -9][i], count: [12, 5, 3, 2, 1, 7, 2][i],
                       fresh: i == 0, radius: i < 5 ? [0.35, 0.6, 0.8, 0.5, 0.95][i] : nil, bearing: i < 5 ? [320, 80, 20, 150, 290][i] : nil,
-                      distanceM: i < 5 ? [800, 2100, 3900, 1500, 4800][i] : nil, secondsAgo: [1, 12, 40, 75, 130, 20, 300][i])
+                      distanceM: i < 5 ? [800, 2100, 3900, 1500, 4800][i] : nil, secondsAgo: [1, 12, 40, 75, 130, 20, 300][i],
+                      position: i < 5 ? Self.offset(me, bearing: [320, 80, 20, 150, 290][i], metres: [800, 2100, 3900, 1500, 4800][i]) : nil)
         }
         return s
+    }
+
+    private static func offset(_ p: LatLon, bearing: Double, metres: Double) -> WatchPoint {
+        let b = bearing * .pi / 180
+        return WatchPoint(lat: p.lat + metres * cos(b) / 111_195, lon: p.lon + metres * sin(b) / (111_195 * cos(p.lat * .pi / 180)))
     }
     #endif
 
