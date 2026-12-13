@@ -40,7 +40,12 @@ struct BLEError: LocalizedError {
 
 @MainActor
 final class BLETransport: NSObject, ObservableObject, FrameLink {
-    static let lastDeviceKey = "hexhound.lastCompanion"
+    /// The Bluetooth identifier of the companion used last (auto connect reconnects to it).
+    nonisolated static let lastDeviceKey = "hexhound.lastCompanionDevice"
+    /// Where it was kept before 1.2.1. The app also keeps the companion's public key under that
+    /// name (the map's "only mine"), which overwrote it after every connect, so auto connect
+    /// never found a companion to reconnect to. Read once, if it still holds an identifier.
+    nonisolated static let oldDeviceKey = "hexhound.lastCompanion"
 
     @Published private(set) var discovered: [DiscoveredCompanion] = []
     @Published private(set) var scanning = false
@@ -182,7 +187,16 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
 
     /// The companion chosen last time, if iOS still knows it.
     func rememberedCompanion() -> UUID? {
-        UserDefaults.standard.string(forKey: Self.lastDeviceKey).flatMap(UUID.init(uuidString:))
+        let d = UserDefaults.standard
+        let id = Self.remembered(current: d.string(forKey: Self.lastDeviceKey), old: d.string(forKey: Self.oldDeviceKey))
+        if let id, d.string(forKey: Self.lastDeviceKey) == nil { d.set(id.uuidString, forKey: Self.lastDeviceKey) }
+        return id
+    }
+
+    /// The remembered companion: its own key, else the old shared key while that still holds
+    /// a Bluetooth identifier (not the public key written over it).
+    nonisolated static func remembered(current: String?, old: String?) -> UUID? {
+        current.flatMap(UUID.init(uuidString:)) ?? old.flatMap(UUID.init(uuidString:))
     }
 
     /// Connects to `id` (from the scan or remembered) and brings notifications up.

@@ -217,7 +217,14 @@ final class AppModel: ObservableObject {
     @Published var cFresh: Int?
     @Published var finishedDrive: DriveSummary?
     /// Drive mode: big numbers, screen kept on (DriveModeView).
-    @Published var showDriveMode = false
+    @Published var showDriveMode = false {
+        didSet {
+            guard showDriveMode != oldValue else { return }
+            // the map under drive mode is not seen: it stops drawing and loading
+            liveMap.covered = showDriveMode
+            if tab == .map { coverage.visible = !showDriveMode }
+        }
+    }
     /// Drive mode opens by itself once moving (DriveModeGate). On unless switched off.
     @Published var autoDriveMode = true { didSet { store.setItem("hexhound.autoDriveMode", autoDriveMode ? "1" : "0") } }
     /// Apple's map faintly behind the radar (Settings › Look). New in 1.2: on unless switched off.
@@ -439,6 +446,9 @@ final class AppModel: ObservableObject {
     func start() async {
         guard !didStart else { return }
         didStart = true
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "cpuMeter") { CPUMeter.start { [weak self] in self?.dbg($0, .st) } }   // -cpuMeter YES
+        #endif
         dbg("HexHound v\(version) (\(build)) started on iOS \(UIDevice.current.systemVersion)", .st)
         liveActivity.endLeftovers()
         settings = ConnectionSettings.load(store)
@@ -598,6 +608,9 @@ final class AppModel: ObservableObject {
 
     func dbg(_ msg: String, _ level: LogLevel = .st) {
         logSeq += 1
+        #if DEBUG
+        print("HHLOG " + msg)   // the same line on the Xcode / devicectl console (checks on a USB phone)
+        #endif
         let f = DateFormatter()
         f.dateFormat = "HH:mm:ss"
         var l = logStore.lines

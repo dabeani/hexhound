@@ -561,6 +561,17 @@ struct ViewerTests {
 
 @Suite("Auto connect")
 struct AutoConnectTests {
+    /// The companion's public key once overwrote the remembered Bluetooth identifier under the
+    /// same key: a public key is never taken for a device, and an old identifier still counts.
+    @Test func remembersTheDeviceNotThePublicKey() {
+        let id = "0F2B3C4D-1111-2222-3333-444455556666"
+        let pubkey = "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+        #expect(BLETransport.remembered(current: nil, old: pubkey) == nil)
+        #expect(BLETransport.remembered(current: nil, old: id) == UUID(uuidString: id))
+        #expect(BLETransport.remembered(current: id, old: pubkey) == UUID(uuidString: id))
+        #expect(BLETransport.lastDeviceKey != "hexhound.lastCompanion")
+    }
+
     /// It tries whenever the app is on screen with the switch on and a radio remembered,
     /// not while a connect runs, and not right after a drive was stopped by hand.
     @Test func triesOnlyWhenItShould() {

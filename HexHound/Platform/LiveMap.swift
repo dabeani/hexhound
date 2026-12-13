@@ -237,6 +237,16 @@ final class LiveMap {
         web.cool = c
     }
 
+    /// Drive mode (a full-screen cover) is over the map: neither map draws. Under the cover
+    /// the map stayed in the window and kept drawing every frame, unseen (about a third of
+    /// the app's CPU while driving). Both still get every hex, so they are ready again.
+    var covered = false { didSet { if covered != oldValue { applyShown() } } }
+    private func applyShown() {
+        osm.view.isHidden = look.on || covered
+        web.view.isHidden = covered
+        web.active = look.on && !covered
+    }
+
     /// 3D on or off, buildings, columns, dark or light. Switching hands the camera over.
     func setLook(_ v: Map3D, animated: Bool = true) {
         let switching = v.on != look.on
@@ -248,8 +258,7 @@ final class LiveMap {
         osm.mapStyle = v.style
         web.setLook(style: v.style, buildings: v.buildings, columns: v.columns)
         // The hidden map stops drawing; it still gets every hex, so it is ready.
-        osm.view.isHidden = v.on
-        web.active = v.on
+        applyShown()
         guard switching else { return }
         if v.on {
             // Both are MapLibre: the same zoom numbers.
