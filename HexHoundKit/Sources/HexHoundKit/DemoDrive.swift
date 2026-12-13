@@ -50,7 +50,7 @@ public struct DemoDrive: Sendable {
     /// home bearing on the loop; it is heard best there and fades with distance along it.
     /// Deterministic, so a demo looks the same every time.
     public func event(_ step: Int) -> Event? {
-        var h = UInt32(truncatingIfNeeded: step &* 2_654_435_761)
+        var h = UInt32(truncatingIfNeeded: step) &* 2_654_435_761 // the same low 32 bits, and fits a 32-bit Int (Apple Watch)
         h ^= h >> 13
         guard h % 5 != 0 else { return nil }   // ~1 in 5 steps hears nothing
         let n = Self.nodes.count

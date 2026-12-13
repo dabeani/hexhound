@@ -10,7 +10,7 @@ import PackageDescription
 
 let package = Package(
     name: "HexHoundKit",
-    platforms: [.iOS(.v16), .macOS(.v13), .tvOS(.v17)],
+    platforms: [.iOS(.v16), .macOS(.v13), .tvOS(.v17), .watchOS(.v10)],
     products: [
         .library(name: "HexHoundKit", targets: ["HexHoundKit"]),
     ],

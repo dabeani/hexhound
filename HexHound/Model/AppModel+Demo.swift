@@ -61,6 +61,7 @@ extension AppModel {
 
     private func demoStep(_ drive: DemoDrive, _ step: Int) {
         let p = drive.position(step)
+        defer { watch.send() } // the watch shows the demo too
         radarFix(LatLon(lat: p.lat, lon: p.lon))
         liveMap.setPosition(lat: p.lat, lon: p.lon)
         guard let e = drive.event(step) else { return }

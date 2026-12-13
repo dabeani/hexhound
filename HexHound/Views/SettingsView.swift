@@ -263,6 +263,7 @@ struct SettingsView: View {
                     .padding(.leading, 16).helpButton(.buzzNodes)
             }
             Toggle(tr("set.autoDriveMode"), isOn: $model.autoDriveMode).helpButton(.autoDriveMode)
+            LabeledContent(tr("set.watch"), value: Self.watchText(model.watchLink)).helpButton(.watchApp)
             Toggle(tr("set.msgNotify"), isOn: $model.msgNotify).helpButton(.msgNotify)
             Toggle(tr("set.msgSound"), isOn: Binding(get: { model.msgSound }, set: { model.setMsgSound($0) }))
                 .disabled(!model.msgNotify)
@@ -276,6 +277,16 @@ struct SettingsView: View {
             Text(tr("set.driving"))
         } footer: {
             Text(tr("set.autosaved"))
+        }
+    }
+
+    /// The Apple Watch row: whether the watch app is there and talking to the phone.
+    static func watchText(_ l: WatchBridge.Link) -> String {
+        switch l {
+        case .none: return tr("set.watch.none")
+        case .notInstalled: return tr("set.watch.notInstalled")
+        case .installed: return tr("set.watch.installed")
+        case .open: return tr("set.watch.open")
         }
     }
 

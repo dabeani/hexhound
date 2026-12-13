@@ -1017,3 +1017,18 @@ struct BrokerWantedTests {
         #expect(!AppModel.brokerWanted(session: false, linkUp: false, hasConfig: true))
     }
 }
+
+@Suite("Apple Watch row")
+@MainActor
+struct WatchRowTests {
+    @Test func everyStateSaysSomethingDifferent() {
+        let all: [WatchBridge.Link] = [.none, .notInstalled, .installed, .open]
+        let texts = all.map { SettingsView.watchText($0) }
+        #expect(Set(texts).count == all.count)
+        #expect(texts.allSatisfy { !$0.isEmpty && !$0.hasPrefix("set.watch") })
+    }
+
+    @Test func helpTopicExists() {
+        #expect(HelpTopic.all.contains { $0.id == "watchApp" })
+    }
+}

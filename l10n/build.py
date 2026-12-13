@@ -14,6 +14,8 @@ from strings import LANGS, S, INFOPLIST  # noqa: E402
 APP = os.path.join(HERE, "..", "HexHound")
 WIDGETS = os.path.join(HERE, "..", "HexHoundWidgets")
 TV = os.path.join(HERE, "..", "HexHoundTV")
+WATCH = os.path.join(HERE, "..", "HexHoundWatch")
+WATCHW = os.path.join(HERE, "..", "HexHoundWatchWidgets")
 SPEC = re.compile(r"%(?:\d+\$)?[@dlfs]|%lld|%%")
 
 # A key written twice in strings.py: Python keeps the last silently, so one text replaced
@@ -41,7 +43,7 @@ def catalog(table):
 
 def used_keys():
     keys = set()
-    for root, _, files in [w for d in (APP, WIDGETS, TV) for w in os.walk(d)]:
+    for root, _, files in [w for d in (APP, WIDGETS, TV, WATCH, WATCHW) for w in os.walk(d)]:
         for f in files:
             if f.endswith(".swift"):
                 keys |= set(re.findall(r'\bw?tr\("([a-zA-Z0-9_.]+)"', open(os.path.join(root, f)).read()))
@@ -60,6 +62,10 @@ for name, table in [("Localizable.xcstrings", S), ("InfoPlist.xcstrings", INFOPL
 # The widget extension is its own bundle: it gets the Live Activity strings.
 with open(os.path.join(WIDGETS, "Localizable.xcstrings"), "w", encoding="utf-8") as fh:
     json.dump(catalog({k: v for k, v in S.items() if k.startswith("la.")}), fh, ensure_ascii=False, indent=2, sort_keys=True)
+    fh.write("\n")
+# The watch face complications are their own bundle too.
+with open(os.path.join(WATCHW, "Localizable.xcstrings"), "w", encoding="utf-8") as fh:
+    json.dump(catalog({k: v for k, v in S.items() if k.startswith("wc.")}), fh, ensure_ascii=False, indent=2, sort_keys=True)
     fh.write("\n")
 unused = sorted(set(S) - used_keys())
 print(f"wrote {len(S)} strings × {len(LANGS)} languages" + (f"; unused: {', '.join(unused)}" if unused else ""))

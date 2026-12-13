@@ -382,6 +382,7 @@ extension AppModel {
         liveActivity.update(activityState())
         sessionTick(now)
         publishWidgetState()
+        watch.send()
     }
 
     /// Runs overdue timed jobs from an incoming frame or fix (src/catchup.js). On iOS the

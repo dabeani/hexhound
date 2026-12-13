@@ -62,6 +62,9 @@ final class AppModel: ObservableObject {
                                       companion: { [weak self] in self?.store.getItem(AppModel.companionPubkeyKey) })
     let beeper = Beeper()
     let liveActivity = LiveActivityController()
+    let watch = WatchBridge()
+    /// The Apple Watch app: no watch, not installed, installed, open now (Settings).
+    @Published var watchLink: WatchBridge.Link = .none
     var queue: RecordQueue!
     lazy var names = NameResolver(http: http, config: { [weak self] in self?.config })
     /// Node positions from CoreScope, only while node names are looked up there too.
@@ -72,8 +75,8 @@ final class AppModel: ObservableObject {
 
     // MARK: Screen state
     @Published var tab: Tab = .settings
-    @Published var connected = false { didSet { if connected != oldValue { updateMapLocator() } } }
-    @Published var connecting = false
+    @Published var connected = false { didSet { if connected != oldValue { updateMapLocator(); watch.send(urgent: true) } } }
+    @Published var connecting = false { didSet { if connecting != oldValue { watch.send(urgent: true) } } }
     @Published var progress: [ProgressStep] = []
     @Published var statusLine = ""
     @Published var companionInfo = tr("set.notConnected")
@@ -223,6 +226,7 @@ final class AppModel: ObservableObject {
             // the map under drive mode is not seen: it stops drawing and loading
             liveMap.covered = showDriveMode
             if tab == .map { coverage.visible = !showDriveMode }
+            watch.send(urgent: true)
         }
     }
     /// Drive mode opens by itself once moving (DriveModeGate). On unless switched off.
@@ -231,7 +235,7 @@ final class AppModel: ObservableObject {
     @Published var radarMap = true { didSet { store.setItem("hexhound.radarMap", radarMap ? "1" : "0") } }
     var driveGate = DriveModeGate()
     /// A demo drive is running (AppModel+Demo): screen only, nothing queued or uploaded.
-    @Published var demoRunning = false
+    @Published var demoRunning = false { didSet { if demoRunning != oldValue { watch.send(urgent: true) } } }
     var demoTask: Task<Void, Never>?
     var demoSaved: DemoSnapshot?
 
@@ -464,6 +468,7 @@ final class AppModel: ObservableObject {
             startViewer()
             return
         }
+        setupWatch()
         if config == nil {
             statusLine = tr("set.statusNoBroker")
         } else {

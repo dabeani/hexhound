@@ -183,6 +183,7 @@ extension HelpTopic {
     static let radarMap = HelpTopic("radarMap", "set.radarMap")
     static let observer = HelpTopic("observer", "set.observer")
     static let observerRegion = HelpTopic("observerRegion", "set.observerRegion")
+    static let watchApp = HelpTopic("watchApp", "set.watch")
     // Map
     static let covSource = HelpTopic("covSource", "cov.src")
     static let covPeriod = HelpTopic("covPeriod", "cov.period")
@@ -207,7 +208,7 @@ extension HelpTopic {
     static let all: [HelpTopic] = [companion, autoConnect, broker, verifyTLS, corescope, csPicker, connTest, importAddress, account,
                                    fullRfLog, rfSampler, regionDiscovery, nodeNames, verifyAdverts, discover, discoverTiming, uplinkPing, pingChannel, pingScope,
                                    uploads, sound, autoDriveMode, haptics, buzzFirstEver, buzzCells, buzzNodes, msgNotify, linkLoss, bgGps, verbose, shareLog, debugLog, advanced,
-                                   viewer, appearance, coffee, radarMap, observer, observerRegion, covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap,
+                                   viewer, appearance, coffee, radarMap, observer, observerRegion, watchApp, covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap,
                                    map3d, mapLook, follow, headingUp, search, tvMove, tvMapLook, legend]
 
     /// The phone's layers menu, explained at once.

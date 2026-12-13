@@ -24,6 +24,21 @@ struct ObserverTests {
                 == #"{"origin_id":""# + pk + #"","origin":"BMK","timestamp":"T","type":"PACKET","direction":"rx","raw":"1100ab","SNR":6.25,"RSSI":-88}"#)
     }
 
+    /// The app shows every packet type it can attribute (heard list, radar, Nerd); only the
+    /// observer feed is limited to adverts.
+    @Test func onlyAdvertsGoToTheObserverButAllTypesAreHeard() {
+        for pt in 0..<16 {
+            // FLOOD, one 2-byte hop (path byte 0x41), then some payload
+            let raw: Bytes = [UInt8(pt << 2 | 1), 0x41, 0xab, 0xcd] + Bytes(repeating: 0x11, count: 40)
+            let pkt = MeshPacket.parse(raw)
+            #expect(Observer.isAdvert(pkt) == (pt == MeshPacket.payloadTypeAdvert), "type \(pt)")
+            let heard = MeshPacket.deriveHeardKey("rx", pkt)
+            // TRACE alone carries per-hop SNR in its path, not node ids
+            #expect((heard != nil) == (pt != MeshPacket.payloadTypeTrace), "type \(pt)")
+            if pt != MeshPacket.payloadTypeTrace { #expect(heard?.heardKey == "abcd") }
+        }
+    }
+
     @Test func advertCarriesPositionWhenThereIsOne() {
         let rec = Observer.advertRecord(rawHex: "11", snr: 1, rssi: -90, fix: Fix(lat: 48.2, lon: 16.4, accM: 5), region: "VIE", nowISO: "T")
         let p = Publisher.payloadFor(pk, rec, name: "")

@@ -12096,6 +12096,334 @@
         }
       }
     },
+    "help.watch.complication": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound na ciferník: podržte ciferník, Upravit a pro místo vyberte HexHound. Ukazuje hex buňky (a uzly a příjmy, kde je místo) a zda se zaznamenává. Aktualizuje se při spuštění a zastavení záznamu a během něj každých pár minut (watchOS omezuje, jak často). Klepnutím otevřete aplikaci."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound aufs Zifferblatt: Zifferblatt gedrückt halten, Bearbeiten, dann für einen Platz HexHound wählen. Es zeigt die Hex-Zellen (und Nodes und Empfänge, wo Platz ist) und ob erfasst wird. Es aktualisiert sich beim Start und Stopp der Erfassung und währenddessen alle paar Minuten (watchOS begrenzt, wie oft). Antippen öffnet die App."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put HexHound on a watch face: touch and hold the face, Edit, then pick HexHound for a slot. It shows the hex cells (and nodes and receptions where there is room) and whether capture runs. It updates when capture starts or stops and every few minutes while it runs (watchOS limits how often). Tap it to open the app."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound a számlapon: tartsd nyomva a számlapot, Szerkesztés, majd válaszd a HexHoundot egy helyre. A hex cellákat mutatja (és ahol van hely, a node-okat és vételeket), és hogy fut-e a rögzítés. A rögzítés indításakor és leállításakor frissül, közben pedig néhány percenként (a watchOS korlátozza, milyen gyakran). Koppints rá az app megnyitásához."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound op een wijzerplaat: houd de wijzerplaat ingedrukt, Wijzig, en kies HexHound voor een plek. Het toont de hexcellen (en nodes en ontvangsten waar er ruimte is) en of er vastgelegd wordt. Het werkt bij als vastleggen start of stopt en daarna om de paar minuten (watchOS beperkt hoe vaak). Tik erop om de app te openen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound na ciferník: podržte ciferník, Upraviť a pre miesto vyberte HexHound. Ukazuje hex bunky (a uzly a príjmy, kde je miesto) a či sa zaznamenáva. Aktualizuje sa pri spustení a zastavení zaznamenávania a počas neho každých pár minút (watchOS obmedzuje, ako často). Ťuknutím otvoríte aplikáciu."
+          }
+        }
+      }
+    },
+    "help.watch.controls": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spouštějte a zastavujte záznam na iPhonu ze zápěstí. Spustit znovu připojí naposledy použitý companion; nejdřív ho jednou vyberte na iPhonu. Pokud iOS povoluje polohu jen „Při používání“, pro spuštění otevřete HexHound na iPhonu (jen tehdy iOS zapne GPS). Během záznamu: režim jízdy otevře velké zobrazení na iPhonu a „Odeslat čekající“ hned nahraje, co čeká."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starte und stoppe die Erfassung am iPhone vom Handgelenk aus. Starten verbindet den zuletzt benutzten Companion wieder; wähle ihn vorher einmal am iPhone. Erlaubt iOS den Standort nur „Beim Verwenden“, öffne zum Starten HexHound am iPhone (nur dann schaltet iOS GPS ein). Während der Erfassung: Fahrmodus öffnet die große Ansicht am iPhone, und „Wartende jetzt senden“ lädt Wartendes sofort hoch."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start and stop capture on the iPhone from your wrist. Start reconnects the companion you used last; pick it once on the iPhone first. If iOS only allows location \"While Using\", open HexHound on the iPhone to start (iOS switches GPS on only then). While capturing: drive mode opens the big view on the iPhone, and \"Send waiting now\" uploads what is waiting at once."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indítsd és állítsd le a rögzítést az iPhone-on a csuklódról. Az Indítás újra csatlakoztatja a legutóbb használt companiont; előtte egyszer válaszd ki az iPhone-on. Ha az iOS a helyzetet csak „Az app használata közben” engedi, indításhoz nyisd meg a HexHoundot az iPhone-on (az iOS csak akkor kapcsolja be a GPS-t). Rögzítés közben: a vezetési mód megnyitja a nagy nézetet az iPhone-on, a „Várakozók küldése most” pedig azonnal feltölti a várakozókat."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start en stop vastleggen op de iPhone vanaf je pols. Starten verbindt de laatst gebruikte companion opnieuw; kies hem eerst één keer op de iPhone. Staat iOS locatie alleen ‘Bij gebruik’ toe, open dan HexHound op de iPhone om te starten (alleen dan zet iOS gps aan). Tijdens vastleggen: rijmodus opent de grote weergave op de iPhone, en ‘Wachtende nu versturen’ uploadt wat wacht meteen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spúšťajte a zastavujte zaznamenávanie na iPhone zo zápästia. Spustiť znova pripojí naposledy použitý companion; najprv ho raz vyberte na iPhone. Ak iOS povoľuje polohu len „Pri používaní“, na spustenie otvorte HexHound na iPhone (len vtedy iOS zapne GPS). Počas zaznamenávania: režim jazdy otvorí veľké zobrazenie na iPhone a „Odoslať čakajúce“ hneď nahrá, čo čaká."
+          }
+        }
+      }
+    },
+    "help.watch.heard": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naposledy slyšené uzly, nejnovější první: jméno, signál (SNR v dB), jak často byl slyšen, jeho vzdálenost, když je poloha známá, a jak dávno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die zuletzt gehörten Nodes, die neuesten zuerst: Name, Signal (SNR in dB), wie oft er gehört wurde, seine Entfernung, wenn die Position bekannt ist, und wie lange das her ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The nodes heard most recently, newest first: name, signal (SNR in dB), how often it was heard, its distance when its position is known, and how long ago."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A legutóbb hallott node-ok, a legújabb elöl: név, jel (SNR dB-ben), hányszor hallatszott, a távolsága, ha ismert a helyzete, és mennyi ideje."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De laatst gehoorde nodes, nieuwste eerst: naam, signaal (SNR in dB), hoe vaak hij gehoord is, zijn afstand als de positie bekend is, en hoe lang geleden."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naposledy počuté uzly, najnovšie prvé: meno, signál (SNR v dB), ako často bol počutý, jeho vzdialenosť, keď je poloha známa, a ako dávno."
+          }
+        }
+      }
+    },
+    "help.watch.radar": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly, které váš companion slyšel, kolem vás jako na radaru v iPhonu. Plná tečka má známou polohu: je ve skutečném směru a čím dál ven, tím dál (číslo pod ním je vzdálenost vnějšího kruhu). U prázdné tečky poloha není známá; čeká na přerušovaném kruhu. Barva je signál (azurová silný, limetková dobrý, jantarová slabý, červená velmi slabý), velikost jak často byl slyšen, zelený kroužek uzel slyšený v posledních sekundách. „N“ je sever. Paprsek běží jen při záznamu a se zvednutým zápěstím."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Nodes, die dein Companion gehört hat, rund um dich wie im Radar am iPhone. Ein voller Punkt hat eine bekannte Position: er steht in seiner echten Richtung, und je weiter außen, desto weiter weg (die Zahl darunter ist die Entfernung des äußeren Rings). Bei einem hohlen Punkt ist die Position unbekannt; er wartet am gestrichelten Ring. Die Farbe ist das Signal (cyan stark, lime gut, amber schwach, rot sehr schwach), die Größe wie oft er gehört wurde, ein grüner Ring ein Node, der in den letzten Sekunden gehört wurde. „N“ ist Norden. Der Strahl läuft nur beim Erfassen und mit erhobenem Handgelenk."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The nodes your companion heard, around you like on the iPhone's radar. A filled dot has a known position: it sits at its real direction, and the further out the further away (the number below is the outer ring's distance). A hollow dot's position is unknown; it waits on the dashed ring. Colour is the signal (cyan strong, lime good, amber weak, red faint), size how often it was heard, a green ring a node heard in the last seconds. \"N\" is north. The sweep only runs while capturing and the wrist is up."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A companion által hallott node-ok körülötted, mint az iPhone radarján. A teli pont helyzete ismert: a valódi irányában áll, és minél kijjebb, annál messzebb (az alatta lévő szám a külső kör távolsága). Az üres pont helyzete ismeretlen; a szaggatott körön vár. A szín a jel (cián erős, lime jó, borostyán gyenge, piros nagyon gyenge), a méret, hogy hányszor hallatszott, a zöld gyűrű az utolsó másodpercekben hallott node. Az „N” észak. A sugár csak rögzítés közben és felemelt csuklónál forog."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De nodes die je companion hoorde, rondom jou zoals op de radar van de iPhone. Een volle stip heeft een bekende positie: hij staat in zijn echte richting, en hoe verder naar buiten, hoe verder weg (het getal eronder is de afstand van de buitenste ring). Van een holle stip is de positie onbekend; hij wacht op de gestippelde ring. Kleur is het signaal (cyaan sterk, lime goed, amber zwak, rood heel zwak), grootte hoe vaak hij gehoord is, een groene ring een node die de laatste seconden gehoord is. ‘N’ is het noorden. De straal draait alleen tijdens vastleggen en met de pols omhoog."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly, ktoré váš companion počul, okolo vás ako na radare v iPhone. Plná bodka má známu polohu: je v skutočnom smere a čím ďalej von, tým ďalej (číslo pod ním je vzdialenosť vonkajšieho kruhu). Pri prázdnej bodke poloha nie je známa; čaká na prerušovanom kruhu. Farba je signál (azúrová silný, limetková dobrý, jantárová slabý, červená veľmi slabý), veľkosť ako často bol počutý, zelený krúžok uzol počutý v posledných sekundách. „N“ je sever. Lúč beží len počas zaznamenávania a so zdvihnutým zápästím."
+          }
+        }
+      }
+    },
+    "help.watch.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vlastní nastavení hodinek; nastavení iPhonu zůstávají, jak jsou. Vibrovat: při čem zápěstí dostane ťuknutí. Radar: „Směr jízdy nahoře“ otočí radar tak, aby směr jízdy ukazoval nahoru (ve stání sever nahoře); „Radarový paprsek“ vypne otáčející se paprsek a šetří baterii."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die eigenen Einstellungen der Uhr; die des iPhones bleiben, wie sie sind. Vibrieren: wofür es am Handgelenk tippt. Radar: „Fahrtrichtung oben“ dreht das Radar so, dass deine Fahrtrichtung nach oben zeigt (im Stand Norden oben); „Radarstrahl“ schaltet den drehenden Strahl aus und spart Akku."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The watch's own settings; the iPhone's stay as they are. Vibrate: what taps your wrist. Radar: \"Direction of travel up\" turns the radar so the way you drive points up (north up while standing); \"Sweep\" switches the turning beam off to save battery."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az óra saját beállításai; az iPhone-éi maradnak, ahogy vannak. Rezgés: mire kapsz koppintást a csuklódra. Radar: a „Haladási irány felül” úgy forgatja a radart, hogy a haladási irány mutasson felfelé (álló helyzetben észak felül); a „Radarsugár” kikapcsolja a forgó sugarat, és kíméli az akkut."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De eigen instellingen van het horloge; die van de iPhone blijven zoals ze zijn. Trillen: waarvoor je pols een tik krijgt. Radar: ‘Rijrichting boven’ draait de radar zodat je rijrichting naar boven wijst (stilstaand noorden boven); ‘Radarstraal’ zet de draaiende straal uit en spaart de batterij."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vlastné nastavenia hodiniek; nastavenia iPhonu zostávajú, ako sú. Vibrovať: pri čom zápästie dostane ťuknutie. Radar: „Smer jazdy hore“ otočí radar tak, aby smer jazdy ukazoval hore (v státí sever hore); „Radarový lúč“ vypne otáčajúci sa lúč a šetrí batériu."
+          }
+        }
+      }
+    },
+    "help.watch.status": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co iPhone právě dělá: zda zaznamenává, jméno companionu a jak dlouho jízda trvá. Tři čísla jsou příjmy, hex buňky a uzly této jízdy; „první pokrytí“ počítá buňky, které předtím nikdo nepokryl. Ikony jsou Bluetooth spojení s companionem, spojení s CoreScope a GPS: zelená funguje, červená ne. Baterie je baterie companionu. Pod tím: naposledy slyšený uzel s jeho signálem."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was das iPhone gerade macht: ob es erfasst, der Name des Companions und wie lange die Fahrt läuft. Die drei Zahlen sind Empfänge, Hex-Zellen und Nodes dieser Fahrt; „Erstabdeckung“ zählt Zellen, die vorher niemand abgedeckt hatte. Die Symbole sind die Bluetooth-Verbindung zum Companion, die Verbindung zu CoreScope und GPS: grün geht, rot nicht. Der Akku ist der des Companions. Darunter: der zuletzt gehörte Node mit seinem Signal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the iPhone is doing right now: capturing or not, the companion's name and how long the drive runs. The three numbers are receptions, hex cells and nodes of this drive; \"first-ever\" counts cells nobody had covered before. The icons are the companion's Bluetooth link, the connection to CoreScope and GPS: green works, red does not. The battery is the companion's. Below: the node heard last, with its signal."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit csinál most az iPhone: rögzít-e, a companion neve, és mióta tart az út. A három szám az út vételei, hex cellái és node-jai; az „első lefedés” azokat a cellákat számolja, amelyeket korábban senki sem fedett le. Az ikonok a companion Bluetooth-kapcsolata, a CoreScope-kapcsolat és a GPS: zöld működik, piros nem. Az akku a companioné. Alatta: az utoljára hallott node a jelével."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat de iPhone nu doet: of hij vastlegt, de naam van de companion en hoe lang de rit loopt. De drie getallen zijn ontvangsten, hexcellen en nodes van deze rit; ‘allereerste’ telt cellen die nog niemand had gedekt. De pictogrammen zijn de bluetoothverbinding met de companion, de verbinding met CoreScope en gps: groen werkt, rood niet. De batterij is die van de companion. Daaronder: de laatst gehoorde node met zijn signaal."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čo iPhone práve robí: či zaznamenáva, meno companionu a ako dlho jazda trvá. Tri čísla sú príjmy, hex bunky a uzly tejto jazdy; „prvé pokrytie“ počíta bunky, ktoré predtým nikto nepokryl. Ikony sú Bluetooth spojenie s companionom, spojenie s CoreScope a GPS: zelená funguje, červená nie. Batéria je batéria companionu. Pod tým: naposledy počutý uzol s jeho signálom."
+          }
+        }
+      }
+    },
+    "help.watch.vibrate": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Při čem zápěstí dostane ťuknutí, dokud je aplikace na hodinkách otevřená: nový slyšený uzel, buňka, kterou předtím nikdo nepokryl, každá nová buňka jízdy a výpadek nebo návrat spojení s companionem. Spuštění a zastavení záznamu ťukne vždy. Při zavřené aplikaci přijdou na hodinky stejně upozornění živé aktivity z iPhonu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wofür es am Handgelenk tippt, solange die Uhr-App offen ist: ein neuer Node gehört, eine Zelle, die vorher niemand abgedeckt hatte, jede neue Zelle der Fahrt, und die Verbindung zum Companion bricht ab oder kommt zurück. Start und Stopp der Erfassung tippen immer. Bei geschlossener App kommen die Hinweise der Live-Aktivität des iPhones trotzdem auf die Uhr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What taps your wrist while the watch app is open: a new node heard, a cell nobody had covered before, every new cell of the drive, and the companion's link dropping or coming back. Capture starting and stopping always taps. With the app closed, the iPhone's Live Activity alerts still reach the watch."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mire kapsz koppintást, amíg az órás app nyitva van: új node hallatszott, olyan cella, amelyet korábban senki sem fedett le, az út minden új cellája, valamint a companion-kapcsolat megszakadása vagy visszatérése. A rögzítés indítása és leállítása mindig koppint. Zárt appnál az iPhone élő tevékenységének értesítései így is megjelennek az órán."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waarvoor je pols een tik krijgt zolang de horloge-app open is: een nieuwe node gehoord, een cel die nog niemand had gedekt, elke nieuwe cel van de rit, en de verbinding met de companion valt weg of komt terug. Start en stop van vastleggen tikken altijd. Met de app dicht komen de meldingen van de Live Activity van de iPhone toch op het horloge."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pri čom zápästie dostane ťuknutie, kým je aplikácia na hodinkách otvorená: nový počutý uzol, bunka, ktorú predtým nikto nepokryl, každá nová bunka jazdy a výpadok alebo návrat spojenia s companionom. Spustenie a zastavenie zaznamenávania ťukne vždy. Pri zatvorenej aplikácii prídu na hodinky aj tak upozornenia živej aktivity z iPhonu."
+          }
+        }
+      }
+    },
+    "help.watchApp": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zda je HexHound na vašich Apple Watch a komunikuje s tímto iPhonem. „Nainstalovaná“: aplikace na hodinkách je tam a dostává aktualizace na pozadí. „Připojeno“: aplikace na hodinkách je právě otevřená a ukazuje jízdu živě. „Aplikace není nainstalovaná“: nainstalujte ji v aplikaci Watch na iPhonu v části Dostupné aplikace. Veškerou práci dělá dál iPhone (companion, GPS, nahrávání); hodinky to zobrazují a mohou spustit a zastavit záznam."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ob HexHound auf deiner Apple Watch ist und mit diesem iPhone spricht. „Installiert“: die Uhr-App ist da und bekommt im Hintergrund Updates. „Verbunden“: die Uhr-App ist gerade offen und zeigt die Fahrt live. „App nicht installiert“: installiere sie in der Watch-App des iPhones unter Verfügbare Apps. Das iPhone macht weiter die ganze Arbeit (Companion, GPS, Upload); die Uhr zeigt es an und kann die Erfassung starten und stoppen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whether HexHound is on your Apple Watch and talking to this iPhone. \"Installed\": the watch app is there and gets updates in the background. \"Connected\": the watch app is open right now and shows the drive live. \"App not installed\": install it in the iPhone's Watch app under Available Apps. The iPhone keeps doing all the work (companion, GPS, uploads); the watch shows it and can start and stop capture."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hogy a HexHound fent van-e az Apple Watchodon, és beszél-e ezzel az iPhone-nal. „Telepítve”: az órás app ott van, és a háttérben kap frissítéseket. „Csatlakozva”: az órás app most nyitva van, és élőben mutatja az utat. „Az app nincs telepítve”: telepítsd az iPhone Watch appjában az Elérhető appok alatt. Minden munkát továbbra is az iPhone végez (companion, GPS, feltöltés); az óra mutatja, és el tudja indítani és le tudja állítani a rögzítést."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Of HexHound op je Apple Watch staat en met deze iPhone praat. ‘Geïnstalleerd’: de horloge-app is er en krijgt op de achtergrond updates. ‘Verbonden’: de horloge-app is nu open en toont de rit live. ‘App niet geïnstalleerd’: installeer hem in de Watch-app van de iPhone onder Beschikbare apps. De iPhone doet nog steeds al het werk (companion, gps, uploads); het horloge toont het en kan vastleggen starten en stoppen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Či je HexHound na vašich Apple Watch a komunikuje s týmto iPhonom. „Nainštalovaná“: aplikácia na hodinkách je tam a dostáva aktualizácie na pozadí. „Pripojené“: aplikácia na hodinkách je práve otvorená a ukazuje jazdu naživo. „Aplikácia nie je nainštalovaná“: nainštalujte ju v aplikácii Watch na iPhone v časti Dostupné aplikácie. Všetku prácu robí naďalej iPhone (companion, GPS, nahrávanie); hodinky to zobrazujú a môžu spustiť a zastaviť zaznamenávanie."
+          }
+        }
+      }
+    },
     "hist.counts.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -31243,6 +31571,211 @@
         }
       }
     },
+    "set.watch": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        }
+      }
+    },
+    "set.watch.installed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nainstalovaná"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installiert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telepítve"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geïnstalleerd"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nainštalovaná"
+          }
+        }
+      }
+    },
+    "set.watch.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádné spárované hodinky"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Uhr gekoppelt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No watch paired"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nincs párosított óra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen horloge gekoppeld"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žiadne spárované hodinky"
+          }
+        }
+      }
+    },
+    "set.watch.notInstalled": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikace není nainstalovaná"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App nicht installiert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App not installed"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az app nincs telepítve"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App niet geïnstalleerd"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikácia nie je nainštalovaná"
+          }
+        }
+      }
+    },
+    "set.watch.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připojeno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csatlakozva"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbonden"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripojené"
+          }
+        }
+      }
+    },
     "setup.acct.back": {
       "extractionState": "manual",
       "localizations": {
@@ -37881,6 +38414,1769 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prehliadač mapy CoreScope"
+          }
+        }
+      }
+    },
+    "watch.ago.m.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%dm"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d perc"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min"
+          }
+        }
+      }
+    },
+    "watch.ago.s.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d s"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d s"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ds"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d mp"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d s"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d s"
+          }
+        }
+      }
+    },
+    "watch.battery": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baterie companionu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion-Akku"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion battery"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion akku"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterij companion"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batéria companionu"
+          }
+        }
+      }
+    },
+    "watch.buzz.cells": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Každá nová buňka"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede neue Zelle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every new cell"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden új cella"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elke nieuwe cel"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Každá nová bunka"
+          }
+        }
+      }
+    },
+    "watch.buzz.firstEver": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poprvé pokryté buňky"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstabgedeckte Zellen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First-time cells"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Először lefedett cellák"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allereerste cellen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prvé pokryté bunky"
+          }
+        }
+      }
+    },
+    "watch.buzz.link": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion ztracen / zpět"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion weg / zurück"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion lost / back"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion elveszett / vissza"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion weg / terug"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion stratený / späť"
+          }
+        }
+      }
+    },
+    "watch.buzz.nodes": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nové uzly"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Nodes"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New nodes"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Új node-ok"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe nodes"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nové uzly"
+          }
+        }
+      }
+    },
+    "watch.capturing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznamenává"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfasst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capturing"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rögzít"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legt vast"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznamenáva"
+          }
+        }
+      }
+    },
+    "watch.chip.ble": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Companion"
+          }
+        }
+      }
+    },
+    "watch.chip.gps": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS"
+          }
+        }
+      }
+    },
+    "watch.chip.mqtt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CoreScope"
+          }
+        }
+      }
+    },
+    "watch.complication": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciferník"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zifferblatt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch face"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Számlap"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzerplaat"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciferník"
+          }
+        }
+      }
+    },
+    "watch.connecting": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připojuje se…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csatlakozás…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinden…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripája sa…"
+          }
+        }
+      }
+    },
+    "watch.demo": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukázková jízda"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo-Fahrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo drive"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bemutató út"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demorit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukážková jazda"
+          }
+        }
+      }
+    },
+    "watch.driveModeOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavřít režim jízdy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrmodus schließen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close drive mode"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vezetési mód bezárása"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rijmodus sluiten"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavrieť režim jazdy"
+          }
+        }
+      }
+    },
+    "watch.driveModeOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim jízdy na iPhonu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrmodus am iPhone"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive mode on iPhone"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vezetési mód az iPhone-on"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rijmodus op iPhone"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Režim jazdy na iPhone"
+          }
+        }
+      }
+    },
+    "watch.err.openPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro spuštění otevřete HexHound na iPhonu: iOS dovolí zapnout GPS jen tehdy, když je aplikace na obrazovce (nebo povolte polohu „Vždy“)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne HexHound am iPhone zum Starten: iOS lässt GPS nur einschalten, solange die App am Bildschirm ist (oder erlaube den Standort „Immer“)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open HexHound on the iPhone to start: iOS lets it switch GPS on only while it is on screen (or allow location \"Always\")."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indításhoz nyisd meg a HexHoundot az iPhone-on: az iOS csak akkor engedi bekapcsolni a GPS-t, ha az app a képernyőn van (vagy engedélyezd a helyzetet „Mindig” módban)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open HexHound op de iPhone om te starten: iOS laat gps alleen aanzetten zolang de app op het scherm staat (of sta locatie ‘Altijd’ toe)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na spustenie otvorte HexHound na iPhone: iOS dovolí zapnúť GPS len vtedy, keď je aplikácia na obrazovke (alebo povoľte polohu „Vždy“)."
+          }
+        }
+      }
+    },
+    "watch.headingUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Směr jízdy nahoře"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrtrichtung oben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direction of travel up"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haladási irány felül"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rijrichting boven"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smer jazdy hore"
+          }
+        }
+      }
+    },
+    "watch.heard.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím nic neslyšeno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nichts gehört."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing heard yet."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Még semmi sem hallatszott."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog niets gehoord."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatiaľ nič nepočuté."
+          }
+        }
+      }
+    },
+    "watch.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nápověda"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Súgó"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomoc"
+          }
+        }
+      }
+    },
+    "watch.idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nezaznamenává"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Erfassung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not capturing"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem rögzít"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legt niet vast"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nezaznamenáva"
+          }
+        }
+      }
+    },
+    "watch.lastNode": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naposledy slyšené"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt gehört"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last heard"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utoljára hallott"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laatst gehoord"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naposledy počuté"
+          }
+        }
+      }
+    },
+    "watch.noPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone není dostupný"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone nicht erreichbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone not reachable"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az iPhone nem érhető el"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone niet bereikbaar"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone nie je dostupný"
+          }
+        }
+      }
+    },
+    "watch.page.controls": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovládání"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steuerung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controls"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vezérlés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bediening"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovládanie"
+          }
+        }
+      }
+    },
+    "watch.page.heard": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slyšené"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heard"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hallott"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehoord"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počuté"
+          }
+        }
+      }
+    },
+    "watch.page.radar": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar"
+          }
+        }
+      }
+    },
+    "watch.page.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beállítások"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instellingen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavenia"
+          }
+        }
+      }
+    },
+    "watch.page.status": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Állapot"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav"
+          }
+        }
+      }
+    },
+    "watch.parked": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaparkováno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geparkt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parked"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parkol"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geparkeerd"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaparkované"
+          }
+        }
+      }
+    },
+    "watch.pending.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeká: %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartend: %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting: %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Várakozik: %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachtend: %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čaká: %d"
+          }
+        }
+      }
+    },
+    "watch.pickFirst": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jednou vyberte companion na iPhonu; pak funguje Spustit i odsud."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle deinen Companion einmal am iPhone; dann geht Starten von hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick your companion once on the iPhone; then Start works from here."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egyszer válaszd ki a companiont az iPhone-on; utána innen is működik az Indítás."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies je companion één keer op de iPhone; daarna werkt Starten van hieruit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raz vyberte companion na iPhone; potom funguje Spustiť aj odtiaľto."
+          }
+        }
+      }
+    },
+    "watch.push": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odeslat čekající"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartende jetzt senden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send waiting now"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Várakozók küldése most"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachtende nu versturen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odoslať čakajúce"
+          }
+        }
+      }
+    },
+    "watch.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spustit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indítás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starten"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spustiť"
+          }
+        }
+      }
+    },
+    "watch.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastavit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leállítás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastaviť"
+          }
+        }
+      }
+    },
+    "watch.sweep": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radarový paprsek"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radarstrahl"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sweep"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radarsugár"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radarstraal"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radarový lúč"
+          }
+        }
+      }
+    },
+    "watch.vibrate": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrovat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrate"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezgés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trillen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrovať"
+          }
+        }
+      }
+    },
+    "watch.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeká se na iPhone…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte auf das iPhone …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the iPhone…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Várakozás az iPhone-ra…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachten op de iPhone…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čaká sa na iPhone…"
+          }
+        }
+      }
+    },
+    "wc.capturing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zaznamenává"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "erfasst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "capturing"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rögzít"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "legt vast"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zaznamenáva"
+          }
+        }
+      }
+    },
+    "wc.cells": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buňky"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zellen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cells"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cella"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cellen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bunky"
+          }
+        }
+      }
+    },
+    "wc.desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buňky, uzly a příjmy jízdy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zellen, Nodes und Empfänge der Fahrt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cells, nodes and receptions of the drive."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az út cellái, node-jai és vételei."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellen, nodes en ontvangsten van de rit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunky, uzly a príjmy jazdy."
+          }
+        }
+      }
+    },
+    "wc.idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nečinný"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "idle"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "áll"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nečinný"
+          }
+        }
+      }
+    },
+    "wc.nodes": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uzly"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nodes"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "node"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nodes"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uzly"
+          }
+        }
+      }
+    },
+    "wc.rx": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "příjmy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfänge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "receptions"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vétel"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ontvangsten"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "príjmy"
           }
         }
       }
