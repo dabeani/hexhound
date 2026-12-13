@@ -5,13 +5,17 @@ import Foundation
 
 /// CoreScope's ISO dates, with or without fractional seconds.
 public enum CSDate {
+    // Made once: parsing a node list used to build two formatters per date (thread-safe once set up).
+    private nonisolated(unsafe) static let withFraction: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return f
+    }()
+    private nonisolated(unsafe) static let plain: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime]; return f
+    }()
     public static func parse(_ s: String?) -> Date? {
         guard let s, !s.isEmpty else { return nil }
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let d = f.date(from: s) { return d }
-        f.formatOptions = [.withInternetDateTime]
-        return f.date(from: s)
+        if let d = withFraction.date(from: s) { return d }
+        return plain.date(from: s)
     }
 }
 

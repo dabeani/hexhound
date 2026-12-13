@@ -6,6 +6,9 @@ import UIKit
 
 extension AppModel {
     static let backgroundTipKey = "hexhound.bgtip.seen"
+    /// The companion's public key (the map's "only mine" coverage). Not the Bluetooth ID:
+    /// that is BLETransport.lastDeviceKey (one key held both once, and auto connect broke).
+    static let companionPubkeyKey = "hexhound.lastCompanion"
     static let rfTimeoutMs = 2000.0
 
     // MARK: Connect button
@@ -115,7 +118,7 @@ extension AppModel {
             let s2 = step(tr("step.readingId"), .pending)
             let info = try await SelfInfo.requestSelfInfo(ble)
             companionPubkey = info.pubkey.lowercased()
-            store.setItem("hexhound.lastCompanion", companionPubkey) // the Map's "mine" coverage filter
+            store.setItem(Self.companionPubkeyKey, companionPubkey) // the Map's "mine" coverage filter
             companionName = info.name
             setStep(s2, tr("step.companion.fmt", info.name.isEmpty ? tr("step.unnamed") : info.name), .done)
             companionInfo = (info.name.isEmpty ? "" : info.name + " · ") + String(companionPubkey.prefix(20)) + "…"

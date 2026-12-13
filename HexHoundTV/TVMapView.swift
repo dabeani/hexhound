@@ -10,6 +10,10 @@ struct TVRootView: View {
     @ObservedObject var model: TVMapModel
 
     var body: some View {
+        content.preferredColorScheme(model.appearance.scheme)
+    }
+
+    private var content: some View {
         HStack(spacing: 0) {
             // The sidebar steps aside while a node's card is open: the map gets the room.
             if model.selected == nil {

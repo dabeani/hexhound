@@ -52,6 +52,12 @@ public struct DrainResult: Equatable, Sendable {
 public enum Drain {
     public static let commitEvery = 10 // ids per queue.remove — bounds re-publishing on a crash to <10
     public static let poisonAfter = 3  // consecutive failures before a record is stepped over
+    /// Observer records (adverts, /status) are expendable: nodes advertise again. A broker that
+    /// refuses their topic may answer by dropping the connection, which for any other record
+    /// counts as "the network" and is retried forever: the queue behind it would never move.
+    /// So for them every failure counts, and after this many they are dropped from the queue.
+    public static let observerGiveUpAfter = 2
+    static func expendable(_ rec: JSONObject) -> Bool { rec["kind"]?.string?.hasPrefix("observer") == true }
 
     /// A copy of the record naming the companion that captured it (rx, rx_name), so it is
     /// published only while THAT companion is connected. Neither field is in any payload.
@@ -103,6 +109,13 @@ public enum Drain {
                 if !publisher.connected() { res.stopped = .link; break }
                 if let rx = r.rec["rx"]?.string, !rx.isEmpty, rx != pubkey { res.waiting += 1; continue }
                 if let hold, hold(pubkey) { held += 1; continue }
+                if expendable(r.rec), (failures[r.id] ?? 0) >= observerGiveUpAfter {
+                    failures[r.id] = nil
+                    pending.append(r.id)   // removed with the next commit, never sent
+                    res.skipped += 1
+                    note("observer record #\(r.id) refused \(observerGiveUpAfter)× — dropped (check the broker allows meshcore/<region>/… topics)", .no)
+                    continue
+                }
                 do {
                     try await publisher.publish(pubkey, r.rec, name: name)
                 } catch {
@@ -110,6 +123,7 @@ public enum Drain {
                     // A failure because the LINK went down says nothing about the record:
                     // no strike against it, stop and retry the same record later.
                     if !publisher.connected() {
+                        if expendable(r.rec) { failures[r.id] = (failures[r.id] ?? 0) + 1 }
                         note("link dropped mid-publish (" + errText(error) + ") — \(left) record(s) still queued", .no)
                         res.stopped = .link
                         break

@@ -10,11 +10,13 @@ import SwiftUI
 // MARK: Shared pieces
 
 /// "45 s ago", "3 d ago".
-func agoText(_ d: Date?) -> String {
+@MainActor private let agoFormatter: RelativeDateTimeFormatter = {
+    let f = RelativeDateTimeFormatter(); f.unitsStyle = .abbreviated; return f
+}()
+
+@MainActor func agoText(_ d: Date?) -> String {
     guard let d else { return "–" }
-    let f = RelativeDateTimeFormatter()
-    f.unitsStyle = .abbreviated
-    return f.localizedString(for: d, relativeTo: Date())
+    return agoFormatter.localizedString(for: d, relativeTo: Date())
 }
 
 func countText(_ n: Int?) -> String {

@@ -59,7 +59,7 @@ final class AppModel: ObservableObject {
                                       // the broker's config when there is one, else the CoreScope address alone
                                       // (the Map needs no broker; a Mac never has one)
                                       base: { [weak self] in self?.config?.corescopeUrl ?? ConfigLoader.webOrigin(self?.settings.corescopeUrl ?? "") },
-                                      companion: { [weak self] in self?.store.getItem("hexhound.lastCompanion") })
+                                      companion: { [weak self] in self?.store.getItem(AppModel.companionPubkeyKey) })
     let beeper = Beeper()
     let liveActivity = LiveActivityController()
     var queue: RecordQueue!

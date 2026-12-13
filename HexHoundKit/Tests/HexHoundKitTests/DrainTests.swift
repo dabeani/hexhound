@@ -47,6 +47,32 @@ func drain(_ q: MemQueue, _ p: ScriptPub?, pubkey: String = "me", failures: inou
 @Suite("Drain")
 @MainActor
 struct DrainTests {
+    /// A broker that drops the link on the observer topic must not stall the queue: the
+    /// advert is dropped after two tries, coverage records behind it go out.
+    @Test func observerRecordThatKillsTheLinkIsDropped() async throws {
+        let q = MemQueue(3), p = ScriptPub()
+        q.rows[0] = QueuedRecord(id: 1, rec: JSONObject([("raw", .string("r1")), ("kind", .string("observer"))]))
+        p.behaviour = { id, me in if id == 1 { me.up = false; throw Boom() } }
+        var f: [Int64: Int] = [:]
+        for _ in 0..<2 {
+            let r = try await drain(q, p, failures: &f)
+            #expect(r.stopped == .link && q.ids == [1, 2, 3])
+            p.up = true
+        }
+        let r = try await drain(q, p, failures: &f)
+        #expect(r.skipped == 1 && r.published == 2)
+        #expect(q.rows.isEmpty && p.sent == [2, 3])
+    }
+
+    /// A coverage record is never dropped for a link drop, however often.
+    @Test func coverageRecordIsKeptThroughLinkDrops() async throws {
+        let q = MemQueue(2), p = ScriptPub()
+        p.behaviour = { id, me in if id == 1 { me.up = false; throw Boom() } }
+        var f: [Int64: Int] = [:]
+        for _ in 0..<5 { _ = try await drain(q, p, failures: &f); p.up = true }
+        #expect(q.ids == [1, 2] && f[1] == nil)
+    }
+
     @Test func cleanRunPublishesAndRemovesEverything() async throws {
         let q = MemQueue(5), p = ScriptPub()
         var f: [Int64: Int] = [:]

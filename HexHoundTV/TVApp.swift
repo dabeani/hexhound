@@ -5,13 +5,15 @@ import SwiftUI
 
 @main
 struct HexHoundTVApp: App {
-    @StateObject private var model = TVMapModel()
+    // Held, not observed (@State does not subscribe): as a @StateObject every live packet and
+    // camera move rebuilt the whole window from here, as it did on the phone (open menus
+    // reset). TVRootView observes the model and sets the look itself.
+    @State private var model = TVMapModel()
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
             TVRootView(model: model)
-                .preferredColorScheme(model.appearance.scheme)
                 .onAppear { model.setActive(true) }
                 .onChange(of: phase) { _, p in model.setActive(p == .active) }
         }

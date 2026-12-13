@@ -81,9 +81,15 @@ public typealias Millis = Double
 public func nowMs() -> Millis { Date().timeIntervalSince1970 * 1000 }
 
 /// ISO-8601 with milliseconds and Z, exactly what JS Date.prototype.toISOString gives.
-public func isoString(_ ms: Millis) -> String {
+/// One formatter for every call (one per record and log line was measurable work while driving).
+/// ISO8601DateFormatter is thread-safe once configured.
+private nonisolated(unsafe) let isoMsFormatter: ISO8601DateFormatter = {
     let f = ISO8601DateFormatter()
     f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     f.timeZone = TimeZone(identifier: "UTC")
-    return f.string(from: Date(timeIntervalSince1970: ms / 1000))
+    return f
+}()
+
+public func isoString(_ ms: Millis) -> String {
+    isoMsFormatter.string(from: Date(timeIntervalSince1970: ms / 1000))
 }

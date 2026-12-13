@@ -238,7 +238,7 @@ extension AppModel {
                s.mqttPassword == settings.mqttPassword, publisher?.connected() == true {
                 broker = .ok
             } else {
-                let last = store.getItem("hexhound.lastCompanion")
+                let last = store.getItem(AppModel.companionPubkeyKey)
                 let id = connected || last == nil ? "hexhound-test-" + String(UUID().uuidString.prefix(8)).lowercased() : last!
                 var o = MQTTOptions(url: s.mqttUrl.trimmingCharacters(in: .whitespaces), username: s.mqttUsername,
                                     password: s.mqttPassword, clientId: id)
