@@ -66,23 +66,30 @@ final class WatchModel: NSObject {
     }
 
     #if DEBUG
-    /// A made-up drive for screenshots in the simulator (no iPhone there).
+    /// A made-up session for screenshots (no iPhone in the simulator): on a public
+    /// mountain (Schneeberg, Lower Austria) with invented node names.
     static func sample() -> WatchState {
         var s = WatchState()
-        s.capturing = true; s.companion = "Demo"; s.sessionStart = Date().addingTimeInterval(-1260)
-        s.receptions = 214; s.hexCells = 38; s.nodes = 17; s.fresh = 4; s.pending = 3
-        s.linkUp = true; s.brokerUp = true; s.gpsOk = true; s.battery = 76
-        s.lastNode = "Kahlenberg"; s.lastSnr = 6.25; s.rangeM = 5_000; s.sentAt = Date()
-        let me = LatLon(lat: 48.2082, lon: 16.3738) // Stephansplatz (public landmark)
-        s.me = WatchPoint(me); s.heading = 30
-        s.cells = (0..<14).map { HexGrid.hexCellAt(lat: me.lat - 0.004 + Double($0) * 0.0006, lon: me.lon - 0.003 + Double($0) * 0.0004, res: 10) }
-        s.freshCells = [HexGrid.hexCellAt(lat: me.lat + 0.0035, lon: me.lon + 0.0022, res: FreshCells.res)]
-        let names = ["Kahlenberg", "Donauturm", "Bisamberg", "Prater", "Leopoldsberg", "Hermannskogel", "Wienerberg"]
-        s.blips = names.enumerated().map { i, n in
-            WatchBlip(id: String(format: "%02x%02x", i, i * 7), name: n, snr: [8, 4, -2, -6, -12, 1, -9][i], count: [12, 5, 3, 2, 1, 7, 2][i],
-                      fresh: i == 0, radius: i < 5 ? [0.35, 0.6, 0.8, 0.5, 0.95][i] : nil, bearing: i < 5 ? [320, 80, 20, 150, 290][i] : nil,
-                      distanceM: i < 5 ? [800, 2100, 3900, 1500, 4800][i] : nil, secondsAgo: [1, 12, 40, 75, 130, 20, 300][i],
-                      position: i < 5 ? Self.offset(me, bearing: [320, 80, 20, 150, 290][i], metres: [800, 2100, 3900, 1500, 4800][i]) : nil)
+        s.capturing = true; s.companion = "Trail Companion"; s.sessionStart = Date().addingTimeInterval(-2460)
+        s.receptions = 386; s.hexCells = 41; s.nodes = 14; s.fresh = 6; s.pending = 0
+        s.linkUp = true; s.brokerUp = true; s.gpsOk = true; s.battery = 82
+        s.lastNode = "Eagle Rock"; s.lastSnr = 7.5; s.rangeM = 10_000; s.sentAt = Date()
+        let me = LatLon(lat: 47.7676, lon: 15.8072) // Schneeberg summit (public landmark)
+        s.me = WatchPoint(me); s.heading = 215
+        s.cells = (0..<16).map { HexGrid.hexCellAt(lat: me.lat - 0.0045 + Double($0) * 0.00055, lon: me.lon - 0.0035 + Double($0) * 0.00045, res: 10) }
+        s.freshCells = (0..<3).map { HexGrid.hexCellAt(lat: me.lat + 0.002 + Double($0) * 0.0012, lon: me.lon + 0.001, res: FreshCells.res) }
+        let names = ["Eagle Rock", "Summit Relay", "Valley Echo", "Pine Ridge Hut", "Glacier Link", "Meadow Mast", "North Col", "Lake View"]
+        let snr: [Double] = [7.5, 9.25, 2.0, -3.5, -8.75, 4.5, -13.0, -1.25]
+        let count = [31, 48, 12, 7, 3, 19, 2, 9]
+        let bearing: [Double] = [205, 30, 95, 150, 260, 320, 0, 60]
+        let dist: [Double] = [2400, 3900, 6100, 7800, 9300, 5200, 8800, 4600]
+        let ago = [1, 4, 15, 33, 70, 9, 140, 22]
+        let geo = me
+        s.blips = names.indices.map { i in
+            let r = RadarGeo.radius(distanceM: dist[i], rangeM: 10_000)
+            return WatchBlip(id: String(format: "de%02x", i * 17), name: names[i], snr: snr[i], count: count[i], fresh: i < 2,
+                             radius: r, bearing: bearing[i], distanceM: dist[i], secondsAgo: ago[i],
+                             position: Self.offset(geo, bearing: bearing[i], metres: dist[i]))
         }
         return s
     }
@@ -154,6 +161,9 @@ final class WatchModel: NSObject {
     }
 
     fileprivate func received(_ dict: [String: Any]) {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "watchDemo") { return } // screenshots: never the phone's real data
+        #endif
         guard let s = WatchState.decode(dict), s.sentAt >= state.sentAt || !hasState else { return }
         let old = hasState ? state : nil
         state = s

@@ -14,9 +14,11 @@ struct MapPage: View {
     @Environment(\.isLuminanceReduced) private var dimmed
 
     @State private var camera: MapCameraPosition = .automatic
-    @State private var distance: Double = 1800
+    /// DEBUG `-watchMapDistance m` (screenshots: far enough to see the neighbours).
+    @State private var distance: Double = UserDefaults.standard.double(forKey: "watchMapDistance") > 0 ? UserDefaults.standard.double(forKey: "watchMapDistance") : 1800
     @State private var following = true
     @State private var lastSet = Date(timeIntervalSince1970: 0)
+    @State private var placed = false
 
     private var s: WatchState { model.state }
     private var focused: WatchBlip? { model.focus.flatMap { id in s.blips.first { $0.id == id && $0.position != nil } } }
@@ -55,11 +57,17 @@ struct MapPage: View {
         }
         .mapStyle(style)
         .onMapCameraChange(frequency: .onEnd) { ctx in
+            // Only a hand gesture counts (not our own moves, nor the map's first framing):
+            // it keeps its zoom, and moving away stops following until the button.
+            guard placed, Date().timeIntervalSince(lastSet) > 1.2 else { return }
             distance = ctx.camera.distance
-            // Moved by hand (not by us a moment ago): stop following until the button.
-            if Date().timeIntervalSince(lastSet) > 1.2, let t = target, Self.metres(ctx.camera.centerCoordinate, t) > 60 {
-                following = false
-            }
+            if let t = target, Self.metres(ctx.camera.centerCoordinate, t) > 60 { following = false }
+        }
+        .task {
+            // the map frames itself once when it is ready: put our camera back after that
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            place(animated: false)
+            placed = true
         }
         .overlay(alignment: .bottom) { footer }
         .overlay {

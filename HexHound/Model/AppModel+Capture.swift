@@ -231,6 +231,7 @@ extension AppModel {
     }
 
     func renderStatusStrip() async {
+        if showcase { return } // screenshots keep their made-up strip
         let now = nowMs()
         var g = currentFix().map { "✓ \(Int($0.accM.rounded())) m" } ?? tr("strip.noFix")
         if gps.preciseDenied { g += " " + tr("strip.preciseOff") }

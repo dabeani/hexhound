@@ -95,7 +95,7 @@ private struct MapContent: View {
                         .accessibilityAddTraits(.isStaticText)
                 }
                 if mouseTip { mouseTipCard }
-                if model.settings.corescopeUrl.isEmpty { noMapCard }
+                if model.settings.corescopeUrl.isEmpty && !model.showcase { noMapCard }
             }
             .padding(.top, 8)
         }

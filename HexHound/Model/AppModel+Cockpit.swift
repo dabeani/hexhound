@@ -5,10 +5,12 @@ import HexHoundKit
 
 extension AppModel {
     var cockpitStep: Cockpit.Step {
-        Cockpit.step(configured: settings.isConfigured, connected: connected, connecting: connecting)
+        if showcase { return .driving }
+        return Cockpit.step(configured: settings.isConfigured, connected: connected, connecting: connecting)
     }
 
     var cockpitStatus: Cockpit.Status {
+        if showcase { return .allGood(pending: 0) }
         let up: Cockpit.Upload
         switch uploadDot {
         case .idle: up = .idle

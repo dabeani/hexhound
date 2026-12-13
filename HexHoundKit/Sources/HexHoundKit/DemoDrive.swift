@@ -22,17 +22,23 @@ public struct DemoDrive: Sendable {
 
     public let baseLat: Double
     public let baseLon: Double
+    /// This demo's loop radius, and how far out the nodes stand (1 = as usual; screenshots
+    /// on a mountain use a small loop around the summit and neighbours far out in the valleys).
+    public let loopM: Double
+    public let nodeScale: Double
 
-    public init(baseLat: Double, baseLon: Double) {
+    public init(baseLat: Double, baseLon: Double, loopM: Double = DemoDrive.radiusM, nodeScale: Double = 1) {
         self.baseLat = baseLat
         self.baseLon = baseLon
+        self.loopM = loopM
+        self.nodeScale = nodeScale
     }
 
     /// The position after `step` steps: around a circle starting north of the base.
     public func position(_ step: Int) -> (lat: Double, lon: Double) {
         let a = Double(step % Self.lap) / Double(Self.lap) * 2 * .pi
-        let dLat = Self.radiusM * cos(a) / 111_195
-        let dLon = Self.radiusM * sin(a) / (111_195 * cos(baseLat * .pi / 180))
+        let dLat = loopM * cos(a) / 111_195
+        let dLon = loopM * sin(a) / (111_195 * cos(baseLat * .pi / 180))
         return (baseLat + dLat, baseLon + dLon)
     }
 
@@ -41,7 +47,7 @@ public struct DemoDrive: Sendable {
     public func nodePosition(_ i: Int) -> LatLon {
         let n = Self.nodes.count
         let a = Double(i % n) / Double(n) * 2 * .pi
-        let r = Self.radiusM + 400 + Double((i * 7) % 12) * 200
+        let r = (loopM + 400 + Double((i * 7) % 12) * 200) * nodeScale
         return LatLon(lat: baseLat + r * cos(a) / 111_195,
                       lon: baseLon + r * sin(a) / (111_195 * cos(baseLat * .pi / 180)))
     }

@@ -58,7 +58,7 @@ struct DriveModeView: View {
 
     private var status: some View {
         let (icon, color, text): (String, Color, String) = {
-            if model.demoRunning { return ("sparkles", Theme.blue, tr("st.demo")) }
+            if model.demoLook { return ("sparkles", Theme.blue, tr("st.demo")) }
             switch model.cockpitStatus {
             case .idle: return ("moon.zzz", Theme.muted, tr("st.idle"))
             case .linkDown: return ("antenna.radiowaves.left.and.right.slash", Theme.red, tr("st.linkDown"))
@@ -125,7 +125,7 @@ struct DriveModeView: View {
         HStack(spacing: 12) {
             Button { dismiss() } label: { Label(tr("dm.exit"), systemImage: "arrow.down.right.and.arrow.up.left") }
                 .buttonStyle(RadarButtonStyle(color: Theme.muted))
-            if model.connected {
+            if model.connected || model.showcase {
                 Button { confirmStop = true } label: { Label(tr("ck.stop"), systemImage: "stop.fill") }
                     .buttonStyle(RadarButtonStyle(color: Theme.red))
             } else if model.demoRunning {

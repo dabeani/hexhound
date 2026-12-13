@@ -182,15 +182,15 @@ struct HomeView: View {
         VStack(spacing: 12) {
             statusLine
             RadarScope(active: (model.connected || model.demoRunning) && !model.showDriveMode, blips: model.recent,
-                       centerText: model.demoRunning ? tr("radar.demo")
-                           : model.connected ? (model.pauseChip ? tr("radar.parked") : tr("radar.listening")) : "",
+                       centerText: model.demoLook ? tr("radar.demo")
+                           : model.connected || model.showcase ? (model.pauseChip ? tr("radar.parked") : tr("radar.listening")) : "",
                        positions: model.radarPositions, me: model.radarMe,
                        heading: model.radarHeadingUp ? model.radarHeading : nil, track: model.radarHeading,
                        headingUp: $model.radarHeadingUp,
                        onDriveMode: model.connected || model.demoRunning ? { model.showDriveMode = true } : nil,
                        maxSide: 300, label: { model.nodeLabel($0.key) }, mapBehind: model.radarMap && !model.showDriveMode)
                 .padding(.horizontal, 8)
-            if model.demoRunning {
+            if model.demoLook {
                 Button { model.stopDemoDrive() } label: {
                     Label(tr("demo.stop"), systemImage: "stop.fill").font(.title3.weight(.bold))
                 }
@@ -211,7 +211,7 @@ struct HomeView: View {
     }
 
     @ViewBuilder private var statusLine: some View {
-        if model.demoRunning {
+        if model.demoLook {
             HStack(spacing: 8) {
                 Image(systemName: "sparkles")
                 Text(tr("st.demo")).font(.footnote.weight(.semibold))

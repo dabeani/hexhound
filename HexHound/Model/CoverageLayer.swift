@@ -352,6 +352,7 @@ final class CoverageLayer: ObservableObject {
             nodesStatus = ""; selectedNode = nil
             return
         }
+        if let f = fakeNodes { setNodeList(f); nodesStatus = ""; return }
         map.setNodes(nodes ? nodeList : [])
         if !nodes { selectedNode = nil; nodesStatus = "" }
         let b = base()
@@ -379,7 +380,11 @@ final class CoverageLayer: ObservableObject {
         }
     }
 
+    /// Screenshots (DEBUG): made-up nodes shown instead of CoreScope's.
+    var fakeNodes: [MeshNode]?
+
     func setNodeList(_ list: [MeshNode]) {
+        let list = fakeNodes ?? list
         nodeList = list
         nodeIndex = Dictionary(list.map { ($0.pubkey, $0) }, uniquingKeysWith: { a, _ in a })
         observerIndex = Dictionary(list.map { (String($0.pubkey.prefix(16)), $0) }, uniquingKeysWith: { a, _ in a })
