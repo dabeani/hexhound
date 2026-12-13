@@ -11317,6 +11317,88 @@
         }
       }
     },
+    "help.observer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Každý advert, který váš companion slyší, se pošle také do CoreScope, jak to dělá běžný pozorovatel MeshCore: na meshcore/<region>/<klíč companionu>/packets, se jménem a veřejným klíčem vašeho companionu jako pozorovatele. CoreScope pak uvede váš companion jako pozorovatele a slyšené uzly se objeví v seznamu uzlů a toku paketů. Na rozdíl od mapování pokrytí to funguje i zaparkovaný nebo bez GPS; poloha se přidá, když je k dispozici. Sdílí se pouze adverty, žádné zprávy ani jiný provoz. Používá broker z kroku 2. Ve výchozím stavu vypnuto."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Advert, das dein Companion hört, geht zusätzlich an CoreScope, so wie ein normaler MeshCore-Observer es schickt: an meshcore/<Region>/<Companion-Schlüssel>/packets, mit Name und öffentlichem Schlüssel deines Companions als Observer. CoreScope führt deinen Companion dann als Observer, und die gehörten Nodes erscheinen in Node-Liste und Paket-Feed. Anders als die Abdeckungskartierung geht das auch geparkt oder ohne GPS; die Position kommt dazu, wenn es eine gibt. Geteilt werden nur Adverts, keine Nachrichten oder anderer Verkehr. Verwendet den Broker aus Schritt 2. Standardmäßig aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every advert your companion hears is also sent to CoreScope as a normal MeshCore observer would: to meshcore/<region>/<companion key>/packets, with your companion's name and public key as the observer. CoreScope then lists your companion as an observer, and the nodes it hears appear in the node list and packet feed. Unlike coverage mapping this also works parked or without GPS; the position is added when there is one. Only adverts are shared, no messages or other traffic. It uses the broker of step 2. Off by default."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden hirdetést, amit a companion hall, a CoreScope is megkap, ahogy egy szokásos MeshCore megfigyelő küldi: a meshcore/<régió>/<companion kulcs>/packets címre, a companion nevével és nyilvános kulcsával mint megfigyelő. A CoreScope ezután megfigyelőként listázza a companiont, és a hallott node-ok megjelennek a node-listában és a csomagfolyamban. A lefedettség-térképezéssel ellentétben ez parkolva vagy GPS nélkül is működik; a pozíció hozzáadódik, ha van. Csak hirdetések kerülnek megosztásra, üzenetek vagy más forgalom nem. A 2. lépés brókerét használja. Alapból ki van kapcsolva."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elke advert die je companion hoort, gaat ook naar CoreScope zoals een gewone MeshCore-observer dat doet: naar meshcore/<regio>/<companion-sleutel>/packets, met de naam en publieke sleutel van je companion als observer. CoreScope toont je companion dan als observer, en de nodes die hij hoort verschijnen in de nodelijst en pakketfeed. Anders dan dekkingskartering werkt dit ook geparkeerd of zonder GPS; de positie komt erbij als die er is. Alleen adverts worden gedeeld, geen berichten of ander verkeer. Gebruikt de broker van stap 2. Standaard uit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Každý advert, ktorý váš companion počuje, sa pošle aj do CoreScope, ako to robí bežný pozorovateľ MeshCore: na meshcore/<región>/<kľúč companionu>/packets, s menom a verejným kľúčom vášho companionu ako pozorovateľa. CoreScope potom uvedie váš companion ako pozorovateľa a počuté uzly sa objavia v zozname uzlov a toku paketov. Na rozdiel od mapovania pokrytia to funguje aj zaparkovaný alebo bez GPS; poloha sa pridá, keď je k dispozícii. Zdieľajú sa iba adverty, žiadne správy ani iná prevádzka. Používa broker z kroku 2. Predvolene vypnuté."
+          }
+        }
+      }
+    },
+    "help.observerRegion": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kód regionu je v tématu pozorovatele jako u každého pozorovatele MeshCore: obvykle kód IATA nejbližšího letiště, např. VIE pro Vídeň. Použijte kód, který používají ostatní pozorovatelé ve vašem CoreScope, aby vaše adverty skončily ve stejném regionu. 2–10 písmen nebo číslic."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Regionscode steht im Observer-Topic, wie bei jedem MeshCore-Observer: meist der IATA-Code des nächsten Flughafens, z. B. VIE für Wien. Nimm den Code, den die anderen Observer in deinem CoreScope verwenden, damit deine Adverts in derselben Region landen. 2–10 Buchstaben oder Ziffern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The region code goes into the observer topic, as with every MeshCore observer: usually the nearest airport's IATA code, e.g. VIE for Vienna. Use the code the other observers in your CoreScope use, so your adverts land in the same region. 2–10 letters or digits."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A régiókód a megfigyelő témájába kerül, mint minden MeshCore megfigyelőnél: általában a legközelebbi repülőtér IATA-kódja, pl. VIE Bécshez. Azt a kódot használd, amit a CoreScope-od többi megfigyelője, hogy a hirdetéseid ugyanabba a régióba kerüljenek. 2–10 betű vagy számjegy."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De regiocode komt in het observer-topic, zoals bij elke MeshCore-observer: meestal de IATA-code van het dichtstbijzijnde vliegveld, bv. VIE voor Wenen. Gebruik de code die de andere observers in je CoreScope gebruiken, zodat je adverts in dezelfde regio terechtkomen. 2–10 letters of cijfers."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kód regiónu je v téme pozorovateľa ako pri každom pozorovateľovi MeshCore: zvyčajne kód IATA najbližšieho letiska, napr. VIE pre Viedeň. Použite kód, ktorý používajú ostatní pozorovatelia vo vašom CoreScope, aby vaše adverty skončili v rovnakom regióne. 2–10 písmen alebo číslic."
+          }
+        }
+      }
+    },
     "help.pingChannel": {
       "extractionState": "manual",
       "localizations": {
@@ -28783,6 +28865,47 @@
         }
       }
     },
+    "set.err.observerRegion": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadejte kód regionu z 2–10 písmen nebo číslic (např. VIE)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib einen Regionscode aus 2–10 Buchstaben oder Ziffern ein (z. B. VIE)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a region code of 2–10 letters or digits (e.g. VIE)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adj meg egy 2–10 betűből vagy számjegyből álló régiókódot (pl. VIE)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vul een regiocode van 2–10 letters of cijfers in (bv. VIE)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadajte kód regiónu z 2–10 písmen alebo číslic (napr. VIE)."
+          }
+        }
+      }
+    },
     "set.err.pingChannel": {
       "extractionState": "manual",
       "localizations": {
@@ -29640,6 +29763,170 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nič sa nezmenilo."
+          }
+        }
+      }
+    },
+    "set.observer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sdílet adverty jako pozorovatel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adverts als Observer teilen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share adverts as observer"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hirdetések megosztása megfigyelőként"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adverts delen als observer"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zdieľať adverty ako pozorovateľ"
+          }
+        }
+      }
+    },
+    "set.observerHeader": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozorovatel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observer"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megfigyelő"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observer"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozorovateľ"
+          }
+        }
+      }
+    },
+    "set.observerRegion": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kód regionu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regionscode"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Region code"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Régiókód"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regiocode"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kód regiónu"
+          }
+        }
+      }
+    },
+    "set.observerSent.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d advertů sdíleno v této relaci"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d Adverts in dieser Sitzung geteilt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d adverts shared this session"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d hirdetés megosztva ebben a munkamenetben"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d adverts gedeeld deze sessie"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d advertov zdieľaných v tejto relácii"
           }
         }
       }

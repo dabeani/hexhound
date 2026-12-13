@@ -82,10 +82,12 @@ extension AppModel {
             ping.setupTried = false
             ping.ready = false
         }
+        let observerChanged = next.observerAdverts != settings.observerAdverts || next.observerRegion != settings.observerRegion
         settings = next
         settings.save(store)
         applySettings()
         dbg("settings: features saved", .st)
+        if observerChanged { observerAnnounce() }
     }
 
     /// Throws away connection fields typed but not saved.
@@ -178,7 +180,15 @@ extension AppModel {
         }
         renderBroker()
         Task { await renderStatusStrip() }
-        if s == .connect { Task { await drainAndRefresh() } }
+        if s == .connect { observerAnnounce(); Task { await drainAndRefresh() } }
+    }
+
+    /// The companion as an observer (/status), when the upload connection comes up or the
+    /// observer switch or region changes. Nothing without a companion or region code.
+    func observerAnnounce() {
+        guard connected, !companionPubkey.isEmpty, let cfg = config, cfg.observerActive else { return }
+        enqueue(Observer.statusRecord(region: cfg.observerRegion, clientVersion: "HexHound/" + version, nowISO: isoString(nowMs())))
+        dbg("observer: adverts go to meshcore/" + cfg.observerRegion + "/…/packets as " + (companionName.isEmpty ? "the companion" : companionName), .st)
     }
 
     // MARK: Drain

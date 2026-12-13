@@ -561,6 +561,29 @@ struct ViewerTests {
 
 @Suite("Auto connect")
 /// Settings shows its uploads box only when uploads are stuck, not for every record in flight.
+/// Adverts as an observer: off by default, the region code taken only when usable, and
+/// an error while it is on without one.
+struct ObserverSettingsTests {
+    @Test func offByDefaultAndRegionChecked() {
+        var s = ConnectionSettings()
+        #expect(!s.observerAdverts && s.observerRegion.isEmpty)
+        var d = s
+        d.observerAdverts = true; d.observerRegion = "vi"
+        s.takeFeatures(from: d, typing: true)        // still typing: the code waits
+        #expect(s.observerAdverts && s.observerRegion.isEmpty)
+        d.observerRegion = " vie "
+        s.takeFeatures(from: d, typing: false)
+        #expect(s.observerRegion == "VIE")
+        d.observerRegion = "V/E"
+        s.takeFeatures(from: d, typing: false)       // unusable: the last good code stays
+        #expect(s.observerRegion == "VIE")
+        var bad = ConnectionSettings(); bad.observerAdverts = true
+        #expect(bad.problem() != nil)
+        let o = s.asConfigObject()
+        #expect(o["observerAdverts"] == .bool(true) && o["observerRegion"] == .string("VIE"))
+    }
+}
+
 struct SettingsUploadsTests {
     @Test func onlyWhenStuck() {
         #expect(!SettingsView.uploadsStuck(pending: 0, brokerUp: false))

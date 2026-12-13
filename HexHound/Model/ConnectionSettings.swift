@@ -34,6 +34,9 @@ struct ConnectionSettings: Equatable {
     var autoDiscover = true
     var discoverEveryM = DiscoverPlan.defaultEveryM
     var discoverGapS = DiscoverPlan.defaultGapS
+    // Adverts as an observer (Observer.swift): off by default, and only with a region code.
+    var observerAdverts = false
+    var observerRegion = ""
 
     static let storeKey = "hexhound.settings"
     static let passwordKey = "hexhound.mqttPassword"
@@ -58,7 +61,10 @@ struct ConnectionSettings: Equatable {
     mutating func takeFeatures(from d: ConnectionSettings, typing: Bool) {
         fullRfLog = d.fullRfLog; rfSampler = d.rfSampler; regionDiscovery = d.regionDiscovery
         nodeNames = d.nodeNames; verifyAdverts = d.verifyAdverts; autoDiscover = d.autoDiscover
+        observerAdverts = d.observerAdverts
         if !typing {
+            let region = Observer.normalizeRegion(d.observerRegion)
+            if region.isEmpty || Observer.regionValid(region) { observerRegion = region }
             if DiscoverPlan.everyMValid(d.discoverEveryM) { discoverEveryM = d.discoverEveryM }
             if DiscoverPlan.gapSValid(d.discoverGapS) { discoverGapS = d.discoverGapS }
             let ch = d.uplinkChannel.trimmingCharacters(in: .whitespaces)
@@ -77,6 +83,7 @@ struct ConnectionSettings: Equatable {
             ("fullRfLog", .bool(fullRfLog)), ("rfSampler", .bool(rfSampler)), ("regionDiscovery", .bool(regionDiscovery)),
             ("nodeNames", .bool(nodeNames)), ("verifyAdverts", .bool(verifyAdverts)), ("uplinkPing", .bool(uplinkPing)),
             ("uplinkChannel", .string(uplinkChannel)), ("uplinkScope", .string(uplinkScope)),
+            ("observerAdverts", .bool(observerAdverts)), ("observerRegion", .string(observerRegion)),
         ])
     }
 
@@ -103,6 +110,7 @@ struct ConnectionSettings: Equatable {
             return tr("set.err.discoverS.fmt", DiscoverPlan.minGapS, DiscoverPlan.maxGapS)
         }
         if uplinkPing && !Self.pingChannelValid(uplinkChannel) { return tr("set.err.pingChannel") }
+        if observerAdverts && !Observer.regionValid(observerRegion) { return tr("set.err.observerRegion") }
         return nil
     }
 
@@ -133,6 +141,8 @@ struct ConnectionSettings: Equatable {
         s.uplinkScope = str("uplinkScope", s.uplinkScope)
         s.verifyAdverts = bool("verifyAdverts", s.verifyAdverts)
         s.autoDiscover = bool("autoDiscover", s.autoDiscover)
+        s.observerAdverts = bool("observerAdverts", s.observerAdverts)
+        s.observerRegion = str("observerRegion", s.observerRegion)
         // A stored value out of range (hand-edited, older build) falls back to the default.
         if let m = o["discoverEveryM"]?.int, DiscoverPlan.everyMValid(m) { s.discoverEveryM = m }
         if let g = o["discoverGapS"]?.int, DiscoverPlan.gapSValid(g) { s.discoverGapS = g }

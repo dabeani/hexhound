@@ -41,6 +41,13 @@ extension AppModel {
         // that exists. With verifyAdverts on, a failed check drops the identity and the
         // reception falls through to the non-attributed path, where the measurement is
         // still recorded.
+        // Adverts as an observer (opt-in): every advert heard while connected, parked or not,
+        // with or without a fix; it does not touch the coverage counters or the map.
+        if connected, let cfg = config, cfg.observerActive, Observer.isAdvert(pkt) {
+            enqueue(Observer.advertRecord(rawHex: rawHex, snr: snr, rssi: rssi, fix: currentFix(),
+                                          region: cfg.observerRegion, nowISO: isoString(nowMs())))
+            observerSent += 1
+        }
         let claimed = MeshPacket.deriveHeardKey("rx", pkt)
         let hk = AdvertVerify.heardKeyAfterVerify(claimed, pkt, enabled: ConfigLoader.featureEnabled(config, .verifyAdverts))
         nerdNoteFrame(raw: raw, rawHex: rawHex, pkt: pkt, snr: snr, rssi: rssi, hk: hk)

@@ -30,6 +30,11 @@ public struct Config: Equatable, Sendable {
     public var uplinkMaxPerHour: Double = 50
     public var uplinkSkipDays: Double = 7
     public var uplinkRegionsUrl = ""
+    /// Adverts to the standard observer topic under this region code (Observer.swift); off by default.
+    public var observerAdverts = false
+    public var observerRegion = ""
+    /// On, with a usable region code.
+    public var observerActive: Bool { observerAdverts && Observer.regionValid(observerRegion) }
 
     public init() {}
 }
@@ -159,6 +164,8 @@ public enum ConfigLoader {
         c.uplinkSkipDays = positiveSeconds(raw["uplinkSkipDays"], 7)
         let ru = str(raw["uplinkRegionsUrl"])
         c.uplinkRegionsUrl = !ru.isEmpty ? ru : (c.corescopeUrl.isEmpty ? "" : c.corescopeUrl + "/api/nodes/declared-regions")
+        c.observerAdverts = raw["observerAdverts"]?.truthy ?? false
+        c.observerRegion = Observer.normalizeRegion(str(raw["observerRegion"]))
         if c.mqttUrl.isEmpty { throw ConfigError("config.json: \"mqttUrl\" is required") }
         return c
     }

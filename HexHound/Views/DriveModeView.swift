@@ -15,22 +15,20 @@ struct DriveModeView: View {
             ZStack {
                 Color.black.ignoresSafeArea()
                 if wide {
+                    // landscape: the radar the full height on the right, the rest beside it
                     HStack(spacing: 20) {
-                        VStack(spacing: 16) { status; hero; Spacer(minLength: 0) }
-                        VStack(spacing: 16) { grid; lastNode; Spacer(minLength: 0); buttons }
+                        VStack(spacing: 12) { status; hero; grid; lastNode; Spacer(minLength: 0); buttons }
+                            .frame(maxWidth: .infinity)
+                        radar.frame(width: max(0, g.size.height - 40))
                     }
                     .padding(20)
                 } else {
-                    VStack(spacing: 18) {
+                    // portrait: the radar takes all the room between the numbers and the buttons
+                    VStack(spacing: 14) {
                         status
-                        hero
-                        grid
+                        counts
                         lastNode
-                        RadarScope(active: model.connected || model.demoRunning, blips: model.recent,
-                                   positions: model.radarPositions, me: model.radarMe,
-                                   heading: model.radarHeadingUp ? model.radarHeading : nil, track: model.radarHeading,
-                                   maxSide: 220, mapBehind: model.radarMap)
-                        Spacer(minLength: 0)
+                        radar.frame(maxHeight: .infinity)
                         buttons
                     }
                     .padding(20)
@@ -48,6 +46,14 @@ struct DriveModeView: View {
         }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
+    }
+
+    /// As big as the screen allows (RadarScope stays square inside the room it gets).
+    private var radar: some View {
+        RadarScope(active: model.connected || model.demoRunning, blips: model.recent,
+                   positions: model.radarPositions, me: model.radarMe,
+                   heading: model.radarHeadingUp ? model.radarHeading : nil, track: model.radarHeading,
+                   mapBehind: model.radarMap)
     }
 
     private var status: some View {
@@ -91,6 +97,16 @@ struct DriveModeView: View {
         .frame(maxWidth: .infinity)
         .radarPanel(padding: 14)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Portrait: all counts in one row, so the radar under them gets the room.
+    private var counts: some View {
+        HStack(spacing: 8) {
+            cell(model.cRx, tr("home.receptions"), Theme.accent)
+            cell(model.cHex, tr("home.hexCells"), Theme.accent)
+            cell(model.cNodes, tr("home.nodes"), Theme.accent)
+            if let f = model.cFresh { cell(f, tr("home.fresh"), Theme.ok) }
+        }
     }
 
     private var grid: some View {

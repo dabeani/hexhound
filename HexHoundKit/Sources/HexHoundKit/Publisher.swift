@@ -3,6 +3,7 @@
 //   meshcore/client/{PUBLIC_KEY}/packets   receptions (the contract, AGENTS.md)
 //   …/rf       RF environment samples      …/regions  region-discovery answers
 //   …/names    names repeaters gave        …/uplink   uplink pings
+//   meshcore/{REGION}/{PUBLIC_KEY}/packets|status   adverts as an observer (opt-in, Observer.swift)
 // The payload builders must stay byte-identical to the JS ones; GoldenUploadTests
 // compares them against JSON.stringify of the JS publisher's own output.
 import Foundation
@@ -224,10 +225,40 @@ public final class Publisher: PublisherLike {
         return p
     }
 
+    /// One advert as an observer reports it (Observer.swift); gps only with a fix.
+    public static func buildObserverPayload(_ rxPubkey: String, _ rec: JSONObject, name: String) -> JSONObject {
+        var p = JSONObject([
+            ("origin_id", .string(rxPubkey)),
+            ("origin", origin(name)),
+            ("timestamp", f(rec, "rx_at")),
+            ("type", "PACKET"),
+            ("direction", "rx"),
+            ("raw", f(rec, "raw")),
+            ("SNR", f(rec, "snr")),
+            ("RSSI", f(rec, "rssi")),
+        ])
+        if hasPosition(rec) { p["gps"] = gps(rec) }
+        return p
+    }
+
+    /// The companion as an observer: online, its name and key, and the app that sends.
+    public static func buildObserverStatusPayload(_ rxPubkey: String, _ rec: JSONObject, name: String) -> JSONObject {
+        JSONObject([
+            ("status", "online"),
+            ("timestamp", f(rec, "at")),
+            ("origin", origin(name)),
+            ("origin_id", .string(rxPubkey)),
+            ("client_version", f(rec, "client_version")),
+        ])
+    }
+
     private static func kind(_ rec: JSONObject) -> String? { rec["kind"]?.string }
 
     /// A record with NO kind is a reception queued before kinds existed; it must keep working.
     public static func topicFor(_ rxPubkey: String, _ rec: JSONObject) -> String {
+        if kind(rec) == "observer" || kind(rec) == "observer_status" {
+            return Observer.topic(region: rec["region"]?.string ?? "", pubkey: rxPubkey, status: kind(rec) == "observer_status")
+        }
         let suffix: String
         switch kind(rec) {
         case "rf": suffix = "/rf"
@@ -245,6 +276,8 @@ public final class Publisher: PublisherLike {
         case "regions": return buildRegionsPayload(rxPubkey, rec, name: name)
         case "names": return buildNamesPayload(rxPubkey, rec, name: name)
         case "uplink": return buildUplinkPayload(rxPubkey, rec, name: name)
+        case "observer": return buildObserverPayload(rxPubkey, rec, name: name)
+        case "observer_status": return buildObserverStatusPayload(rxPubkey, rec, name: name)
         default: return buildPayload(rxPubkey, rec, name: name)
         }
     }

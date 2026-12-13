@@ -340,6 +340,7 @@ struct AdvancedSettingsView: View {
         Form { RadarRows {
             transmitSection
             recordSection
+            observerSection
             connectionSection
             UploadsSection(model: model)
             troubleSection
@@ -409,6 +410,33 @@ struct AdvancedSettingsView: View {
             Toggle(tr("feat.verifyAdverts"), isOn: $model.settingsDraft.verifyAdverts).helpButton(.verifyAdverts)
         } header: {
             Text(tr("set.recording"))
+        }
+    }
+
+    /// Adverts as a MeshCore observer: the companion is the observer, under a region code.
+    private var observerSection: some View {
+        Section {
+            Toggle(tr("set.observer"), isOn: $model.settingsDraft.observerAdverts).helpButton(.observer)
+            if model.settingsDraft.observerAdverts {
+                LabeledContent {
+                    TextField("VIE", text: $model.settingsDraft.observerRegion)
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                        .foregroundStyle(Theme.accent)
+                        .focused($focused)
+                } label: {
+                    Text(tr("set.observerRegion")).fixedSize()
+                }
+                .helpButton(.observerRegion)
+                if !Observer.regionValid(model.settingsDraft.observerRegion) {
+                    Label(tr("set.err.observerRegion"), systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote).foregroundStyle(Theme.amber)
+                } else if model.connected {
+                    Text(tr("set.observerSent.fmt", model.observerSent)).font(.footnote).foregroundStyle(Theme.muted)
+                }
+            }
+        } header: {
+            Text(tr("set.observerHeader"))
         }
     }
 

@@ -245,6 +245,8 @@ final class AppModel: ObservableObject {
     var paused = false
     var rxTotal = 0
     var rfLogged = 0
+    /// Adverts queued for the observer topic this session (Settings › Advanced shows it).
+    @Published var observerSent = 0
     var nodeKeys: [String] = []
     var hexCells = Set<String>()
     var rxTimes: [Millis] = []
