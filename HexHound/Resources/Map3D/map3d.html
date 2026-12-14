@@ -410,6 +410,19 @@
   // (EXAG), so what the eye sees and what is marked agree.
   // Grouping on: the plain dots start at CLUSTER_Z and the groups show below it.
   const CLUSTER_Z = 8;
+  // Node bubbles: the symbols show from ICON_Z (NodeLayer.iconZoom); NODE_K scales the
+  // bubble against the flat map's (seen at a slant, a ground dot looks smaller).
+  const ICON_Z = 11, NODE_K = 1.25;
+  // The role symbols as pictures from the app (RoleIcon.pageIcons), added to every style.
+  const ICONS = {};
+  function addIcons() {
+    for (const [name, url] of Object.entries(ICONS)) {
+      if (map.hasImage(name)) continue;
+      const img = new Image();
+      img.onload = () => { if (!map.hasImage(name)) map.addImage(name, img, { pixelRatio: 2 }); };
+      img.src = url;
+    }
+  }
   function applyCluster() {
     for (const id of ['hh-nodes-glow', 'hh-nodes']) if (map.getLayer(id)) map.setLayerZoomRange(id, S.cluster ? CLUSTER_Z : 0, 24);
     for (const id of ['hh-cl', 'hh-cl-count', 'hh-cl-dots']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', S.cluster ? 'visible' : 'none');
@@ -921,8 +934,9 @@
     // The dots lie on the ground (drawn in the map's perspective, smaller far away) on a soft
     // glow of their colour, so they sit in the map rather than float over it.
     const nodeColor = ['match', role, 'repeater', '#D55E00', 'companion', '#56B4E9', 'room', '#009E73', 'sensor', '#F0E442', '#9E9E9E'];
-    const nodeRadius = k => ['interpolate', ['linear'], ['zoom'], 6, ['match', role, 'repeater', 2.5 * k, 2 * k],
-                             11, ['match', role, 'repeater', 4.5 * k, 3.5 * k], 16, ['match', role, 'repeater', 7 * k, 5.5 * k]];
+    // The same size for every role (as on the flat map: NodeLayer.radius); from ICON_Z on
+    // the bubble grows to hold the role's symbol (RoleIcon).
+    const nodeRadius = k => ['interpolate', ['linear'], ['zoom'], 6, 2.5 * k, 10, 4 * k, ICON_Z, 7.5 * k, 16, 11 * k];
     const onGround = { 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map' };
     // Links between nodes on the ground, under the nodes (same look as the flat map): the
     // important links in CoreScope's accent blue, a tapped node's neighbours in cyan, rings
@@ -937,11 +951,20 @@
       paint: { ...onGround, 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 8, 11, 13, 16, 18],
                'circle-stroke-color': '#00e5ff', 'circle-stroke-width': 2 } });
     map.addLayer({ id: 'hh-nodes-glow', type: 'circle', source: 'hh-nodes',
-      paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(4.2), 'circle-opacity': 0.45, 'circle-blur': 0.75 } });
+      paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(2.6), 'circle-opacity': 0.45, 'circle-blur': 0.75 } });
     // Seen at a slant a ground dot is foreshortened: a bit larger than the flat map's.
     map.addLayer({ id: 'hh-nodes', type: 'circle', source: 'hh-nodes',
-      paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(1.6),
+      paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(NODE_K),
                'circle-stroke-color': S.dark ? 'rgba(0,0,0,0.85)' : '#fff', 'circle-stroke-width': 2 } });
+    // the role's symbol in the bubble, standing up to face you (readable at a slant), once there is room
+    addIcons();
+    map.addLayer({ id: 'hh-nodes-icon', type: 'symbol', source: 'hh-nodes', minzoom: ICON_Z - 0.2,
+      layout: { 'icon-image': ['match', role, 'repeater', 'hh-role-repeater', 'companion', 'hh-role-companion', 'room', 'hh-role-room',
+                               'sensor', 'hh-role-sensor', 'hh-role-other'],
+                'icon-size': ['interpolate', ['linear'], ['zoom'], ICON_Z, 0.56 * NODE_K / 1.25, 16, 0.83 * NODE_K / 1.25],
+                'icon-allow-overlap': true, 'icon-ignore-placement': true,
+                'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport' },
+      paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], ICON_Z - 0.2, 0, ICON_Z, 1] } });
     const isCl = ['has', 'point_count'];
     map.addLayer({ id: 'hh-cl', type: 'circle', source: 'hh-nodes-cl', filter: isCl, maxzoom: CLUSTER_Z,
       paint: { ...onGround, 'circle-color': ['step', ['get', 'point_count'], '#9A4A0C', 10, '#C2560A', 50, '#DD5A06', 200, '#F04A00'],
@@ -951,7 +974,7 @@
       layout: { 'text-field': ['to-string', ['get', 'point_count']], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true },
       paint: { 'text-color': '#fff' } });
     map.addLayer({ id: 'hh-cl-dots', type: 'circle', source: 'hh-nodes-cl', filter: ['!', isCl], maxzoom: CLUSTER_Z,
-      paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(1.6),
+      paint: { ...onGround, 'circle-color': nodeColor, 'circle-radius': nodeRadius(NODE_K),
                'circle-stroke-color': S.dark ? 'rgba(0,0,0,0.85)' : '#fff', 'circle-stroke-width': 2 } });
     applyCluster();
     map.addLayer(SIGHT.layer);
@@ -981,7 +1004,7 @@
     // getting solid as you zoom in (as on the flat map).
     map.addLayer({ id: 'hh-nodes-label', type: 'symbol', source: 'hh-nodes', minzoom: 9, filter: pinFilter(),
       layout: { 'text-field': ['step', ['zoom'], ['case', ['==', role, 'repeater'], ['get', 'label'], ''], 11, ['get', 'label']],
-                'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 9, 12, 11.5, 15, 14, 18, 17], 'text-max-width': 16, 'text-anchor': 'top', 'text-offset': [0, 0.7],
+                'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 9, 12, 11.5, 15, 14, 18, 17], 'text-max-width': 16, 'text-anchor': 'top', 'text-offset': [0, 1.1],
                 'symbol-sort-key': ['case', ['==', role, 'repeater'], 0, 1] },
       paint: { 'text-color': S.dark ? '#e0e0e0' : '#262626', 'text-halo-color': S.dark ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.95)',
                'text-halo-width': ['interpolate', ['linear'], ['zoom'], 9, 1, 14, 1.8],
@@ -1136,6 +1159,7 @@
         map.addLayer({ id: 'hh-pred-img', type: 'raster', source: 'hh-pred-img', paint: { 'raster-opacity': 1, 'raster-fade-duration': 0 } }, 'hh-gaps-fill');
       }
     },
+    setRoleIcons(icons) { Object.assign(ICONS, icons); if (map.isStyleLoaded() || map.getLayer('hh-nodes')) addIcons(); },
     setCool(on) { cool = !!on; applyCool(); },
     // Jump (handing over from the flat map) or ease (following); bearing null keeps it.
     camera(c) {

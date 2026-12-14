@@ -40,9 +40,9 @@ struct LegendView: View {
             }
             group(tr("legend.nodes")) {
                 ForEach(Theme.roleColors, id: \.role) { r in
-                    row(tr(Self.roleKey(r.role))) { dot(Theme.role(r.role)) }
+                    row(tr(Self.roleKey(r.role))) { RoleBadge(role: r.role, size: 20) }
                 }
-                row(tr("role.unknown")) { dot(Theme.role("")) }
+                row(tr("role.unknown")) { RoleBadge(role: "", size: 20) }
                 row(tr("legend.group")) {
                     ZStack {
                         Circle().fill(Color.orange.opacity(0.85))

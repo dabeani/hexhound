@@ -1076,3 +1076,30 @@ struct PredictionOverlayTests {
         }
     }
 }
+
+@Suite("role symbols")
+@MainActor
+struct RoleIconTests {
+    @Test func everyRoleHasItsSymbolAndTheSameSize() {
+        #expect(RoleIcon.imageName("repeater") == "hh-role-repeater")
+        #expect(RoleIcon.imageName("") == "hh-role-other")
+        #expect(RoleIcon.imageName("gateway") == "hh-role-other") // unknown roles: the question mark
+        let symbols: [String] = RoleIcon.roles.map { RoleIcon.symbol($0) }
+        let distinct = Set(symbols).count
+        #expect(distinct == RoleIcon.roles.count) // each its own symbol
+        for r in RoleIcon.roles {
+            #expect(UIImage(systemName: RoleIcon.symbol(r)) != nil, "missing SF Symbol for \(r)")
+            #expect(RoleIcon.badge(r, diameter: 20).size == CGSize(width: 20, height: 20))
+            #expect(RoleIcon.glyph(r).size == CGSize(width: 20, height: 20))
+        }
+        #expect(RoleIcon.pageIcons().count == RoleIcon.roles.count)
+        // the map expression names an image for each known role and falls back to "other"
+        let e = RoleIcon.imageExpression
+        #expect(e.last as? String == "hh-role-other")
+        let expected = 11 // "match", ["get", "role"], 4 × (role, image), the fallback
+        #expect(e.count == expected)
+        // the bubble is the same size for every role (no role in the radius expression)
+        let radius = String(describing: NodeLayer.radius(scale: 1))
+        #expect(!radius.contains("repeater"))
+    }
+}

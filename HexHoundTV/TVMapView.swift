@@ -366,7 +366,7 @@ struct TVNodeRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Circle().fill(Theme.role(node.role)).frame(width: 14, height: 14)
+                RoleBadge(role: node.role, size: 30)
                     .shadow(color: Theme.role(node.role).opacity(0.8), radius: 4)
                 Text(node.name.isEmpty ? tr("node.unnamed") : node.name).lineLimit(1)
                 Spacer()
@@ -408,7 +408,7 @@ struct TVNodeCard: View {
             HStack(spacing: 18) {
                 ZStack {
                     Circle().fill(Theme.role(node.role).opacity(0.25)).frame(width: 52, height: 52)
-                    Circle().fill(Theme.role(node.role)).frame(width: 22, height: 22)
+                    RoleBadge(role: node.role, size: 38)
                         .shadow(color: Theme.role(node.role), radius: 8)
                 }
                 VStack(alignment: .leading, spacing: 2) {

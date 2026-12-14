@@ -39,7 +39,7 @@ extension AppModel {
             // the made-up neighbours also stand on the map as nodes, with their names
             coverage.fakeNodes = DemoDrive.nodes.enumerated().map { i, k in
                 let p = drive.nodePosition(i)
-                return MeshNode(pubkey: k, name: Self.shotNames[i % Self.shotNames.count], role: i % 5 == 3 ? "room" : "repeater",
+                return MeshNode(pubkey: k, name: Self.shotNames[i % Self.shotNames.count], role: ["repeater", "repeater", "companion", "room", "sensor", "repeater"][i % 6],
                                 lat: p.lat, lon: p.lon, hashSize: 2)
             }
             coverage.loadNodes()

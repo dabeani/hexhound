@@ -836,6 +836,16 @@ final class OSMMap: NSObject {
         clDots.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
         style.addLayer(clDots)
         applyCluster()
+        // the role's symbol in the bubble, once there is room for it
+        for r in RoleIcon.roles { style.setImage(RoleIcon.glyph(r), forName: RoleIcon.imageName(r)) }
+        let icons = MLNSymbolStyleLayer(identifier: "hh-nodes-icon", source: nodesSrc)
+        icons.minimumZoomLevel = Float(NodeLayer.iconZoom - 0.2)
+        icons.iconImageName = NSExpression(mglJSONObject: RoleIcon.imageExpression)
+        icons.iconScale = NSExpression(mglJSONObject: NodeLayer.iconSize)
+        icons.iconAllowsOverlap = NSExpression(forConstantValue: true)
+        icons.iconIgnoresPlacement = NSExpression(forConstantValue: true)
+        icons.iconOpacity = NSExpression(mglJSONObject: ["interpolate", ["linear"], ["zoom"], NodeLayer.iconZoom - 0.2, 0, NodeLayer.iconZoom, 1])
+        style.addLayer(icons)
         let names = MLNSymbolStyleLayer(identifier: "hh-nodes-label", source: nodesSrc)
         names.minimumZoomLevel = Float(NodeLayer.labelMinZoom)
         names.text = NSExpression(mglJSONObject: NodeLayer.label)
@@ -844,7 +854,7 @@ final class OSMMap: NSObject {
         names.textOpacity = NSExpression(mglJSONObject: NodeLayer.textOpacity)
         names.maximumTextWidth = NSExpression(forConstantValue: 16)   // ems: a name stays on one line
         names.textAnchor = NSExpression(forConstantValue: "top")
-        names.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 0.7)))
+        names.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 1.0)))
         names.textColor = NSExpression(forConstantValue: dark ? UIColor(white: 0.88, alpha: 1) : UIColor(white: 0.15, alpha: 1))
         names.textHaloColor = NSExpression(forConstantValue: dark ? UIColor(white: 0, alpha: 0.85) : UIColor(white: 1, alpha: 0.95))
         names.textHaloWidth = NSExpression(mglJSONObject: NodeLayer.haloWidth)

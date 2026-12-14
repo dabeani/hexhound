@@ -478,6 +478,9 @@ final class WebMap: NSObject {
             dirty = ["live", "server", "gaps", "trail", "me", "nodes", "links", "sel", "pred", "predImg"]
             push()
             if selectedLink != nil { runSelectLink() }
+            if let d = try? JSONSerialization.data(withJSONObject: RoleIcon.pageIcons()) {
+                run("hh.setRoleIcons(\(String(decoding: d, as: UTF8.self)))")
+            }
             run("hh.setCluster(\(cluster))")
             run("hh.nativeMouse()")
             if cool { run("hh.setCool(true)") }

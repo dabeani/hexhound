@@ -96,8 +96,9 @@ enum PeakLayer {
     }
 }
 
-/// CoreScope's nodes on the map (both maps; the 3D page has the same values): a dot in the
-/// role's colour (CoreScope's own colours), repeaters a little larger. Labels: repeaters
+/// CoreScope's nodes on the map (both maps; the 3D page has the same values): a bubble in
+/// the role's colour (CoreScope's own colours), the same size for every role, with the
+/// role's symbol in it once zoomed in far enough to read it (RoleIcon). Labels: repeaters
 /// from zoom 9, the rest from 11, repeaters placed first; faint and small far out, growing
 /// and getting solid as you zoom in.
 enum NodeLayer {
@@ -108,11 +109,15 @@ enum NodeLayer {
         for c in colors { m += [c.role, c.hex] }
         return m + [otherHex]
     }
-    /// Radius by zoom, repeaters larger; `scale` for the glow under the dot.
+    /// Radius by zoom, the same for every role; `scale` for the glow under the bubble.
+    /// From iconZoom on it grows to hold the symbol.
     static func radius(scale k: Double) -> [Any] {
-        func r(_ rep: Double, _ other: Double) -> [Any] { ["match", ["get", "role"], "repeater", rep * k, other * k] }
-        return ["interpolate", ["linear"], ["zoom"], 6, r(2.5, 2), 11, r(4.5, 3.5), 16, r(7, 5.5)]
+        ["interpolate", ["linear"], ["zoom"], 6, 2.5 * k, 10, 4 * k, iconZoom, 7.5 * k, 16, 11 * k]
     }
+    /// The symbols show from here (smaller, they could not be read).
+    static let iconZoom = 11.0
+    /// The symbol's size: about 1.2 × the bubble's radius, on a 20-point image.
+    static var iconSize: [Any] { ["interpolate", ["linear"], ["zoom"], iconZoom, 0.45, 16, 0.66] }
     static var label: [Any] {
         ["step", ["zoom"], ["case", ["==", ["get", "role"], "repeater"], ["get", "label"], ""], 11, ["get", "label"]]
     }

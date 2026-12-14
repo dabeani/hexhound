@@ -690,7 +690,8 @@ enum PinImages {
     static func node(_ l: PinLook) -> UIImage {
         let key = "\(l.role)|\(l.selected)|\(l.favorite)|\(l.hover)"
         if let i = cache[key] { return i }
-        let dot: CGFloat = l.selected ? 26 : l.role == "repeater" ? 18 : 13
+        // the same size for every role, the role's symbol inside (RoleIcon)
+        let dot: CGFloat = l.selected ? 30 : 22
         let side: CGFloat = 52
         let img = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { ctx in
             let c = ctx.cgContext
@@ -711,6 +712,8 @@ enum PinImages {
             c.setStrokeColor(UIColor.black.withAlphaComponent(0.6).cgColor)
             c.setLineWidth(2)
             c.strokeEllipse(in: CGRect(x: mid - dot / 2, y: mid - dot / 2, width: dot, height: dot))
+            let g = dot * 0.6
+            RoleIcon.draw(l.role, in: CGRect(x: mid - g / 2, y: mid - g / 2, width: g, height: g))
             if l.favorite {
                 let star = UIImage(systemName: "star.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .bold))?
                     .withTintColor(.systemYellow, renderingMode: .alwaysOriginal)

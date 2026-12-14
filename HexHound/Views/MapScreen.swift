@@ -541,8 +541,7 @@ private struct NodeSheet: View {
                 Section {
                     LabeledContent(tr("node.role")) {
                         HStack(spacing: 6) {
-                            Circle().fill(Color(uiColor: NodeLayer.uiColor(role: node.role)))
-                                .frame(width: 9, height: 9)
+                            RoleBadge(role: node.role, size: 20)
                             Text(tr(node.role.isEmpty ? "role.unknown" : "role." + node.role))
                         }
                     }
@@ -577,7 +576,7 @@ extension NodeSheet {
                         if let n = coverage.node(nb.pubkey) { coverage.selectedNode = n; coverage.loadNeighbors(n) }
                     } label: {
                         HStack(spacing: 8) {
-                            Circle().fill(Color(uiColor: NodeLayer.uiColor(role: nb.role))).frame(width: 9, height: 9)
+                            RoleBadge(role: nb.role, size: 18)
                             Text((nb.name.isEmpty ? String(nb.pubkey.prefix(8)).uppercased() : nb.name) + (nb.ambiguous ? " ?" : ""))
                                 .lineLimit(1).truncationMode(.middle)
                             Spacer()
@@ -759,7 +758,7 @@ private struct NodeSearch: View {
     private func row(_ n: MeshNode) -> some View {
         Button { pick(n) } label: {
             HStack(spacing: 8) {
-                Circle().fill(Color(uiColor: NodeLayer.uiColor(role: n.role))).frame(width: 9, height: 9)
+                RoleBadge(role: n.role, size: 18)
                 Text(n.name.isEmpty ? tr("node.unnamed") : n.name).lineLimit(1).truncationMode(.middle)
                 if coverage.isFavorite(n) { Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow) }
                 Spacer()

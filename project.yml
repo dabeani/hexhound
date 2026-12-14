@@ -225,6 +225,7 @@ targets:
         excludes:
           - "Info.plist"
       - path: HexHound/App/Theme.swift
+      - path: HexHound/App/RoleIcon.swift
       - path: HexHound/App/L10n.swift
       - path: HexHound/Platform/LiveSocket.swift
       - path: HexHound/Model/NodePageModel.swift
