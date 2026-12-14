@@ -1,16 +1,31 @@
-// The Apple TV screen: a sidebar (search, layers, moving the map, favourites, the nodes in
-// view, settings) beside the map. Picking a node centres it and opens its card with the
-// phone's tabs (details, analytics, reach). The remote moves focus between the sidebar,
-// the map (swipe to pan it) and the card.
+// The Apple TV screen: a sidebar (live view, search, layers, moving the map, favourites,
+// the nodes in view, settings) beside the map. Picking a node centres it and opens its
+// card with the phone's tabs (details, analytics, reach). On the map a crosshair shows
+// which node a click opens; see TVMapKitView for the remote.
 import HexHoundKit
 import MapKit
 import SwiftUI
 
 struct TVRootView: View {
     @ObservedObject var model: TVMapModel
+    @Environment(\.scenePhase) private var phase
+    @State private var mapFocused = false
 
     var body: some View {
-        content.preferredColorScheme(model.appearance.scheme)
+        ZStack {
+            content
+            if model.liveViewOpen {
+                TVLiveView(model: model, store: model.liveStats)
+                    .transition(.opacity.combined(with: .scale(scale: 1.04)))
+                    .zIndex(2)
+            }
+        }
+        .animation(.easeInOut(duration: 0.35), value: model.liveViewOpen)
+        .preferredColorScheme(model.appearance.scheme)
+        // The lifecycle lives here, not in the App: SwiftUI may build the scene's content
+        // on its render thread, and a main-actor closure there stopped the app (1.2.0).
+        .onAppear { model.setActive(true); model.openLiveAtStartIfWanted() }
+        .onChange(of: phase) { _, p in model.setActive(p == .active) }
     }
 
     private var content: some View {
@@ -19,25 +34,51 @@ struct TVRootView: View {
             if model.selected == nil {
                 NavigationStack { TVSidebar(model: model) }
                     .frame(width: TVMapModel.sidebarWidth)
+                    .background(TVStyle.sidebarFill)
                     .transition(.move(edge: .leading))
             }
-            ZStack(alignment: .topTrailing) {
-                TVMap(model: model, clock: model.clock)
-                if let n = model.selected {
-                    TVNodeCard(model: model, page: model.page, node: n)
-                        .frame(width: TVMapModel.cardWidth)
-                        .padding(.vertical, 40).padding(.trailing, 40)
-                        .transition(.move(edge: .trailing))
+            GeometryReader { geo in
+                ZStack(alignment: .topTrailing) {
+                    TVMapKitView(model: model,
+                                 onFocus: { f in withAnimation(.easeOut(duration: 0.2)) { mapFocused = f } },
+                                 onMenu: {
+                                     if model.selected != nil { model.selected = nil } else { model.sidebarFocusRequest &+= 1 }
+                                 })
+                    if mapFocused {
+                        TVCrosshair(hover: model.hover, label: model.hover.map { $0.label(model.nodeLabel) })
+                            .position(x: model.selected != nil ? geo.size.width * TVMapModel.openMiddle : geo.size.width / 2,
+                                      y: geo.size.height / 2)
+                            .allowsHitTesting(false)
+                        Text(tr("tv.map.hint"))
+                            .font(.system(size: 22, weight: .medium)).foregroundStyle(.white.opacity(0.85))
+                            .padding(.horizontal, 22).padding(.vertical, 10)
+                            .background(.black.opacity(0.65), in: Capsule())
+                            .overlay(Capsule().stroke(Theme.accent.opacity(0.4), lineWidth: 1))
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                            .padding(.top, 40)
+                            // with a card open: over the free part of the map, not under the card
+                            .padding(.trailing, model.selected != nil ? TVMapModel.cardWidth + 40 : 0)
+                            .allowsHitTesting(false)
+                            .transition(.opacity)
+                    }
+                    if let n = model.selected {
+                        TVNodeCard(model: model, page: model.page, node: n)
+                            .frame(width: TVMapModel.cardWidth)
+                            .padding(.vertical, 40).padding(.trailing, 40)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
+                    if !model.status.isEmpty && !mapFocused {
+                        TVStatusPill(text: model.status, error: model.statusIsError)
+                            .padding(30)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                            .allowsHitTesting(false)
+                    }
                 }
-                if !model.status.isEmpty {
-                    Text(model.status)
-                        .font(.caption).foregroundStyle(model.statusIsError ? Theme.amber : Theme.muted)
-                        .padding(.horizontal, 20).padding(.vertical, 10)
-                        .background(.black.opacity(0.7), in: Capsule())
-                        .padding(30)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                .overlay(
+                    Rectangle().stroke(Theme.accent.opacity(mapFocused ? 0.8 : 0), lineWidth: 4)
+                        .shadow(color: Theme.accent.opacity(mapFocused ? 0.8 : 0), radius: 12)
                         .allowsHitTesting(false)
-                }
+                )
             }
         }
         .animation(.easeInOut(duration: 0.25), value: model.selected?.pubkey)
@@ -46,108 +87,65 @@ struct TVRootView: View {
     }
 }
 
-// MARK: Map
-
-struct TVMap: View {
-    @ObservedObject var model: TVMapModel
-    @ObservedObject var clock: TVLiveClock
-
-    var body: some View {
-        Map(position: $model.camera) {
-            ForEach(model.cells, id: \.cell) { c in
-                MapPolygon(coordinates: c.ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) })
-                    .foregroundStyle(Theme.snr(c.hasSig ? c.bestSnr : nil).opacity(0.33))
-                    .stroke(Theme.snr(c.hasSig ? c.bestSnr : nil).opacity(0.7), lineWidth: 1)
-            }
-            // dead spots: grey with a dashed red edge (as on the phone)
-            ForEach(model.gaps, id: \.cell) { g in
-                MapPolygon(coordinates: g.ring.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) })
-                    .foregroundStyle(Color.gray.opacity(0.18))
-                    .stroke(Color(hex: "#ff2e63").opacity(0.55), style: StrokeStyle(lineWidth: 2, dash: [6, 6]))
-            }
-            // important links: CoreScope's blue, stronger ones wider and brighter
-            ForEach(model.importantLinks, id: \.key) { l in
-                MapPolyline(coordinates: [CLLocationCoordinate2D(latitude: l.a.lat, longitude: l.a.lon),
-                                          CLLocationCoordinate2D(latitude: l.b.lat, longitude: l.b.lon)])
-                    .stroke(Color(hex: "#4a9eff").opacity(0.25 + 0.55 * l.weight),
-                            style: StrokeStyle(lineWidth: 1.5 * (1 + 6 * l.weight), lineCap: .round))
-            }
-            ForEach(model.lines) { l in
-                MapPolyline(coordinates: [l.a, l.b]).stroke(l.color, lineWidth: l.width)
-            }
-            // live routes: solid, on a dark casing like the phone's, fading out together
-            ForEach(model.livePaths) { p in
-                let o = TVMapModel.liveOpacity(age: clock.now.timeIntervalSince(p.at))
-                MapPolyline(coordinates: p.points)
-                    .stroke(Color.black.opacity(0.6 * o), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
-                MapPolyline(coordinates: p.points)
-                    .stroke(p.color.opacity(o), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
-            }
-            ForEach(model.groups) { g in
-                Annotation("", coordinate: g.coordinate, anchor: .center) { TVGroupPin(count: g.count) }
-            }
-            ForEach(model.pins, id: \.pubkey) { n in
-                Annotation("", coordinate: CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon), anchor: .center) {
-                    TVPin(node: n, selected: n.pubkey == model.selected?.pubkey, favorite: model.isFavorite(n),
-                          label: showLabel(n) ? n.label(model.nodeLabel) : nil)
-                }
-            }
-        }
-        .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
-        .environment(\.colorScheme, model.dark ? .dark : .light)
-        .onMapCameraChange(frequency: .onEnd) { ctx in model.cameraChanged(ctx.region) }
-    }
-
-    private func showLabel(_ n: MeshNode) -> Bool {
-        n.pubkey == model.selected?.pubkey || model.isFavorite(n)
-            || (model.region.map { $0.span.longitudeDelta < 0.25 } ?? false && n.role == "repeater")
-    }
+/// HexHound's night-radar look on the TV.
+enum TVStyle {
+    static let sidebarFill = LinearGradient(colors: [Color.black, Theme.hex(0x04161C)], startPoint: .top, endPoint: .bottom)
+    static let glow = Theme.hex(0x00E5FF)
+    static let lime = Theme.hex(0xA6FF3D)
 }
 
-struct TVPin: View {
-    let node: MeshNode
-    let selected: Bool
-    let favorite: Bool
+/// The middle of the map while it has the focus: a scope crosshair, with the node under it.
+struct TVCrosshair: View {
+    let hover: MeshNode?
     let label: String?
 
     var body: some View {
-        VStack(spacing: 4) {
-            ZStack {
-                if selected { Circle().stroke(Theme.accent, lineWidth: 4).frame(width: 40, height: 40) }
-                Circle().fill(Theme.role(node.role)).frame(width: size, height: size)
-                    .overlay(Circle().stroke(.black.opacity(0.6), lineWidth: 2))
-                if favorite { Image(systemName: "star.fill").font(.system(size: 12)).foregroundStyle(.yellow).offset(x: 14, y: -14) }
+        let c = hover == nil ? TVStyle.glow : TVStyle.lime
+        ZStack {
+            Circle().stroke(c.opacity(0.9), lineWidth: 2).frame(width: 64, height: 64)
+            ForEach(0..<4) { i in
+                Capsule().fill(c).frame(width: 3, height: 16)
+                    .offset(y: -40)
+                    .rotationEffect(.degrees(Double(i) * 90))
             }
+            Circle().fill(c).frame(width: 6, height: 6)
             if let label {
-                Text(label).font(.system(size: 18, weight: .semibold)).foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-                    .shadow(color: .black, radius: 3).lineLimit(2).fixedSize()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(label).font(.system(size: 26, weight: .bold)).foregroundStyle(.white).lineLimit(1)
+                    Text(tr("tv.map.open")).font(.system(size: 18, weight: .medium)).foregroundStyle(TVStyle.lime)
+                }
+                .padding(.horizontal, 18).padding(.vertical, 10)
+                .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(TVStyle.lime.opacity(0.6), lineWidth: 1))
+                .fixedSize()
+                .offset(x: 60, y: -70)
+                .frame(width: 0, height: 0, alignment: .bottomLeading)
             }
         }
+        .shadow(color: c.opacity(0.7), radius: 8)
+        .animation(.easeOut(duration: 0.15), value: hover?.pubkey)
     }
+}
 
-    private var size: CGFloat { selected ? 24 : node.role == "repeater" ? 16 : 12 }
+struct TVStatusPill: View {
+    let text: String
+    let error: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Circle().fill(error ? Theme.amber : TVStyle.lime).frame(width: 10, height: 10)
+                .shadow(color: error ? Theme.amber : TVStyle.lime, radius: 4)
+            Text(text).font(.system(size: 22, weight: .medium)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
+        }
+        .padding(.horizontal, 20).padding(.vertical, 10)
+        .background(.black.opacity(0.7), in: Capsule())
+        .overlay(Capsule().stroke((error ? Theme.amber : Theme.accent).opacity(0.35), lineWidth: 1))
+    }
 }
 
 extension RankedLink {
     /// The two ends (one line per pair).
     var key: String { a.pubkey + "|" + b.pubkey }
-}
-
-/// A group of nodes when zoomed out: an orange circle with their number, bigger and
-/// warmer for bigger groups (the phone's colours and steps).
-struct TVGroupPin: View {
-    let count: Int
-
-    var body: some View {
-        let d = 2 * 1.5 * (count >= 200 ? 25.0 : count >= 50 ? 20 : count >= 10 ? 16 : 13)
-        let fill = count >= 200 ? "#F04A00" : count >= 50 ? "#DD5A06" : count >= 10 ? "#C2560A" : "#9A4A0C"
-        Text("\(count)")
-            .font(.system(size: 18, weight: .bold)).foregroundStyle(.white)
-            .frame(width: d, height: d)
-            .background(Circle().fill(Color(hex: fill).opacity(0.85)))
-            .overlay(Circle().stroke(Color(red: 1, green: 0.55, blue: 0.1).opacity(0.95), lineWidth: 2))
-    }
 }
 
 // MARK: Sidebar
@@ -163,6 +161,10 @@ struct TVSidebar: View {
     var body: some View {
         List {
             Section {
+                Button { model.liveViewOpen = true } label: {
+                    TVLiveButtonLabel(focused: focus == "live")
+                }
+                .focused($focus, equals: "live")
                 NavigationLink { TVSearchView(model: model) } label: {
                     TVFocusLabel(title: tr("search.title"), icon: "magnifyingglass", focused: focus == "search")
                 }
@@ -171,6 +173,8 @@ struct TVSidebar: View {
                     TVFocusLabel(title: tr("tab.settings"), icon: "gearshape", focused: focus == "settings")
                 }
                 .focused($focus, equals: "settings")
+            } header: {
+                TVBrandHeader(host: ConfigLoader.webOrigin(model.address), live: model.showLive || model.liveViewOpen)
             }
             Section(tr("tv.move")) {
                 HStack(spacing: 20) {
@@ -249,7 +253,7 @@ struct TVSidebar: View {
                 }
             }
         }
-        .navigationTitle("HexHound")
+        .onChange(of: model.sidebarFocusRequest) { _, _ in focus = "live" }
         #if DEBUG
         .onAppear {
             if UserDefaults.standard.bool(forKey: "tvSettings") { settings = true }
@@ -264,6 +268,83 @@ struct TVSidebar: View {
 
     private func pad(_ icon: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: icon).frame(width: 90) }.buttonStyle(.bordered)
+    }
+}
+
+/// The name in the scope's colours, the server, and a dot while live packets run.
+struct TVBrandHeader: View {
+    let host: String
+    let live: Bool
+
+    var body: some View {
+        HStack(spacing: 18) {
+            TVHexLogo().frame(width: 64, height: 64)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("HEXHOUND")
+                    .font(.system(size: 40, weight: .heavy, design: .monospaced))
+                    .foregroundStyle(TVStyle.glow)
+                    .shadow(color: TVStyle.glow.opacity(0.8), radius: 10)
+                HStack(spacing: 8) {
+                    if live {
+                        Circle().fill(TVStyle.lime).frame(width: 9, height: 9).shadow(color: TVStyle.lime, radius: 4)
+                    }
+                    Text(host.isEmpty ? tr("tv.noServer") : host.replacingOccurrences(of: "https://", with: ""))
+                        .font(.system(size: 20, weight: .medium, design: .monospaced))
+                        .foregroundStyle(Theme.muted).lineLimit(1)
+                }
+            }
+        }
+        .textCase(nil)
+        .padding(.top, 30).padding(.bottom, 16)
+    }
+}
+
+/// A hexagon with a radar sweep, drawn (the app icon's mark).
+struct TVHexLogo: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let r = min(size.width, size.height) / 2 - 3
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            var hex = Path()
+            for i in 0..<6 {
+                let a = Double.pi / 180 * (60 * Double(i) - 90)
+                let p = CGPoint(x: c.x + r * cos(a), y: c.y + r * sin(a))
+                i == 0 ? hex.move(to: p) : hex.addLine(to: p)
+            }
+            hex.closeSubpath()
+            ctx.fill(hex, with: .color(.black))
+            for f in [0.35, 0.7] {
+                ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r * f, y: c.y - r * f, width: 2 * r * f, height: 2 * r * f)),
+                           with: .color(TVStyle.glow.opacity(0.35)), lineWidth: 1.5)
+            }
+            var wedge = Path()
+            wedge.move(to: c)
+            wedge.addArc(center: c, radius: r * 0.85, startAngle: .degrees(-80), endAngle: .degrees(-20), clockwise: false)
+            wedge.closeSubpath()
+            ctx.fill(wedge, with: .color(TVStyle.glow.opacity(0.35)))
+            ctx.stroke(hex, with: .color(TVStyle.glow), lineWidth: 3)
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x + r * 0.3, y: c.y - r * 0.5, width: 7, height: 7)), with: .color(TVStyle.lime))
+        }
+        .shadow(color: TVStyle.glow.opacity(0.7), radius: 8)
+    }
+}
+
+/// The sidebar's first row: the way into the live view.
+struct TVLiveButtonLabel: View {
+    let focused: Bool
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "dot.radiowaves.left.and.right")
+                .font(.system(size: 30, weight: .semibold))
+                .foregroundStyle(focused ? Color.black : TVStyle.lime)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tr("tv.live.title")).font(.system(size: 30, weight: .bold))
+                Text(tr("tv.live.sub")).font(.system(size: 20)).opacity(0.75)
+            }
+            .foregroundStyle(focused ? Color.black : Color.white)
+        }
+        .padding(.vertical, 6)
     }
 }
 
@@ -286,6 +367,7 @@ struct TVNodeRow: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 Circle().fill(Theme.role(node.role)).frame(width: 14, height: 14)
+                    .shadow(color: Theme.role(node.role).opacity(0.8), radius: 4)
                 Text(node.name.isEmpty ? tr("node.unnamed") : node.name).lineLimit(1)
                 Spacer()
                 Text(note ?? node.hash).font(.caption.monospaced()).foregroundStyle(Theme.muted)
@@ -323,12 +405,16 @@ struct TVNodeCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 16) {
-                Circle().fill(Theme.role(node.role)).frame(width: 18, height: 18)
+            HStack(spacing: 18) {
+                ZStack {
+                    Circle().fill(Theme.role(node.role).opacity(0.25)).frame(width: 52, height: 52)
+                    Circle().fill(Theme.role(node.role)).frame(width: 22, height: 22)
+                        .shadow(color: Theme.role(node.role), radius: 8)
+                }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(node.name.isEmpty ? tr("node.unnamed") : node.name).font(.title3.bold()).lineLimit(1)
+                    Text(node.name.isEmpty ? tr("node.unnamed") : node.name).font(.system(size: 38, weight: .bold)).lineLimit(1)
                     Text(tr(node.role.isEmpty ? "role.unknown" : "role." + node.role) + " · " + node.hash)
-                        .font(.caption).foregroundStyle(Theme.muted)
+                        .font(.system(size: 22, weight: .medium, design: .monospaced)).foregroundStyle(Theme.muted)
                 }
                 Spacer()
                 Button { model.toggleFavorite(node) } label: {
@@ -352,8 +438,12 @@ struct TVNodeCard: View {
             }
         }
         .padding(30)
-        .background(Theme.card.opacity(0.96), in: RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Theme.line, lineWidth: 1))
+        .background(
+            RoundedRectangle(cornerRadius: 28)
+                .fill(LinearGradient(colors: [Theme.card.opacity(0.97), Color.black.opacity(0.95)], startPoint: .top, endPoint: .bottom))
+        )
+        .overlay(RoundedRectangle(cornerRadius: 28).stroke(Theme.accent.opacity(0.45), lineWidth: 1.5))
+        .shadow(color: Theme.accent.opacity(0.25), radius: 30)
         .onExitCommand { model.selected = nil }
     }
 

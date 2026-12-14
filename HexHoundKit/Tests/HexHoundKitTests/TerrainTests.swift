@@ -152,11 +152,15 @@ import Testing
         for i in stride(from: 0, to: ras.rgba.count, by: 4) where ras.rgba[i + 3] > 0 {
             drawn += 1
             let a = Double(ras.rgba[i + 3]) / 255
-            #expect(abs(Double(ras.rgba[i + 1]) / a - 255) < 3) // lime's green, unpremultiplied
+            #expect(abs(Double(ras.rgba[i]) / a - 255) < 3) // red on the dark map, unpremultiplied
+            #expect(a <= 0.4) // see-through: the map stays readable
         }
         #expect(drawn > 64 * 64 / 10)
         let light = pred.raster(size: 64, palette: .lightMap)
         #expect(light.rgba != ras.rgba)
+        if let i = stride(from: 0, to: light.rgba.count, by: 4).first(where: { light.rgba[$0 + 3] > 0 }) {
+            #expect(light.rgba[i + 2] > light.rgba[i] && light.rgba[i + 2] > light.rgba[i + 1]) // blue on the light map
+        }
         #expect(ras.corners.count == 4)
         // compare: a measured point where it is open is confirmed, one behind the wall a surprise
         let cmp = pred.compare(measured: [west6, east6], res: 8, near: nil, maxTargets: 10)

@@ -159,10 +159,10 @@ public struct CoveragePrediction: Sendable {
         public init(r: UInt8, g: UInt8, b: UInt8, strongAlpha: Double, weakAlpha: Double) {
             self.r = r; self.g = g; self.b = b; self.strongAlpha = strongAlpha; self.weakAlpha = weakAlpha
         }
-        /// On the dark map: the app's lime.
-        public static let darkMap = Palette(r: 0xa6, g: 0xff, b: 0x3d, strongAlpha: 0.50, weakAlpha: 0.24)
-        /// On the light and the topographic map: a deep green that holds on white and relief.
-        public static let lightMap = Palette(r: 0x1b, g: 0x8a, b: 0x2c, strongAlpha: 0.55, weakAlpha: 0.27)
+        /// On the dark map: red, see-through so roads, names and relief stay readable.
+        public static let darkMap = Palette(r: 0xff, g: 0x2a, b: 0x2a, strongAlpha: 0.38, weakAlpha: 0.18)
+        /// On the light and the topographic map: blue, see-through in the same way.
+        public static let lightMap = Palette(r: 0x15, g: 0x65, b: 0xff, strongAlpha: 0.38, weakAlpha: 0.18)
     }
 
     public struct Raster: Sendable {

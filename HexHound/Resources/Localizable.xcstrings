@@ -11733,37 +11733,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ukazuje, kde by měl být repeater slyšet, na obou mapách (ve 3D nad skutečným terénem). Od antény aplikace sleduje 360 linií přes výšková data (Mapterhorn, asi 15–50 m) a v každém kroku odhadne signál: volný prostor a odraz od země v otevřeném terénu, plus útlum přes hřebeny v cestě, se zakřivením Země. Obarveno je jen tam, kde by spojení mělo fungovat, v barvě podle stylu mapy: sytě, kde je silné, světleji, kde je slabé. Neobarveno: ve stínu terénu nebo mimo dosah. Rádio je z vašeho companionu (spreading faktor, šířka pásma, coding rate, frekvence); s jiným připojeným companionem se přepočítá. Klepněte na mapu pro terénní profil k tomu bodu. Je to odhad pro plánování: budovy, stromy a vyzařovací diagramy nezná. Nikdy se neodešle; CoreScope dostane jen to, co slyšel váš companion."
+            "value": "Ukazuje, kde by měl být repeater slyšet, na obou mapách (ve 3D nad skutečným terénem). Od antény aplikace sleduje 360 linií přes výšková data (Mapterhorn, asi 15–50 m) a v každém kroku odhadne signál: volný prostor a odraz od země v otevřeném terénu, plus útlum přes hřebeny v cestě, se zakřivením Země. Obarveno je jen tam, kde by spojení mělo fungovat, červeně na tmavé mapě a modře na světlé, průsvitně, aby mapa zůstala čitelná: sytěji, kde je silné, světleji, kde je slabé. Neobarveno: ve stínu terénu nebo mimo dosah. Rádio je z vašeho companionu (spreading faktor, šířka pásma, coding rate, frekvence); s jiným připojeným companionem se přepočítá. Klepněte na mapu pro terénní profil k tomu bodu. Je to odhad pro plánování: budovy, stromy a vyzařovací diagramy nezná. Nikdy se neodešle; CoreScope dostane jen to, co slyšel váš companion."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt, wo ein Repeater zu hören sein sollte, auf beiden Karten (in 3D über dem echten Gelände). Von der Antenne aus folgt die App 360 Linien über die Höhendaten (Mapterhorn, etwa 15–50 m Auflösung) und schätzt das Signal bei jedem Schritt: Freiraum und Bodenreflexion im offenen Gelände, dazu die Dämpfung über Kämme im Weg, mit der Erdkrümmung. Gefärbt ist nur, wo die Verbindung gehen sollte, in einer Farbe passend zum Kartenstil: kräftig, wo sie stark ist, heller, wo sie schwach ist. Ungefärbt: vom Gelände abgeschattet oder außer Reichweite. Der Funk ist der deines Companions (Spreading-Faktor, Bandbreite, Coding-Rate, Frequenz); ist ein anderer Companion verbunden, wird neu berechnet. Tippe auf die Karte für das Geländeprofil bis dorthin. Eine Schätzung zur Planung: Gebäude, Bäume und Antennendiagramme kennt sie nicht. Sie wird nie hochgeladen; CoreScope bekommt nur, was dein Companion gehört hat."
+            "value": "Zeigt, wo ein Repeater zu hören sein sollte, auf beiden Karten (in 3D über dem echten Gelände). Von der Antenne aus folgt die App 360 Linien über die Höhendaten (Mapterhorn, etwa 15–50 m Auflösung) und schätzt das Signal bei jedem Schritt: Freiraum und Bodenreflexion im offenen Gelände, dazu die Dämpfung über Kämme im Weg, mit der Erdkrümmung. Gefärbt ist nur, wo die Verbindung gehen sollte, rot auf der dunklen Karte und blau auf der hellen, durchscheinend, damit die Karte lesbar bleibt: kräftiger, wo sie stark ist, heller, wo sie schwach ist. Ungefärbt: vom Gelände abgeschattet oder außer Reichweite. Der Funk ist der deines Companions (Spreading-Faktor, Bandbreite, Coding-Rate, Frequenz); ist ein anderer Companion verbunden, wird neu berechnet. Tippe auf die Karte für das Geländeprofil bis dorthin. Eine Schätzung zur Planung: Gebäude, Bäume und Antennendiagramme kennt sie nicht. Sie wird nie hochgeladen; CoreScope bekommt nur, was dein Companion gehört hat."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shows where a repeater should be heard, on both maps (in 3D over the real terrain). From the repeater's antenna the app follows 360 lines over the elevation data (Mapterhorn, about 15–50 m detail) and estimates the signal at every step: free space and ground reflection over open ground, plus the loss over ridges in the way, with the earth's curve. Only the area where the link should work is coloured, in a colour that suits the map style: full where it is strong, lighter where it is weak. Uncoloured: shadowed by terrain or out of range. The radio is your companion's (spreading factor, bandwidth, coding rate, frequency); with another companion connected, the prediction is calculated again. Tap the map for the terrain profile to that point. It is an estimate for planning: buildings, trees and antenna patterns are not known. It is never uploaded; CoreScope only gets what your companion heard."
+            "value": "Shows where a repeater should be heard, on both maps (in 3D over the real terrain). From the repeater's antenna the app follows 360 lines over the elevation data (Mapterhorn, about 15–50 m detail) and estimates the signal at every step: free space and ground reflection over open ground, plus the loss over ridges in the way, with the earth's curve. Only the area where the link should work is coloured, in red on the dark map and blue on the light one, see-through so the map stays readable: stronger where the link is strong, lighter where it is weak. Uncoloured: shadowed by terrain or out of range. The radio is your companion's (spreading factor, bandwidth, coding rate, frequency); with another companion connected, the prediction is calculated again. Tap the map for the terrain profile to that point. It is an estimate for planning: buildings, trees and antenna patterns are not known. It is never uploaded; CoreScope only gets what your companion heard."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Megmutatja, hol kellene hallani egy repeatert, mindkét térképen (3D-ben a valódi domborzat felett). Az antennától az app 360 vonalat követ a magassági adatokon (Mapterhorn, kb. 15–50 m felbontás), és minden lépésnél megbecsüli a jelet: szabad tér és talajvisszaverődés nyílt terepen, plusz a gerincek okozta csillapítás, a Föld görbületével. Csak ott van színezve, ahol a kapcsolatnak működnie kellene, a térképstílushoz illő színnel: teli, ahol erős, világosabb, ahol gyenge. Színezetlen: a domborzat árnyékolja vagy hatótávon kívül. A rádió a companionodé (spreading factor, sávszélesség, coding rate, frekvencia); másik companion csatlakozásakor újraszámol. Koppints a térképre a domborzati profilért addig a pontig. Tervezési becslés: épületeket, fákat és antennamintákat nem ismer. Sosem töltődik fel; a CoreScope csak azt kapja, amit a companionod hallott."
+            "value": "Megmutatja, hol kellene hallani egy repeatert, mindkét térképen (3D-ben a valódi domborzat felett). Az antennától az app 360 vonalat követ a magassági adatokon (Mapterhorn, kb. 15–50 m felbontás), és minden lépésnél megbecsüli a jelet: szabad tér és talajvisszaverődés nyílt terepen, plusz a gerincek okozta csillapítás, a Föld görbületével. Csak ott van színezve, ahol a kapcsolatnak működnie kellene, pirossal a sötét térképen és kékkel a világoson, áttetszően, hogy a térkép olvasható maradjon: erősebben, ahol erős, világosabb, ahol gyenge. Színezetlen: a domborzat árnyékolja vagy hatótávon kívül. A rádió a companionodé (spreading factor, sávszélesség, coding rate, frekvencia); másik companion csatlakozásakor újraszámol. Koppints a térképre a domborzati profilért addig a pontig. Tervezési becslés: épületeket, fákat és antennamintákat nem ismer. Sosem töltődik fel; a CoreScope csak azt kapja, amit a companionod hallott."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toont waar een repeater te horen zou moeten zijn, op beide kaarten (in 3D over het echte terrein). Vanaf de antenne volgt de app 360 lijnen over de hoogtegegevens (Mapterhorn, ongeveer 15–50 m detail) en schat bij elke stap het signaal: vrije ruimte en grondreflectie in open terrein, plus het verlies over heuvelruggen in de weg, met de kromming van de aarde. Alleen waar de verbinding zou moeten werken is gekleurd, in een kleur die bij de kaartstijl past: vol waar ze sterk is, lichter waar ze zwak is. Ongekleurd: afgeschermd door terrein of buiten bereik. De radio is die van je companion (spreading factor, bandbreedte, coding rate, frequentie); met een andere companion verbonden wordt opnieuw berekend. Tik op de kaart voor het terreinprofiel tot dat punt. Een schatting om te plannen: gebouwen, bomen en antennepatronen zijn niet bekend. Wordt nooit geüpload; CoreScope krijgt alleen wat je companion hoorde."
+            "value": "Toont waar een repeater te horen zou moeten zijn, op beide kaarten (in 3D over het echte terrein). Vanaf de antenne volgt de app 360 lijnen over de hoogtegegevens (Mapterhorn, ongeveer 15–50 m detail) en schat bij elke stap het signaal: vrije ruimte en grondreflectie in open terrein, plus het verlies over heuvelruggen in de weg, met de kromming van de aarde. Alleen waar de verbinding zou moeten werken is gekleurd, rood op de donkere kaart en blauw op de lichte, doorschijnend zodat de kaart leesbaar blijft: voller waar ze sterk is, lichter waar ze zwak is. Ongekleurd: afgeschermd door terrein of buiten bereik. De radio is die van je companion (spreading factor, bandbreedte, coding rate, frequentie); met een andere companion verbonden wordt opnieuw berekend. Tik op de kaart voor het terreinprofiel tot dat punt. Een schatting om te plannen: gebouwen, bomen en antennepatronen zijn niet bekend. Wordt nooit geüpload; CoreScope krijgt alleen wat je companion hoorde."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ukazuje, kde by mal byť repeater počuť, na oboch mapách (v 3D nad skutočným terénom). Od antény aplikácia sleduje 360 línií cez výškové dáta (Mapterhorn, asi 15–50 m) a v každom kroku odhadne signál: voľný priestor a odraz od zeme v otvorenom teréne, plus útlm cez hrebene v ceste, so zakrivením Zeme. Zafarbené je len tam, kde by spojenie malo fungovať, vo farbe podľa štýlu mapy: sýto, kde je silné, svetlejšie, kde je slabé. Nezafarbené: v tieni terénu alebo mimo dosahu. Rádio je z vášho companionu (spreading faktor, šírka pásma, coding rate, frekvencia); s iným pripojeným companionom sa prepočíta. Ťuknite na mapu pre terénny profil k tomu bodu. Je to odhad na plánovanie: budovy, stromy a vyžarovacie diagramy nepozná. Nikdy sa neodošle; CoreScope dostane len to, čo počul váš companion."
+            "value": "Ukazuje, kde by mal byť repeater počuť, na oboch mapách (v 3D nad skutočným terénom). Od antény aplikácia sleduje 360 línií cez výškové dáta (Mapterhorn, asi 15–50 m) a v každom kroku odhadne signál: voľný priestor a odraz od zeme v otvorenom teréne, plus útlm cez hrebene v ceste, so zakrivením Zeme. Zafarbené je len tam, kde by spojenie malo fungovať, červenou na tmavej mape a modrou na svetlej, priesvitne, aby mapa zostala čitateľná: sýtejšie, kde je silné, svetlejšie, kde je slabé. Nezafarbené: v tieni terénu alebo mimo dosahu. Rádio je z vášho companionu (spreading faktor, šírka pásma, coding rate, frekvencia); s iným pripojeným companionom sa prepočíta. Ťuknite na mapu pre terénny profil k tomu bodu. Je to odhad na plánovanie: budovy, stromy a vyžarovacie diagramy nepozná. Nikdy sa neodošle; CoreScope dostane len to, čo počul váš companion."
           }
         }
       }
@@ -12055,6 +12055,47 @@
         }
       }
     },
+    "help.tvLive": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celá obrazovka jako přehled sítě pro televizor, který zůstává zapnutý. Vlevo radar kolem středu mapy: uzly jako body podle směru a vzdálenosti a každý živý paket jako záblesk tam, kudy prošel. Vpravo živý kanál CoreScope v číslech: pakety za minutu s posledními deseti minutami, uzly aktivní za posledních deset minut, nejaktivnější uzel, typy paketů a nejnovější pakety. Spořič obrazovky zůstává vypnutý, dokud se zobrazuje. Menu se vrátí na mapu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der ganze Bildschirm als Dashboard des Mesh, für einen Fernseher, der an bleibt. Links ein Radar um die Kartenmitte: die Nodes als Punkte nach Richtung und Entfernung und jedes Live-Paket als Leuchtpunkt, wo es vorbeikam. Rechts der Live-Feed von CoreScope in Zahlen: Pakete pro Minute mit den letzten zehn Minuten, die in den letzten zehn Minuten aktiven Nodes, der aktivste Node, die Pakettypen und die neuesten Pakete. Der Bildschirmschoner bleibt aus, solange sie läuft. Menu geht zurück zur Karte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whole screen as a dashboard of the mesh, for a TV that stays on. On the left a radar around the middle of the map: the nodes as dots by direction and distance, and every live packet as a blip where it passed. On the right CoreScope's live feed in numbers: packets per minute with the last ten minutes, the nodes active in the last ten minutes, the busiest node, the packet types and the latest packets. The screen saver stays off while it shows. Menu goes back to the map."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az egész képernyő a mesh műszerfalaként, bekapcsolva hagyott tévéhez. Bal oldalon radar a térkép közepe körül: a node-ok pontokként irány és távolság szerint, és minden élő csomag felvillan ott, ahol áthaladt. Jobb oldalon a CoreScope élő adatfolyama számokban: csomag percenként az utolsó tíz perccel, az utolsó tíz percben aktív node-ok, a legforgalmasabb node, a csomagtípusok és a legutóbbi csomagok. A képernyővédő kikapcsolva marad, amíg látszik. A Menu visszavisz a térképre."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het hele scherm als dashboard van de mesh, voor een tv die aan blijft. Links een radar rond het midden van de kaart: de nodes als stippen naar richting en afstand, en elk livepakket als oplichtend punt waar het langskwam. Rechts de livefeed van CoreScope in cijfers: pakketten per minuut met de laatste tien minuten, de nodes die de laatste tien minuten actief waren, de drukste node, de pakkettypes en de nieuwste pakketten. De schermbeveiliging blijft uit zolang ze toont. Menu gaat terug naar de kaart."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celá obrazovka ako prehľad siete pre televízor, ktorý zostáva zapnutý. Vľavo radar okolo stredu mapy: uzly ako body podľa smeru a vzdialenosti a každý živý paket ako záblesk tam, kade prešiel. Vpravo živý kanál CoreScope v číslach: pakety za minútu s posledných desiatimi minútami, uzly aktívne za posledných desať minút, najaktívnejší uzol, typy paketov a najnovšie pakety. Šetrič obrazovky zostáva vypnutý, kým sa zobrazuje. Menu sa vráti na mapu."
+          }
+        }
+      }
+    },
     "help.tvMapLook": {
       "extractionState": "manual",
       "localizations": {
@@ -12102,37 +12143,78 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posouvá mapu ovladačem: přiblížit a oddálit a posunout nahoru, dolů, doleva a doprava. Můžete také táhnout po ovladači, když má mapa fokus."
+            "value": "Posouvá mapu ovladačem. Přesuňte fokus na mapu (kliknutí šipkami) a pak táhněte po ovladači, abyste ji posunuli. Zaměřovač označuje střed: kliknutí otevře uzel pod ním, nebo přiblíží, pokud tam žádný není. Přehrát/pozastavit oddálí, Menu se vrátí na boční panel. Tlačítka zde mapu také přibližují a posouvají."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bewegt die Karte mit der Fernbedienung: hinein- und herauszoomen und nach oben, unten, links und rechts schieben. Du kannst auch auf der Fernbedienung wischen, während die Karte den Fokus hat."
+            "value": "Bewegt die Karte mit der Fernbedienung. Bring den Fokus auf die Karte (Pfeil-Klicks) und wische dann auf der Fernbedienung, um sie zu verschieben. Ein Fadenkreuz markiert die Mitte: Ein Klick öffnet den Node darunter oder zoomt hinein, wenn dort keiner ist. Play/Pause zoomt heraus, Menu geht zurück zur Seitenleiste. Die Tasten hier zoomen und verschieben die Karte ebenfalls."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moves the map with the remote: zoom in and out, and move it up, down, left and right. You can also swipe on the remote while the map has the focus."
+            "value": "Moves the map with the remote. Move the focus onto the map (arrow clicks), then swipe on the remote to move it. A crosshair marks the middle: a click opens the node under it, or zooms in where there is none. Play/Pause zooms out, Menu goes back to the sidebar. The buttons here zoom and move the map too."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A térképet a távirányítóval mozgatja: nagyítás, kicsinyítés, mozgatás fel, le, balra és jobbra. Húzhatsz is a távirányítón, amíg a térképen van a fókusz."
+            "value": "A térképet a távirányítóval mozgatja. Vidd a fókuszt a térképre (nyíl-kattintásokkal), majd húzz a távirányítón a mozgatáshoz. Célkereszt jelöli a közepét: egy kattintás megnyitja az alatta lévő node-ot, vagy nagyít, ha nincs ott egy sem. A Lejátszás/Szünet kicsinyít, a Menu visszavisz az oldalsávra. Az itteni gombok is nagyítanak és mozgatják a térképet."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beweegt de kaart met de afstandsbediening: in- en uitzoomen en omhoog, omlaag, links en rechts schuiven. Je kunt ook vegen op de afstandsbediening terwijl de kaart de focus heeft."
+            "value": "Beweegt de kaart met de afstandsbediening. Breng de focus op de kaart (pijlklikken) en veeg dan op de afstandsbediening om haar te verschuiven. Een vizier markeert het midden: een klik opent de node eronder, of zoomt in waar er geen is. Afspelen/pauze zoomt uit, Menu gaat terug naar de zijbalk. De knoppen hier zoomen en verschuiven de kaart ook."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posúva mapu ovládačom: priblížiť a oddialiť a posunúť hore, dole, doľava a doprava. Môžete aj potiahnuť po ovládači, keď má mapa fokus."
+            "value": "Posúva mapu ovládačom. Presuňte fokus na mapu (kliknutia šípkami) a potom potiahnite po ovládači, aby ste ju posunuli. Zameriavač označuje stred: kliknutie otvorí uzol pod ním, alebo priblíži, ak tam žiadny nie je. Prehrať/pozastaviť oddiali, Menu sa vráti na bočný panel. Tlačidlá tu mapu tiež približujú a posúvajú."
+          }
+        }
+      }
+    },
+    "help.tvStartLive": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound se při spuštění otevře rovnou v živém pohledu, takže zapnutý televizor hned ukazuje síť. Menu jde jako obvykle na mapu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound öffnet beim Start direkt die Live-Ansicht, sodass ein eingeschalteter Fernseher das Mesh sofort zeigt. Menu geht wie gewohnt zur Karte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound opens straight into the live view when it starts, so a TV left on shows the mesh at once. Menu goes to the map as usual."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A HexHound indításkor rögtön az élő nézetet nyitja meg, így a bekapcsolva hagyott tévé azonnal a mesh-t mutatja. A Menu a szokásos módon a térképre visz."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound opent bij het starten meteen de liveweergave, zodat een tv die aan blijft de mesh meteen toont. Menu gaat zoals gewoonlijk naar de kaart."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HexHound sa pri spustení otvorí rovno v živom pohľade, takže zapnutý televízor hneď ukazuje sieť. Menu ide ako zvyčajne na mapu."
           }
         }
       }
@@ -40259,6 +40341,703 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vrstvy"
+          }
+        }
+      }
+    },
+    "tv.live.active": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivní uzly · 10 min"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktive Nodes · 10 min"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active nodes · 10 min"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktív node-ok · 10 perc"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actieve nodes · 10 min"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktívne uzly · 10 min"
+          }
+        }
+      }
+    },
+    "tv.live.atStart": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Při spuštění otevřít živý pohled"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Start die Live-Ansicht öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the live view at start"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indításkor az élő nézet megnyitása"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bij het starten de liveweergave openen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pri spustení otvoriť živý pohľad"
+          }
+        }
+      }
+    },
+    "tv.live.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu: zpět na mapu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu: zurück zur Karte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu: back to the map"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu: vissza a térképre"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu: terug naar de kaart"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu: späť na mapu"
+          }
+        }
+      }
+    },
+    "tv.live.busiest": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejaktivnější uzel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivster Node"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busiest node"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legforgalmasabb node"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drukste node"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najaktívnejší uzol"
+          }
+        }
+      }
+    },
+    "tv.live.heardBy.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slyšel %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gehört von %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "heard by %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hallotta: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gehoord door %@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "počul %@"
+          }
+        }
+      }
+    },
+    "tv.live.hops.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d skoků"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d Hops"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d hops"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d ugrás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d hops"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d skokov"
+          }
+        }
+      }
+    },
+    "tv.live.inPackets.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v %d paketech · 10 min"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %d Paketen · 10 min"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %d packets · 10 min"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d csomagban · 10 perc"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %d pakketten · 10 min"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v %d paketoch · 10 min"
+          }
+        }
+      }
+    },
+    "tv.live.latest": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejnovější pakety"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neueste Pakete"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest packets"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legutóbbi csomagok"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwste pakketten"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najnovšie pakety"
+          }
+        }
+      }
+    },
+    "tv.live.nodes.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d uzlů na mapě · %d opakovačů"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d Nodes auf der Karte · %d Repeater"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d nodes on the map · %d repeaters"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d node a térképen · %d átjátszó"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d nodes op de kaart · %d repeaters"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d uzlov na mape · %d opakovačov"
+          }
+        }
+      }
+    },
+    "tv.live.perMin": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakety za minutu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakete pro Minute"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packets per minute"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csomag percenként"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakketten per minuut"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakety za minútu"
+          }
+        }
+      }
+    },
+    "tv.live.range.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar: %@ kolem středu mapy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar: %@ um die Kartenmitte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar: %@ around the middle of the map"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar: %@ a térkép közepe körül"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar: %@ rond het midden van de kaart"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar: %@ okolo stredu mapy"
+          }
+        }
+      }
+    },
+    "tv.live.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar a živá čísla"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar und Live-Zahlen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar and live numbers"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar és élő számok"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar en livecijfers"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radar a živé čísla"
+          }
+        }
+      }
+    },
+    "tv.live.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Živý pohled"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-Ansicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live view"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élő nézet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liveweergave"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Živý pohľad"
+          }
+        }
+      }
+    },
+    "tv.live.types": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typy paketů · 10 min"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakettypen · 10 min"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packet types · 10 min"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csomagtípusok · 10 perc"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakkettypes · 10 min"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typy paketov · 10 min"
+          }
+        }
+      }
+    },
+    "tv.live.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeká se na pakety…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte auf Pakete …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for packets…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Várakozás csomagokra…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachten op pakketten…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čaká sa na pakety…"
+          }
+        }
+      }
+    },
+    "tv.map.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tažení: posun · Klik: otevřít uzel nebo přiblížit · ⏯ oddálit · Menu: zpět"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wischen: bewegen · Klick: Node öffnen oder hineinzoomen · ⏯ herauszoomen · Menu: zurück"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe: move · Click: open node or zoom in · ⏯ zoom out · Menu: back"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Húzás: mozgatás · Kattintás: node megnyitása vagy nagyítás · ⏯ kicsinyítés · Menu: vissza"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vegen: verschuiven · Klik: node openen of inzoomen · ⏯ uitzoomen · Menu: terug"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potiahnutie: posun · Klik: otvoriť uzol alebo priblížiť · ⏯ oddialiť · Menu: späť"
+          }
+        }
+      }
+    },
+    "tv.map.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kliknutím otevřete"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicken zum Öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click to open"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kattints a megnyitáshoz"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik om te openen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kliknutím otvoríte"
           }
         }
       }

@@ -5,19 +5,25 @@ import SwiftUI
 
 @main
 struct HexHoundTVApp: App {
-    // Held, not observed (@State does not subscribe): as a @StateObject every live packet and
-    // camera move rebuilt the whole window from here, as it did on the phone (open menus
-    // reset). TVRootView observes the model and sets the look itself.
-    @State private var model = TVMapModel()
-    @Environment(\.scenePhase) private var phase
-
     var body: some Scene {
-        WindowGroup {
-            TVRootView(model: model)
-                .onAppear { model.setActive(true) }
-                .onChange(of: phase) { _, p in model.setActive(p == .active) }
-        }
+        // The scene's content is built by a closure SwiftUI may run on its render thread
+        // (com.apple.SwiftUI.AsyncRenderer). As a main-actor closure (reading @State and the
+        // scene phase here) Swift 6 stopped the app there: the crash of 1.2.0 on the Apple
+        // TV. This one is not tied to the main actor and only makes a plain value; the
+        // model and the lifecycle live in TVRootView.
+        WindowGroup { @Sendable in TVAppRoot() }
     }
+}
+
+/// Holds the one model, so the App itself has no state.
+@MainActor
+enum TVShared {
+    static let model = TVMapModel()
+}
+
+struct TVAppRoot: View {
+    nonisolated init() {}
+    var body: some View { TVRootView(model: TVShared.model) }
 }
 
 /// Settings: the CoreScope address, nothing else is needed.
@@ -28,6 +34,7 @@ struct TVSettingsView: View {
     @State private var picker = false
     @State private var helpOpen = false
     @State private var lookHelp = false
+    @State private var liveHelp = false
 
     var body: some View {
         Form {
@@ -69,6 +76,15 @@ struct TVSettingsView: View {
                 Text(tr("set.look"))
             }
             Section {
+                Toggle(tr("tv.live.atStart"), isOn: $model.startInLive)
+                Button { liveHelp = true } label: {
+                    TVFocusLabel(title: tr("help.menu"), icon: "questionmark.circle", focused: focus == "liveHelp")
+                }
+                .focused($focus, equals: "liveHelp")
+            } header: {
+                Text(tr("tv.live.title"))
+            }
+            Section {
                 Text(tr("tv.about"))
                 LabeledContent(tr("set.version"), value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
             } header: {
@@ -87,6 +103,7 @@ struct TVSettingsView: View {
         }
         .sheet(isPresented: $helpOpen) { HelpSheet(topics: [.corescope, .csPicker], title: tr("cs.title")) }
         .sheet(isPresented: $lookHelp) { HelpSheet(topics: [.appearance, .tvMapLook], title: tr("set.look")) }
+        .sheet(isPresented: $liveHelp) { HelpSheet(topics: [.tvLive, .tvStartLive], title: tr("tv.live.title")) }
         .navigationDestination(isPresented: $picker) {
             TVCoreScopePicker(http: model.http, current: model.address) { url in text = url; model.address = url }
         }

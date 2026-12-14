@@ -112,7 +112,7 @@ struct PredictPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "dot.radiowaves.up.forward").foregroundStyle(Theme.ok)
+                Image(systemName: "dot.radiowaves.up.forward").foregroundStyle(predict.dark() ? Color(red: 1, green: 0.3, blue: 0.3) : Color(red: 0.25, green: 0.55, blue: 1))
                 Text(predict.site?.name ?? "").font(.subheadline.weight(.semibold)).lineLimit(1)
                 Spacer(minLength: 4)
                 HelpButton([.predict, .predProfile, .predCompare], title: tr("pred.title"))
@@ -151,7 +151,7 @@ struct PredictPanel: View {
 
     @ViewBuilder private func result(_ r: CoveragePrediction) -> some View {
         // the same colour as on the map: strong full, weak lighter
-        let c = predict.dark() ? Color(red: 0.651, green: 1, blue: 0.239) : Color(red: 0.106, green: 0.541, blue: 0.173)
+        let c = predict.dark() ? Color(red: 1, green: 0.165, blue: 0.165) : Color(red: 0.082, green: 0.396, blue: 1)
         HStack(spacing: 10) {
             legend(c, 0.85, tr("pred.strong"), r.stats.strongPct)
             legend(c, 0.4, tr("pred.marginal"), r.stats.marginalPct)
