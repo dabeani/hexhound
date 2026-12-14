@@ -202,6 +202,8 @@ extension HelpTopic {
     static let search = HelpTopic("search", "search.title")
     static let tvMove = HelpTopic("tvMove", "tv.move")
     static let tvMapLook = HelpTopic("tvMapLook", "map.look")
+    static let tvLive = HelpTopic("tvLive", "tv.live.title")
+    static let tvStartLive = HelpTopic("tvStartLive", "tv.live.atStart")
     static let legend = HelpTopic("legend", "legend.title")
 
     /// Every topic (tests: each has a title and a text in every language).
@@ -209,12 +211,12 @@ extension HelpTopic {
                                    fullRfLog, rfSampler, regionDiscovery, nodeNames, verifyAdverts, discover, discoverTiming, uplinkPing, pingChannel, pingScope,
                                    uploads, sound, autoDriveMode, haptics, buzzFirstEver, buzzCells, buzzNodes, msgNotify, linkLoss, bgGps, verbose, shareLog, debugLog, advanced,
                                    viewer, appearance, coffee, radarMap, observer, observerRegion, watchApp, covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap,
-                                   map3d, mapLook, follow, headingUp, search, tvMove, tvMapLook, legend]
+                                   map3d, mapLook, follow, headingUp, search, tvMove, tvMapLook, tvLive, tvStartLive, legend]
 
     /// The phone's layers menu, explained at once.
     static let layersMenu: [HelpTopic] = [covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, mapLook, showOnMap]
     /// The Apple TV's sidebar (its own layers, and moving the map with the remote).
-    static let tvSidebar: [HelpTopic] = [tvMove, legend, covPeriod, gaps, nodes, cluster, nodeLabel, neighbors, links, livePackets, tvMapLook, search]
+    static let tvSidebar: [HelpTopic] = [tvLive, tvMove, legend, covPeriod, gaps, nodes, cluster, nodeLabel, neighbors, links, livePackets, tvMapLook, search]
     /// The 3D menu and the map's buttons (the Mac viewer has no GPS to follow or turn by).
     static let mapButtons: [HelpTopic] = [follow, headingUp, search, legend, map3d, mapLook]
     static func mapButtons(viewer: Bool) -> [HelpTopic] { viewer ? mapButtons.filter { $0 != follow && $0 != headingUp } : mapButtons }

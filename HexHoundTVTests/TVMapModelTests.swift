@@ -64,4 +64,60 @@ struct TVMapModelTests {
         #expect(!TVMapModel.liveGrouped(cluster: true, nodes: false, region: r(16)))
         #expect(!TVMapModel.liveGrouped(cluster: true, nodes: true, region: nil))
     }
+
+    /// Moving the map is a request with a new id each time; opening a node asks for that
+    /// node under the crosshair.
+    @Test func cameraRequestsCountUpAndAnOpenedNodeIsTheAnchor() {
+        let m = TVMapModel(http: NoHTTP())
+        let before = m.cameraRequest?.id ?? 0
+        m.move(to: MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 48, longitude: 16),
+                                      span: MKCoordinateSpan(latitudeDelta: 1, longitudeDelta: 2)))
+        let first = m.cameraRequest
+        #expect((first?.id ?? 0) > before && first?.anchor == nil)
+        let n = MeshNode(pubkey: "ab", name: "Hill", role: "repeater", lat: 48.2, lon: 16.3)
+        m.open(n)
+        #expect(m.selected?.pubkey == "ab")
+        #expect(m.cameraRequest!.id > first!.id)
+        #expect(abs(m.cameraRequest!.anchor!.latitude - 48.2) < 1e-9 && abs(m.cameraRequest!.anchor!.longitude - 16.3) < 1e-9)
+    }
+
+    /// "Open the live view at start" is kept, and opens it once at launch.
+    @Test func liveViewSettingIsKeptAndLiveViewOpens() {
+        let key = "hexhound.tv.startLive"
+        let old = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(old, forKey: key) }
+        UserDefaults.standard.removeObject(forKey: key)
+        let m = TVMapModel(http: NoHTTP())
+        #expect(!m.startInLive)                       // off unless chosen
+        m.startInLive = true
+        #expect(TVMapModel(http: NoHTTP()).startInLive)   // kept across launches
+        let m2 = TVMapModel(http: NoHTTP())
+        m2.openLiveAtStartIfWanted()
+        #expect(m2.liveViewOpen)
+        m2.liveViewOpen = false
+        m2.openLiveAtStartIfWanted()                  // only once, at launch
+        #expect(!m2.liveViewOpen)
+    }
+
+    /// The live view's radar: the range ends where the nearest nodes end, and a node due
+    /// north of the middle sits straight above it.
+    @Test func radarPlacesNodesByDirectionAndDistance() {
+        let c = LatLon(lat: 48, lon: 16)
+        let north = MeshNode(pubkey: "n", name: "N", role: "repeater", lat: 48.1, lon: 16)
+        let east = MeshNode(pubkey: "e", name: "E", role: "companion", lat: 48, lon: 16.1)
+        let s = TVRadarSnapshot.make(center: c, nodes: [north, east])
+        #expect(s.rangeM >= 5_000 && s.rangeM <= 150_000)
+        let n = s.dots.first { $0.repeater }!
+        #expect(abs(n.x) < 1e-6 && n.y < 0)            // up on the screen
+        let e = s.dots.first { !$0.repeater }!
+        #expect(e.x > 0 && abs(e.y) < 0.02)
+        #expect(TVRadarSnapshot.make(center: c, nodes: []).dots.isEmpty)
+    }
+}
+
+/// No network in tests.
+private struct NoHTTP: HTTPClient {
+    func send(method: String, url: String, headers: [String: String], body: Data?, timeout: TimeInterval) async throws -> HTTPResponse {
+        throw URLError(.notConnectedToInternet)
+    }
 }

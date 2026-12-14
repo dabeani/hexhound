@@ -2,6 +2,11 @@
 // neighbours and reach, and live packets, read from the CoreScope address entered in
 // Settings. Nothing is captured or sent: no companion, no GPS, no MQTT broker. The map is
 // Apple's MapKit (MapLibre has no tvOS build), so there is no 3D view.
+//
+// Speed: the map is a UIKit MKMapView (TVMapKitView) fed by this model. Coverage cells are
+// drawn by one overlay renderer, not thousands of SwiftUI shapes; live packets go straight
+// to their own renderer (onLive), so a busy feed never re-runs SwiftUI. The feed's JSON is
+// read off the main thread.
 import Foundation
 import HexHoundKit
 import MapKit
@@ -14,10 +19,12 @@ final class TVMapModel: ObservableObject {
     static let favoritesKey = "hexhound.tv.favorites"
     /// Never more node pins than this on screen (MapKit annotations are views).
     static let maxPins = 250
+    /// How near the crosshair a pin must be to count as under it (screen points).
+    static let hoverRadius: CGFloat = 60
     /// Never more coverage cells than this.
     static let maxCells = 2500
     /// How long a live packet stays on the map, in seconds.
-    static let liveS = 4.0
+    nonisolated static let liveS = 4.0
     static let sidebarWidth: CGFloat = 600
     static let cardWidth: CGFloat = 780
     static let screenWidth: Double = 1920
@@ -29,7 +36,8 @@ final class TVMapModel: ObservableObject {
     struct LivePath: Identifiable {
         let id = UUID()
         let points: [CLLocationCoordinate2D]
-        let color: Color
+        /// The packet type's colour, "#rrggbb".
+        let hex: String
         let at: Date
     }
 
@@ -51,7 +59,7 @@ final class TVMapModel: ObservableObject {
     @Published var dark: Bool { didSet { save(dark, "hexhound.tv.dark") } }
     /// The app's own look, as on the phone (dark unless chosen otherwise).
     @Published var appearance: Appearance { didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "hexhound.tv.appearance") } }
-    @Published private(set) var gaps: [CoverageGapCell] = []
+    @Published private(set) var gaps: [CoverageGapCell] = [] { didSet { coverageVersion &+= 1 } }
     @Published private(set) var importantLinks: [RankedLink] = []
     /// Nodes grouped on the map when zoomed out (with the pins that stay single).
     struct Group: Identifiable, Equatable {
@@ -66,12 +74,49 @@ final class TVMapModel: ObservableObject {
     @Published private(set) var nodes: [MeshNode] = []
     /// The nodes shown as pins: those in view (repeaters first), the open node and favourites.
     @Published private(set) var pins: [MeshNode] = []
-    @Published private(set) var cells: [CoverageCell] = []
+    @Published private(set) var cells: [CoverageCell] = [] { didSet { coverageVersion &+= 1 } }
+    /// Counts up with every new set of cells or dead spots: the map redraws its coverage
+    /// only then (comparing thousands of cells on every update would cost more).
+    private(set) var coverageVersion = 0
     @Published private(set) var neighbors: [MeshNeighbor]?
-    @Published private(set) var livePaths: [LivePath] = []
     @Published private(set) var status = ""
     @Published private(set) var statusIsError = false
-    @Published var camera: MapCameraPosition = .automatic
+    /// Where the map should go: the map view moves when the id changes.
+    struct CameraRequest: Equatable {
+        let id: Int
+        let region: MKCoordinateRegion
+        let animated: Bool
+        /// A point that must end up under the crosshair (an opened node).
+        var anchor: CLLocationCoordinate2D?
+        static func == (a: CameraRequest, b: CameraRequest) -> Bool { a.id == b.id }
+    }
+    @Published private(set) var cameraRequest: CameraRequest?
+    private var cameraSeq = 0
+    func move(to r: MKCoordinateRegion, animated: Bool = true, anchor: CLLocationCoordinate2D? = nil) {
+        cameraSeq += 1
+        cameraRequest = CameraRequest(id: cameraSeq, region: r, animated: animated, anchor: anchor)
+    }
+    /// The node under the map's crosshair (a click opens it).
+    @Published var hover: MeshNode?
+    /// The live view fills the screen (TVLiveView); it keeps the feed open on its own.
+    @Published var liveViewOpen = false { didSet { if liveViewOpen != oldValue { updateLive(); if liveViewOpen { publishStatsNow() } } } }
+    /// The live view's numbers, refreshed once a second (its own object: only it redraws).
+    let liveStats = TVLiveStatsStore()
+    /// Counts up when Menu on the map asks the sidebar to take the focus back.
+    @Published var sidebarFocusRequest = 0
+    /// Settings: open the live view when the app starts (a TV left on as a mesh dashboard).
+    @Published var startInLive: Bool { didSet { save(startInLive, "hexhound.tv.startLive") } }
+    private var startChecked = false
+
+    /// At launch only: the live view when chosen in Settings.
+    func openLiveAtStartIfWanted() {
+        guard !startChecked else { return }
+        startChecked = true
+        if startInLive { liveViewOpen = true }
+        #if DEBUG
+        if store.bool(forKey: "tvLive") { liveViewOpen = true }   // -tvLive YES (screenshots)
+        #endif
+    }
     @Published var selected: MeshNode? {
         didSet {
             guard selected?.pubkey != oldValue?.pubkey else { return }
@@ -125,8 +170,9 @@ final class TVMapModel: ObservableObject {
         dark = bool("hexhound.tv.dark", true)
         appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: "hexhound.tv.appearance") ?? "") ?? .dark
         favorites = s.stringArray(forKey: Self.favoritesKey) ?? []
+        startInLive = bool("hexhound.tv.startLive", false)
         socket.onMessage = { [weak self] t in self?.received(t) }
-        if let c = Self.parseCamera(s.string(forKey: Self.cameraKey)) { camera = .region(c) }
+        if let c = Self.parseCamera(s.string(forKey: Self.cameraKey)) { move(to: c, animated: false) }
         #if DEBUG
         if let a = s.string(forKey: "tvBase") { address = a }
         #endif
@@ -143,6 +189,7 @@ final class TVMapModel: ObservableObject {
     func setActive(_ on: Bool) {
         active = on
         updateLive()
+        if !on { liveBlips = [] }
         if on && nodes.isEmpty { reload() }
     }
 
@@ -152,7 +199,7 @@ final class TVMapModel: ObservableObject {
         nodes = []; index = [:]; observerIndex = [:]; pins = []; groups = []; cells = []; gaps = []; neighbors = nil; loaded = nil
         edges = nil; importantLinks = []
         selected = nil
-        socket.stop(); livePaths = []
+        socket.stop(); livePaths = []; onLive?()
         let b = base
         guard !b.isEmpty else { status = tr("tv.noServer"); statusIsError = true; return }
         status = tr("search.loading"); statusIsError = false
@@ -172,8 +219,12 @@ final class TVMapModel: ObservableObject {
         updateLive()
     }
 
+    /// Repeaters among the nodes (the live view).
+    private(set) var repeaterCount = 0
+
     private func setNodes(_ list: [MeshNode]) {
         nodes = list
+        repeaterCount = list.filter { $0.role == "repeater" }.count
         index = Dictionary(list.map { ($0.pubkey, $0) }, uniquingKeysWith: { a, _ in a })
         observerIndex = Dictionary(list.map { (String($0.pubkey.prefix(16)), $0) }, uniquingKeysWith: { a, _ in a })
         statusIsError = false
@@ -182,7 +233,7 @@ final class TVMapModel: ObservableObject {
         if region == nil, Self.parseCamera(store.string(forKey: Self.cameraKey)) == nil, !list.isEmpty {
             let lats = list.map(\.lat).sorted(), lons = list.map(\.lon).sorted()
             let c = CLLocationCoordinate2D(latitude: lats[lats.count / 2], longitude: lons[lons.count / 2])
-            camera = .region(MKCoordinateRegion(center: c, span: MKCoordinateSpan(latitudeDelta: 1.2, longitudeDelta: 2)))
+            move(to: MKCoordinateRegion(center: c, span: MKCoordinateSpan(latitudeDelta: 1.2, longitudeDelta: 2)), animated: false)
         }
         #if DEBUG
         if let k = store.string(forKey: "tvOpen"), let n = list.first(where: { $0.pubkey.hasPrefix(k) || $0.name == k }) {
@@ -243,7 +294,7 @@ final class TVMapModel: ObservableObject {
         guard let r = region else { return }
         let s = MKCoordinateSpan(latitudeDelta: min(160, max(0.002, r.span.latitudeDelta * factor)),
                                  longitudeDelta: min(340, max(0.002, r.span.longitudeDelta * factor)))
-        withAnimation { camera = .region(MKCoordinateRegion(center: r.center, span: s)) }
+        move(to: MKCoordinateRegion(center: r.center, span: s))
     }
 
     /// Move the view by a share of its size (dx right, dy up).
@@ -251,7 +302,7 @@ final class TVMapModel: ObservableObject {
         guard let r = region else { return }
         let c = CLLocationCoordinate2D(latitude: max(-85, min(85, r.center.latitude + dy * r.span.latitudeDelta)),
                                        longitude: r.center.longitude + dx * r.span.longitudeDelta)
-        withAnimation { camera = .region(MKCoordinateRegion(center: c, span: r.span)) }
+        move(to: MKCoordinateRegion(center: c, span: r.span))
     }
 
     /// The web map zoom level of a view this wide (for the coverage grid).
@@ -368,7 +419,7 @@ final class TVMapModel: ObservableObject {
     /// Puts a point in the middle of the map left of the card.
     private func show(_ p: LatLon, span: MKCoordinateSpan) {
         let c = CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon + Self.shownLonSpan(span, lat: p.lat) * (0.5 - Self.openMiddle))
-        withAnimation { camera = .region(MKCoordinateRegion(center: c, span: span)) }
+        move(to: MKCoordinateRegion(center: c, span: span), anchor: CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon))
     }
 
     func node(_ pubkey: String) -> MeshNode? { index[pubkey] }
@@ -487,53 +538,112 @@ final class TVMapModel: ObservableObject {
 
     // MARK: Live packets
 
+    /// The feed runs while someone looks: the map's live layer (not while grouped) or the
+    /// live view, and only with the app in front.
     private func updateLive() {
-        guard showLive, !grouped, active, let url = LiveFeed.url(base: base) else {
-            socket.stop(); sweep?.cancel(); sweep = nil; livePaths = []
+        let mapLive = showLive && !grouped
+        guard mapLive || liveViewOpen, active, let url = LiveFeed.url(base: base) else {
+            socket.stop(); sweep?.cancel(); sweep = nil
+            if !livePaths.isEmpty { livePaths = []; onLive?() }
             return
         }
+        if !mapLive, !livePaths.isEmpty { livePaths = []; onLive?() }
         socket.start(url)
         guard sweep == nil else { return }
-        // Old routes go; the map redraws their fade a few times a second.
+        // Four times a second: old routes go and the live renderer redraws their fade;
+        // once a second the live view's numbers.
         sweep = Task { @MainActor [weak self] in
+            var n = 0
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 250_000_000)
                 guard let self else { return }
-                // Only while routes are fading: an idle feed redraws nothing.
-                guard !self.livePaths.isEmpty else { continue }
-                let now = Date()
-                self.livePaths.removeAll { now.timeIntervalSince($0.at) > Self.liveS }
-                self.clock.now = now
+                n += 1
+                if !self.livePaths.isEmpty {
+                    let now = Date()
+                    self.livePaths.removeAll { now.timeIntervalSince($0.at) > Self.liveS }
+                    self.onLive?()
+                }
+                if n % 4 == 0, self.liveViewOpen { self.liveStats.publish(self.stats, blips: self.liveBlips) }
             }
         }
     }
 
-    /// Ticks four times a second while routes fade. Its own object, so only the map
-    /// redraws for it, not the sidebar or the card.
-    let clock = TVLiveClock()
+    /// The live routes now (read by the map's live renderer through onLive).
+    private(set) var livePaths: [LivePath] = []
+    /// Called when the live routes change or fade: the map redraws only its live layer.
+    var onLive: (() -> Void)?
+    private var stats = LiveStats()
+    /// Points of the last packets, for the live view's radar blips.
+    private(set) var liveBlips: [LiveBlip] = []
 
     /// How strong a live route still shows (1 new, 0 gone): fades out, faster at the end.
-    static func liveOpacity(age: Double) -> Double {
+    nonisolated static func liveOpacity(age: Double) -> Double {
         let f = max(0, 1 - age / liveS)
         return 0.95 * f * f
     }
 
+    /// A message from the feed: read off the main thread (a busy mesh sends many a
+    /// second), then only the result comes back here.
     private func received(_ text: String) {
-        guard showLive, !grouped, !index.isEmpty, let p = LiveFeed.parse(text), let r = region else { return }
+        guard !index.isEmpty else { return }
+        Task.detached(priority: .utility) { [weak self] in
+            guard let p = LiveFeed.parse(text) else { return }
+            await self?.handle(p)
+        }
+    }
+
+    private func handle(_ p: LivePacket) {
+        guard !index.isEmpty else { return }
         let idx = index, obs = observerIndex
+        let observer = obs[String(p.observer.prefix(16))]
+        // the live view's numbers: every packet, wherever it is
+        var keys = p.hops.compactMap { $0 }
+        if let s = p.sender { keys.append(s) }
+        if let o = observer { keys.append(o.pubkey) }
+        let fromKey = p.sender ?? p.hops.compactMap { $0 }.first
+        func name(_ k: String?) -> String? { k.flatMap { idx[$0] }.map { $0.name.isEmpty ? $0.hash : $0.name } }
+        stats.add(type: p.type, keys: keys, from: name(fromKey), heardBy: observer.map { $0.name.isEmpty ? $0.hash : $0.name },
+                  hops: p.hops.count, now: Date().timeIntervalSince1970)
         guard let route = LiveFeed.route(p, position: { k in idx[k]?.position },
                                          observer: { o in obs[String(o.prefix(16))].map { ($0.pubkey, $0.position) } }),
               dedupe.isNew(route.key) else { return }
+        if liveViewOpen {
+            let now = Date()
+            liveBlips.removeAll { now.timeIntervalSince($0.at) > 6 }
+            for pt in route.points { liveBlips.append(LiveBlip(pos: pt, at: now, hex: LiveFeed.color(p.type))) }
+            if liveBlips.count > 300 { liveBlips.removeFirst(liveBlips.count - 300) }
+        }
+        guard showLive, !grouped, let r = region else { return }
         let view = Self.bbox(r).padded(1)
         guard route.points.contains(where: { view.contains(lat: $0.lat, lon: $0.lon) }) else { return }
         if livePaths.count > 80 { livePaths.removeFirst(livePaths.count - 80) }
         livePaths.append(LivePath(points: route.points.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) },
-                                  color: Color(hex: LiveFeed.color(p.type)), at: Date()))
+                                  hex: LiveFeed.color(p.type), at: Date()))
+        onLive?()
     }
+
+    /// The live view opened: its numbers at once.
+    func publishStatsNow() { liveStats.publish(stats, blips: liveBlips) }
 }
 
-/// The live routes' fade clock (TVMapModel.clock).
+/// A point a live packet passed, for the live view's radar.
+struct LiveBlip: Sendable {
+    let pos: LatLon
+    let at: Date
+    let hex: String
+}
+
+/// The live view's numbers (TVMapModel.liveStats), refreshed once a second.
 @MainActor
-final class TVLiveClock: ObservableObject {
-    @Published var now = Date()
+final class TVLiveStatsStore: ObservableObject {
+    @Published private(set) var stats = LiveStats()
+    @Published private(set) var blips: [LiveBlip] = []
+    @Published private(set) var now = Date()
+    func publish(_ s: LiveStats, blips b: [LiveBlip]) {
+        var s = s
+        now = Date()
+        s.prune(now.timeIntervalSince1970)
+        stats = s
+        blips = b
+    }
 }
