@@ -11692,37 +11692,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Co předpověď předpokládá. Výška antény: anténa repeateru nad zemí (pamatuje se pro každý repeater; 10 m, dokud ji nenastavíte). Zisk antény: 2 dBi je jednoduchá prutová nebo gumová anténa; kolineární na stožáru má 5–8 dBi. Vysílací výkon: 22 dBm je běžné maximum LoRa modulu. Ztráta v kabelu: koax mezi rádiem a anténou (1 dB u krátkého kabelu). Výška a zisk přijímače: kde posloucháte, 1,5 m a 2 dBi pro ruční stanici nebo auto. „Počítat do“ omezuje, jak daleko se počítá. Frekvence, šířka pásma a spreading faktor jsou z vašeho companionu a určují citlivost: vyšší spreading faktor slyší slabší signály."
+            "value": "Co předpověď předpokládá. Výška antény: anténa repeateru nad zemí (pamatuje se pro každý repeater; 10 m, dokud ji nenastavíte). Zisk antény: 2 dBi je jednoduchá prutová nebo gumová anténa; kolineární na stožáru má 5–8 dBi. Vysílací výkon: 22 dBm je běžné maximum LoRa modulu. Ztráta v kabelu: koax mezi rádiem a anténou (1 dB u krátkého kabelu). Výška a zisk přijímače: kde posloucháte, 1,5 m a 2 dBi pro ruční stanici nebo auto. „Počítat do“ omezuje, jak daleko se počítá. Frekvence, šířka pásma a spreading faktor jsou z vašeho companionu a určují citlivost: vyšší spreading faktor slyší slabší signály, užší šířka pásma také. Coding rate (4/5 až 4/8) lépe chrání před rušením, ale dosah nemění."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was die Prognose annimmt. Antennenhöhe: die Repeater-Antenne über dem Boden (pro Repeater gemerkt; 10 m, bis du sie setzt). Antennengewinn: 2 dBi ist eine einfache Stab- oder Gummiantenne; eine Kollinear-Antenne am Mast hat 5–8 dBi. Sendeleistung: 22 dBm ist das übliche Maximum eines LoRa-Moduls. Kabelverlust: das Koaxkabel zwischen Funk und Antenne (1 dB bei kurzem Kabel). Empfängerhöhe und -gewinn: wo du zuhörst, 1,5 m und 2 dBi für Handgerät oder Auto. „Berechnen bis“ begrenzt, wie weit gerechnet wird. Frequenz, Bandbreite und Spreading-Faktor kommen von deinem Companion und bestimmen die Empfindlichkeit: ein höherer Spreading-Faktor hört schwächere Signale."
+            "value": "Was die Prognose annimmt. Antennenhöhe: die Repeater-Antenne über dem Boden (pro Repeater gemerkt; 10 m, bis du sie setzt). Antennengewinn: 2 dBi ist eine einfache Stab- oder Gummiantenne; eine Kollinear-Antenne am Mast hat 5–8 dBi. Sendeleistung: 22 dBm ist das übliche Maximum eines LoRa-Moduls. Kabelverlust: das Koaxkabel zwischen Funk und Antenne (1 dB bei kurzem Kabel). Empfängerhöhe und -gewinn: wo du zuhörst, 1,5 m und 2 dBi für Handgerät oder Auto. „Berechnen bis“ begrenzt, wie weit gerechnet wird. Frequenz, Bandbreite und Spreading-Faktor kommen von deinem Companion und bestimmen die Empfindlichkeit: ein höherer Spreading-Faktor hört schwächere Signale, eine schmalere Bandbreite auch. Die Coding-Rate (4/5 bis 4/8) schützt besser vor Störungen, ändert aber die Reichweite nicht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What the prediction assumes. Antenna height: the repeater's antenna above the ground (kept per repeater; 10 m until you set it). Antenna gain: 2 dBi is a simple whip or rubber-duck; a collinear on a mast has 5–8 dBi. Transmit power: 22 dBm is the usual LoRa module maximum. Cable loss: the coax between radio and antenna (1 dB for a short cable). Receiver height and gain: where you listen, 1.5 m and 2 dBi for a handheld or a car. \"Look up to\" limits how far it calculates. Frequency, bandwidth and spreading factor come from your companion and set the sensitivity: a higher spreading factor hears weaker signals."
+            "value": "What the prediction assumes. Antenna height: the repeater's antenna above the ground (kept per repeater; 10 m until you set it). Antenna gain: 2 dBi is a simple whip or rubber-duck; a collinear on a mast has 5–8 dBi. Transmit power: 22 dBm is the usual LoRa module maximum. Cable loss: the coax between radio and antenna (1 dB for a short cable). Receiver height and gain: where you listen, 1.5 m and 2 dBi for a handheld or a car. \"Look up to\" limits how far it calculates. Frequency, bandwidth and spreading factor come from your companion and set the sensitivity: a higher spreading factor hears weaker signals; a narrower bandwidth too. The coding rate (4/5 to 4/8) adds protection against interference but does not change the reach."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amit az előrejelzés feltételez. Antennamagasság: a repeater antennája a talaj felett (repeaterenként megjegyezve; 10 m, amíg be nem állítod). Antennanyereség: 2 dBi egy egyszerű pálca- vagy gumiantenna; egy árbocon lévő kollineáris 5–8 dBi. Adóteljesítmény: 22 dBm a LoRa-modulok szokásos maximuma. Kábelveszteség: a koax a rádió és az antenna között (rövid kábelnél 1 dB). Vevő magassága és nyeresége: ahol hallgatsz, 1,5 m és 2 dBi kézi rádióhoz vagy autóhoz. A „Számítás eddig” korlátozza, milyen messzire számol. A frekvencia, sávszélesség és spreading factor a companionodtól jön, és az érzékenységet adja: nagyobb spreading factor gyengébb jeleket is hall."
+            "value": "Amit az előrejelzés feltételez. Antennamagasság: a repeater antennája a talaj felett (repeaterenként megjegyezve; 10 m, amíg be nem állítod). Antennanyereség: 2 dBi egy egyszerű pálca- vagy gumiantenna; egy árbocon lévő kollineáris 5–8 dBi. Adóteljesítmény: 22 dBm a LoRa-modulok szokásos maximuma. Kábelveszteség: a koax a rádió és az antenna között (rövid kábelnél 1 dB). Vevő magassága és nyeresége: ahol hallgatsz, 1,5 m és 2 dBi kézi rádióhoz vagy autóhoz. A „Számítás eddig” korlátozza, milyen messzire számol. A frekvencia, sávszélesség és spreading factor a companionodtól jön, és az érzékenységet adja: nagyobb spreading factor gyengébb jeleket is hall, a keskenyebb sávszélesség is. A coding rate (4/5–4/8) jobban véd a zavarok ellen, de a hatótávot nem változtatja."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wat de voorspelling aanneemt. Antennehoogte: de antenne van de repeater boven de grond (per repeater onthouden; 10 m tot je hem instelt). Antennewinst: 2 dBi is een eenvoudige spriet- of rubberantenne; een collineaire op een mast heeft 5–8 dBi. Zendvermogen: 22 dBm is het gebruikelijke maximum van een LoRa-module. Kabelverlies: de coax tussen radio en antenne (1 dB voor een korte kabel). Ontvangerhoogte en -winst: waar je luistert, 1,5 m en 2 dBi voor een handheld of een auto. ‘Berekenen tot’ begrenst hoe ver er gerekend wordt. Frequentie, bandbreedte en spreading factor komen van je companion en bepalen de gevoeligheid: een hogere spreading factor hoort zwakkere signalen."
+            "value": "Wat de voorspelling aanneemt. Antennehoogte: de antenne van de repeater boven de grond (per repeater onthouden; 10 m tot je hem instelt). Antennewinst: 2 dBi is een eenvoudige spriet- of rubberantenne; een collineaire op een mast heeft 5–8 dBi. Zendvermogen: 22 dBm is het gebruikelijke maximum van een LoRa-module. Kabelverlies: de coax tussen radio en antenne (1 dB voor een korte kabel). Ontvangerhoogte en -winst: waar je luistert, 1,5 m en 2 dBi voor een handheld of een auto. ‘Berekenen tot’ begrenst hoe ver er gerekend wordt. Frequentie, bandbreedte en spreading factor komen van je companion en bepalen de gevoeligheid: een hogere spreading factor hoort zwakkere signalen, een smallere bandbreedte ook. De coding rate (4/5 tot 4/8) beschermt beter tegen storingen maar verandert het bereik niet."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čo predpoveď predpokladá. Výška antény: anténa repeatera nad zemou (pamätá sa pre každý repeater; 10 m, kým ju nenastavíte). Zisk antény: 2 dBi je jednoduchá prútová alebo gumová anténa; kolineárna na stožiari má 5–8 dBi. Vysielací výkon: 22 dBm je bežné maximum LoRa modulu. Strata v kábli: koax medzi rádiom a anténou (1 dB pri krátkom kábli). Výška a zisk prijímača: kde počúvate, 1,5 m a 2 dBi pre ručnú stanicu alebo auto. „Počítať do“ obmedzuje, ako ďaleko sa počíta. Frekvencia, šírka pásma a spreading faktor sú z vášho companionu a určujú citlivosť: vyšší spreading faktor počuje slabšie signály."
+            "value": "Čo predpoveď predpokladá. Výška antény: anténa repeatera nad zemou (pamätá sa pre každý repeater; 10 m, kým ju nenastavíte). Zisk antény: 2 dBi je jednoduchá prútová alebo gumová anténa; kolineárna na stožiari má 5–8 dBi. Vysielací výkon: 22 dBm je bežné maximum LoRa modulu. Strata v kábli: koax medzi rádiom a anténou (1 dB pri krátkom kábli). Výška a zisk prijímača: kde počúvate, 1,5 m a 2 dBi pre ručnú stanicu alebo auto. „Počítať do“ obmedzuje, ako ďaleko sa počíta. Frekvencia, šírka pásma a spreading faktor sú z vášho companionu a určujú citlivosť: vyšší spreading faktor počuje slabšie signály, užšia šírka pásma tiež. Coding rate (4/5 až 4/8) lepšie chráni pred rušením, ale dosah nemení."
           }
         }
       }
@@ -11733,37 +11733,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ukazuje, kde by měl být repeater slyšet, na obou mapách (ve 3D nad skutečným terénem). Od antény aplikace sleduje 360 linií přes výšková data (Mapterhorn, asi 15–50 m) a v každém kroku odhadne signál: volný prostor a odraz od země v otevřeném terénu, plus útlum přes hřebeny v cestě, se zakřivením Země. Zelená: silné. Oranžová: slabé, může fungovat. Světle červená: v dosahu, ale ve stínu terénu. Nic: mimo dosah. Klepněte na mapu pro terénní profil k tomu bodu. Je to odhad pro plánování: budovy, stromy a vyzařovací diagramy nezná. Nikdy se neodešle; CoreScope dostane jen to, co slyšel váš companion."
+            "value": "Ukazuje, kde by měl být repeater slyšet, na obou mapách (ve 3D nad skutečným terénem). Od antény aplikace sleduje 360 linií přes výšková data (Mapterhorn, asi 15–50 m) a v každém kroku odhadne signál: volný prostor a odraz od země v otevřeném terénu, plus útlum přes hřebeny v cestě, se zakřivením Země. Obarveno je jen tam, kde by spojení mělo fungovat, v barvě podle stylu mapy: sytě, kde je silné, světleji, kde je slabé. Neobarveno: ve stínu terénu nebo mimo dosah. Rádio je z vašeho companionu (spreading faktor, šířka pásma, coding rate, frekvence); s jiným připojeným companionem se přepočítá. Klepněte na mapu pro terénní profil k tomu bodu. Je to odhad pro plánování: budovy, stromy a vyzařovací diagramy nezná. Nikdy se neodešle; CoreScope dostane jen to, co slyšel váš companion."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt, wo ein Repeater zu hören sein sollte, auf beiden Karten (in 3D über dem echten Gelände). Von der Antenne aus folgt die App 360 Linien über die Höhendaten (Mapterhorn, etwa 15–50 m Auflösung) und schätzt das Signal bei jedem Schritt: Freiraum und Bodenreflexion im offenen Gelände, dazu die Dämpfung über Kämme im Weg, mit der Erdkrümmung. Grün: stark. Orange: schwach, kann gehen. Blassrot: in Reichweite, aber vom Gelände abgeschattet. Nichts: außer Reichweite. Tippe auf die Karte für das Geländeprofil bis dorthin. Eine Schätzung zur Planung: Gebäude, Bäume und Antennendiagramme kennt sie nicht. Sie wird nie hochgeladen; CoreScope bekommt nur, was dein Companion gehört hat."
+            "value": "Zeigt, wo ein Repeater zu hören sein sollte, auf beiden Karten (in 3D über dem echten Gelände). Von der Antenne aus folgt die App 360 Linien über die Höhendaten (Mapterhorn, etwa 15–50 m Auflösung) und schätzt das Signal bei jedem Schritt: Freiraum und Bodenreflexion im offenen Gelände, dazu die Dämpfung über Kämme im Weg, mit der Erdkrümmung. Gefärbt ist nur, wo die Verbindung gehen sollte, in einer Farbe passend zum Kartenstil: kräftig, wo sie stark ist, heller, wo sie schwach ist. Ungefärbt: vom Gelände abgeschattet oder außer Reichweite. Der Funk ist der deines Companions (Spreading-Faktor, Bandbreite, Coding-Rate, Frequenz); ist ein anderer Companion verbunden, wird neu berechnet. Tippe auf die Karte für das Geländeprofil bis dorthin. Eine Schätzung zur Planung: Gebäude, Bäume und Antennendiagramme kennt sie nicht. Sie wird nie hochgeladen; CoreScope bekommt nur, was dein Companion gehört hat."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shows where a repeater should be heard, on both maps (in 3D over the real terrain). From the repeater's antenna the app follows 360 lines over the elevation data (Mapterhorn, about 15–50 m detail) and estimates the signal at every step: free space and ground reflection over open ground, plus the loss over ridges in the way, with the earth's curve. Green: strong. Amber: weak, may work. Faint red: in range but shadowed by terrain. Nothing: out of range. Tap the map for the terrain profile to that point. It is an estimate for planning: buildings, trees and antenna patterns are not known. It is never uploaded; CoreScope only gets what your companion heard."
+            "value": "Shows where a repeater should be heard, on both maps (in 3D over the real terrain). From the repeater's antenna the app follows 360 lines over the elevation data (Mapterhorn, about 15–50 m detail) and estimates the signal at every step: free space and ground reflection over open ground, plus the loss over ridges in the way, with the earth's curve. Only the area where the link should work is coloured, in a colour that suits the map style: full where it is strong, lighter where it is weak. Uncoloured: shadowed by terrain or out of range. The radio is your companion's (spreading factor, bandwidth, coding rate, frequency); with another companion connected, the prediction is calculated again. Tap the map for the terrain profile to that point. It is an estimate for planning: buildings, trees and antenna patterns are not known. It is never uploaded; CoreScope only gets what your companion heard."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Megmutatja, hol kellene hallani egy repeatert, mindkét térképen (3D-ben a valódi domborzat felett). Az antennától az app 360 vonalat követ a magassági adatokon (Mapterhorn, kb. 15–50 m felbontás), és minden lépésnél megbecsüli a jelet: szabad tér és talajvisszaverődés nyílt terepen, plusz a gerincek okozta csillapítás, a Föld görbületével. Zöld: erős. Narancs: gyenge, működhet. Halványpiros: hatótávon belül, de a domborzat árnyékolja. Semmi: hatótávon kívül. Koppints a térképre a domborzati profilért addig a pontig. Tervezési becslés: épületeket, fákat és antennamintákat nem ismer. Sosem töltődik fel; a CoreScope csak azt kapja, amit a companionod hallott."
+            "value": "Megmutatja, hol kellene hallani egy repeatert, mindkét térképen (3D-ben a valódi domborzat felett). Az antennától az app 360 vonalat követ a magassági adatokon (Mapterhorn, kb. 15–50 m felbontás), és minden lépésnél megbecsüli a jelet: szabad tér és talajvisszaverődés nyílt terepen, plusz a gerincek okozta csillapítás, a Föld görbületével. Csak ott van színezve, ahol a kapcsolatnak működnie kellene, a térképstílushoz illő színnel: teli, ahol erős, világosabb, ahol gyenge. Színezetlen: a domborzat árnyékolja vagy hatótávon kívül. A rádió a companionodé (spreading factor, sávszélesség, coding rate, frekvencia); másik companion csatlakozásakor újraszámol. Koppints a térképre a domborzati profilért addig a pontig. Tervezési becslés: épületeket, fákat és antennamintákat nem ismer. Sosem töltődik fel; a CoreScope csak azt kapja, amit a companionod hallott."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toont waar een repeater te horen zou moeten zijn, op beide kaarten (in 3D over het echte terrein). Vanaf de antenne volgt de app 360 lijnen over de hoogtegegevens (Mapterhorn, ongeveer 15–50 m detail) en schat bij elke stap het signaal: vrije ruimte en grondreflectie in open terrein, plus het verlies over heuvelruggen in de weg, met de kromming van de aarde. Groen: sterk. Oranje: zwak, kan werken. Lichtrood: binnen bereik maar afgeschermd door terrein. Niets: buiten bereik. Tik op de kaart voor het terreinprofiel tot dat punt. Een schatting om te plannen: gebouwen, bomen en antennepatronen zijn niet bekend. Wordt nooit geüpload; CoreScope krijgt alleen wat je companion hoorde."
+            "value": "Toont waar een repeater te horen zou moeten zijn, op beide kaarten (in 3D over het echte terrein). Vanaf de antenne volgt de app 360 lijnen over de hoogtegegevens (Mapterhorn, ongeveer 15–50 m detail) en schat bij elke stap het signaal: vrije ruimte en grondreflectie in open terrein, plus het verlies over heuvelruggen in de weg, met de kromming van de aarde. Alleen waar de verbinding zou moeten werken is gekleurd, in een kleur die bij de kaartstijl past: vol waar ze sterk is, lichter waar ze zwak is. Ongekleurd: afgeschermd door terrein of buiten bereik. De radio is die van je companion (spreading factor, bandbreedte, coding rate, frequentie); met een andere companion verbonden wordt opnieuw berekend. Tik op de kaart voor het terreinprofiel tot dat punt. Een schatting om te plannen: gebouwen, bomen en antennepatronen zijn niet bekend. Wordt nooit geüpload; CoreScope krijgt alleen wat je companion hoorde."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ukazuje, kde by mal byť repeater počuť, na oboch mapách (v 3D nad skutočným terénom). Od antény aplikácia sleduje 360 línií cez výškové dáta (Mapterhorn, asi 15–50 m) a v každom kroku odhadne signál: voľný priestor a odraz od zeme v otvorenom teréne, plus útlm cez hrebene v ceste, so zakrivením Zeme. Zelená: silné. Oranžová: slabé, môže fungovať. Bledočervená: v dosahu, ale v tieni terénu. Nič: mimo dosahu. Ťuknite na mapu pre terénny profil k tomu bodu. Je to odhad na plánovanie: budovy, stromy a vyžarovacie diagramy nepozná. Nikdy sa neodošle; CoreScope dostane len to, čo počul váš companion."
+            "value": "Ukazuje, kde by mal byť repeater počuť, na oboch mapách (v 3D nad skutočným terénom). Od antény aplikácia sleduje 360 línií cez výškové dáta (Mapterhorn, asi 15–50 m) a v každom kroku odhadne signál: voľný priestor a odraz od zeme v otvorenom teréne, plus útlm cez hrebene v ceste, so zakrivením Zeme. Zafarbené je len tam, kde by spojenie malo fungovať, vo farbe podľa štýlu mapy: sýto, kde je silné, svetlejšie, kde je slabé. Nezafarbené: v tieni terénu alebo mimo dosahu. Rádio je z vášho companionu (spreading faktor, šírka pásma, coding rate, frekvencia); s iným pripojeným companionom sa prepočíta. Ťuknite na mapu pre terénny profil k tomu bodu. Je to odhad na plánovanie: budovy, stromy a vyžarovacie diagramy nepozná. Nikdy sa neodošle; CoreScope dostane len to, čo počul váš companion."
           }
         }
       }
@@ -25298,47 +25298,6 @@
         }
       }
     },
-    "pred.blocked": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ve stínu"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "abgeschattet"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "shadowed"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "árnyékban"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "afgeschermd"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "v tieni"
-          }
-        }
-      }
-    },
     "pred.budget": {
       "extractionState": "manual",
       "localizations": {
@@ -26493,37 +26452,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frekvence, šířka pásma a spreading faktor jsou z vašeho companionu."
+            "value": "Spreading faktor, coding rate, šířka pásma a frekvence jsou z vašeho companionu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frequenz, Bandbreite und Spreading-Faktor kommen von deinem Companion."
+            "value": "Spreading-Faktor, Coding-Rate, Bandbreite und Frequenz kommen von deinem Companion."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frequency, bandwidth and spreading factor come from your companion."
+            "value": "Spreading factor, coding rate, bandwidth and frequency come from your companion."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A frekvencia, sávszélesség és spreading factor a companionodtól származik."
+            "value": "A spreading factor, coding rate, sávszélesség és frekvencia a companionodtól származik."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frequentie, bandbreedte en spreading factor komen van je companion."
+            "value": "Spreading factor, coding rate, bandbreedte en frequentie komen van je companion."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frekvencia, šírka pásma a spreading faktor sú z vášho companionu."
+            "value": "Spreading faktor, coding rate, šírka pásma a frekvencia sú z vášho companionu."
           }
         }
       }
@@ -26534,37 +26493,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frekvence, šířka pásma a spreading faktor jsou výchozí, dokud se jednou nepřipojí companion."
+            "value": "Zatím není připojen companion: předpokládá se SF11 · 250 kHz · 869,525 MHz. Jednou připojte svůj a předpověď použije jeho nastavení."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frequenz, Bandbreite und Spreading-Faktor sind Standardwerte, bis einmal ein Companion verbunden war."
+            "value": "Noch kein Companion verbunden: SF11 · 250 kHz · 869,525 MHz angenommen. Verbinde deinen einmal, dann nutzt die Prognose seine Einstellungen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frequency, bandwidth and spreading factor are the defaults until a companion has been connected once."
+            "value": "No companion connected yet: SF11 · 250 kHz · 869.525 MHz assumed. Connect yours once and the prediction uses its settings."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A frekvencia, sávszélesség és spreading factor alapértékek, amíg egyszer nem csatlakozott companion."
+            "value": "Még nem csatlakozott companion: SF11 · 250 kHz · 869,525 MHz feltételezve. Csatlakoztasd egyszer a sajátodat, és az előrejelzés annak beállításait használja."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frequentie, bandbreedte en spreading factor zijn standaardwaarden tot er eenmaal een companion verbonden was."
+            "value": "Nog geen companion verbonden: SF11 · 250 kHz · 869,525 MHz aangenomen. Verbind de jouwe eenmaal en de voorspelling gebruikt zijn instellingen."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frekvencia, šírka pásma a spreading faktor sú predvolené, kým sa raz nepripojí companion."
+            "value": "Zatiaľ nie je pripojený companion: predpokladá sa SF11 · 250 kHz · 869,525 MHz. Raz pripojte svoj a predpoveď použije jeho nastavenia."
           }
         }
       }

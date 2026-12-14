@@ -43,6 +43,10 @@ final class PredictionModel: ObservableObject {
     /// Measured coverage cell centres (CoreScope's cells on the map and this drive's cells).
     var measured: () -> [LatLon] = { [] }
     var me: () -> LatLon? = { nil }
+    /// The connected companion's radio line, nil without one (then the one saved last).
+    var liveRadio: () -> String? = { nil }
+    /// The map is dark: the coverage colour follows the map style.
+    var dark: () -> Bool = { true }
 
     private let map: LiveMap
     private var task: Task<Void, Never>?
@@ -68,7 +72,12 @@ final class PredictionModel: ObservableObject {
     }
 
     /// The companion's radio, or the defaults' (EU narrow) without one.
-    var radioLine: String? { UserDefaults.standard.string(forKey: Self.radioKey) }
+    var radioLine: String? { liveRadio() ?? UserDefaults.standard.string(forKey: Self.radioKey) }
+
+    /// What the prediction's radio came from, for the panel and the settings.
+    var radioFromCompanion: Bool { radioLine != nil }
+
+    private var palette: CoveragePrediction.Palette { dark() ? .darkMap : .lightMap }
 
     /// The settings for this site: the defaults, its own antenna height, the companion's radio.
     func setupFor(_ s: Site) -> RadioSetup {
@@ -113,19 +122,18 @@ final class PredictionModel: ObservableObject {
                     }
                 }.value
                 if Task.isCancelled { return }
-                let raster = await Task.detached(priority: .userInitiated) { pred.raster() }.value
+                let pal = self.palette
+                let raster = await Task.detached(priority: .userInitiated) { pred.raster(palette: pal) }.value
                 if Task.isCancelled { return }
                 self.result = pred
-                self.overlay = PredictionOverlay(image: PredictionOverlay.image(raster), corners: raster.corners,
-                                                 site: s.position, ring: PredictionOverlay.circle(s.position, radiusM: pred.radiusM))
+                // only the covered area: no repeater mark, no outer circle
+                self.overlay = PredictionOverlay(image: PredictionOverlay.image(raster), corners: raster.corners)
+                self.drawnPalette = pal
                 self.phase = .done
                 self.recompare(push: false)
                 self.map.setPrediction(self.overlay, imageChanged: true)
-                let ring = self.overlay.ring
-                if let n = ring.first, let e = ring.dropFirst(ring.count / 4).first,
-                   let so = ring.dropFirst(ring.count / 2).first, let w = ring.dropFirst(3 * ring.count / 4).first {
-                    self.map.fit([n, e, so, w], bottom: 220)
-                }
+                let far = max(pred.stats.farthestM, 2000)
+                self.map.fit([0.0, 90, 180, 270].map { CoveragePrediction.destination(s.position, bearing: $0, distanceM: far) }, bottom: 220)
             } catch {
                 if Task.isCancelled { return }
                 self.phase = .failed(error.localizedDescription)
@@ -135,6 +143,29 @@ final class PredictionModel: ObservableObject {
 
     /// Predict again with changed settings, same site.
     func rerun() { if let s = site { predict(s) } }
+
+    private var drawnPalette: CoveragePrediction.Palette?
+
+    /// The map switched between dark and light: the same prediction in the other colour.
+    func styleChanged() {
+        guard let pred = result, palette != drawnPalette else { return }
+        let pal = palette
+        drawnPalette = pal
+        Task { [weak self] in
+            let raster = await Task.detached(priority: .userInitiated) { pred.raster(palette: pal) }.value
+            guard let self, self.result != nil, self.drawnPalette == pal else { return }
+            self.overlay.image = PredictionOverlay.image(raster)
+            self.overlay.corners = raster.corners
+            self.map.setPrediction(self.overlay, imageChanged: true)
+        }
+    }
+
+    /// A companion connected: a prediction made with another radio (SF, bandwidth, CR,
+    /// frequency) is calculated again with this one.
+    func radioChanged() {
+        guard let pred = result, let s = site, !pred.radio.sameRadio(setupFor(s)) else { return }
+        predict(s)
+    }
 
     func clear() {
         task?.cancel(); profileTask?.cancel()
@@ -191,7 +222,6 @@ final class PredictionModel: ObservableObject {
         profileBusy = true
         profileError = nil
         if present { showProfile = true }
-        overlay.site = s.position
         overlay.line = [s.position, p]
         overlay.point = p
         map.setPrediction(overlay, imageChanged: false)
@@ -247,6 +277,11 @@ extension AppModel {
             return pts
         }
         predict.me = { [weak self] in self?.radarMe ?? self?.gps.latest().map { LatLon(lat: $0.lat, lon: $0.lon) } }
+        predict.liveRadio = { [weak self] in
+            guard let self, self.connected, let r = self.observerDevice.radio, !r.isEmpty else { return nil }
+            return r
+        }
+        predict.dark = { [weak self] in self?.map3D.dark ?? true }
         liveMap.onPointTap = { [weak self] p in self?.predict.tapped(p) ?? false }
         coverage.onAnswer = { [weak self] in self?.predict.measuredChanged() }
         #if DEBUG

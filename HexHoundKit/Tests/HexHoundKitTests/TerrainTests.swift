@@ -15,7 +15,14 @@ import Testing
 
     @Test func radioLineFromTheCompanion() {
         let r = RadioSetup().withRadio("869.618,62.5,8,8")
-        #expect(r.freqMHz == 869.618 && r.bwKHz == 62.5 && r.sf == 8)
+        #expect(r.freqMHz == 869.618 && r.bwKHz == 62.5 && r.sf == 8 && r.cr == 8)
+        #expect(r.radioText == "SF8 · CR4/8 · 62.5 kHz · 869.618 MHz")
+        #expect(!r.sameRadio(RadioSetup()))
+        // SF8 at 62.5 kHz: −174 + 48 + 6 − 10 = −130 dBm; SF7 at 250 kHz is 7.5 dB less sensitive
+        #expect(abs(LinkBudget.sensitivityDbm(r) - (-130.04)) < 0.05)
+        let sf7 = RadioSetup().withRadio("869.525,250,7,5")
+        #expect(LinkBudget.sensitivityDbm(sf7) > LinkBudget.sensitivityDbm(r) + 7)
+        #expect(LinkBudget.flatRangeM(sf7) < LinkBudget.flatRangeM(r))
         #expect(r.txHeightM == 10) // the rest stays
         #expect(RadioSetup().withRadio("garbage") == RadioSetup())
         #expect(RadioSetup().withRadio(nil) == RadioSetup())
@@ -65,6 +72,15 @@ import Testing
         valley[0] = 800
         let high = PathProfile.analyse(ground: valley, step: 100, radio: RadioSetup())
         #expect(high.marginDb > low.marginDb + 15)
+    }
+
+    @Test func olderSavedSettingsStillLoad() throws {
+        // saved before the coding rate existed: it takes the default, the rest is kept
+        let old = #"{"freqMHz":869.525,"bwKHz":250,"sf":11,"txDbm":20,"txGainDbi":5,"rxGainDbi":2,"cableLossDb":1,"txHeightM":10,"rxHeightM":1.5,"maxRangeKm":40}"#
+        let r = try JSONDecoder().decode(RadioSetup.self, from: Data(old.utf8))
+        #expect(r.cr == 5 && r.txDbm == 20 && r.txGainDbi == 5)
+        let partial = try JSONDecoder().decode(RadioSetup.self, from: Data(#"{"txDbm":14}"#.utf8))
+        #expect(partial.txDbm == 14 && partial.sf == 11)
     }
 
     @Test func clampKeepsSaneValues() {
@@ -131,6 +147,16 @@ import Testing
         #expect(pred.stats.strongPct > 30)
         let ras = pred.raster(size: 64)
         #expect(ras.rgba.count == 64 * 64 * 4)
+        // only covered pixels are drawn, all in the one colour: no shadow, no border
+        var drawn = 0
+        for i in stride(from: 0, to: ras.rgba.count, by: 4) where ras.rgba[i + 3] > 0 {
+            drawn += 1
+            let a = Double(ras.rgba[i + 3]) / 255
+            #expect(abs(Double(ras.rgba[i + 1]) / a - 255) < 3) // lime's green, unpremultiplied
+        }
+        #expect(drawn > 64 * 64 / 10)
+        let light = pred.raster(size: 64, palette: .lightMap)
+        #expect(light.rgba != ras.rgba)
         #expect(ras.corners.count == 4)
         // compare: a measured point where it is open is confirmed, one behind the wall a surprise
         let cmp = pred.compare(measured: [west6, east6], res: 8, near: nil, maxTargets: 10)

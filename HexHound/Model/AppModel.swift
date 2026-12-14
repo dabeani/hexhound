@@ -181,6 +181,7 @@ final class AppModel: ObservableObject {
     @Published var map3D = Map3D() {
         didSet {
             liveMap.setLook(map3D)
+            if map3D.dark != oldValue.dark { predict.styleChanged() }
             store.setBool("hexhound.map3d", map3D.on)
             store.setBool("hexhound.map3d.buildings", map3D.buildings)
             store.setBool("hexhound.map3d.columns", map3D.columns)

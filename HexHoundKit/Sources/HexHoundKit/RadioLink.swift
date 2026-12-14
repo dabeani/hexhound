@@ -20,6 +20,9 @@ public struct RadioSetup: Codable, Equatable, Sendable {
     public var freqMHz = 869.525
     public var bwKHz = 250.0
     public var sf = 11
+    /// Coding rate 4/5 … 4/8, given as 5…8. It adds redundancy against interference and
+    /// fading but does not change the sensitivity (Semtech's tables are per SF and BW).
+    public var cr = 5
     public var txDbm = 22.0
     public var txGainDbi = 2.0
     public var rxGainDbi = 2.0
@@ -33,6 +36,35 @@ public struct RadioSetup: Codable, Equatable, Sendable {
 
     public static let defaults = RadioSetup()
 
+    /// "SF8 · CR4/8 · 62.5 kHz · 869.618 MHz"
+    public var radioText: String {
+        String(format: "SF%d · CR4/%d · %g kHz · %.3f MHz", sf, cr, bwKHz, freqMHz)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case freqMHz, bwKHz, sf, cr, txDbm, txGainDbi, rxGainDbi, cableLossDb, txHeightM, rxHeightM, maxRangeKm
+    }
+
+    /// Settings saved by an older version miss newer keys: those take the defaults.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = RadioSetup()
+        freqMHz = try c.decodeIfPresent(Double.self, forKey: .freqMHz) ?? d.freqMHz
+        bwKHz = try c.decodeIfPresent(Double.self, forKey: .bwKHz) ?? d.bwKHz
+        sf = try c.decodeIfPresent(Int.self, forKey: .sf) ?? d.sf
+        cr = try c.decodeIfPresent(Int.self, forKey: .cr) ?? d.cr
+        txDbm = try c.decodeIfPresent(Double.self, forKey: .txDbm) ?? d.txDbm
+        txGainDbi = try c.decodeIfPresent(Double.self, forKey: .txGainDbi) ?? d.txGainDbi
+        rxGainDbi = try c.decodeIfPresent(Double.self, forKey: .rxGainDbi) ?? d.rxGainDbi
+        cableLossDb = try c.decodeIfPresent(Double.self, forKey: .cableLossDb) ?? d.cableLossDb
+        txHeightM = try c.decodeIfPresent(Double.self, forKey: .txHeightM) ?? d.txHeightM
+        rxHeightM = try c.decodeIfPresent(Double.self, forKey: .rxHeightM) ?? d.rxHeightM
+        maxRangeKm = try c.decodeIfPresent(Double.self, forKey: .maxRangeKm) ?? d.maxRangeKm
+    }
+
+    /// The same radio (what the companion sends): a prediction made with another is stale.
+    public func sameRadio(_ o: RadioSetup) -> Bool { freqMHz == o.freqMHz && bwKHz == o.bwKHz && sf == o.sf && cr == o.cr }
+
     /// Takes frequency, bandwidth and spreading factor from the companion's radio line
     /// ("869.525,250,11,5", see CompanionIdentity.radio); the rest stays.
     public func withRadio(_ line: String?) -> RadioSetup {
@@ -42,6 +74,7 @@ public struct RadioSetup: Codable, Equatable, Sendable {
         if p.count > 0, let f = p[0], f > 100, f < 3000 { out.freqMHz = f }
         if p.count > 1, let b = p[1], b > 1, b <= 1000 { out.bwKHz = b }
         if p.count > 2, let s = p[2], s >= 5, s <= 12 { out.sf = Int(s) }
+        if p.count > 3, let c = p[3], c >= 5, c <= 8 { out.cr = Int(c) }
         return out
     }
 

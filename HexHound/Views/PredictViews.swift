@@ -75,12 +75,12 @@ struct PredictSetupView: View {
                 }
             }
             Section {
-                LabeledContent(tr("pred.radio"), value: String(format: "%.3f MHz · %g kHz · SF%d", radio.freqMHz, radio.bwKHz, radio.sf))
+                LabeledContent(tr("pred.radio"), value: radio.radioText).font(.callout.monospacedDigit())
                 LabeledContent(tr("pred.sensitivity"), value: String(format: "%.1f dBm", LinkBudget.sensitivityDbm(radio)))
                 LabeledContent(tr("pred.budget"), value: String(format: "%.1f dB", LinkBudget.budgetDb(radio)))
                 LabeledContent(tr("pred.flatRange"), value: RadarGeo.formatDistance(LinkBudget.flatRangeM(radio)))
             } footer: {
-                Text(predict.radioLine == nil ? tr("pred.radio.default") : tr("pred.radio.companion"))
+                Text(predict.radioFromCompanion ? tr("pred.radio.companion") : tr("pred.radio.default"))
             }
             Section {
                 Button {
@@ -136,7 +136,7 @@ struct PredictPanel: View {
             }
         }
         .padding(12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .background(Theme.card.opacity(0.94), in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.line, lineWidth: 1))
         .sheet(isPresented: $setupOpen) {
             if let s = predict.site {
@@ -150,13 +150,18 @@ struct PredictPanel: View {
     }
 
     @ViewBuilder private func result(_ r: CoveragePrediction) -> some View {
+        // the same colour as on the map: strong full, weak lighter
+        let c = predict.dark() ? Color(red: 0.651, green: 1, blue: 0.239) : Color(red: 0.106, green: 0.541, blue: 0.173)
         HStack(spacing: 10) {
-            legend(Theme.ok, tr("pred.strong"), r.stats.strongPct)
-            legend(Theme.amber, tr("pred.marginal"), r.stats.marginalPct)
-            HStack(spacing: 4) {
-                RoundedRectangle(cornerRadius: 2).fill(Color.red.opacity(0.35)).frame(width: 10, height: 10)
-                Text(tr("pred.blocked")).font(.caption2)
-            }
+            legend(c, 0.85, tr("pred.strong"), r.stats.strongPct)
+            legend(c, 0.4, tr("pred.marginal"), r.stats.marginalPct)
+        }
+        Label(r.radio.radioText, systemImage: predict.radioFromCompanion ? "antenna.radiowaves.left.and.right" : "exclamationmark.triangle")
+            .font(.caption2.monospacedDigit())
+            .foregroundStyle(predict.radioFromCompanion ? Theme.muted : Theme.amber)
+            .accessibilityLabel(tr("pred.radio") + ": " + r.radio.radioText)
+        if !predict.radioFromCompanion {
+            Text(tr("pred.radio.default")).font(.caption2).foregroundStyle(Theme.amber)
         }
         Text(tr("pred.reach.fmt", RadarGeo.formatDistance(r.stats.farthestM), RadarGeo.formatDistance(r.radiusM)))
             .font(.caption2).foregroundStyle(Theme.muted)
@@ -177,9 +182,9 @@ struct PredictPanel: View {
         }
     }
 
-    private func legend(_ c: Color, _ label: String, _ pct: Double) -> some View {
+    private func legend(_ c: Color, _ opacity: Double, _ label: String, _ pct: Double) -> some View {
         HStack(spacing: 4) {
-            RoundedRectangle(cornerRadius: 2).fill(c.opacity(0.7)).frame(width: 10, height: 10)
+            RoundedRectangle(cornerRadius: 2).fill(c.opacity(opacity)).frame(width: 10, height: 10)
             Text(label + " " + String(format: "%.0f%%", pct)).font(.caption2).monospacedDigit()
         }
     }

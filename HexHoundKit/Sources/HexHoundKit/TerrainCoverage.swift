@@ -150,7 +150,21 @@ public struct CoveragePrediction: Sendable {
 
     // MARK: Picture for the map
 
-    /// The colours: strong lime, marginal amber, in range but shadowed by terrain a faint red.
+    /// The picture shows only where the link should work: one colour, stronger where it is
+    /// strong; nothing else (no shadow, no border), so the covered area is all there is.
+    public struct Palette: Equatable, Sendable {
+        public var r: UInt8, g: UInt8, b: UInt8
+        public var strongAlpha: Double
+        public var weakAlpha: Double
+        public init(r: UInt8, g: UInt8, b: UInt8, strongAlpha: Double, weakAlpha: Double) {
+            self.r = r; self.g = g; self.b = b; self.strongAlpha = strongAlpha; self.weakAlpha = weakAlpha
+        }
+        /// On the dark map: the app's lime.
+        public static let darkMap = Palette(r: 0xa6, g: 0xff, b: 0x3d, strongAlpha: 0.50, weakAlpha: 0.24)
+        /// On the light and the topographic map: a deep green that holds on white and relief.
+        public static let lightMap = Palette(r: 0x1b, g: 0x8a, b: 0x2c, strongAlpha: 0.55, weakAlpha: 0.27)
+    }
+
     public struct Raster: Sendable {
         public let width: Int
         public let height: Int
@@ -160,7 +174,7 @@ public struct CoveragePrediction: Sendable {
         public let corners: [LatLon]
     }
 
-    public func raster(size: Int = 640) -> Raster {
+    public func raster(size: Int = 640, palette: Palette = .darkMap) -> Raster {
         let dLat = radiusM / 111_195, dLon = radiusM / (111_195 * max(0.01, cos(center.lat * .pi / 180)))
         let nw = LatLon(lat: center.lat + dLat, lon: center.lon - dLon)
         let se = LatLon(lat: center.lat - dLat, lon: center.lon + dLon)
@@ -173,15 +187,11 @@ public struct CoveragePrediction: Sendable {
             let lat = latOf(y0 + (y1 - y0) * (Double(row) + 0.5) / Double(size))
             for col in 0..<size {
                 let lon = nw.lon + (se.lon - nw.lon) * (Double(col) + 0.5) / Double(size)
-                guard let m = margin(at: LatLon(lat: lat, lon: lon)) else { continue }
-                let c: (UInt8, UInt8, UInt8, Double)
-                if m >= 10 { c = (0xa6, 0xff, 0x3d, 0.55) }
-                else if m >= 0 { c = (0xff, 0xb3, 0x00, 0.50) }
-                else if m >= -15 { c = (0xff, 0x3b, 0x30, 0.13) }
-                else { continue }
+                guard let m = margin(at: LatLon(lat: lat, lon: lon)), m >= 0 else { continue }
+                let a = m >= 10 ? palette.strongAlpha : palette.weakAlpha
                 let o = (row * size + col) * 4
-                px[o] = UInt8(Double(c.0) * c.3); px[o + 1] = UInt8(Double(c.1) * c.3)
-                px[o + 2] = UInt8(Double(c.2) * c.3); px[o + 3] = UInt8(255 * c.3)
+                px[o] = UInt8(Double(palette.r) * a); px[o + 1] = UInt8(Double(palette.g) * a)
+                px[o + 2] = UInt8(Double(palette.b) * a); px[o + 3] = UInt8(255 * a)
             }
         }
         return Raster(width: size, height: size, rgba: px,
