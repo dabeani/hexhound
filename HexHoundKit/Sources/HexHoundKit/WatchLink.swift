@@ -198,10 +198,35 @@ public enum WatchBuzz: String, Equatable, Sendable, CaseIterable {
 public enum WatchSync {
     public static let liveEveryMs: Millis = 2_000
     public static let backgroundEveryMs: Millis = 30_000
+    /// While the watch app is open and capture runs, the phone sends at least this often,
+    /// even with nothing new: a quiet watch can then tell "nothing heard" from "no phone".
+    public static let heartbeatMs: Millis = 10_000
+    /// A capturing state older than this is shown as stale on the watch (several missed
+    /// heartbeats: the phone app stopped, was closed by iOS, or is out of range).
+    public static let staleAfterS: TimeInterval = 45
+    /// The watch face stops claiming "capturing" from a state this old.
+    public static let faceStaleAfterS: TimeInterval = 15 * 60
 
-    public static func due(changed: Bool, urgent: Bool, live: Bool, sinceLastMs: Millis) -> Bool {
+    public static func due(changed: Bool, urgent: Bool, live: Bool, sinceLastMs: Millis, capturing: Bool = false) -> Bool {
         if urgent { return true }
+        if live, capturing, sinceLastMs >= heartbeatMs { return true }
         guard changed else { return false }
         return sinceLastMs >= (live ? liveEveryMs : backgroundEveryMs)
+    }
+
+    /// Seconds since the state was sent, when that is long enough to warn about; nil while
+    /// fresh or when no capture is claimed.
+    public static func staleSeconds(_ s: WatchState, now: Date, after: TimeInterval = staleAfterS) -> Int? {
+        guard s.capturing || s.connecting, s.sentAt.timeIntervalSince1970 > 0 else { return nil }
+        let age = now.timeIntervalSince(s.sentAt)
+        return age >= after ? Int(age) : nil
+    }
+
+    /// What the watch face shows: an old capturing state counts as not capturing.
+    public static func forFace(_ s: WatchState, now: Date) -> WatchState {
+        guard staleSeconds(s, now: now, after: faceStaleAfterS) != nil else { return s }
+        var out = s
+        out.capturing = false; out.connecting = false
+        return out
     }
 }

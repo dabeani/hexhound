@@ -119,10 +119,22 @@ struct StatusPage: View {
                     if s.pending > 0 { Text(tr("watch.pending.fmt", s.pending)).font(.caption2).foregroundStyle(.secondary) }
                 }
                 if !model.phoneReachable { Label(tr("watch.noPhone"), systemImage: "iphone.slash").font(.caption2).foregroundStyle(WTheme.warn) }
+                staleNote
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle("HexHound")
+    }
+
+    /// While capture runs the iPhone sends at least every 10 s; an older state says so,
+    /// so old numbers are never taken for live ones.
+    private var staleNote: some View {
+        TimelineView(.periodic(from: .now, by: 5)) { t in
+            if let age = WatchSync.staleSeconds(s, now: t.date) {
+                Label(tr("watch.stale.fmt", WatchTime.ago(age)), systemImage: "clock.badge.exclamationmark")
+                    .font(.caption2).foregroundStyle(WTheme.warn)
+            }
+        }
     }
 
     private var headline: some View {
@@ -320,9 +332,15 @@ struct HeardPage: View {
 
     /// Seconds ago when sent, plus the time since (the phone does not resend just for that).
     private func ago(_ b: WatchBlip) -> String {
-        let s = b.secondsAgo + max(0, Int(Date().timeIntervalSince(model.state.sentAt)))
+        WatchTime.ago(b.secondsAgo + max(0, Int(Date().timeIntervalSince(model.state.sentAt))))
+    }
+}
+
+enum WatchTime {
+    static func ago(_ s: Int) -> String {
         if s < 60 { return tr("watch.ago.s.fmt", s) }
-        return tr("watch.ago.m.fmt", s / 60)
+        if s < 3600 { return tr("watch.ago.m.fmt", s / 60) }
+        return tr("watch.ago.h.fmt", s / 3600)
     }
 }
 

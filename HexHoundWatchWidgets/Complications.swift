@@ -27,11 +27,19 @@ struct StateProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (StateEntry) -> Void) {
-        completion(context.isPreview ? placeholder(in: context) : StateEntry(date: Date(), state: Self.load()))
+        completion(context.isPreview ? placeholder(in: context) : StateEntry(date: Date(), state: WatchSync.forFace(Self.load(), now: Date())))
     }
 
+    /// A capturing state that is never followed by another (the iPhone app was closed, or
+    /// the stop never reached the watch) stops counting as capturing after 15 minutes.
     func getTimeline(in context: Context, completion: @escaping (Timeline<StateEntry>) -> Void) {
-        completion(Timeline(entries: [StateEntry(date: Date(), state: Self.load())], policy: .never))
+        let s = Self.load(), now = Date()
+        var entries = [StateEntry(date: now, state: WatchSync.forFace(s, now: now))]
+        let staleAt = s.sentAt.addingTimeInterval(WatchSync.faceStaleAfterS + 1)
+        if s.capturing || s.connecting, staleAt > now {
+            entries.append(StateEntry(date: staleAt, state: WatchSync.forFace(s, now: staleAt)))
+        }
+        completion(Timeline(entries: entries, policy: .never))
     }
 }
 

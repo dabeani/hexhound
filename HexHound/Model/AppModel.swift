@@ -75,7 +75,7 @@ final class AppModel: ObservableObject {
 
     // MARK: Screen state
     @Published var tab: Tab = .settings
-    @Published var connected = false { didSet { if connected != oldValue { updateMapLocator(); watch.send(urgent: true) } } }
+    @Published var connected = false { didSet { if connected != oldValue { updateMapLocator(); watch.send(urgent: true, face: true) } } }
     @Published var connecting = false { didSet { if connecting != oldValue { watch.send(urgent: true) } } }
     @Published var progress: [ProgressStep] = []
     @Published var statusLine = ""
@@ -235,7 +235,7 @@ final class AppModel: ObservableObject {
     @Published var radarMap = true { didSet { store.setItem("hexhound.radarMap", radarMap ? "1" : "0") } }
     var driveGate = DriveModeGate()
     /// A demo drive is running (AppModel+Demo): screen only, nothing queued or uploaded.
-    @Published var demoRunning = false { didSet { if demoRunning != oldValue { watch.send(urgent: true) } } }
+    @Published var demoRunning = false { didSet { if demoRunning != oldValue { watch.send(urgent: true, face: true) } } }
     var demoTask: Task<Void, Never>?
     var demoSaved: DemoSnapshot?
 

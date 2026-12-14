@@ -123,4 +123,30 @@ struct WatchLinkTests {
         #expect(!WatchSync.due(changed: true, urgent: false, live: false, sinceLastMs: 20_000))
         #expect(WatchSync.due(changed: true, urgent: false, live: false, sinceLastMs: 30_000))
     }
+
+    @Test func heartbeatOnlyWhileCapturingAndOpen() {
+        // nothing new, watch app open, capture runs: a heartbeat every 10 s
+        #expect(!WatchSync.due(changed: false, urgent: false, live: true, sinceLastMs: 9_000, capturing: true))
+        #expect(WatchSync.due(changed: false, urgent: false, live: true, sinceLastMs: 10_000, capturing: true))
+        // not capturing, or the watch app closed: no heartbeat
+        #expect(!WatchSync.due(changed: false, urgent: false, live: true, sinceLastMs: 60_000, capturing: false))
+        #expect(!WatchSync.due(changed: false, urgent: false, live: false, sinceLastMs: 60_000, capturing: true))
+    }
+
+    @Test func staleness() {
+        var s = WatchState()
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        s.sentAt = t0
+        #expect(WatchSync.staleSeconds(s, now: t0.addingTimeInterval(600)) == nil) // idle: never stale
+        s.capturing = true
+        #expect(WatchSync.staleSeconds(s, now: t0.addingTimeInterval(20)) == nil)
+        #expect(WatchSync.staleSeconds(s, now: t0.addingTimeInterval(50)) == 50)
+        // never sent (a fresh install): nothing to warn about
+        var never = WatchState(); never.capturing = true
+        #expect(WatchSync.staleSeconds(never, now: t0) == nil)
+        // the watch face drops "capturing" only after 15 min
+        #expect(WatchSync.forFace(s, now: t0.addingTimeInterval(600)).capturing)
+        #expect(!WatchSync.forFace(s, now: t0.addingTimeInterval(16 * 60)).capturing)
+        #expect(WatchSync.forFace(s, now: t0.addingTimeInterval(16 * 60)).hexCells == s.hexCells)
+    }
 }

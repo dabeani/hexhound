@@ -12348,37 +12348,37 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Co iPhone právě dělá: zda zaznamenává, jméno companionu a jak dlouho jízda trvá. Tři čísla jsou příjmy, hex buňky a uzly této jízdy; „první pokrytí“ počítá buňky, které předtím nikdo nepokryl. Ikony jsou Bluetooth spojení s companionem, spojení s CoreScope a GPS: zelená funguje, červená ne. Baterie je baterie companionu. Pod tím: naposledy slyšený uzel s jeho signálem."
+            "value": "Co iPhone právě dělá: zda zaznamenává, jméno companionu a jak dlouho jízda trvá. Tři čísla jsou příjmy, hex buňky a uzly této jízdy; „první pokrytí“ počítá buňky, které předtím nikdo nepokryl. Ikony jsou Bluetooth spojení s companionem, spojení s CoreScope a GPS: zelená funguje, červená ne. Baterie je baterie companionu. Pod tím: naposledy slyšený uzel s jeho signálem. „Bez aktualizace …“ oranžově: iPhone chvíli nic neposlal (aplikace byla zavřena nebo je mimo dosah), takže čísla jsou stará."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was das iPhone gerade macht: ob es erfasst, der Name des Companions und wie lange die Fahrt läuft. Die drei Zahlen sind Empfänge, Hex-Zellen und Nodes dieser Fahrt; „Erstabdeckung“ zählt Zellen, die vorher niemand abgedeckt hatte. Die Symbole sind die Bluetooth-Verbindung zum Companion, die Verbindung zu CoreScope und GPS: grün geht, rot nicht. Der Akku ist der des Companions. Darunter: der zuletzt gehörte Node mit seinem Signal."
+            "value": "Was das iPhone gerade macht: ob es erfasst, der Name des Companions und wie lange die Fahrt läuft. Die drei Zahlen sind Empfänge, Hex-Zellen und Nodes dieser Fahrt; „Erstabdeckung“ zählt Zellen, die vorher niemand abgedeckt hatte. Die Symbole sind die Bluetooth-Verbindung zum Companion, die Verbindung zu CoreScope und GPS: grün geht, rot nicht. Der Akku ist der des Companions. Darunter: der zuletzt gehörte Node mit seinem Signal. „Seit … kein Update“ in Orange: Das iPhone hat eine Weile nichts geschickt (die App wurde beendet oder es ist außer Reichweite), die Zahlen sind also alt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What the iPhone is doing right now: capturing or not, the companion's name and how long the drive runs. The three numbers are receptions, hex cells and nodes of this drive; \"first-ever\" counts cells nobody had covered before. The icons are the companion's Bluetooth link, the connection to CoreScope and GPS: green works, red does not. The battery is the companion's. Below: the node heard last, with its signal."
+            "value": "What the iPhone is doing right now: capturing or not, the companion's name and how long the drive runs. The three numbers are receptions, hex cells and nodes of this drive; \"first-ever\" counts cells nobody had covered before. The icons are the companion's Bluetooth link, the connection to CoreScope and GPS: green works, red does not. The battery is the companion's. Below: the node heard last, with its signal. \"No update for …\" in orange: the iPhone has not sent anything for a while (its app was closed, or it is out of range), so the numbers are old."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit csinál most az iPhone: rögzít-e, a companion neve, és mióta tart az út. A három szám az út vételei, hex cellái és node-jai; az „első lefedés” azokat a cellákat számolja, amelyeket korábban senki sem fedett le. Az ikonok a companion Bluetooth-kapcsolata, a CoreScope-kapcsolat és a GPS: zöld működik, piros nem. Az akku a companioné. Alatta: az utoljára hallott node a jelével."
+            "value": "Mit csinál most az iPhone: rögzít-e, a companion neve, és mióta tart az út. A három szám az út vételei, hex cellái és node-jai; az „első lefedés” azokat a cellákat számolja, amelyeket korábban senki sem fedett le. Az ikonok a companion Bluetooth-kapcsolata, a CoreScope-kapcsolat és a GPS: zöld működik, piros nem. Az akku a companioné. Alatta: az utoljára hallott node a jelével. Narancssárga „… óta nincs frissítés”: az iPhone egy ideje nem küldött semmit (az appot bezárták, vagy hatótávon kívül van), így a számok régiek."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wat de iPhone nu doet: of hij vastlegt, de naam van de companion en hoe lang de rit loopt. De drie getallen zijn ontvangsten, hexcellen en nodes van deze rit; ‘allereerste’ telt cellen die nog niemand had gedekt. De pictogrammen zijn de bluetoothverbinding met de companion, de verbinding met CoreScope en gps: groen werkt, rood niet. De batterij is die van de companion. Daaronder: de laatst gehoorde node met zijn signaal."
+            "value": "Wat de iPhone nu doet: of hij vastlegt, de naam van de companion en hoe lang de rit loopt. De drie getallen zijn ontvangsten, hexcellen en nodes van deze rit; ‘allereerste’ telt cellen die nog niemand had gedekt. De pictogrammen zijn de bluetoothverbinding met de companion, de verbinding met CoreScope en gps: groen werkt, rood niet. De batterij is die van de companion. Daaronder: de laatst gehoorde node met zijn signaal. ‘Al … geen update’ in oranje: de iPhone heeft een tijd niets gestuurd (de app is gesloten of hij is buiten bereik), dus de getallen zijn oud."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čo iPhone práve robí: či zaznamenáva, meno companionu a ako dlho jazda trvá. Tri čísla sú príjmy, hex bunky a uzly tejto jazdy; „prvé pokrytie“ počíta bunky, ktoré predtým nikto nepokryl. Ikony sú Bluetooth spojenie s companionom, spojenie s CoreScope a GPS: zelená funguje, červená nie. Batéria je batéria companionu. Pod tým: naposledy počutý uzol s jeho signálom."
+            "value": "Čo iPhone práve robí: či zaznamenáva, meno companionu a ako dlho jazda trvá. Tri čísla sú príjmy, hex bunky a uzly tejto jazdy; „prvé pokrytie“ počíta bunky, ktoré predtým nikto nepokryl. Ikony sú Bluetooth spojenie s companionom, spojenie s CoreScope a GPS: zelená funguje, červená nie. Batéria je batéria companionu. Pod tým: naposledy počutý uzol s jeho signálom. „Bez aktualizácie …“ oranžovou: iPhone chvíľu nič neposlal (aplikácia bola zatvorená alebo je mimo dosahu), takže čísla sú staré."
           }
         }
       }
@@ -38459,6 +38459,47 @@
         }
       }
     },
+    "watch.ago.h.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d h"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d h"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%dh"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d óra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d u"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d h"
+          }
+        }
+      }
+    },
     "watch.ago.m.fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -40177,6 +40218,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ukáže tento uzol na mape"
+          }
+        }
+      }
+    },
+    "watch.stale.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez aktualizace %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seit %@ kein Update"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No update for %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ óta nincs frissítés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al %@ geen update"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez aktualizácie %@"
           }
         }
       }

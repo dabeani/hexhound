@@ -47,26 +47,59 @@ final class WatchBridge: NSObject {
     }
 
     /// From the monitor tick (once a second while capturing) and whenever capture starts,
-    /// stops or drive mode changes (`urgent`).
-    func send(urgent: Bool = false) {
+    /// stops or drive mode changes (`urgent`). An urgent send waits until the code that
+    /// changed the flag has finished its turn, so the watch gets the whole new state (the
+    /// status line, lights and counts set after the flag) and not a half-updated one.
+    /// `face` also refreshes the watch face: only for capture starting or stopping, since
+    /// watchOS allows about 50 of those a day.
+    func send(urgent: Bool = false, face: Bool = false) {
+        guard urgent else { sendNow(urgent: false, face: false); return }
+        facePending = facePending || face
+        guard !urgentScheduled else { return }
+        urgentScheduled = true
+        Task { @MainActor in
+            self.urgentScheduled = false
+            let f = self.facePending
+            self.facePending = false
+            self.sendNow(urgent: true, face: f)
+        }
+    }
+
+    private var urgentScheduled = false
+    private var facePending = false
+
+    private func sendNow(urgent: Bool, face: Bool) {
         guard let s = ready, let st = state?() else { return }
         let now = nowMs()
         let changed = last.map { !$0.sameAs(st) } ?? true
-        guard WatchSync.due(changed: changed, urgent: urgent, live: s.isReachable, sinceLastMs: now - lastSentAt) else { return }
+        guard WatchSync.due(changed: changed, urgent: urgent, live: s.isReachable, sinceLastMs: now - lastSentAt,
+                            capturing: st.capturing || st.connecting) else { return }
         var out = st
         out.sentAt = Date()
         let msg = out.encoded()
         last = out
         lastSentAt = now
-        if s.isReachable { s.sendMessage(msg, replyHandler: nil, errorHandler: nil) }
+        if s.isReachable { s.sendMessage(msg, replyHandler: nil, errorHandler: Self.resendOnError(Weak(self))) }
         if urgent || !s.isReachable || now - lastContextAt >= WatchSync.backgroundEveryMs {
             lastContextAt = now
             try? s.updateApplicationContext(msg)
         }
-        // The complication budget is about 50 a day: only for capture starting or stopping.
-        if urgent, s.isComplicationEnabled, s.remainingComplicationUserInfoTransfers > 5 {
+        if face, s.isComplicationEnabled, s.remainingComplicationUserInfoTransfers > 5 {
             s.transferCurrentComplicationUserInfo(msg)
         }
+    }
+
+    /// A live message that did not arrive (the watch app went to the background meanwhile,
+    /// or the link hiccupped): forget what was "sent", so the next tick sends it again.
+    /// Made outside the main actor: WatchConnectivity calls it on its own queue, and a
+    /// main-actor closure called there stops the app (Swift 6).
+    nonisolated private static func resendOnError(_ w: Weak) -> @Sendable (Error) -> Void {
+        { _ in Task { @MainActor in w.bridge?.last = nil } }
+    }
+
+    private final class Weak: @unchecked Sendable {
+        weak var bridge: WatchBridge?
+        init(_ b: WatchBridge) { bridge = b }
     }
 
     private func changed() {

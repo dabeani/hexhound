@@ -244,6 +244,7 @@ extension AppModel {
         if !keepProgress { progress = []; statusLine = tr("status.disconnected") }
         pingNowVisible = false
         if wasConnected { publishWidgetState(force: true) }
+        watch.send(urgent: true) // the final state: lights off, status line, counts kept
     }
 
     /// Ends a session whose companion is gone: at once by default, or after linkLossStopMin
@@ -260,6 +261,7 @@ extension AppModel {
         let text = min == 0 ? tr("autoStop.immediate") : tr("autoStop.fmt", min)
         statusLine = text
         infoChip = text
+        watch.send(urgent: true) // the watch shows why capture stopped
         Notifier.post(text, id: "hexhound.autostop")
         maybeAutoConnect()   // the radio switched off or out of range: connect again when it is back
     }
