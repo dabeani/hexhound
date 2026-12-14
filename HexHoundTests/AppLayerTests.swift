@@ -1032,3 +1032,47 @@ struct WatchRowTests {
         #expect(HelpTopic.all.contains { $0.id == "watchApp" })
     }
 }
+
+@Suite("coverage prediction overlay")
+struct PredictionOverlayTests {
+    @Test func featuresAndPicture() async throws {
+        let c = LatLon(lat: 47.70, lon: 15.80)
+        var r = RadioSetup(); r.maxRangeKm = 5
+        let pred = await CoveragePrediction.compute(center: c, radio: r, radials: 36, maxSteps: 40, elevation: { _ in 300 })
+        let ras = pred.raster(size: 32)
+        let img = PredictionOverlay.image(ras)
+        #expect(img != nil)
+        #expect(img?.size == CGSize(width: 32, height: 32))
+        var o = PredictionOverlay(image: img, corners: ras.corners, site: c, ring: PredictionOverlay.circle(c, radiusM: pred.radiusM, points: 12))
+        o.cells = [("t", HexGrid.hexBoundary(HexGrid.hexCellAt(lat: c.lat, lon: c.lon, res: 9)) ?? [])]
+        o.line = [c, LatLon(lat: 47.71, lon: 15.81)]
+        let kinds = o.features.compactMap { ($0["properties"] as? [String: Any])?["k"] as? String }
+        #expect(kinds == ["t", "ring", "line", "site"])
+        // the picture for the 3D page: a PNG data URL and four [lon, lat] corners
+        let page = try #require(o.pageImage)
+        #expect(page.url.hasPrefix("data:image/png;base64,"))
+        #expect(page.coords.count == 4 && page.coords[0][0] < page.coords[1][0])
+        // a closed ring per cell
+        let ring = try #require(((o.features[0]["geometry"] as? [String: Any])?["coordinates"] as? [[[Double]]])?.first)
+        #expect(ring.first == ring.last)
+    }
+
+    @MainActor @Test func settingsAreKeptAndPerRepeaterHeight() {
+        let d = UserDefaults.standard
+        let oldSetup = d.data(forKey: PredictionModel.setupKey), oldHeights = d.dictionary(forKey: PredictionModel.heightsKey)
+        defer { d.set(oldSetup, forKey: PredictionModel.setupKey); d.set(oldHeights, forKey: PredictionModel.heightsKey) }
+        d.removeObject(forKey: PredictionModel.setupKey); d.removeObject(forKey: PredictionModel.heightsKey)
+        MainActor.assumeIsolated {
+            let m = PredictionModel(map: LiveMap())
+            #expect(m.setup == .defaults) // 2 dBi, 22 dBm, 10 m
+            m.setup.txGainDbi = 5
+            let site = PredictionModel.Site(name: "x", pubkey: "abcd", position: LatLon(lat: 47, lon: 15))
+            m.setAntennaHeight(25, for: site)
+            let again = PredictionModel(map: LiveMap())
+            #expect(again.setup.txGainDbi == 5)
+            #expect(again.antennaHeight(for: site) == 25)
+            #expect(again.setupFor(site).txHeightM == 25)
+            #expect(again.antennaHeight(for: .init(name: "y", pubkey: "other", position: site.position)) == 10)
+        }
+    }
+}

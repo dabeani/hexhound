@@ -203,13 +203,19 @@ extension HelpTopic {
     static let tvMove = HelpTopic("tvMove", "tv.move")
     static let tvMapLook = HelpTopic("tvMapLook", "map.look")
     static let legend = HelpTopic("legend", "legend.title")
+    // Coverage prediction (PredictViews)
+    static let predict = HelpTopic("predict", "pred.title")
+    static let predRadio = HelpTopic("predRadio", "pred.settings")
+    static let predProfile = HelpTopic("predProfile", "pred.profile")
+    static let predCompare = HelpTopic("predCompare", "pred.compare")
 
     /// Every topic (tests: each has a title and a text in every language).
     static let all: [HelpTopic] = [companion, autoConnect, broker, verifyTLS, corescope, csPicker, connTest, importAddress, account,
                                    fullRfLog, rfSampler, regionDiscovery, nodeNames, verifyAdverts, discover, discoverTiming, uplinkPing, pingChannel, pingScope,
                                    uploads, sound, autoDriveMode, haptics, buzzFirstEver, buzzCells, buzzNodes, msgNotify, linkLoss, bgGps, verbose, shareLog, debugLog, advanced,
                                    viewer, appearance, coffee, radarMap, observer, observerRegion, watchApp, covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, showOnMap,
-                                   map3d, mapLook, follow, headingUp, search, tvMove, tvMapLook, legend]
+                                   map3d, mapLook, follow, headingUp, search, tvMove, tvMapLook, legend,
+                                   predict, predRadio, predProfile, predCompare]
 
     /// The phone's layers menu, explained at once.
     static let layersMenu: [HelpTopic] = [covSource, covPeriod, gaps, nodes, nodeLabel, cluster, livePackets, neighbors, links, mapLook, showOnMap]

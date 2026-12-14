@@ -133,6 +133,7 @@ extension AppModel {
             companionName = info.name
             observerDevice = Observer.Device()
             observerDevice.radio = info.radio
+            if let r = info.radio, !r.isEmpty { UserDefaults.standard.set(r, forKey: PredictionModel.radioKey) } // the prediction's radio
             lastObserverStatusAt = 0
             setStep(s2, tr("step.companion.fmt", info.name.isEmpty ? tr("step.unnamed") : info.name), .done)
             companionInfo = (info.name.isEmpty ? "" : info.name + " · ") + String(companionPubkey.prefix(20)) + "…"

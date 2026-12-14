@@ -99,6 +99,9 @@ final class OSMMap: NSObject {
     var onNodeTap: ((MeshNode) -> Void)?
     /// A tap on neither a node nor a cell.
     var onEmptyTap: (() -> Void)?
+    /// A tap on the map that is no node or link: true when it was used (the prediction's
+    /// terrain profile), so no cell is selected.
+    var onPointTap: ((LatLon) -> Bool)?
     var onLinkTap: ((String, String) -> Void)?
     private var nodes: [MeshNode] = []
     private var nodeByKey: [String: MeshNode] = [:]
@@ -162,6 +165,7 @@ final class OSMMap: NSObject {
             }
         }
         let c = view.convert(pt, toCoordinateFrom: view)
+        if let h = onPointTap, h(LatLon(lat: c.latitude, lon: c.longitude)) { return }
         if let res = serverRes, let cell = serverCells[ScreenHexGrid.cellAt(lat: c.latitude, lon: c.longitude, res: res)] {
             onCellTap?(cell)
         } else {
@@ -1014,7 +1018,99 @@ final class OSMMap: NSObject {
             p.textHaloWidth = NSExpression(forConstantValue: 1.2)
             if let me = style.layer(withIdentifier: "hh-trail-line") { style.insertLayer(p, below: me) } else { style.addLayer(p) }
         }
+        installPrediction(style)
         applyShow()
+    }
+
+    // MARK: Coverage prediction (PredictionOverlay)
+
+    private var prediction: PredictionOverlay?
+
+    func setPrediction(_ p: PredictionOverlay?, imageChanged: Bool) {
+        prediction = p
+        guard let style else { return }
+        if imageChanged { applyPredictionImage(style) }
+        source("hh-pred")?.shape = predictionShape()
+    }
+
+    private func predictionShape() -> MLNShape {
+        let fc: [String: Any] = ["type": "FeatureCollection", "features": prediction?.features ?? []]
+        guard let d = try? JSONSerialization.data(withJSONObject: fc),
+              let shape = try? MLNShape(data: d, encoding: String.Encoding.utf8.rawValue) else {
+            return MLNShapeCollectionFeature(shapes: [])
+        }
+        return shape
+    }
+
+    /// The picture under all measured coverage; a new one replaces the old source.
+    private func applyPredictionImage(_ style: MLNStyle) {
+        if let l = style.layer(withIdentifier: "hh-pred-img") { style.removeLayer(l) }
+        if let s = style.source(withIdentifier: "hh-pred-img") { style.removeSource(s) }
+        guard let p = prediction, let img = p.image, p.corners.count == 4 else { return }
+        func c(_ x: LatLon) -> CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: x.lat, longitude: x.lon) }
+        // MLNCoordinateQuad: top-left, bottom-left, bottom-right, top-right
+        let quad = MLNCoordinateQuad(topLeft: c(p.corners[0]), bottomLeft: c(p.corners[3]),
+                                     bottomRight: c(p.corners[2]), topRight: c(p.corners[1]))
+        let src = MLNImageSource(identifier: "hh-pred-img", coordinateQuad: quad, image: img)
+        style.addSource(src)
+        let layer = MLNRasterStyleLayer(identifier: "hh-pred-img", source: src)
+        layer.rasterFadeDuration = NSExpression(forConstantValue: 0)
+        if let under = style.layer(withIdentifier: "hh-gaps-fill") { style.insertLayer(layer, below: under) } else { style.addLayer(layer) }
+    }
+
+    private func installPrediction(_ style: MLNStyle) {
+        applyPredictionImage(style)
+        let src = MLNShapeSource(identifier: "hh-pred", shape: predictionShape())
+        style.addSource(src)
+        let k = NSExpression(forKeyPath: "k")
+        func color(_ c: UIColor, s: UIColor, t: UIColor) -> NSExpression {
+            NSExpression(forMLNMatchingKey: k, in: [NSExpression(forConstantValue: "c"): NSExpression(forConstantValue: c),
+                                                    NSExpression(forConstantValue: "s"): NSExpression(forConstantValue: s)],
+                         default: NSExpression(forConstantValue: t))
+        }
+        let cyan = UIColor(red: 0, green: 0.898, blue: 1, alpha: 1), amber = UIColor(red: 1, green: 0.702, blue: 0, alpha: 1)
+        let lime = UIColor(red: 0.651, green: 1, blue: 0.239, alpha: 1)
+        let anchor = style.layer(withIdentifier: "hh-trail-line")
+        func add(_ l: MLNStyleLayer) { if let anchor { style.insertLayer(l, below: anchor) } else { style.addLayer(l) } }
+        let isPoly = NSPredicate(format: "%K == %@", "$geometryType", "Polygon")
+        let isLine = NSPredicate(format: "%K == %@", "$geometryType", "LineString")
+        let fill = MLNFillStyleLayer(identifier: "hh-pred-fill", source: src)
+        fill.predicate = isPoly
+        fill.fillColor = color(cyan, s: amber, t: lime)
+        fill.fillOpacity = NSExpression(forMLNMatchingKey: k, in: [NSExpression(forConstantValue: "t"): NSExpression(forConstantValue: 0.10)],
+                                        default: NSExpression(forConstantValue: 0.35))
+        add(fill)
+        let cell = MLNLineStyleLayer(identifier: "hh-pred-cell", source: src)
+        cell.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [isPoly, NSPredicate(format: "k != 't'")])
+        cell.lineColor = color(cyan, s: amber, t: lime)
+        cell.lineWidth = NSExpression(forConstantValue: 1.5)
+        add(cell)
+        let target = MLNLineStyleLayer(identifier: "hh-pred-target", source: src)
+        target.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [isPoly, NSPredicate(format: "k == 't'")])
+        target.lineColor = NSExpression(forConstantValue: lime)
+        target.lineWidth = NSExpression(forConstantValue: 1.5)
+        target.lineDashPattern = NSExpression(forConstantValue: [2, 2])
+        add(target)
+        let ring = MLNLineStyleLayer(identifier: "hh-pred-ring", source: src)
+        ring.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [isLine, NSPredicate(format: "k == 'ring'")])
+        ring.lineColor = NSExpression(forConstantValue: lime.withAlphaComponent(0.7))
+        ring.lineWidth = NSExpression(forConstantValue: 1.5)
+        ring.lineDashPattern = NSExpression(forConstantValue: [4, 3])
+        style.addLayer(ring)
+        let line = MLNLineStyleLayer(identifier: "hh-pred-line", source: src)
+        line.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [isLine, NSPredicate(format: "k == 'line'")])
+        line.lineColor = NSExpression(forConstantValue: dark ? UIColor.white : UIColor(white: 0.1, alpha: 1))
+        line.lineWidth = NSExpression(forConstantValue: 3)
+        line.lineCap = NSExpression(forConstantValue: "round")
+        style.addLayer(line)
+        let pt = MLNCircleStyleLayer(identifier: "hh-pred-pt", source: src)
+        pt.predicate = NSPredicate(format: "%K == %@", "$geometryType", "Point")
+        pt.circleColor = NSExpression(forMLNMatchingKey: k, in: [NSExpression(forConstantValue: "site"): NSExpression(forConstantValue: lime)],
+                                      default: NSExpression(forConstantValue: UIColor.white))
+        pt.circleRadius = NSExpression(forConstantValue: 7)
+        pt.circleStrokeColor = NSExpression(forConstantValue: UIColor.black)
+        pt.circleStrokeWidth = NSExpression(forConstantValue: 2)
+        style.addLayer(pt)
     }
 
     /// Hides or shows the base map's parts (style layers by their OpenMapTiles layer).

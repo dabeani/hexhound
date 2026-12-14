@@ -52,6 +52,8 @@ final class AppModel: ObservableObject {
     let store = AppStore()
     let http: HTTPClient = URLSessionHTTPClient()
     let liveMap = LiveMap()
+    /// The repeater coverage tool (Map tab): prediction, terrain profile, predicted vs measured.
+    lazy var predict = PredictionModel(map: liveMap)
     /// "You" and the compass on the Map while no capture runs (follow, heading-up).
     let mapLocator = MapLocator()
     /// Known coverage from CoreScope under the live hexes (Map tab).
@@ -252,7 +254,12 @@ final class AppModel: ObservableObject {
     /// Adverts queued for the observer topic this session (Settings › Advanced shows it).
     @Published var observerSent = 0
     var nodeKeys: [String] = []
-    var hexCells = Set<String>() { didSet { hexOrder = WatchState.cellOrder(hexOrder, old: oldValue, new: hexCells) } }
+    var hexCells = Set<String>() {
+        didSet {
+            hexOrder = WatchState.cellOrder(hexOrder, old: oldValue, new: hexCells)
+            if predict.compareOn, hexCells.count != oldValue.count { predict.measuredChanged() }
+        }
+    }
     /// The newest cells in the order they were added (the watch's map draws them).
     var hexOrder: [String] = []
     var rxTimes: [Millis] = []
@@ -466,6 +473,7 @@ final class AppModel: ObservableObject {
         settings = ConnectionSettings.load(store)
         settingsDraft = settings
         applySettings()
+        setupPrediction() // the Mac's map has the coverage tool too
         if Viewer.on {
             startViewer()
             return

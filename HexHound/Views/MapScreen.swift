@@ -8,13 +8,14 @@ struct MapScreen: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        MapContent(model: model, coverage: model.coverage)
+        MapContent(model: model, coverage: model.coverage, predict: model.predict)
     }
 }
 
 private struct MapContent: View {
     @ObservedObject var model: AppModel
     @ObservedObject var coverage: CoverageLayer
+    @ObservedObject var predict: PredictionModel
     @Environment(\.scenePhase) private var phase
     @Environment(\.colorScheme) private var scheme
 
@@ -120,6 +121,22 @@ private struct MapContent: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: coverage.selectedLink)
+        // The repeater coverage tool: its panel while a prediction is shown, and the terrain
+        // profile to a tapped point.
+        .overlay(alignment: .topLeading) {
+            if predict.active && coverage.selectedLink == nil && predict.phase != .idle {
+                PredictPanel(predict: predict)
+                    .frame(maxWidth: 380)
+                    .padding(.leading, 12).padding(.trailing, 76).padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: predict.active)
+        .sheet(isPresented: $predict.showProfile, onDismiss: { predict.profileClosed() }) {
+            TerrainProfileView(predict: predict)
+                .presentationDetents([.medium, .large])
+                .mapStaysUsable()
+        }
         .sheet(isPresented: $legendOpen) {
             LegendSheet(capture: !Viewer.on, days: coverage.days).presentationDetents([.medium, .large])
         }
@@ -142,7 +159,7 @@ private struct MapContent: View {
                 .mapStaysUsable()
         }
         .sheet(item: $coverage.selectedNode) { n in
-            NodeSheet(node: n, me: model.radarMe, coverage: coverage, page: coverage.page, is3D: model.map3D.on)
+            NodeSheet(node: n, me: model.radarMe, coverage: coverage, page: coverage.page, predict: predict, is3D: model.map3D.on)
                 // opens small; drag up to half, then to full screen for the tabs' charts and tables
                 .presentationDetents(Self.debugTall ? [.large] : [.height(320), .medium, .large])
                 .presentationDragIndicator(.visible)
@@ -478,6 +495,7 @@ private struct NodeSheet: View {
     let me: LatLon?
     @ObservedObject var coverage: CoverageLayer
     @ObservedObject var page: NodePageModel
+    let predict: PredictionModel
     let is3D: Bool
 
     var body: some View {
@@ -541,6 +559,7 @@ private struct NodeSheet: View {
                 } footer: {
                     Text(tr("node.footer"))
                 }
+                PredictSection(node: node, me: me, predict: predict, close: { coverage.selectedNode = nil })
                 if let d = page.detail { NodeDetailRows(d: d, base: page.webBase) } else { PageStatus(page: page) }
                 if coverage.neighbors && coverage.neighborsOf == node { neighborSection }
     }

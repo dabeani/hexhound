@@ -21,6 +21,10 @@ import SwiftUI
 
 @MainActor
 final class CoverageLayer: ObservableObject {
+    /// The CoreScope coverage on the map now (the prediction compares against it).
+    private(set) var lastAnswer: CoverageAnswer? { didSet { onAnswer?() } }
+    var onAnswer: (() -> Void)?
+
     enum Source: String, CaseIterable { case off, all, mine }
 
     @Published var source: Source { didSet { save(); reload() } }
@@ -590,6 +594,7 @@ final class CoverageLayer: ObservableObject {
             if Task.isCancelled { return }
             loaded = (filters, z, area)
             map.setServerCoverage(a)
+            lastAnswer = a
             #if DEBUG
             // Simulator checks: `-mapTapCell 1` taps the cell nearest the centre once.
             if selected == nil, UserDefaults.standard.bool(forKey: "mapTapCell") {

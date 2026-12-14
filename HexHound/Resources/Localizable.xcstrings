@@ -3978,6 +3978,88 @@
         }
       }
     },
+    "common.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavřít"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezárás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluiten"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavrieť"
+          }
+        }
+      }
+    },
+    "common.no": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ne"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nem"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nee"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nie"
+          }
+        }
+      }
+    },
     "common.off": {
       "extractionState": "manual",
       "localizations": {
@@ -4056,6 +4138,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "zap."
+          }
+        }
+      }
+    },
+    "common.yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ano"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ja"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yes"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "igen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ja"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "áno"
           }
         }
       }
@@ -11477,6 +11600,170 @@
           "stringUnit": {
             "state": "translated",
             "value": "V akom regionálnom scope sa ping šíri, ako zoznam podľa priority (napr. de,nl,be); HexHound vyberie prvý, ktorý okolie používa. Prázdne: scope nastavený v companione. Vyžaduje novší firmvér companionu."
+          }
+        }
+      }
+    },
+    "help.predCompare": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Položí předpověď na skutečně naměřené pokrytí (buňky CoreScope na mapě a buňky této jízdy). Azurová: slyšeno, kde bylo předpovězeno. Oranžová: slyšeno, ačkoli předpověď říkala ne, takže údaje antény (výška, zisk) asi nesedí, nebo signál našel objížďku. Zelená přerušovaná: předpovězeno silné, ale ještě nikdo nenaměřil: nejbližší jsou uvedeny, dobré místo pro další jízdu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legt die Prognose über die tatsächlich gemessene Abdeckung (CoreScope-Zellen auf der Karte und die Zellen dieser Fahrt). Cyan: gehört, wo es vorhergesagt war. Orange: gehört, obwohl die Prognose nein sagte, also stimmen die Antennendaten (Höhe, Gewinn) wohl nicht, oder das Signal fand einen Umweg. Grün gestrichelt: stark vorhergesagt, aber noch nie gemessen: die nächsten werden genannt, ein gutes Ziel für die nächste Fahrt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lays the prediction over the coverage actually measured (CoreScope's cells on the map and this drive's cells). Cyan: heard where it was predicted. Amber: heard although the prediction said no, so the antenna data (height, gain) is probably off, or the signal found a way round. Dashed green: predicted strong but nobody measured it yet: the nearest ones are listed, a good place to drive next."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A előrejelzést a ténylegesen mért lefedettségre teszi (a CoreScope cellái a térképen és ennek az útnak a cellái). Ciánkék: hallva, ahol előre jelezve volt. Narancs: hallva, bár az előrejelzés nemet mondott, tehát az antenna adatai (magasság, nyereség) valószínűleg nem stimmelnek, vagy a jel kerülőutat talált. Szaggatott zöld: erősnek jelezve, de még senki sem mérte: a legközelebbiek listázva, jó cél a következő útra."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legt de voorspelling over de werkelijk gemeten dekking (CoreScope-cellen op de kaart en de cellen van deze rit). Cyaan: gehoord waar het voorspeld was. Oranje: gehoord hoewel de voorspelling nee zei, dus de antennegegevens (hoogte, winst) kloppen waarschijnlijk niet, of het signaal vond een omweg. Groen gestippeld: sterk voorspeld maar nog door niemand gemeten: de dichtstbijzijnde worden genoemd, een goede plek om naartoe te rijden."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Položí predpoveď na skutočne namerané pokrytie (bunky CoreScope na mape a bunky tejto jazdy). Azúrová: počuté, kde bolo predpovedané. Oranžová: počuté, hoci predpoveď hovorila nie, takže údaje antény (výška, zisk) asi nesedia, alebo signál našiel obchádzku. Zelená prerušovaná: predpovedané silné, ale ešte nikto nenameral: najbližšie sú uvedené, dobré miesto na ďalšiu jazdu."
+          }
+        }
+      }
+    },
+    "help.predProfile": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zem mezi repeaterem a bodem, jak ji vidí rádio: zakřivení Země střed trochu zvedne. Přímá čára spojuje dvě antény; kolem ní je Fresnelova zóna prostor, který signál opravdu používá, a měla by být alespoň z 60 % volná pro plnou sílu. Pod tím: zda je přímá viditelnost, nejhorší překážka a co stojí, očekávaný signál a SNR a zbývající rezerva: nad +10 dB silné, 0 až +10 slabé, pod 0 asi ne. Otevřete u uzlu (ke mně) nebo klepněte na mapu, když je zobrazena předpověď."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Boden zwischen Repeater und einem Punkt, wie der Funk ihn sieht: die Erdkrümmung hebt die Mitte etwas an. Die gerade Linie verbindet die beiden Antennen; um sie herum ist die Fresnel-Zone der Raum, den das Signal wirklich nutzt, und sollte zu mindestens 60 % frei sein für volle Stärke. Darunter: ob Sichtverbindung besteht, das schlimmste Hindernis und was es kostet, das erwartete Signal und SNR und die verbleibende Reserve: über +10 dB stark, 0 bis +10 schwach, unter 0 eher nicht. Öffne es bei einem Node (bis zu dir) oder tippe auf die Karte, während eine Prognose angezeigt wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ground between the repeater and one point, as the radio sees it: the earth's curve lifts the middle a little. The straight line joins the two antennas; around it, the Fresnel zone is the space the signal really uses, and should be at least 60 % clear for a full-strength link. Under it: whether there is line of sight, the worst obstacle and how much it costs, the predicted signal and SNR, and the margin left: above +10 dB strong, 0 to +10 weak, below 0 probably not. Open it from a node (to you) or tap the map while a prediction is shown."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A talaj a repeater és egy pont között, ahogy a rádió látja: a Föld görbülete kissé megemeli a közepét. Az egyenes a két antennát köti össze; körülötte a Fresnel-zóna az a tér, amit a jel valóban használ, és legalább 60 %-ban szabadnak kell lennie a teljes erősséghez. Alatta: van-e rálátás, a legrosszabb akadály és mennyibe kerül, a várható jel és SNR, és a megmaradó tartalék: +10 dB felett erős, 0 és +10 között gyenge, 0 alatt valószínűleg nem. Nyisd meg egy node-nál (hozzád), vagy koppints a térképre, amíg előrejelzés látszik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De grond tussen de repeater en een punt, zoals de radio hem ziet: de kromming van de aarde tilt het midden iets op. De rechte lijn verbindt de twee antennes; eromheen is de Fresnelzone de ruimte die het signaal echt gebruikt, en die moet voor minstens 60 % vrij zijn voor volle sterkte. Daaronder: of er zichtlijn is, het ergste obstakel en wat het kost, het verwachte signaal en SNR, en de marge die overblijft: boven +10 dB sterk, 0 tot +10 zwak, onder 0 waarschijnlijk niet. Open het bij een node (naar jou) of tik op de kaart terwijl een voorspelling getoond wordt."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zem medzi repeaterom a bodom, ako ju vidí rádio: zakrivenie Zeme stred trochu zdvihne. Priama čiara spája dve antény; okolo nej je Fresnelova zóna priestor, ktorý signál naozaj používa, a mala by byť aspoň na 60 % voľná pre plnú silu. Pod tým: či je priama viditeľnosť, najhoršia prekážka a čo stojí, očakávaný signál a SNR a zostávajúca rezerva: nad +10 dB silné, 0 až +10 slabé, pod 0 asi nie. Otvorte z uzla (ku mne) alebo ťuknite na mapu, keď je zobrazená predpoveď."
+          }
+        }
+      }
+    },
+    "help.predRadio": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co předpověď předpokládá. Výška antény: anténa repeateru nad zemí (pamatuje se pro každý repeater; 10 m, dokud ji nenastavíte). Zisk antény: 2 dBi je jednoduchá prutová nebo gumová anténa; kolineární na stožáru má 5–8 dBi. Vysílací výkon: 22 dBm je běžné maximum LoRa modulu. Ztráta v kabelu: koax mezi rádiem a anténou (1 dB u krátkého kabelu). Výška a zisk přijímače: kde posloucháte, 1,5 m a 2 dBi pro ruční stanici nebo auto. „Počítat do“ omezuje, jak daleko se počítá. Frekvence, šířka pásma a spreading faktor jsou z vašeho companionu a určují citlivost: vyšší spreading faktor slyší slabší signály."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was die Prognose annimmt. Antennenhöhe: die Repeater-Antenne über dem Boden (pro Repeater gemerkt; 10 m, bis du sie setzt). Antennengewinn: 2 dBi ist eine einfache Stab- oder Gummiantenne; eine Kollinear-Antenne am Mast hat 5–8 dBi. Sendeleistung: 22 dBm ist das übliche Maximum eines LoRa-Moduls. Kabelverlust: das Koaxkabel zwischen Funk und Antenne (1 dB bei kurzem Kabel). Empfängerhöhe und -gewinn: wo du zuhörst, 1,5 m und 2 dBi für Handgerät oder Auto. „Berechnen bis“ begrenzt, wie weit gerechnet wird. Frequenz, Bandbreite und Spreading-Faktor kommen von deinem Companion und bestimmen die Empfindlichkeit: ein höherer Spreading-Faktor hört schwächere Signale."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the prediction assumes. Antenna height: the repeater's antenna above the ground (kept per repeater; 10 m until you set it). Antenna gain: 2 dBi is a simple whip or rubber-duck; a collinear on a mast has 5–8 dBi. Transmit power: 22 dBm is the usual LoRa module maximum. Cable loss: the coax between radio and antenna (1 dB for a short cable). Receiver height and gain: where you listen, 1.5 m and 2 dBi for a handheld or a car. \"Look up to\" limits how far it calculates. Frequency, bandwidth and spreading factor come from your companion and set the sensitivity: a higher spreading factor hears weaker signals."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amit az előrejelzés feltételez. Antennamagasság: a repeater antennája a talaj felett (repeaterenként megjegyezve; 10 m, amíg be nem állítod). Antennanyereség: 2 dBi egy egyszerű pálca- vagy gumiantenna; egy árbocon lévő kollineáris 5–8 dBi. Adóteljesítmény: 22 dBm a LoRa-modulok szokásos maximuma. Kábelveszteség: a koax a rádió és az antenna között (rövid kábelnél 1 dB). Vevő magassága és nyeresége: ahol hallgatsz, 1,5 m és 2 dBi kézi rádióhoz vagy autóhoz. A „Számítás eddig” korlátozza, milyen messzire számol. A frekvencia, sávszélesség és spreading factor a companionodtól jön, és az érzékenységet adja: nagyobb spreading factor gyengébb jeleket is hall."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat de voorspelling aanneemt. Antennehoogte: de antenne van de repeater boven de grond (per repeater onthouden; 10 m tot je hem instelt). Antennewinst: 2 dBi is een eenvoudige spriet- of rubberantenne; een collineaire op een mast heeft 5–8 dBi. Zendvermogen: 22 dBm is het gebruikelijke maximum van een LoRa-module. Kabelverlies: de coax tussen radio en antenne (1 dB voor een korte kabel). Ontvangerhoogte en -winst: waar je luistert, 1,5 m en 2 dBi voor een handheld of een auto. ‘Berekenen tot’ begrenst hoe ver er gerekend wordt. Frequentie, bandbreedte en spreading factor komen van je companion en bepalen de gevoeligheid: een hogere spreading factor hoort zwakkere signalen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čo predpoveď predpokladá. Výška antény: anténa repeatera nad zemou (pamätá sa pre každý repeater; 10 m, kým ju nenastavíte). Zisk antény: 2 dBi je jednoduchá prútová alebo gumová anténa; kolineárna na stožiari má 5–8 dBi. Vysielací výkon: 22 dBm je bežné maximum LoRa modulu. Strata v kábli: koax medzi rádiom a anténou (1 dB pri krátkom kábli). Výška a zisk prijímača: kde počúvate, 1,5 m a 2 dBi pre ručnú stanicu alebo auto. „Počítať do“ obmedzuje, ako ďaleko sa počíta. Frekvencia, šírka pásma a spreading faktor sú z vášho companionu a určujú citlivosť: vyšší spreading faktor počuje slabšie signály."
+          }
+        }
+      }
+    },
+    "help.predict": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukazuje, kde by měl být repeater slyšet, na obou mapách (ve 3D nad skutečným terénem). Od antény aplikace sleduje 360 linií přes výšková data (Mapterhorn, asi 15–50 m) a v každém kroku odhadne signál: volný prostor a odraz od země v otevřeném terénu, plus útlum přes hřebeny v cestě, se zakřivením Země. Zelená: silné. Oranžová: slabé, může fungovat. Světle červená: v dosahu, ale ve stínu terénu. Nic: mimo dosah. Klepněte na mapu pro terénní profil k tomu bodu. Je to odhad pro plánování: budovy, stromy a vyzařovací diagramy nezná. Nikdy se neodešle; CoreScope dostane jen to, co slyšel váš companion."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt, wo ein Repeater zu hören sein sollte, auf beiden Karten (in 3D über dem echten Gelände). Von der Antenne aus folgt die App 360 Linien über die Höhendaten (Mapterhorn, etwa 15–50 m Auflösung) und schätzt das Signal bei jedem Schritt: Freiraum und Bodenreflexion im offenen Gelände, dazu die Dämpfung über Kämme im Weg, mit der Erdkrümmung. Grün: stark. Orange: schwach, kann gehen. Blassrot: in Reichweite, aber vom Gelände abgeschattet. Nichts: außer Reichweite. Tippe auf die Karte für das Geländeprofil bis dorthin. Eine Schätzung zur Planung: Gebäude, Bäume und Antennendiagramme kennt sie nicht. Sie wird nie hochgeladen; CoreScope bekommt nur, was dein Companion gehört hat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows where a repeater should be heard, on both maps (in 3D over the real terrain). From the repeater's antenna the app follows 360 lines over the elevation data (Mapterhorn, about 15–50 m detail) and estimates the signal at every step: free space and ground reflection over open ground, plus the loss over ridges in the way, with the earth's curve. Green: strong. Amber: weak, may work. Faint red: in range but shadowed by terrain. Nothing: out of range. Tap the map for the terrain profile to that point. It is an estimate for planning: buildings, trees and antenna patterns are not known. It is never uploaded; CoreScope only gets what your companion heard."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megmutatja, hol kellene hallani egy repeatert, mindkét térképen (3D-ben a valódi domborzat felett). Az antennától az app 360 vonalat követ a magassági adatokon (Mapterhorn, kb. 15–50 m felbontás), és minden lépésnél megbecsüli a jelet: szabad tér és talajvisszaverődés nyílt terepen, plusz a gerincek okozta csillapítás, a Föld görbületével. Zöld: erős. Narancs: gyenge, működhet. Halványpiros: hatótávon belül, de a domborzat árnyékolja. Semmi: hatótávon kívül. Koppints a térképre a domborzati profilért addig a pontig. Tervezési becslés: épületeket, fákat és antennamintákat nem ismer. Sosem töltődik fel; a CoreScope csak azt kapja, amit a companionod hallott."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toont waar een repeater te horen zou moeten zijn, op beide kaarten (in 3D over het echte terrein). Vanaf de antenne volgt de app 360 lijnen over de hoogtegegevens (Mapterhorn, ongeveer 15–50 m detail) en schat bij elke stap het signaal: vrije ruimte en grondreflectie in open terrein, plus het verlies over heuvelruggen in de weg, met de kromming van de aarde. Groen: sterk. Oranje: zwak, kan werken. Lichtrood: binnen bereik maar afgeschermd door terrein. Niets: buiten bereik. Tik op de kaart voor het terreinprofiel tot dat punt. Een schatting om te plannen: gebouwen, bomen en antennepatronen zijn niet bekend. Wordt nooit geüpload; CoreScope krijgt alleen wat je companion hoorde."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukazuje, kde by mal byť repeater počuť, na oboch mapách (v 3D nad skutočným terénom). Od antény aplikácia sleduje 360 línií cez výškové dáta (Mapterhorn, asi 15–50 m) a v každom kroku odhadne signál: voľný priestor a odraz od zeme v otvorenom teréne, plus útlm cez hrebene v ceste, so zakrivením Zeme. Zelená: silné. Oranžová: slabé, môže fungovať. Bledočervená: v dosahu, ale v tieni terénu. Nič: mimo dosahu. Ťuknite na mapu pre terénny profil k tomu bodu. Je to odhad na plánovanie: budovy, stromy a vyžarovacie diagramy nepozná. Nikdy sa neodošle; CoreScope dostane len to, čo počul váš companion."
           }
         }
       }
@@ -24966,6 +25253,1933 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pripojiť companion"
+          }
+        }
+      }
+    },
+    "pred.antennas": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antény a rádio (pro všechny repeatery)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antennen und Funk (für alle Repeater)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antennas and radio (for all repeaters)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antennák és rádió (minden repeaterhez)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antennes en radio (voor alle repeaters)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antény a rádio (pre všetky repeatery)"
+          }
+        }
+      }
+    },
+    "pred.blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ve stínu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abgeschattet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "shadowed"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "árnyékban"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "afgeschermd"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v tieni"
+          }
+        }
+      }
+    },
+    "pred.budget": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozpočet spoje"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link-Budget"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link budget"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapcsolati költségvetés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linkbudget"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozpočet spoja"
+          }
+        }
+      }
+    },
+    "pred.cable": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ztráta v kabelu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabelverlust"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cable loss"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kábelveszteség"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabelverlies"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strata v kábli"
+          }
+        }
+      }
+    },
+    "pred.chart.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hnědá: zem, uprostřed zvednutá zakřivením Země. Čára: repeater (vlevo, zelený) k bodu (vpravo); přerušovaná, když terén překáží. Modrý pás: Fresnelova zóna, která by měla zůstat většinou volná. Červená tečka: nejhorší překážka."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braun: der Boden, in der Mitte durch die Erdkrümmung angehoben. Linie: Repeater (links, grün) zum Punkt (rechts); gestrichelt, wenn Gelände im Weg ist. Blaues Band: die Fresnel-Zone, die weitgehend frei bleiben sollte. Roter Punkt: das schlimmste Hindernis."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brown: the ground, raised in the middle by the earth's curve. Line: repeater (left, green) to the point (right); dashed when the ground is in the way. Blue band: the radio's Fresnel zone, which should stay mostly clear. Red dot: the worst obstacle."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barna: a talaj, középen a Föld görbülete megemeli. Vonal: repeater (balra, zöld) a pontig (jobbra); szaggatott, ha a domborzat útban van. Kék sáv: a Fresnel-zóna, amelynek nagyrészt szabadnak kell maradnia. Piros pont: a legrosszabb akadály."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bruin: de grond, in het midden opgetild door de kromming van de aarde. Lijn: repeater (links, groen) naar het punt (rechts); gestippeld als terrein in de weg zit. Blauwe band: de Fresnelzone, die grotendeels vrij moet blijven. Rode stip: het ergste obstakel."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hnedá: zem, v strede zdvihnutá zakrivením Zeme. Čiara: repeater (vľavo, zelený) k bodu (vpravo); prerušovaná, keď terén prekáža. Modrý pás: Fresnelova zóna, ktorá by mala zostať väčšinou voľná. Červená bodka: najhoršia prekážka."
+          }
+        }
+      }
+    },
+    "pred.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavřít předpověď"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prognose schließen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the prediction"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Előrejelzés bezárása"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voorspelling sluiten"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavrieť predpoveď"
+          }
+        }
+      }
+    },
+    "pred.cmp.confirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "potvrzeno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bestätigt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "confirmed"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "megerősítve"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bevestigd"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "potvrdené"
+          }
+        }
+      }
+    },
+    "pred.cmp.surprise": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "překvapení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überraschungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "surprises"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meglepetések"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "verrassingen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prekvapenia"
+          }
+        }
+      }
+    },
+    "pred.cmp.targets": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "k projetí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zu fahren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to drive"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bejárandó"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "te rijden"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "na jazdu"
+          }
+        }
+      }
+    },
+    "pred.compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porovnat s naměřeným"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Gemessenem vergleichen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare with measured"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Összevetés a mérttel"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergelijken met gemeten"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porovnať s nameraným"
+          }
+        }
+      }
+    },
+    "pred.computing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počítá se…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berechne …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculating…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Számítás…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berekenen…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počíta sa…"
+          }
+        }
+      }
+    },
+    "pred.defaults": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zpět na výchozí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Standardwerte zurück"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the defaults"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vissza az alapértékekre"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug naar de standaardwaarden"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Späť na predvolené"
+          }
+        }
+      }
+    },
+    "pred.flatRange": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosah na rovině"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reichweite im Flachen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Range on flat ground"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hatótáv síkságon"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereik op vlak terrein"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosah na rovine"
+          }
+        }
+      }
+    },
+    "pred.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odhad z terénu a nastavení rádia, pro plánování. Jen se zobrazí, nikdy se neodešle."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Schätzung aus Gelände und Funkeinstellungen, zur Planung. Sie wird nur angezeigt, nie hochgeladen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An estimate from the terrain and the radio settings, for planning. It is only shown, never uploaded."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Becslés a domborzatból és a rádióbeállításokból, tervezéshez. Csak megjelenik, sosem töltődik fel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een schatting uit het terrein en de radio-instellingen, om te plannen. Wordt alleen getoond, nooit geüpload."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odhad z terénu a nastavení rádia, na plánovanie. Iba sa zobrazí, nikdy sa neodošle."
+          }
+        }
+      }
+    },
+    "pred.fresnel": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresnelova zóna volná"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresnel-Zone frei"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresnel zone clear"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresnel-zóna szabad"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresnelzone vrij"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresnelova zóna voľná"
+          }
+        }
+      }
+    },
+    "pred.grade.marginal": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slabé, může fungovat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwach, kann gehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weak, may work"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gyenge, működhet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwak, kan werken"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slabé, môže fungovať"
+          }
+        }
+      }
+    },
+    "pred.grade.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asi nebude fungovat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eher nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not expected to work"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valószínűleg nem működik"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waarschijnlijk niet"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asi nebude fungovať"
+          }
+        }
+      }
+    },
+    "pred.grade.strong": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silné spojení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starke Verbindung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong link"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erős kapcsolat"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sterke verbinding"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silné spojenie"
+          }
+        }
+      }
+    },
+    "pred.loading": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Načítá se terén…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lade Gelände …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading terrain…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domborzat betöltése…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terrein laden…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Načítava sa terén…"
+          }
+        }
+      }
+    },
+    "pred.los": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přímá viditelnost"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichtverbindung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line of sight"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rálátás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zichtlijn"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priama viditeľnosť"
+          }
+        }
+      }
+    },
+    "pred.margin": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezerva"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserve"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Margin"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tartalék"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marge"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezerva"
+          }
+        }
+      }
+    },
+    "pred.marginal": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slabé"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "schwach"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "weak"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gyenge"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zwak"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slabé"
+          }
+        }
+      }
+    },
+    "pred.maxRange": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počítat do"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berechnen bis"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look up to"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Számítás eddig"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berekenen tot"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počítať do"
+          }
+        }
+      }
+    },
+    "pred.next.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejbližší nenaměřená buňka: %@ %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste ungemessene Zelle: %@ %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nearest unmeasured cell: %@ %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legközelebbi méretlen cella: %@ %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dichtstbijzijnde ongemeten cel: %@ %@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najbližšia nenameraná bunka: %@ %@"
+          }
+        }
+      }
+    },
+    "pred.obstacle": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejhorší překážka ve"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlimmstes Hindernis bei"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worst obstacle at"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legrosszabb akadály"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergste obstakel op"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najhoršia prekážka vo"
+          }
+        }
+      }
+    },
+    "pred.pathLoss": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Útlum trasy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streckendämpfung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Path loss"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Útvonalcsillapítás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padverlies"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Útlm trasy"
+          }
+        }
+      }
+    },
+    "pred.profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terénní profil"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geländeprofil"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terrain profile"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domborzati profil"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terreinprofiel"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terénny profil"
+          }
+        }
+      }
+    },
+    "pred.profile.tooShort": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bod je pro profil příliš blízko."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Punkt ist für ein Profil zu nah."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The point is too close for a profile."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pont túl közel van egy profilhoz."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het punt is te dichtbij voor een profiel."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bod je na profil príliš blízko."
+          }
+        }
+      }
+    },
+    "pred.profileToMe": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terénní profil ke mně"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geländeprofil bis zu mir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terrain profile to me"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domborzati profil hozzám"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terreinprofiel naar mij"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terénny profil ku mne"
+          }
+        }
+      }
+    },
+    "pred.radio": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádio"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funk"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádió"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádio"
+          }
+        }
+      }
+    },
+    "pred.radio.companion": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frekvence, šířka pásma a spreading faktor jsou z vašeho companionu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequenz, Bandbreite und Spreading-Faktor kommen von deinem Companion."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequency, bandwidth and spreading factor come from your companion."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A frekvencia, sávszélesség és spreading factor a companionodtól származik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequentie, bandbreedte en spreading factor komen van je companion."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frekvencia, šírka pásma a spreading faktor sú z vášho companionu."
+          }
+        }
+      }
+    },
+    "pred.radio.default": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frekvence, šířka pásma a spreading faktor jsou výchozí, dokud se jednou nepřipojí companion."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequenz, Bandbreite und Spreading-Faktor sind Standardwerte, bis einmal ein Companion verbunden war."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequency, bandwidth and spreading factor are the defaults until a companion has been connected once."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A frekvencia, sávszélesség és spreading factor alapértékek, amíg egyszer nem csatlakozott companion."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequentie, bandbreedte en spreading factor zijn standaardwaarden tot er eenmaal een companion verbonden was."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frekvencia, šírka pásma a spreading faktor sú predvolené, kým sa raz nepripojí companion."
+          }
+        }
+      }
+    },
+    "pred.reach.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosah do %@ (počítáno do %@)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reicht bis %@ (berechnet bis %@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reaches up to %@ (looked up to %@)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eddig ér: %@ (számítva: %@)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reikt tot %@ (berekend tot %@)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosah do %@ (počítané do %@)"
+          }
+        }
+      }
+    },
+    "pred.rssi": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Očekávaný signál"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erwartetes Signal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predicted signal"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Várható jel"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwacht signaal"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Očakávaný signál"
+          }
+        }
+      }
+    },
+    "pred.run": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypočítat pokrytí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abdeckung berechnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predict coverage"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lefedettség számítása"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dekking voorspellen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypočítať pokrytie"
+          }
+        }
+      }
+    },
+    "pred.rxGain": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zisk antény přijímače"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antennengewinn Empfänger"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receiver antenna gain"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vevő antennanyereség"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antennewinst ontvanger"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zisk antény prijímača"
+          }
+        }
+      }
+    },
+    "pred.rxHeight": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výška přijímače"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfängerhöhe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receiver height"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vevő magassága"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontvangerhoogte"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výška prijímača"
+          }
+        }
+      }
+    },
+    "pred.sensitivity": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Citlivost přijímače"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfindlichkeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receiver sensitivity"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vevő érzékenysége"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gevoeligheid ontvanger"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Citlivosť prijímača"
+          }
+        }
+      }
+    },
+    "pred.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení předpovědi"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prognose-Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prediction settings"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Előrejelzés beállításai"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voorspellingsinstellingen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavenia predpovede"
+          }
+        }
+      }
+    },
+    "pred.strong": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "silné"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stark"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "strong"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "erős"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sterk"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "silné"
+          }
+        }
+      }
+    },
+    "pred.tapHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klepněte na mapu pro terénní profil k tomu bodu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf die Karte für das Geländeprofil bis dorthin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the map for the terrain profile to that point."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppints a térképre a domborzati profilért addig a pontig."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tik op de kaart voor het terreinprofiel tot dat punt."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ťuknite na mapu pre terénny profil k tomu bodu."
+          }
+        }
+      }
+    },
+    "pred.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Předpověď pokrytí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abdeckungsprognose"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coverage prediction"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lefedettség-előrejelzés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dekkingsvoorspelling"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predpoveď pokrytia"
+          }
+        }
+      }
+    },
+    "pred.txGain": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zisk antény repeateru"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antennengewinn Repeater"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeater antenna gain"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeater antennanyereség"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antennewinst repeater"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zisk antény repeatera"
+          }
+        }
+      }
+    },
+    "pred.txHeight": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výška antény"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antennenhöhe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antenna height"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antennamagasság"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antennehoogte"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výška antény"
+          }
+        }
+      }
+    },
+    "pred.txHeight.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výška antény repeateru nad zemí, zapamatuje se pro tento repeater. Adverty ji neobsahují: 10 m je odhad, dokud ji nenastavíte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höhe der Repeater-Antenne über dem Boden, für diesen Repeater gemerkt. Adverts enthalten sie nicht: 10 m sind eine Annahme, bis du sie einstellst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Height of the repeater's antenna above the ground, remembered for this repeater. Adverts do not carry it: 10 m is a guess until you set it."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A repeater antennájának magassága a talaj felett, ehhez a repeaterhez megjegyezve. Az advertek nem tartalmazzák: 10 m csak becslés, amíg be nem állítod."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoogte van de repeaterantenne boven de grond, onthouden voor deze repeater. Adverts bevatten die niet: 10 m is een gok tot je hem instelt."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výška antény repeatera nad zemou, zapamätá sa pre tento repeater. Adverty ju neobsahujú: 10 m je odhad, kým ju nenastavíte."
+          }
+        }
+      }
+    },
+    "pred.txPower": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vysílací výkon"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendeleistung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmit power"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adóteljesítmény"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zendvermogen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vysielací výkon"
+          }
+        }
+      }
+    },
+    "pred.verdict": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Očekávané"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erwartet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expected"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Várható"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwacht"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Očakávané"
           }
         }
       }

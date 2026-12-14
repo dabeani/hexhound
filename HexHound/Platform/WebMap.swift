@@ -41,7 +41,7 @@ final class WebMap: NSObject {
     private var serverCells: [String: CoverageCell] = [:]
     private var serverRes: Int?
     private var res = 10
-    private var dirty: Set<String> = ["live", "server", "gaps", "trail", "me", "nodes", "links", "sel"]
+    private var dirty: Set<String> = ["live", "server", "gaps", "trail", "me", "nodes", "links", "sel", "pred", "predImg"]
     private var flushQueued = false
     private var lookJSON = ""
     /// A camera move waiting for the page; a later move keeps what it does not set.
@@ -72,6 +72,7 @@ final class WebMap: NSObject {
     var onNodeTap: ((MeshNode) -> Void)?
     /// A tap on neither a node nor a cell.
     var onEmptyTap: (() -> Void)?
+    var onPointTap: ((LatLon) -> Bool)?
     var onLinkTap: ((String, String) -> Void)?
     var onLinkLos: ((String, String, LinkLos) -> Void)?
     private var nodes: [MeshNode] = []
@@ -329,6 +330,14 @@ final class WebMap: NSObject {
 
     func clearLivePaths() { if ready { run("hh.liveClear()") } }
 
+    /// The coverage prediction (PredictionOverlay); the picture goes again only when it changed.
+    private var prediction: PredictionOverlay?
+    func setPrediction(_ p: PredictionOverlay?, imageChanged: Bool) {
+        prediction = p
+        mark("pred")
+        if imageChanged { mark("predImg") }
+    }
+
     var trailPointCount: Int { trail.count }
     var summary: (live: Int, server: Int) { (cells.count, serverCells.count) }
     var liveBands: [Int: Int] { cells.values.reduce(into: [:]) { $0[snrBand($1.best), default: 0] += 1 } }
@@ -351,6 +360,13 @@ final class WebMap: NSObject {
             run(Self.cameraJS(lat: c.lat, lon: c.lon, zoom: c.zoom, bearing: c.bearing, pitch: c.pitch, ms: 0))
         }
         let patch = dirty.remove("patch") != nil
+        if dirty.remove("predImg") != nil {
+            if let p = prediction?.pageImage, let d = try? JSONSerialization.data(withJSONObject: ["url": p.url, "coords": p.coords]) {
+                send("hh.setPredImage(\(String(decoding: d, as: UTF8.self)))", "predImg")
+            } else {
+                send("hh.setPredImage(null)", "predImg")
+            }
+        }
         for name in dirty.sorted() { send("hh.setData('\(name)',\(geoJSON(name)))", name) }
         if patch {
             if !dirty.contains("live"), !changedCells.isEmpty { send("hh.patch('live',\(json(changedCells.compactMap(cellFeature))))", "patch live") }
@@ -413,6 +429,7 @@ final class WebMap: NSObject {
         case "server": features = (serverAnswer?.cells ?? []).map { poly($0.ring, band: snrBand($0.hasSig ? $0.bestSnr : nil)) }
         case "gaps": features = (serverAnswer?.gaps ?? []).map { poly($0.ring, band: -1) }
         case "trail": features = trail.pieces.indices.compactMap(pieceFeature)
+        case "pred": features = prediction?.features ?? []
         case "me":
             if let me { features = [["type": "Feature", "properties": [:] as [String: Any], "geometry": ["type": "Point", "coordinates": [me.lon, me.lat]]]] }
         case "nodes":
@@ -458,7 +475,7 @@ final class WebMap: NSObject {
             ready = true
             if !lookJSON.isEmpty { run(lookJSON) }
             if !showJSON.isEmpty { run(showJSON) }
-            dirty = ["live", "server", "gaps", "trail", "me", "nodes", "links", "sel"]
+            dirty = ["live", "server", "gaps", "trail", "me", "nodes", "links", "sel", "pred", "predImg"]
             push()
             if selectedLink != nil { runSelectLink() }
             run("hh.setCluster(\(cluster))")
@@ -496,6 +513,7 @@ final class WebMap: NSObject {
             if let pk = m["pk"] as? String, let n = nodeByKey[pk] { onNodeTap?(n) }
         case "tap":
             guard let lat = (m["lat"] as? NSNumber)?.doubleValue, let lon = (m["lon"] as? NSNumber)?.doubleValue else { return }
+            if let h = onPointTap, h(LatLon(lat: lat, lon: lon)) { return }
             if let res = serverRes, let cell = serverCells[ScreenHexGrid.cellAt(lat: lat, lon: lon, res: res)] { onCellTap?(cell) }
             else { onEmptyTap?() }
         default: break

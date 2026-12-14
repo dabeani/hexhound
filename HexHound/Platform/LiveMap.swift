@@ -186,6 +186,8 @@ final class LiveMap {
     var onCellTap: ((CoverageCell) -> Void)?
     var onNodeTap: ((MeshNode) -> Void)?
     var onEmptyTap: (() -> Void)?
+    /// A tap on the map itself (no node, no link): true when it was used.
+    var onPointTap: ((LatLon) -> Bool)? { didSet { osm.onPointTap = onPointTap; web.onPointTap = onPointTap } }
     /// A tap on a link line: the keys of its two nodes.
     var onLinkTap: ((String, String) -> Void)?
     /// The 3D map's line-of-sight answer for the selected link.
@@ -332,6 +334,9 @@ final class LiveMap {
     /// Lines between nodes (important links, a node's neighbours) and rings round the nodes
     /// a neighbour view involves.
     func setLinks(_ l: [MapLink], rings: [LatLon]) { osm.setLinks(l, rings: rings); web.setLinks(l, rings: rings) }
+    func setPrediction(_ p: PredictionOverlay?, imageChanged: Bool) {
+        osm.setPrediction(p, imageChanged: imageChanged); web.setPrediction(p, imageChanged: imageChanged)
+    }
     /// The tapped node, marked so it stands out (nil: none).
     func setSelected(_ n: MeshNode?) {
         osm.setSelected(n); web.setSelected(n)

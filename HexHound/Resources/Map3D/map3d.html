@@ -32,7 +32,8 @@
   // Data and look, kept here so a new style (dark <-> light) gets everything again.
   const S = { dark: true, topo: false, buildings: true, columns: true, cluster: true,
               show: { peaks: true, places: true, roads: true, borders: true },
-              data: { live: empty(), server: empty(), gaps: empty(), trail: empty(), me: empty(), nodes: empty(), links: empty(), sel: empty() } };
+              data: { live: empty(), server: empty(), gaps: empty(), trail: empty(), me: empty(), nodes: empty(), links: empty(), sel: empty(), pred: empty() },
+              predImg: null };
   const styleURL = dark => 'https://tiles.openfreemap.org/styles/' + (dark ? 'dark' : 'liberty');
   // OpenTopoMap's topographic map (contours, hill shading, paths), draped over the terrain.
   const TOPO = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
@@ -880,6 +881,11 @@
     for (const k of Object.keys(S.data)) map.addSource('hh-' + k, { type: 'geojson', data: S.data[k] });
     // the nodes again, grouped when zoomed out (CLUSTER_Z and below)
     map.addSource('hh-nodes-cl', { type: 'geojson', data: S.data.nodes, cluster: true, clusterRadius: 45, clusterMaxZoom: CLUSTER_Z - 1 });
+    // The coverage prediction (a picture draped on the terrain), under all measured coverage.
+    if (S.predImg) {
+      map.addSource('hh-pred-img', { type: 'image', url: S.predImg.url, coordinates: S.predImg.coords });
+      add({ id: 'hh-pred-img', type: 'raster', source: 'hh-pred-img', paint: { 'raster-opacity': 1, 'raster-fade-duration': 0 } });
+    }
     add({ id: 'hh-gaps-fill', type: 'fill', source: 'hh-gaps', paint: { 'fill-color': 'rgba(128,128,128,0.18)' } });
     add({ id: 'hh-gaps-line', type: 'line', source: 'hh-gaps',
       paint: { 'line-color': 'rgba(255,46,99,0.55)', 'line-width': 1, 'line-dasharray': [3, 3] } });
@@ -888,6 +894,24 @@
       paint: { 'line-color': S.dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.18)', 'line-width': 0.5 } });
     add({ id: 'hh-live-fill', type: 'fill', source: 'hh-live', paint: { 'fill-color': bandColor, 'fill-opacity': 0.7 } });
     add({ id: 'hh-live-line', type: 'line', source: 'hh-live', paint: { 'line-color': 'rgba(0,0,0,0.55)', 'line-width': 1 } });
+    // Predicted vs measured: confirmed cells cyan, surprises amber, "go drive here" dashed
+    // lime; the line to a profile point and the outer circle.
+    const pk = ['get', 'k'];
+    add({ id: 'hh-pred-fill', type: 'fill', source: 'hh-pred', filter: ['==', ['geometry-type'], 'Polygon'],
+      paint: { 'fill-color': ['match', pk, 'c', '#00e5ff', 's', '#ffb300', '#a6ff3d'],
+               'fill-opacity': ['match', pk, 't', 0.10, 0.35] } });
+    const isPoly = ['==', ['geometry-type'], 'Polygon'], isLine = ['==', ['geometry-type'], 'LineString'];
+    add({ id: 'hh-pred-cell', type: 'line', source: 'hh-pred', filter: ['all', isPoly, ['!=', pk, 't']],
+      paint: { 'line-color': ['match', pk, 'c', '#00e5ff', '#ffb300'], 'line-width': 1.5 } });
+    add({ id: 'hh-pred-target', type: 'line', source: 'hh-pred', filter: ['all', isPoly, ['==', pk, 't']],
+      paint: { 'line-color': '#a6ff3d', 'line-width': 1.5, 'line-dasharray': [2, 2] } });
+    add({ id: 'hh-pred-ring', type: 'line', source: 'hh-pred', filter: ['all', isLine, ['==', pk, 'ring']],
+      paint: { 'line-color': 'rgba(166,255,61,0.7)', 'line-width': 1.5, 'line-dasharray': [4, 3] } });
+    add({ id: 'hh-pred-line', type: 'line', source: 'hh-pred', filter: ['all', isLine, ['!=', pk, 'ring']],
+      layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 3 } });
+    add({ id: 'hh-pred-pt', type: 'circle', source: 'hh-pred', filter: ['==', ['geometry-type'], 'Point'],
+      paint: { 'circle-color': ['match', pk, 'site', '#a6ff3d', '#ffffff'], 'circle-radius': 7,
+               'circle-stroke-color': '#000', 'circle-stroke-width': 2 } });
     map.addLayer({ id: 'hh-live-columns', type: 'fill-extrusion', source: 'hh-live',
       paint: { 'fill-extrusion-color': bandColor, 'fill-extrusion-height': COLUMN_M, 'fill-extrusion-opacity': 0.8 } });
     map.addLayer({ id: 'hh-trail', type: 'line', source: 'hh-trail', layout: { 'line-cap': 'round', 'line-join': 'round' },
@@ -1101,6 +1125,16 @@
       const src = map.getSource('hh-' + name);
       if (!src) return;
       try { src.updateData({ add: feats }); } catch (e) { src.setData(d); }
+    },
+    // The prediction picture (PNG data URL, corners NW NE SE SW as [lon, lat]), or null.
+    setPredImage(p) {
+      S.predImg = p;
+      if (map.getLayer('hh-pred-img')) map.removeLayer('hh-pred-img');
+      if (map.getSource('hh-pred-img')) map.removeSource('hh-pred-img');
+      if (p && map.getLayer('hh-gaps-fill')) {
+        map.addSource('hh-pred-img', { type: 'image', url: p.url, coordinates: p.coords });
+        map.addLayer({ id: 'hh-pred-img', type: 'raster', source: 'hh-pred-img', paint: { 'raster-opacity': 1, 'raster-fade-duration': 0 } }, 'hh-gaps-fill');
+      }
     },
     setCool(on) { cool = !!on; applyCool(); },
     // Jump (handing over from the flat map) or ease (following); bearing null keeps it.
