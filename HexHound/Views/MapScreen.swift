@@ -57,7 +57,7 @@ private struct MapContent: View {
                 .accessibilityLabel(tr("map.headingUp"))
                 .accessibilityValue(model.mapHeadingUp ? tr("map.headingUp.on") : tr("map.headingUp.off"))
                 }
-                Button { searching = true } label: {
+                Button { openSheet { searching = true } } label: {
                     Image(systemName: "magnifyingglass")
                         .font(.title3)
                         .frame(width: 22, height: 22)
@@ -66,7 +66,7 @@ private struct MapContent: View {
                 }
                 .accessibilityLabel(tr("search.title"))
                 // what the colours, dots and lines mean
-                Button { legendOpen = true } label: {
+                Button { openSheet { legendOpen = true } } label: {
                     Image(systemName: "list.bullet.rectangle")
                         .font(.title3)
                         .frame(width: 22, height: 22)
@@ -140,11 +140,18 @@ private struct MapContent: View {
         .sheet(isPresented: $legendOpen) {
             LegendSheet(capture: !Viewer.on, days: coverage.days).presentationDetents([.medium, .large])
         }
-        .sheet(isPresented: $searching) {
+        // The picked node opens once the search has fully gone, keyboard included: its
+        // sheet coming up while the keyboard was still leaving crashed UIKit.
+        .sheet(isPresented: $searching, onDismiss: {
+            guard let n = searchPick else { return }
+            searchPick = nil
+            _ = coverage.closeSheets(keepNode: true)
+            coverage.open(n)
+        }) {
             NodeSearch(coverage: coverage) { n in
+                searchPick = n
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 searching = false
-                coverage.selected = nil
-                coverage.open(n, afterSheet: true)
             }
             .presentationDetents([.medium, .large])
         }
@@ -190,6 +197,18 @@ private struct MapContent: View {
     static let debugTall = false
     #endif
     @State private var searching = false
+    @State private var searchPick: MeshNode?
+
+    /// Opens one of the map's own sheets (search, legend). The map stays usable under a
+    /// node's, cell's or profile's sheet: that one closes first and this one follows once
+    /// it has gone (two sheets at once crashed UIKit).
+    private func openSheet(_ open: @escaping () -> Void) {
+        let wait = coverage.closeSheets()
+        Task { @MainActor in
+            if wait { try? await Task.sleep(nanoseconds: 450_000_000) }
+            open()
+        }
+    }
     @State private var legendOpen = false
     /// The Mac's first map: how the mouse works, until closed once.
     @AppStorage("hexhound.mouseTipSeen") private var mouseTipSeen = false
