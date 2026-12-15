@@ -484,6 +484,35 @@ struct NodeSwitchTests {
         #expect(!c.live && !c.links && c.linkTop == 200 && c.linkRank == .usefulness)
     }
 
+    /// The map stays usable under a sheet: a tap that opens another sheet closes the open
+    /// one first, and the new one waits until it has gone (two at once crashed UIKit).
+    @Test func oneSheetAtATime() async throws {
+        let c = layer(MemoryStore())
+        let n = MeshNode(pubkey: String(repeating: "a", count: 64), name: "A", role: "repeater", lat: 50.85, lon: 4.35)
+        let id = ScreenHexGrid.cellAt(lat: 50.85, lon: 4.35, res: 7)
+        c.selected = CoverageCell(cell: id, ring: ScreenHexGrid.boundary(id)!, count: 3, bestSnr: 2, hasSig: true, nodes: [], nodesTruncated: false)
+        var profileOpen = true
+        c.closeOtherSheet = { defer { profileOpen = false }; return profileOpen }
+        let wait = c.closeSheets(keepNode: true)
+        #expect(wait && c.selected == nil && !profileOpen)
+        c.open(n, afterSheet: wait)
+        #expect(c.selectedNode == nil)                     // not while the cell sheet is closing
+        try await Task.sleep(nanoseconds: 700_000_000)
+        #expect(c.selectedNode == n)
+        #expect(!c.closeSheets(keepNode: true))            // the node's own sheet stays: nothing to wait for
+        #expect(c.closeSheets() && c.selectedNode == nil)  // another kind closes it
+    }
+
+    /// A tap on empty map while a sheet waits to open: nothing opens.
+    @Test func theEmptyMapCancelsAWaitingSheet() async throws {
+        let c = layer(MemoryStore())
+        let n = MeshNode(pubkey: String(repeating: "a", count: 64), name: "A", role: "repeater", lat: 50.85, lon: 4.35)
+        c.open(n, afterSheet: true)
+        c.clearSelection()
+        try await Task.sleep(nanoseconds: 700_000_000)
+        #expect(c.selectedNode == nil)
+    }
+
     @Test func aLineTappedTwiceKeepsItsPickAndTheEmptyMapClearsIt() {
         let c = layer(MemoryStore())
         let a = MeshNode(pubkey: String(repeating: "a", count: 64), name: "A", role: "repeater", lat: 50.85, lon: 4.35)

@@ -174,14 +174,38 @@ final class CoverageLayer: ObservableObject {
     /// Opens a node from a list (search, cell sheet, link card): its sheet, centred on the map,
     /// with its neighbours when those are on. `afterSheet`: another sheet is closing first.
     func open(_ n: MeshNode, afterSheet: Bool = false) {
-        Task { @MainActor [weak self] in
-            // (one sheet goes before the next comes, or SwiftUI drops the second)
-            if afterSheet { try? await Task.sleep(nanoseconds: 450_000_000) }
-            guard let self else { return }
-            self.selectedNode = n
-            if self.neighbors { self.loadNeighbors(n) }
+        later(afterSheet) { me in
+            me.selectedNode = n
+            if me.neighbors { me.loadNeighbors(n) }
         }
     }
+
+    /// The map's sheet that is not the coverage's own (the terrain profile): closes it and
+    /// says whether it was open. Set by the app.
+    var closeOtherSheet: () -> Bool = { false }
+
+    /// Closes the map's sheets except the kind about to open, and says whether one was
+    /// open. The map stays usable under a sheet, so a tap can ask for a second sheet while
+    /// one is up; two at once (or one opening while another closes) crashed UIKit.
+    func closeSheets(keepNode: Bool = false, keepCell: Bool = false) -> Bool {
+        var was = closeOtherSheet()
+        if !keepNode, selectedNode != nil { selectedNode = nil; was = true }
+        if !keepCell, selected != nil { selected = nil; was = true }
+        return was
+    }
+
+    /// A sheet change, made after the touch that asked for it is over, and after a closing
+    /// sheet has gone (`afterSheet`). A newer change replaces one still waiting.
+    private func later(_ afterSheet: Bool, _ change: @escaping @MainActor (CoverageLayer) -> Void) {
+        pendingSheet?.cancel()
+        pendingSheet = Task { @MainActor [weak self] in
+            // (one sheet goes before the next comes, or SwiftUI drops the second)
+            if afterSheet { try? await Task.sleep(nanoseconds: 450_000_000) }
+            guard let self, !Task.isCancelled else { return }
+            change(self)
+        }
+    }
+    private var pendingSheet: Task<Void, Never>?
 
     /// Nodes for the search: name or hash contains the text, at most `limit`, names A–Z.
     func search(_ text: String, limit: Int = 100) -> [MeshNode] {
@@ -317,8 +341,8 @@ final class CoverageLayer: ObservableObject {
         page.lookup = { [weak self] pk in self?.nodeIndex[pk] }
         page.open = { [weak self] n in self?.open(n) }
         map.onNodeTap = { [weak self] n in
-            self?.selectedNode = n
-            if self?.neighbors == true { self?.loadNeighbors(n) }
+            guard let self else { return }
+            self.open(n, afterSheet: self.closeSheets(keepNode: true))
         }
         map.onRegionChange = { [weak self] _, _ in self?.checkGrouped(); self?.scheduleLoad() }
         // A tap on empty map: back to the normal view (nothing selected, no neighbour lines).
@@ -329,7 +353,10 @@ final class CoverageLayer: ObservableObject {
             s.los = los
             self.selectedLink = s
         }
-        map.onCellTap = { [weak self] c in self?.selected = c }
+        map.onCellTap = { [weak self] c in
+            guard let self else { return }
+            self.later(self.closeSheets(keepCell: true)) { $0.selected = c }
+        }
     }
 
     var mineAvailable: Bool { companion() != nil }
@@ -416,6 +443,7 @@ final class CoverageLayer: ObservableObject {
 
     /// Nothing selected: the sheet closes, the marks and neighbour lines go.
     func clearSelection() {
+        pendingSheet?.cancel()
         selectedNode = nil
         selected = nil
         selectedLink = nil

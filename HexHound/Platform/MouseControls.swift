@@ -75,6 +75,7 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
         rightClicker = click
         for g in [scrolls(#selector(wheel(_:)), .discrete), scrolls(#selector(scroll(_:)), .continuous), right, click] {
             g.delegate = self
+            g.delaysTouchesEnded = false   // they only watch (see OSMMap)
             view.addGestureRecognizer(g)
         }
         let m = UIEditMenuInteraction(delegate: self)

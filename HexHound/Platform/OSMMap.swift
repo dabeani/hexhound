@@ -131,9 +131,13 @@ final class OSMMap: NSObject {
         // turns it back on (the 📍 control of the web map).
         let pan = UIPanGestureRecognizer(target: self, action: #selector(userPanned(_:)))
         pan.delegate = self
+        // Ours only watch: they never hold back the touch from the map and the sheets
+        // (a held-back touch whose view left the screen crashed UIKit on iOS 26).
+        pan.delaysTouchesEnded = false
         view.addGestureRecognizer(pan)
         let tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
         tap.delegate = self
+        tap.delaysTouchesEnded = false
         view.addGestureRecognizer(tap)
         mouse = MouseControls(self, on: view)
     }

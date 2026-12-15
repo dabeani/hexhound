@@ -210,7 +210,26 @@ final class PredictionModel: ObservableObject {
     /// A tap on the map while a prediction is shown: the profile from the repeater there.
     func tapped(_ p: LatLon) -> Bool {
         guard let s = site, phase == .done else { return false }
-        profile(from: s, to: p, present: true)
+        // Another sheet open (a node, a cell): it closes first and the profile follows once
+        // it has gone; two sheets at once crashed UIKit. Never inside the tap itself.
+        let wait = closeSheets()
+        openTask?.cancel()
+        openTask = Task { [weak self] in
+            if wait { try? await Task.sleep(nanoseconds: 450_000_000) }
+            guard let self, !Task.isCancelled else { return }
+            self.profile(from: s, to: p, present: true)
+        }
+        return true
+    }
+    private var openTask: Task<Void, Never>?
+    /// Closes the map's other sheets; true when one was open. Set by the app.
+    var closeSheets: () -> Bool = { false }
+
+    /// The profile sheet, closed for another sheet; true when it was open.
+    func closeProfileSheet() -> Bool {
+        openTask?.cancel()
+        guard showProfile else { return false }
+        showProfile = false
         return true
     }
 
@@ -283,6 +302,9 @@ extension AppModel {
         }
         predict.dark = { [weak self] in self?.map3D.dark ?? true }
         liveMap.onPointTap = { [weak self] p in self?.predict.tapped(p) ?? false }
+        // One sheet on the map at a time (see CoverageLayer.closeSheets).
+        predict.closeSheets = { [weak self] in self?.coverage.closeSheets() ?? false }
+        coverage.closeOtherSheet = { [weak self] in self?.predict.closeProfileSheet() ?? false }
         coverage.onAnswer = { [weak self] in self?.predict.measuredChanged() }
         #if DEBUG
         // Simulator checks: `-predictAt "47.7676,15.8072"` predicts from there (a made-up
