@@ -218,6 +218,10 @@ final class LiveMap {
         osm.onUserRotate = { [weak self] in self?.onUserRotate?() }
         web.onUserRotate = { [weak self] in self?.onUserRotate?() }
         web.onEmptyTap = { [weak self] in self?.onEmptyTap?() }
+        // iOS short of memory: a 3D page not on screen goes (the 2D map frees its own tiles).
+        NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.web.memoryWarning() }
+        }
         for n in [ProcessInfo.thermalStateDidChangeNotification, Notification.Name.NSProcessInfoPowerStateDidChange] {
             NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.checkHeat() }
@@ -248,10 +252,14 @@ final class LiveMap {
     /// the map stayed in the window and kept drawing every frame, unseen (about a third of
     /// the app's CPU while driving). Both still get every hex, so they are ready again.
     var covered = false { didSet { if covered != oldValue { applyShown() } } }
+    /// The Map is not on screen (another tab): the 3D page draws nothing and, when iOS is
+    /// short of memory, is let go (WebMap.memoryWarning).
+    var offScreen = false { didSet { if offScreen != oldValue { applyShown() } } }
     private func applyShown() {
         osm.view.isHidden = look.on || covered
-        web.view.isHidden = covered
-        web.active = look.on && !covered
+        // Hidden in 2D too: under the 2D map it still counted as shown and could keep drawing.
+        web.view.isHidden = !look.on || covered
+        web.active = look.on && !covered && !offScreen
     }
 
     /// 3D on or off, buildings, columns, dark or light. Switching hands the camera over.

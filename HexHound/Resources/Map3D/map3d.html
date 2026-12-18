@@ -1161,6 +1161,9 @@
     },
     setRoleIcons(icons) { Object.assign(ICONS, icons); if (map.isStyleLoaded() || map.getLayer('hh-nodes')) addIcons(); },
     setCool(on) { cool = !!on; applyCool(); },
+    // The app lets the page go (iOS short of memory, the 3D map not shown): the map frees
+    // its tiles, GPU memory and workers before the blank page replaces it.
+    release() { try { map.remove(); } catch (e) {} },
     // Jump (handing over from the flat map) or ease (following); bearing null keeps it.
     camera(c) {
       const o = { center: [c.lon, c.lat] };

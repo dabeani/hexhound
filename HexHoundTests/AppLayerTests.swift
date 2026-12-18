@@ -109,6 +109,40 @@ struct LiveMapTests {
         #expect(abs(m.osm.view.centerCoordinate.latitude - 51.2) < 0.01 && abs(m.osm.view.zoomLevel - 11) < 0.01)
     }
 
+    /// The 3D page only counts as shown in 3D on the Map tab: hidden under the 2D map, and
+    /// let go when off screen (after a while, or at once when iOS is short of memory). On
+    /// screen it is never let go, and it comes back where it was.
+    @Test func the3DPageGoesWhenNotShown() {
+        let m = phoneMap()
+        m.setLook(Map3D(on: true), animated: false)
+        #expect(!m.web.view.isHidden && m.web.active)
+        m.web.memoryWarning()
+        #expect(m.web.unloadCount == 0)                      // on screen: kept
+        m.offScreen = true                                   // another tab
+        #expect(!m.web.active)
+        m.web.memoryWarning()
+        #expect(m.web.unloadCount == 1)
+        m.web.memoryWarning()
+        #expect(m.web.unloadCount == 1)                      // nothing left to let go
+        let c = m.web.center
+        m.offScreen = false                                  // back: it loads again, same spot
+        #expect(m.web.active && abs(m.web.center.latitude - c.latitude) < 1e-9)
+        m.setLook(Map3D(on: false), animated: false)
+        #expect(m.web.view.isHidden && !m.web.active)        // 2D: the page is hidden too
+        m.web.memoryWarning()
+        #expect(m.web.unloadCount == 2)
+    }
+
+    /// iOS ended the page's process: it loads again at once while on screen.
+    @Test func the3DPageComesBackAfterItsProcessEnded() {
+        let m = phoneMap()
+        m.setLook(Map3D(on: true), animated: false)
+        m.web.received(["t": "ready"])
+        #expect(m.web.ready)
+        m.web.pageProcessEnded()
+        #expect(!m.web.ready && m.web.active)                // loading again, waits for "ready"
+    }
+
     /// Moved away from "you" by hand, a switch to 3D (and back) stays where the map is
     /// instead of jumping back to the GPS position; following, it keeps following.
     @Test func switching3DKeepsTheSpotWhenNotFollowing() {

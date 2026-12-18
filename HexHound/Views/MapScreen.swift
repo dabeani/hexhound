@@ -173,13 +173,13 @@ private struct MapContent: View {
                 .mapStaysUsable()
         }
         .onAppear {
-            coverage.visible = true; model.updateMapLocator()
+            coverage.visible = true; model.liveMap.offScreen = false; model.updateMapLocator()
             #if DEBUG
             if UserDefaults.standard.string(forKey: "mapSearch") != nil { searching = true }
             if UserDefaults.standard.bool(forKey: "mapLegend") { legendOpen = true }
             #endif
         }
-        .onDisappear { coverage.visible = false; model.saveViewerCamera(); model.updateMapLocator() }
+        .onDisappear { coverage.visible = false; model.liveMap.offScreen = true; model.saveViewerCamera(); model.updateMapLocator() }
         .onChange(of: phase) { p in
             if p == .active { coverage.scheduleLoad(delayMs: 0); coverage.loadNodes(); coverage.updateLive(); model.updateMapLocator() }
             else {

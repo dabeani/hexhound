@@ -168,6 +168,15 @@ public actor DEMStore {
         return ElevationGrid(z: z, tiles: out)
     }
 
+    /// Lets the tiles in memory go (iOS short of memory); the disk cache keeps them.
+    public func dropMemory() {
+        memory = [:]
+        order = []
+    }
+
+    /// Tiles held in memory now (tests).
+    public var inMemory: Int { memory.count }
+
     private func remember(_ t: DEMTile) {
         if memory[t.key] == nil { order.append(t.key) }
         memory[t.key] = t

@@ -4,6 +4,7 @@
 // both maps as a PredictionOverlay. Estimates only: nothing here is recorded or uploaded.
 import Foundation
 import HexHoundKit
+import UIKit
 
 @MainActor
 final class PredictionModel: ObservableObject {
@@ -302,6 +303,11 @@ extension AppModel {
         }
         predict.dark = { [weak self] in self?.map3D.dark ?? true }
         liveMap.onPointTap = { [weak self] p in self?.predict.tapped(p) ?? false }
+        // iOS short of memory: the elevation tiles in memory go (up to 48 MB); a new
+        // prediction reads them from the disk cache again.
+        NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { _ in
+            Task { await DEMStore.shared.dropMemory() }
+        }
         // One sheet on the map at a time (see CoverageLayer.closeSheets).
         predict.closeSheets = { [weak self] in self?.coverage.closeSheets() ?? false }
         coverage.closeOtherSheet = { [weak self] in self?.predict.closeProfileSheet() ?? false }

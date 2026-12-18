@@ -170,3 +170,13 @@ import Testing
         #expect(!cmp.targets.contains(cmp.confirmed[0]))
     }
 }
+
+@Suite("elevation tiles in memory")
+struct DEMMemoryTests {
+    /// iOS short of memory: the tiles in memory go; the next prediction reads the disk cache.
+    @Test func dropMemoryEmptiesTheCache() async {
+        let store = DEMStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("dem-test-\(UUID().uuidString)"))
+        await store.dropMemory()
+        #expect(await store.inMemory == 0)
+    }
+}

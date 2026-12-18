@@ -25,6 +25,44 @@ final class WebMap: NSObject {
     /// On screen: changes are sent; off screen they wait.
     var active = false { didSet { if active { start(); push() } } }
 
+    /// iOS short of memory: a page not on screen is let go (it held several hundred MB).
+    /// It loads again when shown and gets everything again ("ready"), where it was left.
+    func memoryWarning() {
+        guard loaded, !active else { return }
+        let v = view
+        if ready {
+            // the map frees its tiles, GPU memory and workers; then the blank page (unless
+            // it was shown again meanwhile and is loading the map anew)
+            v.evaluateJavaScript("hh.release()") { [weak self] _, _ in
+                guard let self, !self.loaded else { return }
+                v.loadHTMLString("<html></html>", baseURL: nil)
+            }
+        } else {
+            v.stopLoading()
+            v.loadHTMLString("<html></html>", baseURL: nil)
+        }
+        pageGone()
+        unloadCount += 1
+    }
+    /// Times the page was let go (tests).
+    private(set) var unloadCount = 0
+
+    /// iOS ended the page's process (most often short of memory, e.g. navigation or the
+    /// camera in front during a drive): the 3D map stayed blank until HexHound was restarted.
+    func pageProcessEnded() {
+        guard loaded else { return }
+        pageGone()
+    }
+
+    /// The page is gone: no longer ready. Shown, it loads again at once; else when it is
+    /// next shown.
+    private func pageGone() {
+        ready = false
+        loaded = false
+        if pendingCamera == nil { pendingCamera = (center.latitude, center.longitude, zoomGL, bearing, nil) }
+        if active { start() }
+    }
+
     private var points: [(lat: Double, lon: Double, snr: Double?)] = []
     private var cells: [String: (ring: [LatLon], best: Double?)] = [:]
     private var trail = TrailPieces()
@@ -83,6 +121,7 @@ final class WebMap: NSObject {
         let cfg = WKWebViewConfiguration()
         cfg.userContentController.add(WeakHandler(self), name: "hh")
         let v = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 844), configuration: cfg)
+        v.navigationDelegate = navigation
         v.isOpaque = false
         v.backgroundColor = .black
         v.scrollView.isScrollEnabled = false
@@ -95,6 +134,7 @@ final class WebMap: NSObject {
         return v
     }
     private var mouse: MouseControls?
+    private lazy var navigation = PageWatch(self)
     /// The page saw the right button (or ⌥/⌃ drag) and turns the map itself.
     private var pageTurns = false
 
@@ -589,6 +629,15 @@ extension WebMap: PointerMap {
 }
 
 /// The page's messages, without the web view keeping the map alive.
+/// Tells the map when iOS ended its page's process.
+private final class PageWatch: NSObject, WKNavigationDelegate {
+    weak var map: WebMap?
+    init(_ map: WebMap) { self.map = map }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        MainActor.assumeIsolated { map?.pageProcessEnded() }
+    }
+}
+
 private final class WeakHandler: NSObject, WKScriptMessageHandler {
     weak var map: WebMap?
     init(_ map: WebMap) { self.map = map }
