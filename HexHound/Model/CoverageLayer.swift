@@ -187,8 +187,10 @@ final class CoverageLayer: ObservableObject {
     /// Closes the map's sheets except the kind about to open, and says whether one was
     /// open. The map stays usable under a sheet, so a tap can ask for a second sheet while
     /// one is up; two at once (or one opening while another closes) crashed UIKit.
-    func closeSheets(keepNode: Bool = false, keepCell: Bool = false) -> Bool {
+    func closeSheets(keepNode: Bool = false, keepCell: Bool = false, keepChoices: Bool = false) -> Bool {
         var was = closeOtherSheet()
+        if chosen != nil { was = true }          // the list is still on its way out
+        if !keepChoices, choices != nil { choices = nil; was = true }
         if !keepNode, selectedNode != nil { selectedNode = nil; was = true }
         if !keepCell, selected != nil { selected = nil; was = true }
         return was
@@ -200,12 +202,43 @@ final class CoverageLayer: ObservableObject {
         pendingSheet?.cancel()
         pendingSheet = Task { @MainActor [weak self] in
             // (one sheet goes before the next comes, or SwiftUI drops the second)
-            if afterSheet { try? await Task.sleep(nanoseconds: 450_000_000) }
+            if afterSheet { await MapSheets.gone() }
             guard let self, !Task.isCancelled else { return }
             change(self)
         }
     }
     private var pendingSheet: Task<Void, Never>?
+
+    // MARK: Several nodes on one spot
+
+    /// The nodes a tap can mean, when they lie on each other: the list to choose from.
+    struct NodeChoices: Identifiable {
+        let nodes: [MeshNode]
+        /// Always the same: a tap on another spot changes the open list instead of swapping sheets.
+        var id: Int { 0 }
+    }
+    @Published var choices: NodeChoices?
+    private var chosen: MeshNode?
+
+    /// A tap on the map hit these nodes: one opens, several are listed (A to Z) to choose from.
+    func nodesTapped(_ hit: [MeshNode]) {
+        guard let n = hit.first else { return }
+        guard hit.count > 1 else { open(n, afterSheet: closeSheets(keepNode: true)); return }
+        let list = hit.sorted { $0.label(.name).localizedCaseInsensitiveCompare($1.label(.name)) == .orderedAscending }
+        later(closeSheets(keepChoices: true)) { $0.choices = NodeChoices(nodes: list) }
+    }
+
+    /// A row of the list: the list closes, and its node opens once it has gone (`choicesClosed`).
+    func choose(_ n: MeshNode) {
+        chosen = n
+        choices = nil
+    }
+
+    func choicesClosed() {
+        guard let n = chosen else { return }
+        chosen = nil
+        open(n, afterSheet: closeSheets(keepNode: true))
+    }
 
     /// Nodes for the search: name or hash contains the text, at most `limit`, names A–Z.
     func search(_ text: String, limit: Int = 100) -> [MeshNode] {
@@ -340,10 +373,7 @@ final class CoverageLayer: ObservableObject {
         }
         page.lookup = { [weak self] pk in self?.nodeIndex[pk] }
         page.open = { [weak self] n in self?.open(n) }
-        map.onNodeTap = { [weak self] n in
-            guard let self else { return }
-            self.open(n, afterSheet: self.closeSheets(keepNode: true))
-        }
+        map.onNodeTap = { [weak self] hit in self?.nodesTapped(hit) }
         map.onRegionChange = { [weak self] _, _ in self?.checkGrouped(); self?.scheduleLoad() }
         // A tap on empty map: back to the normal view (nothing selected, no neighbour lines).
         map.onEmptyTap = { [weak self] in self?.clearSelection() }
@@ -380,12 +410,12 @@ final class CoverageLayer: ObservableObject {
             nodesTask?.cancel(); nodesTask = nil; nodesGen += 1
             nodesLoaded = nil
             setNodeList([])
-            nodesStatus = ""; selectedNode = nil
+            nodesStatus = ""; selectedNode = nil; choices = nil
             return
         }
         if let f = fakeNodes { setNodeList(f); nodesStatus = ""; return }
         map.setNodes(nodes ? nodeList : [])
-        if !nodes { selectedNode = nil; nodesStatus = "" }
+        if !nodes { selectedNode = nil; choices = nil; nodesStatus = "" }
         let b = base()
         guard !b.isEmpty else { setNodeList([]); nodesStatus = tr("cov.noCorescope"); return }
         guard visible, UIApplication.shared.applicationState == .active, nodesTask == nil else { return }
@@ -412,7 +442,17 @@ final class CoverageLayer: ObservableObject {
     }
 
     /// Screenshots (DEBUG): made-up nodes shown instead of CoreScope's.
-    var fakeNodes: [MeshNode]?
+    var fakeNodes: [MeshNode]? = {
+        #if DEBUG
+        // `-nodeStack YES`: three made-up nodes on one spot in Vienna and one beside them (NodeStackTests)
+        if UserDefaults.standard.bool(forKey: "nodeStack") {
+            return [("Tower Repeater", "repeater", 0.0), ("Tower Room", "room", 0), ("Tower Sensor", "sensor", 0), ("Lone Repeater", "repeater", 0.004)].enumerated().map { i, n in
+                MeshNode(pubkey: String(repeating: "\(i + 1)", count: 64), name: n.0, role: n.1, lat: 48.2082 + n.2, lon: 16.3738)
+            }
+        }
+        #endif
+        return nil
+    }()
 
     func setNodeList(_ list: [MeshNode]) {
         let list = fakeNodes ?? list
@@ -433,7 +473,7 @@ final class CoverageLayer: ObservableObject {
         #if DEBUG
         // Simulator checks: `-mapTapNode <key>` taps that node once the list is in.
         if selectedNode == nil, let pk = UserDefaults.standard.string(forKey: "mapTapNode"), let n = nodeIndex[pk] {
-            map.onNodeTap?(n)
+            map.onNodeTap?([n])
         }
         #endif
     }
@@ -444,6 +484,8 @@ final class CoverageLayer: ObservableObject {
     /// Nothing selected: the sheet closes, the marks and neighbour lines go.
     func clearSelection() {
         pendingSheet?.cancel()
+        chosen = nil
+        choices = nil
         selectedNode = nil
         selected = nil
         selectedLink = nil

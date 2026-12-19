@@ -216,7 +216,7 @@ final class PredictionModel: ObservableObject {
         let wait = closeSheets()
         openTask?.cancel()
         openTask = Task { [weak self] in
-            if wait { try? await Task.sleep(nanoseconds: 450_000_000) }
+            if wait { await MapSheets.gone() }
             guard let self, !Task.isCancelled else { return }
             self.profile(from: s, to: p, present: true)
         }

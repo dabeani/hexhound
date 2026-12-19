@@ -547,6 +547,36 @@ struct NodeSwitchTests {
         #expect(c.selectedNode == nil)
     }
 
+    /// No recognizer on the flat map holds a finished touch back (that crashed UIKit on iOS 26).
+    @Test func noRecognizerOnTheMapHoldsTouchesBack() {
+        let all = OSMMap().view.gestureRecognizers ?? []
+        #expect(all.count > 5)
+        #expect(all.allSatisfy { !$0.delaysTouchesEnded })
+    }
+
+    /// Several nodes on one spot: a list A to Z, and the chosen one opens after the list has gone.
+    @Test func nodesOnOneSpotAreListedAndTheChosenOneOpens() async throws {
+        let c = layer(MemoryStore())
+        func n(_ k: String, _ name: String) -> MeshNode { MeshNode(pubkey: String(repeating: k, count: 64), name: name, role: "repeater", lat: 50.85, lon: 4.35) }
+        let a = n("a", "Beta"), b = n("b", "Alpha")
+        c.nodesTapped([a, b])
+        try await Task.sleep(nanoseconds: 100_000_000)
+        #expect(c.choices?.nodes.map(\.name) == ["Alpha", "Beta"] && c.selectedNode == nil)
+        c.choose(a)
+        #expect(c.choices == nil && c.selectedNode == nil)     // not while the list is closing
+        c.choicesClosed()
+        try await Task.sleep(nanoseconds: 700_000_000)
+        #expect(c.selectedNode == a)
+        c.nodesTapped([b, a])                                  // again, under the open card: that closes first
+        #expect(c.selectedNode == nil && c.choices == nil)
+        try await Task.sleep(nanoseconds: 700_000_000)
+        #expect(c.choices?.nodes.count == 2)
+        c.nodesTapped([b])                                     // one clear node: no list
+        #expect(c.choices == nil)
+        try await Task.sleep(nanoseconds: 700_000_000)
+        #expect(c.selectedNode == b)
+    }
+
     @Test func aLineTappedTwiceKeepsItsPickAndTheEmptyMapClearsIt() {
         let c = layer(MemoryStore())
         let a = MeshNode(pubkey: String(repeating: "a", count: 64), name: "A", role: "repeater", lat: 50.85, lon: 4.35)
@@ -838,13 +868,14 @@ struct Map3DNetworkTests {
 @Suite("Tapping a node in 3D")
 struct BubblePickTests {
     /// pick.js as the 3D page runs it, on a 400 × 400 view.
-    private func pick(_ drawn: [Any], _ m: [Double], _ x: Double, _ y: Double) throws -> String? {
+    private func all(_ drawn: [Any], _ m: [Double], _ x: Double, _ y: Double) throws -> [String] {
         let url = try #require(Bundle.main.url(forResource: "pick", withExtension: "js"))
         let js = try #require(JSContext())
         js.evaluateScript(try String(contentsOf: url, encoding: .utf8))
-        let r = js.objectForKeyedSubscript("HHPick").invokeMethod("bubble", withArguments: [drawn, m, 400, 400, x, y, 22])
-        return r?.isNull == false ? r?.toString() : nil
+        let r = js.objectForKeyedSubscript("HHPick").invokeMethod("bubbles", withArguments: [drawn, m, 400, 400, x, y, 22])
+        return try #require(r?.toArray() as? [String])
     }
+    private func pick(_ drawn: [Any], _ m: [Double], _ x: Double, _ y: Double) throws -> String? { try all(drawn, m, x, y).first }
     /// Straight down: x, y in 0…1 fill the view, height does not move a point.
     private let flat: [Double] = [2, 0, 0, 0, 0, -2, 0, 0, 0, 0, 1, 0, -1, 1, 0, 1]
     /// Tilted: height moves a point up the screen (as the camera looking at a slant).
@@ -861,6 +892,13 @@ struct BubblePickTests {
         let two: [Any] = ["A", 0.5, 0.5, 0, 0.025, "B", 0.6, 0.5, 0, 0.025]
         #expect(try pick(two, flat, 226, 200) == "B")
         #expect(try pick(two, flat, 212, 200) == "A")
+    }
+
+    /// Bubbles on one spot are all offered; one standing clear of them is not.
+    @Test func bubblesOnOneSpotAreAllOffered() throws {
+        let d: [Any] = ["A", 0.5, 0.5, 0, 0.025, "B", 0.5, 0.5, 0, 0.025, "C", 0.505, 0.5, 0, 0.025, "D", 0.56, 0.5, 0, 0.025]
+        #expect(try Set(all(d, flat, 200, 200)) == ["A", "B", "C"])
+        #expect(try all(d, flat, 226, 200) == ["D"])
     }
 
     /// At a slant the bubble stands up above its foot: a tap on its top picks it, which a

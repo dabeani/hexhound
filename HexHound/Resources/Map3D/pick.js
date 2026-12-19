@@ -1,17 +1,24 @@
-// Which glass bubble a tap meant (map3d.html; tested in HexHoundTests through JavaScriptCore).
+// Which glass bubbles a tap can mean (map3d.html; tested in HexHoundTests through JavaScriptCore).
 // drawn: [key, x, y, z, r, key, x, y, z, r, ...]: each bubble's foot and radius as drawn, in
 // the units the column-major matrix M takes to clip space; w, h: the view in points.
 // Wherever the camera is, a tap on the bubble, on its foot or up to `slack` points beside its
-// outline picks it. Among several, the closest outline wins, then the one nearer the camera.
+// outline picks it. Several that lie on each other all count (the app then asks which): the
+// closest outline first, then the one nearer the camera.
 globalThis.HHPick = {
-  bubble(drawn, M, w, h, px, py, slack) {
+  // hits: { k: key, d: distance, w: depth }. The keys about as near as the nearest one (the
+  // same rule as NodePick in HexHoundKit), each once.
+  near(hits, margin) {
+    hits.sort((a, b) => a.d - b.d || a.w - b.w);
+    return [...new Set(hits.filter(h => h.d <= hits[0].d + margin).map(h => h.k))];
+  },
+  bubbles(drawn, M, w, h, px, py, slack) {
     const scr = (X, Y, Z) => {
       const cw = M[3] * X + M[7] * Y + M[11] * Z + M[15];
       if (cw <= 0) return null;     // behind the camera
       return [((M[0] * X + M[4] * Y + M[8] * Z + M[12]) / cw + 1) / 2 * w,
               (1 - (M[1] * X + M[5] * Y + M[9] * Z + M[13]) / cw) / 2 * h, cw];
     };
-    let best = null, bestD = Infinity, bestW = Infinity;
+    const hits = [];
     for (let i = 0; i + 4 < drawn.length; i += 5) {
       const X = drawn[i + 1], Y = drawn[i + 2], Z = drawn[i + 3], r = drawn[i + 4];
       const a = scr(X, Y, Z), t = scr(X, Y, Z + r);
@@ -26,9 +33,9 @@ globalThis.HHPick = {
       const u = L2 > 0 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / L2)) : 0;
       const d = Math.max(0, Math.hypot(px - (a[0] + u * dx), py - (a[1] + u * dy)) - rs * 0.6);
       if (d > slack) continue;
-      if (d < bestD - 2 || (Math.abs(d - bestD) <= 2 && a[2] < bestW)) { best = drawn[i]; bestD = d; bestW = a[2]; }
+      hits.push({ k: String(drawn[i]), d, w: a[2] });
     }
-    return best == null ? null : String(best);
+    return HHPick.near(hits, 8);
   },
 };
 

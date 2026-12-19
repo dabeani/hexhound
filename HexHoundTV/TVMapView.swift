@@ -22,6 +22,12 @@ struct TVRootView: View {
         }
         .animation(.easeInOut(duration: 0.35), value: model.liveViewOpen)
         .preferredColorScheme(model.appearance.scheme)
+        // Several nodes under the crosshair: which one to open.
+        .confirmationDialog(tr("choice.title"), isPresented: Binding(get: { !model.choices.isEmpty }, set: { if !$0 { model.choices = [] } }), titleVisibility: .visible) {
+            ForEach(model.choices.prefix(12), id: \.pubkey) { n in
+                Button(n.label(.name) + " · " + tr(n.role.isEmpty ? "role.unknown" : "role." + n.role)) { model.open(n) }
+            }
+        }
         // The lifecycle lives here, not in the App: SwiftUI may build the scene's content
         // on its render thread, and a main-actor closure there stopped the app (1.2.0).
         .onAppear { model.setActive(true); model.openLiveAtStartIfWanted() }
@@ -45,7 +51,7 @@ struct TVRootView: View {
                                      if model.selected != nil { model.selected = nil } else { model.sidebarFocusRequest &+= 1 }
                                  })
                     if mapFocused {
-                        TVCrosshair(hover: model.hover, label: model.hover.map { $0.label(model.nodeLabel) })
+                        TVCrosshair(hover: model.hover, label: model.hoverAll.count > 1 ? tr("choice.title.fmt", model.hoverAll.count) : model.hover.map { $0.label(model.nodeLabel) })
                             .position(x: model.selected != nil ? geo.size.width * TVMapModel.openMiddle : geo.size.width / 2,
                                       y: geo.size.height / 2)
                             .allowsHitTesting(false)

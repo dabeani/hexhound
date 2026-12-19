@@ -165,6 +165,12 @@ private struct MapContent: View {
                 .presentationDetents([.height(320), .medium])
                 .mapStaysUsable()
         }
+        .sheet(item: $coverage.choices, onDismiss: { coverage.choicesClosed() }) { c in
+            NodeChoiceSheet(coverage: coverage, nodes: c.nodes)
+                .presentationDetents([.height(320), .medium])
+                .presentationDragIndicator(.visible)
+                .mapStaysUsable()
+        }
         .sheet(item: $coverage.selectedNode) { n in
             NodeSheet(node: n, me: model.radarMe, coverage: coverage, page: coverage.page, predict: predict, is3D: model.map3D.on)
                 // opens small; drag up to half, then to full screen for the tabs' charts and tables
@@ -205,7 +211,7 @@ private struct MapContent: View {
     private func openSheet(_ open: @escaping () -> Void) {
         let wait = coverage.closeSheets()
         Task { @MainActor in
-            if wait { try? await Task.sleep(nanoseconds: 450_000_000) }
+            if wait { await MapSheets.gone() }
             open()
         }
     }
@@ -769,6 +775,41 @@ private struct LinkCard: View {
 }
 
 /// Find a node by name or hash; a tap opens it on the map. Empty: the starred nodes.
+/// Several nodes on one spot: which one is meant.
+private struct NodeChoiceSheet: View {
+    @ObservedObject var coverage: CoverageLayer
+    let nodes: [MeshNode]
+
+    var body: some View {
+        NavigationStack {
+            List { RadarRows {
+                ForEach(nodes, id: \.pubkey) { n in
+                    Button { coverage.choose(n) } label: {
+                        HStack(spacing: 12) {
+                            RoleBadge(role: n.role, size: 26)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(n.name.isEmpty ? tr("node.unnamed") : n.name).lineLimit(1).truncationMode(.middle)
+                                Text(tr(n.role.isEmpty ? "role.unknown" : "role." + n.role) + " · " + n.hash)
+                                    .font(.caption).foregroundStyle(Theme.muted)
+                            }
+                            Spacer()
+                            if coverage.isFavorite(n) { Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow) }
+                            Image(systemName: "chevron.right").font(.caption2).foregroundStyle(Theme.muted)
+                        }
+                        .frame(minHeight: 40)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }}
+            .radarList().compactTop()
+            .navigationTitle(tr("choice.title.fmt", nodes.count))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { HelpButton(.nodeChoice) } }
+        }
+    }
+}
+
 private struct NodeSearch: View {
     @ObservedObject var coverage: CoverageLayer
     let pick: (MeshNode) -> Void

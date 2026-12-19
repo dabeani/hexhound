@@ -331,18 +331,21 @@ struct TVMapKitView: UIViewRepresentable {
         private func updateHover() {
             guard let m = map else { return }
             let c = crosshair(in: m)
-            var best: (MeshNode, CGFloat)?
+            var near: [(key: String, distance: Double)] = []
             for n in model.pins {
                 let p = m.convert(CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon), toPointTo: m)
                 let d = hypot(p.x - c.x, p.y - c.y)
-                if d < TVMapModel.hoverRadius, d < (best?.1 ?? .infinity) { best = (n, d) }
+                if d < TVMapModel.hoverRadius { near.append((n.pubkey, Double(d))) }
             }
-            let h = (m as? TVMKMapView)?.hasFocus == true ? best?.0 : nil
-            if h?.pubkey != model.hover?.pubkey { model.hover = h }
+            let focused = (m as? TVMKMapView)?.hasFocus == true
+            // (a pin is about 40 points wide: closer than half of that, they cover each other)
+            let all = focused ? NodePick.near(near, reach: TVMapModel.hoverRadius, margin: 20).compactMap { k in model.pins.first { $0.pubkey == k } } : []
+            if all != model.hoverAll { model.hoverAll = all }
+            if all.first?.pubkey != model.hover?.pubkey { model.hover = all.first }
         }
 
         private func select() {
-            if let h = model.hover { model.open(h) } else { model.zoom(0.5) }
+            model.clickMap()
         }
 
         func focusChanged() { updateHover() }

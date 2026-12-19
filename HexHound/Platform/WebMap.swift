@@ -107,7 +107,7 @@ final class WebMap: NSObject {
     var onFollowChange: ((Bool) -> Void)?
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
     var onCellTap: ((CoverageCell) -> Void)?
-    var onNodeTap: ((MeshNode) -> Void)?
+    var onNodeTap: (([MeshNode]) -> Void)?
     /// A tap on neither a node nor a cell.
     var onEmptyTap: (() -> Void)?
     var onPointTap: ((LatLon) -> Bool)?
@@ -553,7 +553,8 @@ final class WebMap: NSObject {
         case "log":
             NSLog("HexHound 3D page: %@", (m["m"] as? String) ?? "")
         case "node":
-            if let pk = m["pk"] as? String, let n = nodeByKey[pk] { onNodeTap?(n) }
+            let hit = (m["pks"] as? [String] ?? []).compactMap { nodeByKey[$0] }
+            if !hit.isEmpty { onNodeTap?(hit) }
         case "tap":
             guard let lat = (m["lat"] as? NSNumber)?.doubleValue, let lon = (m["lon"] as? NSNumber)?.doubleValue else { return }
             if let h = onPointTap, h(LatLon(lat: lat, lon: lon)) { return }
@@ -608,18 +609,18 @@ extension WebMap: PointerMap {
 
     var pointerBearing: Double { bearing }
 
-    func pointerSpot(at p: CGPoint, _ done: @escaping @MainActor (MeshNode?, CLLocationCoordinate2D) -> Void) {
+    func pointerSpot(at p: CGPoint, _ done: @escaping @MainActor ([MeshNode], CLLocationCoordinate2D) -> Void) {
         guard ready, active else { return }
         view.evaluateJavaScript("hh.spot(\(Double(p.x)),\(Double(p.y)))") { [weak self] r, _ in
             MainActor.assumeIsolated {
                 guard let self, let m = r as? [String: Any],
                       let lat = (m["lat"] as? NSNumber)?.doubleValue, let lon = (m["lon"] as? NSNumber)?.doubleValue else { return }
-                done((m["pk"] as? String).flatMap { self.nodeByKey[$0] }, CLLocationCoordinate2D(latitude: lat, longitude: lon))
+                done((m["pks"] as? [String] ?? []).compactMap { self.nodeByKey[$0] }, CLLocationCoordinate2D(latitude: lat, longitude: lon))
             }
         }
     }
 
-    func pointerOpen(_ n: MeshNode) { onNodeTap?(n) }
+    func pointerOpen(_ n: MeshNode) { onNodeTap?([n]) }
 
     /// The page's drag moves on the left button only.
     func pointerRightButton(_ down: Bool) {}

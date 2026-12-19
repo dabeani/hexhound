@@ -96,7 +96,8 @@ final class OSMMap: NSObject {
     /// The visible area changed (pan or zoom settled): CoverageLayer loads that view.
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
     var onCellTap: ((CoverageCell) -> Void)?
-    var onNodeTap: ((MeshNode) -> Void)?
+    /// The nodes a tap can mean: one, or several lying on each other.
+    var onNodeTap: (([MeshNode]) -> Void)?
     /// A tap on neither a node nor a cell.
     var onEmptyTap: (() -> Void)?
     /// A tap on the map that is no node or link: true when it was used (the prediction's
@@ -140,6 +141,9 @@ final class OSMMap: NSObject {
         tap.delaysTouchesEnded = false
         view.addGestureRecognizer(tap)
         mouse = MouseControls(self, on: view)
+        // MapLibre's own (double tap, quick zoom) and the menu's too: while one of them still
+        // waited, iOS 26 held the finished touch back and crashed on it (NodeStackTests).
+        for g in view.gestureRecognizers ?? [] { g.delaysTouchesEnded = false }
     }
     private var mouse: MouseControls?
 
@@ -158,7 +162,8 @@ final class OSMMap: NSObject {
                 view.setCenter(f.coordinate, zoomLevel: min(Double(NodeLayer.clusterZoom) + 0.5, view.zoomLevel + 2), animated: true)
                 return
             }
-            if let n = node(at: pt) { onNodeTap?(n); return }
+            let hit = nodes(at: pt)
+            if !hit.isEmpty { onNodeTap?(hit); return }
         }
         if !linkList.isEmpty {
             let box = CGRect(x: pt.x - 14, y: pt.y - 14, width: 28, height: 28)
@@ -1238,13 +1243,18 @@ extension OSMMap: @preconcurrency MLNMapViewDelegate {
 // MARK: Mouse and keys (MouseControls)
 
 extension OSMMap: PointerMap {
-    /// The node under a point (a finger's or the pointer's), if any.
-    func node(at pt: CGPoint) -> MeshNode? {
-        guard !nodes.isEmpty else { return nil }
+    /// The nodes under a point (a finger's or the pointer's), nearest first: several when
+    /// they lie so close together that the point does not say which.
+    func nodes(at pt: CGPoint) -> [MeshNode] {
+        guard !nodes.isEmpty else { return [] }
         let box = CGRect(x: pt.x - 16, y: pt.y - 16, width: 32, height: 32)
-        guard let f = view.visibleFeatures(in: box, styleLayerIdentifiers: ["hh-nodes", "hh-cl-dots"]).first,
-              let pk = f.attribute(forKey: "pk") as? String else { return nil }
-        return nodeByKey[pk]
+        let hits = view.visibleFeatures(in: box, styleLayerIdentifiers: ["hh-nodes", "hh-cl-dots"]).compactMap { f -> (key: String, distance: Double)? in
+            guard let pk = f.attribute(forKey: "pk") as? String, let n = nodeByKey[pk] else { return nil }
+            let p = view.convert(CLLocationCoordinate2D(latitude: n.lat, longitude: n.lon), toPointTo: view)
+            return (pk, Double(hypot(p.x - pt.x, p.y - pt.y)))
+        }
+        // (the box already holds the reach: a dot's edge counts, its middle may lie outside)
+        return NodePick.near(hits, reach: .infinity, margin: 10).compactMap { nodeByKey[$0] }
     }
 
     /// The centre of the view on screen (the map's own, with any content inset).
@@ -1288,11 +1298,11 @@ extension OSMMap: PointerMap {
 
     var pointerBearing: Double { view.direction }
 
-    func pointerSpot(at p: CGPoint, _ done: @escaping @MainActor (MeshNode?, CLLocationCoordinate2D) -> Void) {
-        done(node(at: p), view.convert(p, toCoordinateFrom: view))
+    func pointerSpot(at p: CGPoint, _ done: @escaping @MainActor ([MeshNode], CLLocationCoordinate2D) -> Void) {
+        done(nodes(at: p), view.convert(p, toCoordinateFrom: view))
     }
 
-    func pointerOpen(_ n: MeshNode) { onNodeTap?(n) }
+    func pointerOpen(_ n: MeshNode) { onNodeTap?([n]) }
 
     /// MapLibre's drag follows any button: off while the right button turns the map.
     func pointerRightButton(_ down: Bool) {

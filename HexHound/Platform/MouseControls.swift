@@ -25,8 +25,8 @@ protocol PointerMap: AnyObject {
     func pointerTurn(degrees: Double, tilt: Double)
     func pointerNorth()
     var pointerBearing: Double { get }
-    /// The node (if any) and the coordinate under `p`.
-    func pointerSpot(at p: CGPoint, _ done: @escaping @MainActor (MeshNode?, CLLocationCoordinate2D) -> Void)
+    /// The nodes (none, one, or several on one spot) and the coordinate under `p`.
+    func pointerSpot(at p: CGPoint, _ done: @escaping @MainActor ([MeshNode], CLLocationCoordinate2D) -> Void)
     func pointerOpen(_ n: MeshNode)
     /// The right button is down: the map's own drag must not move it meanwhile.
     func pointerRightButton(_ down: Bool)
@@ -49,7 +49,7 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
 
     private weak var map: PointerMap?
     private var menuInteraction: UIEditMenuInteraction?
-    private var spot: (node: MeshNode?, coord: CLLocationCoordinate2D, at: CGPoint)?
+    private var spot: (nodes: [MeshNode], coord: CLLocationCoordinate2D, at: CGPoint)?
     private var rightDragger: UIPanGestureRecognizer?
     private var rightClicker: UITapGestureRecognizer?
     /// Mouse and trackpad only. A finger is a direct touch: iOS does not hold a finger tap
@@ -127,9 +127,9 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
         map?.pointerRightButton(false)
         guard let map, let v = g.view else { return }
         let p = g.location(in: v)
-        map.pointerSpot(at: p) { [weak self] node, coord in
+        map.pointerSpot(at: p) { [weak self] nodes, coord in
             guard let self else { return }
-            self.spot = (node, coord, p)
+            self.spot = (nodes, coord, p)
             self.menuInteraction?.presentEditMenu(with: UIEditMenuConfiguration(identifier: nil, sourcePoint: p))
         }
     }
@@ -162,11 +162,10 @@ final class MouseControls: NSObject, UIGestureRecognizerDelegate, @preconcurrenc
                              suggestedActions: [UIMenuElement]) -> UIMenu? {
         guard let s = spot, let map else { return nil }
         var groups: [UIMenu] = []
-        if let n = s.node {
-            let name = n.name.isEmpty ? n.hash : n.name
-            groups.append(UIMenu(options: .displayInline, children: [
-                UIAction(title: tr("mouse.open.fmt", name), image: UIImage(systemName: "info.circle")) { [weak map] _ in map?.pointerOpen(n) },
-            ]))
+        if !s.nodes.isEmpty {
+            groups.append(UIMenu(options: .displayInline, children: s.nodes.prefix(10).map { n in
+                UIAction(title: tr("mouse.open.fmt", n.name.isEmpty ? n.hash : n.name), image: UIImage(systemName: "info.circle")) { [weak map] _ in map?.pointerOpen(n) }
+            }))
         }
         let mid: CGPoint? = interaction.view.map { CGPoint(x: $0.bounds.midX, y: $0.bounds.midY) }
         var moves: [UIMenuElement] = [

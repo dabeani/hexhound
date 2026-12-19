@@ -98,6 +98,18 @@ final class TVMapModel: ObservableObject {
     }
     /// The node under the map's crosshair (a click opens it).
     @Published var hover: MeshNode?
+    /// Every node the crosshair can mean, when several lie on each other (nearest first).
+    @Published var hoverAll: [MeshNode] = []
+    /// The list to choose from after a click on such a spot.
+    @Published var choices: [MeshNode] = []
+
+    /// A click on the map: the node under the crosshair opens, several are listed first (A to Z),
+    /// and where there is none the map zooms in.
+    func clickMap() {
+        if hoverAll.count > 1 {
+            choices = hoverAll.sorted { $0.label(.name).localizedCaseInsensitiveCompare($1.label(.name)) == .orderedAscending }
+        } else if let h = hover { open(h) } else { zoom(0.5) }
+    }
     /// The live view fills the screen (TVLiveView); it keeps the feed open on its own.
     @Published var liveViewOpen = false { didSet { if liveViewOpen != oldValue { updateLive(); if liveViewOpen { publishStatsNow() } } } }
     /// The live view's numbers, refreshed once a second (its own object: only it redraws).

@@ -81,6 +81,18 @@ struct TVMapModelTests {
         #expect(abs(m.cameraRequest!.anchor!.latitude - 48.2) < 1e-9 && abs(m.cameraRequest!.anchor!.longitude - 16.3) < 1e-9)
     }
 
+    /// Several nodes under the crosshair: a click lists them; one opens right away.
+    @Test func aClickOnSeveralNodesAsksWhich() {
+        let m = TVMapModel(http: NoHTTP())
+        let a = MeshNode(pubkey: "a", name: "Beta", role: "repeater", lat: 48, lon: 16), b = MeshNode(pubkey: "b", name: "Alpha", role: "room", lat: 48, lon: 16)
+        m.hover = a; m.hoverAll = [a, b]
+        m.clickMap()
+        #expect(m.choices.map(\.name) == ["Alpha", "Beta"] && m.selected == nil)
+        m.choices = []; m.hoverAll = [a]
+        m.clickMap()
+        #expect(m.choices.isEmpty && m.selected == a)
+    }
+
     /// "Open the live view at start" is kept, and opens it once at launch.
     @Test func liveViewSettingIsKeptAndLiveViewOpens() {
         let key = "hexhound.tv.startLive"

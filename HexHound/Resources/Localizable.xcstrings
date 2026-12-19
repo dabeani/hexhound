@@ -3527,6 +3527,88 @@
         }
       }
     },
+    "choice.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Více uzlů na jednom místě"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehrere Nodes an einer Stelle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several nodes in one spot"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Több node egy helyen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meerdere nodes op één plek"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viac uzlov na jednom mieste"
+          }
+        }
+      }
+    },
+    "choice.title.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly zde: %d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes hier: %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes here: %d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Node-ok itt: %d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes hier: %d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly tu: %d"
+          }
+        }
+      }
+    },
     "ck.connect": {
       "extractionState": "manual",
       "localizations": {
@@ -11313,6 +11395,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ťuknite na uzol a uvidíte jeho priamych susedov ako čiary: uzly, ktoré počuje a ktoré počujú jeho bez skoku medzi nimi. Silnejšie spojenia sú jasnejšie a širšie."
+          }
+        }
+      }
+    },
+    "help.nodeChoice": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly jsou často na jednom stožáru nebo v jednom domě, jejich tečky pak leží na sobě. Když vybereš takové místo, seznam ukáže všechny uzly s názvem, rolí a hashem: vyber ten správný. Je-li tam jen jeden uzel, otevře se hned."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes stehen oft auf einem Mast oder in einem Haus, ihre Punkte liegen dann übereinander. Wählst du so eine Stelle, zeigt eine Liste alle Nodes dort mit Name, Rolle und Hash: Such dir den richtigen aus. Steht dort nur ein Node, öffnet er sich sofort."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes often share one mast or one house, so their dots lie on each other. When you pick such a spot, a list shows every node there with its name, role and hash: choose the one you want. A spot with a single node opens it right away."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A node-ok gyakran egy oszlopon vagy egy házban vannak, ilyenkor a pontjaik egymáson fekszenek. Ha ilyen helyet választasz, egy lista megmutatja az összes ottani node-ot névvel, szereppel és hash-sel: válaszd ki a megfelelőt. Ha csak egy node van ott, azonnal megnyílik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes staan vaak op één mast of in één huis, dan liggen hun stippen op elkaar. Kies je zo'n plek, dan toont een lijst alle nodes daar met naam, rol en hash: kies de juiste. Staat er maar één node, dan opent die meteen."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzly sú často na jednom stožiari alebo v jednom dome, ich bodky potom ležia na sebe. Keď vyberieš také miesto, zoznam ukáže všetky uzly s menom, rolou a hashom: vyber ten správny. Ak je tam len jeden uzol, otvorí sa hneď."
           }
         }
       }

@@ -189,7 +189,8 @@ final class LiveMap {
     /// The visible area changed (pan or zoom settled): CoverageLayer loads that view.
     var onRegionChange: ((CoverageBBox, Int) -> Void)?
     var onCellTap: ((CoverageCell) -> Void)?
-    var onNodeTap: ((MeshNode) -> Void)?
+    /// The nodes a tap can mean: one, or several lying on each other.
+    var onNodeTap: (([MeshNode]) -> Void)?
     var onEmptyTap: (() -> Void)?
     /// A tap on the map itself (no node, no link): true when it was used.
     var onPointTap: ((LatLon) -> Bool)? { didSet { osm.onPointTap = onPointTap; web.onPointTap = onPointTap } }
