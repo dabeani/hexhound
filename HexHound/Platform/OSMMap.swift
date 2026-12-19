@@ -12,6 +12,7 @@
 // switch between dark and light), and without a network a plain style still shows the hexes.
 import HexHoundKit
 @preconcurrency import MapLibre
+import MetalKit
 import SwiftUI
 import UIKit
 
@@ -46,7 +47,7 @@ final class OSMMap: NSObject {
     }
 
     private func applyFrameRate() {
-        let f = Self.framesPerSecond(handMoving: handMoving, cool: cool, viewer: Viewer.on)
+        let f = Self.framesPerSecond(handMoving: handMoving || motion.busy, cool: cool, viewer: Viewer.on)
         if view.preferredFramesPerSecond != f { view.preferredFramesPerSecond = f }
     }
     private var serverAnswer: CoverageAnswer?
@@ -110,6 +111,8 @@ final class OSMMap: NSObject {
     /// Nodes grouped into numbered circles when zoomed out (below `NodeLayer.clusterZoom`).
     var cluster = true { didSet { if cluster != oldValue { applyCluster() } } }
 
+    private var motion = MouseMotion()
+
     override init() {
         super.init()
         view.delegate = self
@@ -125,7 +128,7 @@ final class OSMMap: NSObject {
         view.attributionButtonPosition = .bottomLeft
         view.attributionButtonMargins = CGPoint(x: 8, y: 8)
         view.attributionButton.tintColor = UIColor(white: 1, alpha: 0.5)
-        view.isPitchEnabled = false   // tilting is the 3D view's job (Apple's map)
+        view.isPitchEnabled = false   // fingers do not tilt it (that is the 3D view); the mouse can
         view.setCenter(CLLocationCoordinate2D(latitude: 50.85, longitude: 4.5), zoomLevel: 7, animated: false)
         res = ScreenHexGrid.resForZoom(zoom())
         // Dragging stops following, so the trail can be inspected; the follow button
@@ -140,12 +143,11 @@ final class OSMMap: NSObject {
         tap.delegate = self
         tap.delaysTouchesEnded = false
         view.addGestureRecognizer(tap)
-        mouse = MouseControls(self, on: view)
-        // MapLibre's own (double tap, quick zoom) and the menu's too: while one of them still
+        view.maximumPitch = MouseRates.maxTilt
+        // MapLibre's own (double tap, quick zoom) too: while one of them still
         // waited, iOS 26 held the finished touch back and crashed on it (NodeStackTests).
         for g in view.gestureRecognizers ?? [] { g.delaysTouchesEnded = false }
     }
-    private var mouse: MouseControls?
 
     @objc private func userPanned(_ g: UIPanGestureRecognizer) {
         if g.state == .began, follow { follow = false; onFollowChange?(false) }
@@ -153,8 +155,9 @@ final class OSMMap: NSObject {
 
     /// The CoreScope cell under the finger, if any: the grid says which cell it is.
     /// A node under the finger comes first.
-    @objc private func tapped(_ g: UITapGestureRecognizer) {
-        let pt = g.location(in: view)
+    @objc private func tapped(_ g: UITapGestureRecognizer) { tap(at: g.location(in: view)) }
+
+    func tap(at pt: CGPoint) {
         if !nodes.isEmpty {
             let box = CGRect(x: pt.x - 16, y: pt.y - 16, width: 32, height: 32)
             // a group: zoom in on it
@@ -1240,6 +1243,22 @@ extension OSMMap: @preconcurrency MLNMapViewDelegate {
     }
 }
 
+/// What the mouse is doing to the flat map.
+struct MouseMotion {
+    var held = false
+    var turning = false
+    var last = CGPoint.zero
+    /// The place under the pointer: it stays there.
+    var grab = CLLocationCoordinate2D()
+    var trail: [(p: CGPoint, t: Double)] = []
+    var zoomTo: Double?
+    var glide: CGPoint?
+    var link: CADisplayLink?
+    /// The map draws at the full frame rate.
+    var busy: Bool { held || link != nil }
+    @MainActor mutating func stop() { link?.invalidate(); link = nil; zoomTo = nil; glide = nil }
+}
+
 // MARK: Mouse and keys (MouseControls)
 
 extension OSMMap: PointerMap {
@@ -1264,9 +1283,15 @@ extension OSMMap: PointerMap {
         let z = min(max(view.zoomLevel + levels, view.minimumZoomLevel), view.maximumZoomLevel)
         let s = pow(2, z - view.zoomLevel)
         guard abs(s - 1) > 1e-6 else { return }
-        // Zooming by s around a: the new centre is what is now at a + (centre - a) / s.
         // Following a position, the zoom stays on "you".
         let c = centerPoint, a = follow && me != nil ? c : (p ?? c)
+        if !animated {
+            let spot = view.convert(a, toCoordinateFrom: view)
+            view.setZoomLevel(z, animated: false)
+            hold(spot, at: a)
+            return
+        }
+        // Zooming by s around a: the new centre is what is now at a + (centre - a) / s.
         let q = CGPoint(x: a.x + (c.x - a.x) / s, y: a.y + (c.y - a.y) / s)
         view.setCenter(view.convert(q, toCoordinateFrom: view), zoomLevel: z, animated: animated)
     }
@@ -1278,14 +1303,22 @@ extension OSMMap: PointerMap {
     }
 
     func pointerTurn(degrees: Double, tilt: Double) {
-        guard degrees != 0 else { return }
-        handTurned()
-        view.setDirection(view.direction + degrees, animated: false)
+        guard degrees != 0 || tilt != 0 else { return }
+        if degrees != 0 { handTurned() }
+        let cam = view.camera, far = cam.viewingDistance, z = view.zoomLevel
+        cam.heading = (view.direction + degrees + 360).truncatingRemainder(dividingBy: 360)
+        cam.pitch = max(0, min(MouseRates.maxTilt, Double(cam.pitch) + tilt))
+        cam.viewingDistance = far
+        view.setCamera(cam, animated: false)
+        if abs(view.zoomLevel - z) > 1e-6 { view.setZoomLevel(z, animated: false) }
     }
 
+    /// North up, and flat again.
     func pointerNorth() {
         handTurned()
-        turn(to: 0)
+        let cam = view.camera, far = cam.viewingDistance
+        cam.heading = 0; cam.pitch = 0; cam.viewingDistance = far
+        view.setCamera(cam, animated: true)
     }
 
     /// Turned by hand while heading-up: heading-up goes off and the map stays as turned.
@@ -1296,7 +1329,7 @@ extension OSMMap: PointerMap {
         onUserRotate?()
     }
 
-    var pointerBearing: Double { view.direction }
+    var pointerTurned: Bool { abs(view.direction.truncatingRemainder(dividingBy: 360)) > 0.5 || view.camera.pitch > 0.5 }
 
     func pointerSpot(at p: CGPoint, _ done: @escaping @MainActor ([MeshNode], CLLocationCoordinate2D) -> Void) {
         done(nodes(at: p), view.convert(p, toCoordinateFrom: view))
@@ -1304,12 +1337,98 @@ extension OSMMap: PointerMap {
 
     func pointerOpen(_ n: MeshNode) { onNodeTap?([n]) }
 
-    /// MapLibre's drag follows any button: off while the right button turns the map.
-    func pointerRightButton(_ down: Bool) {
-        if view.isScrollEnabled == down { view.isScrollEnabled = !down }
+    // MARK: The mouse (PointerLayer)
+
+    /// Moves the map so that `c` lies under `p`, at any tilt: on the Mercator plane the
+    /// centre moves by as much as the place under the pointer.
+    private func hold(_ c: CLLocationCoordinate2D, at p: CGPoint) {
+        func y(_ lat: Double) -> Double { log(tan(.pi / 4 + max(-85, min(85, lat)) * .pi / 360)) }
+        let now = view.convert(p, toCoordinateFrom: view), mid = view.centerCoordinate
+        let lat = (2 * atan(exp(y(mid.latitude) + y(c.latitude) - y(now.latitude))) - .pi / 2) * 180 / .pi
+        view.setCenter(CLLocationCoordinate2D(latitude: lat, longitude: mid.longitude + c.longitude - now.longitude), animated: false)
     }
 
-    var pointerTurnsItself: Bool { false }
+    func mouseDown(at p: CGPoint, turn: Bool) {
+        motion.stop()
+        motion.held = true
+        applyFrameRate()
+        motion.turning = turn
+        motion.last = p
+        motion.trail = []
+        motion.grab = view.convert(p, toCoordinateFrom: view)
+        if !turn, follow { follow = false; onFollowChange?(false) }
+    }
+
+    func mouseDragged(to p: CGPoint) {
+        if motion.turning {
+            pointerTurn(degrees: Double(p.x - motion.last.x) * MouseRates.turn, tilt: Double(motion.last.y - p.y) * MouseRates.tilt)
+        } else {
+            hold(motion.grab, at: p)
+            let t = CACurrentMediaTime()
+            motion.trail = motion.trail.filter { t - $0.t < 0.08 } + [(p, t)]
+        }
+        motion.last = p
+    }
+
+    func mouseUp(at p: CGPoint) {
+        motion.held = false
+        let t = CACurrentMediaTime(), recent = motion.trail.filter { t - $0.t < 0.08 }
+        // let go while moving: the map glides on a little, as under a finger
+        if !motion.turning, let a = recent.first, let b = recent.last, b.t - a.t > 0.015 {
+            let v = CGPoint(x: (b.p.x - a.p.x) / (b.t - a.t), y: (b.p.y - a.p.y) / (b.t - a.t))
+            if hypot(v.x, v.y) > 300 { motion.glide = v; startMotion() }
+        }
+        applyFrameRate()
+    }
+
+    func mouseClick(at p: CGPoint) { tap(at: p) }
+
+    func mouseDoubleClick(at p: CGPoint) { zoomSmoothly(1, at: p) }
+
+    func mouseWheel(_ dy: CGFloat, at p: CGPoint) { zoomSmoothly(-Double(dy) * MouseRates.wheel, at: p) }
+
+    /// Zooms towards a goal over a few frames; more wheel moves the goal.
+    private func zoomSmoothly(_ levels: Double, at p: CGPoint) {
+        motion.glide = nil
+        let a = follow && me != nil ? centerPoint : p
+        let from = motion.zoomTo ?? view.zoomLevel
+        if motion.zoomTo == nil || hypot(a.x - motion.last.x, a.y - motion.last.y) > 2 {
+            motion.grab = view.convert(a, toCoordinateFrom: view)
+            motion.last = a
+        }
+        motion.zoomTo = min(max(from + levels, view.minimumZoomLevel), view.maximumZoomLevel)
+        startMotion()
+    }
+
+    private func startMotion() {
+        guard motion.link == nil else { return }
+        let l = CADisplayLink(target: self, selector: #selector(moveOn(_:)))
+        l.add(to: .main, forMode: .common)
+        motion.link = l
+        applyFrameRate()
+    }
+
+    @objc private func moveOn(_ l: CADisplayLink) {
+        let dt = min(0.05, max(0.004, l.targetTimestamp - l.timestamp))
+        if let goal = motion.zoomTo {
+            var z = view.zoomLevel + (goal - view.zoomLevel) * (1 - exp(-dt * 16))
+            if abs(goal - z) < 0.003 { z = goal; motion.zoomTo = nil }
+            view.setZoomLevel(z, animated: false)
+            hold(motion.grab, at: motion.last)
+        } else if let v = motion.glide {
+            let p = CGPoint(x: centerPoint.x - v.x * dt, y: centerPoint.y - v.y * dt)
+            view.setCenter(view.convert(p, toCoordinateFrom: view), animated: false)
+            let k = exp(-dt * 6)
+            motion.glide = hypot(v.x, v.y) * k < 25 ? nil : CGPoint(x: v.x * k, y: v.y * k)
+        }
+        if motion.zoomTo == nil && motion.glide == nil { motion.stop(); applyFrameRate() }
+    }
+
+    /// The compass and the credits button are the map's own.
+    func mouseBelongsToMap(at p: CGPoint) -> Bool {
+        guard let hit = view.hitTest(p, with: nil) else { return false }
+        return hit !== view && !(hit is MTKView)
+    }
 }
 
 extension OSMMap: UIGestureRecognizerDelegate {

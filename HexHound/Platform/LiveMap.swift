@@ -310,6 +310,8 @@ final class LiveMap {
 
     // The map keys (MapKeys): on the map on screen.
     private var onScreen: PointerMap { look.on ? web : osm }
+    /// Takes the mouse for the map on screen (LiveMapView puts its layer on top).
+    private(set) lazy var mouse = MouseControls { [weak self] in self?.onScreen }
     private var size: CGSize { (look.on ? web.view : osm.view).bounds.size }
     func keyZoom(_ levels: Double) { onScreen.pointerZoom(levels, at: nil, animated: true) }
     /// A quarter of the view towards (dx, dy): right and down are positive.
@@ -317,9 +319,17 @@ final class LiveMap {
         onScreen.pointerPan(CGPoint(x: -dx * size.width / 4, y: -dy * size.height / 4), animated: true)
     }
     func keyTurn(_ degrees: Double) { onScreen.pointerTurn(degrees: degrees, tilt: 0) }
-    /// Tilts the 3D map (the flat map stays flat).
+    /// Tilts the map.
     func keyTilt(_ degrees: Double) { onScreen.pointerTurn(degrees: 0, tilt: degrees) }
     func keyNorth() { onScreen.pointerNorth() }
+    #if DEBUG
+    /// The view in numbers for the mouse UI test (`-mapProbe YES`): zoom, bearing, tilt, centre.
+    var probe: String {
+        let c = camera
+        return String(format: "%.3f %.1f %.1f %.5f %.5f", c.zoom, look.on ? web.bearing : osm.view.direction,
+                      look.on ? web.pitch : Double(osm.view.camera.pitch), c.lat, c.lon)
+    }
+    #endif
     /// Where the map on screen looks (MapLibre zoom numbers on both).
     var camera: (lat: Double, lon: Double, zoom: Double) {
         look.on ? (web.center.latitude, web.center.longitude, web.zoomGL)
@@ -403,6 +413,7 @@ struct LiveMapView: View {
         ZStack {
             MapHost(view: map.osm.view).allowsHitTesting(!is3D)
             if is3D { MapHost(view: map.web.view) }
+            MapHost(view: map.mouse.layer)
         }
     }
 }

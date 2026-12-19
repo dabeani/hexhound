@@ -734,39 +734,48 @@ struct TourLegendTests {
 @Suite("Mouse on the map")
 @MainActor
 struct MouseControlTests {
-    @Test func wheelZoomsInAwayFromYouAndIsCapped() {
-        #expect(MouseControls.wheelZoom(25) == 1)          // content moves down: zoom in
-        #expect(MouseControls.wheelZoom(-12.5) == -0.5)
-        #expect(MouseControls.wheelZoom(500) == MouseControls.wheelMax)
-        #expect(MouseControls.wheelZoom(0) == 0)
-        // a classic wheel notch always shows, however little it reports
-        #expect(MouseControls.notchZoom(1) == MouseControls.notchMin)
-        #expect(MouseControls.notchZoom(-2) == -MouseControls.notchMin)
-        #expect(MouseControls.notchZoom(25) == 1 && MouseControls.notchZoom(0) == 0)
-        // a smooth wheel or trackpad: up/down zooms, sideways moves the map
-        #expect(MouseControls.scrollZooms(CGPoint(x: 1, y: -6)))
-        #expect(!MouseControls.scrollZooms(CGPoint(x: 8, y: 2)))
+    private func map() -> OSMMap {
+        let m = OSMMap()
+        m.view.frame = CGRect(x: 0, y: 0, width: 400, height: 400)
+        m.view.setCenter(CLLocationCoordinate2D(latitude: 51.0543, longitude: 3.7174), zoomLevel: 10, animated: false)
+        m.view.layoutIfNeeded()
+        m.stopFollowing()
+        return m
     }
 
-    /// The right button turns and tilts; so does the left with ⌥ or ⌃ held (on the Mac the
-    /// right drag did not tilt), in the app and on the 3D page alike.
-    @Test func theRightDragOrAModifierDragTurnsAndTilts() throws {
-        #expect(MouseControls.turns(.secondary, []))
-        #expect(MouseControls.turns(.primary, .alternate))
-        #expect(MouseControls.turns(.primary, .control))
-        #expect(!MouseControls.turns(.primary, []))
-        #expect(!MouseControls.turns(.primary, .shift))
-        let url = try #require(Bundle.main.url(forResource: "pick", withExtension: "js"))
-        let js = try #require(JSContext())
-        js.evaluateScript(try String(contentsOf: url, encoding: .utf8))
-        let m = try #require(js.objectForKeyedSubscript("HHMouse"))
-        func turns(_ b: Int, alt: Bool = false, ctrl: Bool = false) -> Bool {
-            m.invokeMethod("turns", withArguments: [b, alt, ctrl]).toBool()
-        }
-        #expect(turns(2) && turns(0, alt: true) && turns(0, ctrl: true))
-        #expect(!turns(0) && !turns(1))
-        let step = try #require(m.invokeMethod("step", withArguments: [10, -20]).toArray() as? [NSNumber])
-        #expect(step.map(\.doubleValue) == [10 * MouseControls.turnRate, 20 * MouseControls.tiltRate])  // up tilts more
+    /// The right button turns and tilts; so does the left with ⌥ or ⌃ held.
+    @Test func theRightDragOrAModifierDragTurnsAndTilts() {
+        #expect(PointerLayer.turns(.secondary, []))
+        #expect(PointerLayer.turns(.primary, .alternate) && PointerLayer.turns(.primary, .control))
+        #expect(!PointerLayer.turns(.primary, []) && !PointerLayer.turns(.primary, .shift))
+    }
+
+    /// A turn drag on the flat map: sideways turns, up tilts (it never tilted before), and the
+    /// zoom and the place stay; north up makes it flat again.
+    @Test func aTurnDragTurnsAndTiltsTheFlatMap() {
+        let m = map()
+        m.mouseDown(at: CGPoint(x: 200, y: 200), turn: true)
+        m.mouseDragged(to: CGPoint(x: 250, y: 140))
+        m.mouseUp(at: CGPoint(x: 250, y: 140))
+        #expect(abs(m.view.direction - 40) < 0.1)
+        #expect(abs(m.view.camera.pitch - 30) < 0.1)
+        #expect(abs(m.view.zoomLevel - 10) < 1e-3)
+        #expect(abs(m.view.centerCoordinate.latitude - 51.0543) < 1e-4)
+        #expect(m.pointerTurned)
+    }
+
+    /// The place grabbed stays under the pointer, also on a turned and tilted map.
+    @Test func aDragKeepsThePlaceUnderThePointer() {
+        let m = map()
+        m.pointerTurn(degrees: 30, tilt: 40)
+        let a = CGPoint(x: 150, y: 250), b = CGPoint(x: 260, y: 180)
+        let grabbed = m.view.convert(a, toCoordinateFrom: m.view)
+        m.mouseDown(at: a, turn: false)
+        m.mouseDragged(to: CGPoint(x: 200, y: 200))
+        m.mouseDragged(to: b)
+        let now = m.view.convert(b, toCoordinateFrom: m.view)
+        #expect(abs(now.latitude - grabbed.latitude) < 1e-4 && abs(now.longitude - grabbed.longitude) < 1e-4)
+        m.mouseUp(at: b)
     }
 
     @Test func zoomAtThePointerKeepsThatSpotInPlace() {
@@ -819,17 +828,21 @@ struct NodeListTests {
     }
 }
 
+/// A touch with no button pressed: a finger.
+private final class FingerEvent: UIEvent {
+    override var type: UIEvent.EventType { .touches }
+}
+
 @Suite("Mouse never answers a finger")
 @MainActor
 struct MouseFingerTests {
-    /// A finger tap on the map opened the right-click menu: every pointer recognizer takes
-    /// the mouse or trackpad only (the scroll ones take no touches at all).
+    /// Fingers belong to the map below: the pointer layer lets them through and its
+    /// recognizers take the trackpad only.
     @Test func noRecognizerTakesADirectTouch() {
-        let m = OSMMap()
-        let types = MouseControls.touchTypes(on: m.view)
-        #expect(types.count == 4)
-        let direct = NSNumber(value: UITouch.TouchType.direct.rawValue)
-        #expect(types.allSatisfy { !$0.contains(direct) })
+        let l = PointerLayer(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let own = l.gestureRecognizers ?? []
+        #expect(own.count == 3 && own.allSatisfy { $0.allowedTouchTypes.isEmpty })
+        #expect(l.hitTest(CGPoint(x: 50, y: 50), with: FingerEvent()) == nil)
     }
 }
 

@@ -23,6 +23,14 @@ private struct MapContent: View {
         ZStack(alignment: .topTrailing) {
             LiveMapView(map: model.liveMap, is3D: model.map3D.on).ignoresSafeArea(edges: .top)
                 .background { MapKeys(map: model.liveMap) }
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "mapProbe") {
+                TimelineView(.periodic(from: .now, by: 0.2)) { _ in
+                    Text(model.liveMap.probe).font(.caption2.monospaced()).accessibilityIdentifier("mapProbe")
+                }
+                .frame(maxWidth: .infinity, alignment: .center).allowsHitTesting(false)
+            }
+            #endif
             if !model.map3D.dark && scheme == .dark {
                 // The app's status bar is light: a shade behind it keeps it readable on the light map.
                 LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .top, endPoint: .bottom)

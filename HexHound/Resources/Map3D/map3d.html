@@ -73,6 +73,7 @@
   // Frames: full rate while a finger is on the map (dragging must feel direct), else at most
   // 30 a second: following, camera eases and flying packets look the same and the phone
   // draws half as much (it ran warm). One shared frame for every request on the page.
+  let fastUntil = 0;   // the mouse is moving the map (hh.mouse): every frame, as under a finger
   let FPS = 30;        // 20 while the phone is hot or saving power (hh.setCool)
   (() => {
     const raf = window.requestAnimationFrame.bind(window);
@@ -80,7 +81,7 @@
     const tick = t => {
       pending = false;
       if (!queue.size) return;
-      if (!touches && t - last < 1000 / FPS - 4) { pending = true; raf(tick); return; }
+      if (!touches && t > fastUntil && t - last < 1000 / FPS - 4) { pending = true; raf(tick); return; }
       last = t;
       const run = queue; queue = new Map();
       for (const cb of run.values()) { try { cb(t); } catch (e) { post({ t: 'log', m: String(e.message) }); } }
@@ -1198,32 +1199,31 @@
                                         pitch: map.getPitch(), bearing: map.getBearing(), maxZoom: 15 });
     },
     setCluster(on) { S.cluster = !!on; applyCluster(); },
-    // Mouse, trackpad and keys come from the app (MouseControls.swift), the same on both
-    // maps: the page's own wheel zoom, right-drag turn and keys are off, so nothing moves twice.
-    // The turn and tilt drag is done here as well: on a Mac the right button may reach the
-    // page but not the app. The page tells the app once, so the app's drag stands back.
-    nativeMouse() {
-      map.scrollZoom.disable(); map.dragRotate.disable(); map.keyboard.disable();
-      const el = map.getContainer();
-      el.addEventListener('contextmenu', e => e.preventDefault());
-      let at = null, told = false;
-      el.addEventListener('mousedown', e => {
-        if (!HHMouse.turns(e.button, e.altKey, e.ctrlKey)) return;
-        e.stopPropagation(); e.preventDefault();   // the map's own drag would move it as well
-        at = { x: e.clientX, y: e.clientY, held: false };
-        if (!told) { told = true; post({ t: 'pageturn' }); }
-      }, true);
-      window.addEventListener('mousemove', e => {
-        if (!at) return;
-        if (e.buttons) at.held = true;
-        else if (at.held) { at = null; return; }   // let go outside the window
-        const [db, dp] = HHMouse.step(e.clientX - at.x, e.clientY - at.y);
-        at.x = e.clientX; at.y = e.clientY;
-        if (db && !at.turned) { at.turned = true; post({ t: 'rotate' }); }   // heading-up goes off
-        hh.turnBy(db, dp);
-        e.stopPropagation();
-      }, true);
-      window.addEventListener('mouseup', e => { if (at) { at = null; e.stopPropagation(); } }, true);
+    // Mouse and trackpad come from the app (PointerLayer), which keeps them from the web
+    // view: here they become the mouse events MapLibre knows, so its own drag, wheel
+    // and double click do the work, as in a browser. (Turn and tilt: turnBy, as on the flat map.)
+    mouse(what, x, y, v) {
+      const el = map.getCanvas();
+      fastUntil = performance.now() + 1200;
+      if (what === 'wheel') {
+        el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: x, clientY: y, deltaY: v, deltaMode: 0 }));
+        return;
+      }
+      const ev = (type, button, buttons, detail = 1) => el.dispatchEvent(new MouseEvent(type,
+        { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button, buttons, detail }));
+      if (what === 'down') ev('mousedown', 0, 1);
+      else if (what === 'move') ev('mousemove', 0, 1);
+      else if (what === 'up') ev('mouseup', 0, 0);
+      else if (what === 'click') {
+        const c = document.elementFromPoint(x, y)?.closest('.maplibregl-ctrl a, .maplibregl-ctrl button, .maplibregl-ctrl summary');
+        if (c) { c.click(); return; }
+        ev('mousedown', 0, 1); ev('mouseup', 0, 0); ev('click', 0, 0);
+      } else if (what === 'dblclick') ev('dblclick', 0, 0, 2);
+    },
+    // The rates of the flat map (MouseRates); the keys are the app's (MapKeys).
+    mouseRates(wheel) {
+      map.keyboard.disable();
+      map.scrollZoom.setZoomRate(wheel); map.scrollZoom.setWheelZoomRate(wheel);
     },
     zoomBy(dz, x, y, ms) {
       const o = { zoom: map.getZoom() + dz, duration: ms };
@@ -1232,6 +1232,7 @@
     },
     panBy(dx, dy, ms) { map.panBy([-dx, -dy], { duration: ms }); },
     turnBy(db, dp) {
+      fastUntil = performance.now() + 1200;
       map.jumpTo({ bearing: map.getBearing() + db, pitch: Math.max(0, Math.min(map.getMaxPitch(), map.getPitch() + dp)) });
     },
     north() { map.easeTo({ bearing: 0, duration: 400 }); },

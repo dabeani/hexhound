@@ -89,6 +89,9 @@ final class WebMap: NSObject {
     private(set) var center = CLLocationCoordinate2D(latitude: 50.85, longitude: 4.5)
     private(set) var zoomGL = 6.0
     private(set) var bearing = 0.0
+    private(set) var pitch = WebMap.pitch
+    /// Where the pointer was last in a drag that turns the map.
+    private var turnFrom: CGPoint?
     private var bounds: CoverageBBox?
     private(set) var follow = true
     private var centered = false
@@ -130,13 +133,9 @@ final class WebMap: NSObject {
         #if DEBUG
         if #available(iOS 16.4, *) { v.isInspectable = true }
         #endif
-        mouse = MouseControls(self, on: v)
         return v
     }
-    private var mouse: MouseControls?
     private lazy var navigation = PageWatch(self)
-    /// The page saw the right button (or ⌥/⌃ drag) and turns the map itself.
-    private var pageTurns = false
 
     /// Loads the page the first time the 3D view is shown.
     private func start() {
@@ -522,13 +521,14 @@ final class WebMap: NSObject {
                 run("hh.setRoleIcons(\(String(decoding: d, as: UTF8.self)))")
             }
             run("hh.setCluster(\(cluster))")
-            run("hh.nativeMouse()")
+            run("hh.mouseRates(\(MouseRates.wheel))")
             if cool { run("hh.setCool(true)") }
         case "region":
             func d(_ k: String) -> Double? { (m[k] as? NSNumber)?.doubleValue }
             if let lat = d("lat"), let lon = d("lon") { center = CLLocationCoordinate2D(latitude: lat, longitude: lon) }
             if let z = d("zoom") { zoomGL = z }
             if let b = d("bearing") { bearing = b }
+            if let p = d("pitch") { pitch = p }
             if let s = d("south"), let w = d("west"), let n = d("north"), let e = d("east") {
                 bounds = CoverageBBox(minLat: s, minLon: w, maxLat: n, maxLon: e)
             }
@@ -544,8 +544,6 @@ final class WebMap: NSObject {
             }
         case "rotate":
             if headingUp { keepBearing = true; headingUp = false; onUserRotate?() }
-        case "pageturn":
-            pageTurns = true
         case "drag":
             if follow { follow = false; onFollowChange?(false) }
         case "offline":
@@ -607,7 +605,7 @@ extension WebMap: PointerMap {
         onUserRotate?()
     }
 
-    var pointerBearing: Double { bearing }
+    var pointerTurned: Bool { abs(bearing.truncatingRemainder(dividingBy: 360)) > 0.5 }
 
     func pointerSpot(at p: CGPoint, _ done: @escaping @MainActor ([MeshNode], CLLocationCoordinate2D) -> Void) {
         guard ready, active else { return }
@@ -622,11 +620,31 @@ extension WebMap: PointerMap {
 
     func pointerOpen(_ n: MeshNode) { onNodeTap?([n]) }
 
-    /// The page's drag moves on the left button only.
-    func pointerRightButton(_ down: Bool) {}
-
-    /// The page turns and tilts on the right drag itself once it saw one ("pageturn").
-    var pointerTurnsItself: Bool { pageTurns }
+    // MARK: The mouse (PointerLayer): the page's MapLibre gets clean mouse events and does
+    // what it does in a browser (drag with a glide, right drag, wheel, double click).
+    private func mouse(_ what: String, _ p: CGPoint, _ extra: String = "0") {
+        guard ready, active else { return }
+        run("hh.mouse('\(what)',\(Double(p.x)),\(Double(p.y)),\(extra))")
+    }
+    func mouseDown(at p: CGPoint, turn: Bool) {
+        turnFrom = turn ? p : nil
+        if !turn { mouse("down", p) }
+    }
+    func mouseDragged(to p: CGPoint) {
+        guard let a = turnFrom else { mouse("move", p); return }
+        turnFrom = p
+        pointerTurn(degrees: Double(p.x - a.x) * MouseRates.turn, tilt: Double(a.y - p.y) * MouseRates.tilt)
+    }
+    func mouseUp(at p: CGPoint) {
+        if turnFrom == nil { mouse("up", p) }
+        turnFrom = nil
+    }
+    func mouseClick(at p: CGPoint) { mouse("click", p) }
+    func mouseDoubleClick(at p: CGPoint) { mouse("dblclick", p) }
+    func mouseWheel(_ dy: CGFloat, at p: CGPoint) {
+        if follow, me != nil { pointerZoom(-Double(dy) * MouseRates.wheel, at: nil, animated: false) } else { mouse("wheel", p, "\(Double(dy))") }
+    }
+    func mouseBelongsToMap(at p: CGPoint) -> Bool { false }   // the page finds its own buttons
 }
 
 /// The page's messages, without the web view keeping the map alive.
