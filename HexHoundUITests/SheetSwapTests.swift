@@ -15,7 +15,13 @@ final class SheetSwapTests: XCTestCase {
 
     /// Search, type, pick: the node's sheet opens after the search and its keyboard have gone.
     private func pick(_ app: XCUIApplication, _ query: String) {
-        app.buttons["Find a node"].firstMatch.tap()
+        let find = app.buttons["Find a node"].firstMatch
+        if app.navigationBars.firstMatch.exists, app.navigationBars.firstMatch.frame.minY < find.frame.maxY {
+            // the open node's card came up full height, over the button: pull it down first
+            app.navigationBars.firstMatch.swipeDown(velocity: .fast)
+            sleep(1)
+        }
+        find.tap()
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()

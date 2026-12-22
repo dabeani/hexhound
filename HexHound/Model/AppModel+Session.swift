@@ -57,13 +57,16 @@ extension AppModel {
         r.setNewCells(fresh.active ? fresh.count : nil)
         let s = r.finish(now: nowMs())
         if r.worthKeeping {
-            sessionStore.save(s)
+            // Off the main thread: a long drive is megabytes, and Stop froze the screen.
+            driveSummaries.insert(s.summary, at: 0)
+            sessionStore.saveLater(s) { [weak self] list, ok in
+                if ok { self?.driveSummaries = list } else { self?.dbg("the drive could not be written (storage full?); its last minute save is kept", .no) }
+            }
             dbg("drive saved: \(s.summary.receptions) receptions, \(s.summary.hexCells) hex cells, \(Int(s.summary.distanceM)) m", .ok)
             presentDriveSummary(s.summary)
         } else {
             sessionStore.discardCurrent()
         }
-        driveSummaries = sessionStore.list()
     }
 
     func deleteDrive(_ id: String) {

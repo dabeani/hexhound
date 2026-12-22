@@ -4,7 +4,7 @@
   Privacy manifest (required by App Store Connect since 2024). Mirrors the Play data-safety
   declaration in docs/play/data-safety.md: precise location and the CoreScope login email are
   collected for app functionality only, never for tracking, and no tracking domains exist.
-  UserDefaults holds the app's own settings (reason CA92.1).
+  UserDefaults holds the app's own settings (CA92.1) and what it shares with its widgets (1C8F.1).
 -->
 <plist version="1.0">
 <dict>
@@ -74,6 +74,7 @@
       <key>NSPrivacyAccessedAPITypeReasons</key>
       <array>
         <string>CA92.1</string>
+        <string>1C8F.1</string>
       </array>
     </dict>
   </array>

@@ -123,7 +123,7 @@ extension AppModel {
             let stale = gps.latest() != nil
             if stale { bgSpell?.skipped += 1 }
             dbg("heard " + hk.heardKey + " (" + hk.src.rawValue + ")" + sig
-                + (stale ? " — GPS fix too old while in the background, not queued" : " — no GPS, not queued"), .no)
+                + (stale ? " — GPS fix too old, not queued" : " — no GPS, not queued"), .no)
             buzz(newNode: newNode, nodeName: nodeLabel(hk.heardKey))
             return
         }

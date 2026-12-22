@@ -179,35 +179,68 @@ public final class SessionStore: @unchecked Sendable {
     private var currentURL: URL { dir.appendingPathComponent("current.json") }
     private func fileURL(_ id: String) -> URL { dir.appendingPathComponent(id.filter { $0.isLetter || $0.isNumber || $0 == "-" } + ".json") }
 
-    public func list() -> [DriveSummary] {
-        guard let d = try? Data(contentsOf: indexURL) else { return [] }
-        return (try? dec.decode([DriveSummary].self, from: d)) ?? []
+    public func list() -> [DriveSummary] { (try? readIndex()) ?? [] }
+
+    /// The list on disk; none yet is an empty one. An unreadable list throws (it must not be
+    /// taken for empty and written over); a damaged one is made again from the drives' files.
+    private func readIndex() throws -> [DriveSummary] {
+        guard FileManager.default.fileExists(atPath: indexURL.path) else { return [] }
+        let d = try Data(contentsOf: indexURL)
+        if let l = try? JSONDecoder().decode([DriveSummary].self, from: d) { return l }
+        let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+        return files.filter { $0.pathExtension == "json" && $0 != indexURL && $0 != currentURL
+                && !["sessions.json", "current.json"].contains($0.lastPathComponent) }
+            .compactMap { try? JSONDecoder().decode(DriveSession.self, from: Data(contentsOf: $0)).summary }
+            .sorted { $0.startedAt > $1.startedAt }
     }
 
-    private func writeIndex(_ l: [DriveSummary]) {
-        try? enc.encode(l).write(to: indexURL, options: .atomic)
+    private func writeIndex(_ l: [DriveSummary]) throws {
+        try JSONEncoder().encode(l).write(to: indexURL, options: .atomic)
     }
 
     public func load(_ id: String) -> DriveSession? {
+        io.sync {}   // a drive just ended may still be on its way to disk
         guard let d = try? Data(contentsOf: fileURL(id)) else { return nil }
         return try? dec.decode(DriveSession.self, from: d)
     }
 
-    /// Files a finished session, newest first, and drops the oldest beyond `keep`.
-    public func save(_ s: DriveSession) {
-        io.sync {}
-        try? enc.encode(s).write(to: fileURL(s.id), options: .atomic)
-        var l = list().filter { $0.id != s.id }
-        l.insert(s.summary, at: 0)
-        l.sort { $0.startedAt > $1.startedAt }
-        while l.count > Self.keep { let old = l.removeLast(); try? FileManager.default.removeItem(at: fileURL(old.id)) }
-        writeIndex(l)
+    /// Files a finished session, newest first, and drops the oldest beyond `keep`. False when
+    /// it could not be written (storage full): the minute save then stays, and the next
+    /// launch files that (recoverCurrent).
+    @discardableResult
+    public func save(_ s: DriveSession) -> Bool { io.sync { file(s) } }
+
+    /// save off the caller's thread; `done` (on the main actor) gets the new list, and
+    /// whether the drive was written.
+    public func saveLater(_ s: DriveSession, done: @escaping @MainActor @Sendable ([DriveSummary], Bool) -> Void) {
+        io.async {
+            let ok = self.file(s), l = self.list()
+            Task { @MainActor in done(l, ok) }
+        }
+    }
+
+    /// On `io` only.
+    private func file(_ s: DriveSession) -> Bool {
+        do {
+            try JSONEncoder().encode(s).write(to: fileURL(s.id), options: .atomic)
+            var l = try readIndex().filter { $0.id != s.id }
+            l.insert(s.summary, at: 0)
+            l.sort { $0.startedAt > $1.startedAt }
+            var gone: [String] = []
+            while l.count > Self.keep { gone.append(l.removeLast().id) }
+            try writeIndex(l)
+            for id in gone { try? FileManager.default.removeItem(at: fileURL(id)) }
+        } catch { return false }
         try? FileManager.default.removeItem(at: currentURL)
+        return true
     }
 
     public func delete(_ id: String) {
-        try? FileManager.default.removeItem(at: fileURL(id))
-        writeIndex(list().filter { $0.id != id })
+        io.sync {
+            guard let l = try? readIndex() else { return }
+            try? FileManager.default.removeItem(at: fileURL(id))
+            try? writeIndex(l.filter { $0.id != id })
+        }
     }
 
     public func saveCurrent(_ s: DriveSession) {
@@ -231,12 +264,10 @@ public final class SessionStore: @unchecked Sendable {
     @discardableResult
     public func recoverCurrent() -> DriveSession? {
         io.sync {}
-        guard let d = try? Data(contentsOf: currentURL), let s = try? dec.decode(DriveSession.self, from: d) else {
-            discardCurrent()
-            return nil
-        }
+        // Not there, or not readable now (before the first unlock): leave it for next time.
+        guard let d = try? Data(contentsOf: currentURL) else { return nil }
+        guard let s = try? dec.decode(DriveSession.self, from: d) else { discardCurrent(); return nil }
         guard s.summary.receptions > 0 || s.summary.distanceM >= 300 else { discardCurrent(); return nil }
-        save(s)
-        return s
+        return save(s) ? s : nil
     }
 }

@@ -80,6 +80,37 @@ struct DriveSessionTests {
         #expect(st.list().map(\.id) == ["s4"] && st.load("s3") == nil)
     }
 
+    /// A damaged list is made again from the drives' own files, not taken for empty.
+    @Test func aDamagedListComesBackFromTheDrives() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("hh-sessions-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let st = SessionStore(dir: dir)
+        #expect(st.save(sample()))
+        try Data("{broken".utf8).write(to: dir.appendingPathComponent("sessions.json"))
+        #expect(st.list().map(\.id) == ["s3"])
+        var r = SessionRecorder(id: "s6", companion: "P", now: 1_800_000_000_000)
+        r.addReception(lat: 51, lon: 3, snr: 1, node: "x", t: 1_800_000_000_100)
+        #expect(st.save(r.session))
+        #expect(Set(st.list().map(\.id)) == ["s3", "s6"])
+    }
+
+    /// A drive that cannot be written (storage full) keeps its minute save for the next launch.
+    @Test func aDriveThatCannotBeWrittenKeepsItsMinuteSave() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("hh-sessions-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let st = SessionStore(dir: dir)
+        var r = SessionRecorder(id: "s7", companion: "P", now: 1_800_000_000_000)
+        r.addReception(lat: 51, lon: 3, snr: 1, node: "x", t: 1_800_000_000_100)
+        st.saveCurrent(r.session)
+        let blocked = dir.appendingPathComponent("s7.json")   // a folder in the way: the write fails
+        try FileManager.default.createDirectory(at: blocked.appendingPathComponent("x"), withIntermediateDirectories: true)
+        #expect(!st.save(r.session))
+        #expect(st.recoverCurrent() == nil)
+        try FileManager.default.removeItem(at: blocked)
+        #expect(st.recoverCurrent()?.id == "s7")
+        #expect(st.list().map(\.id) == ["s7"])
+    }
+
     /// The minute save runs off the main thread; filing the drive waits for it, so a late
     /// save never brings back a drive that was already filed or discarded.
     @Test func backgroundSavesNeverOutliveTheDrive() throws {

@@ -47,15 +47,36 @@ enum MapStyle: String, CaseIterable, Identifiable {
         MapStyle(rawValue: v ?? "") ?? (oldDark == "0" ? .light : .dark)
     }
     /// OpenTopoMap's tiles (CC-BY-SA, 256 px, up to zoom 17), also used by the Apple TV.
-    static let topoTiles = ["a", "b", "c"].map { "https://\($0).tile.opentopomap.org/{z}/{x}/{y}.png" }
+    static let topoTiles: [String] = {
+        #if DEBUG
+        // -topoTiles <address>: another tile server (StyleSwitchTests' unreliable one)
+        if let t = UserDefaults.standard.string(forKey: "topoTiles") { return [t] }
+        #endif
+        return ["a", "b", "c"].map { "https://\($0).tile.opentopomap.org/{z}/{x}/{y}.png" }
+    }()
     static let topoAttribution = "© OpenStreetMap contributors, SRTM | © OpenTopoMap (CC-BY-SA)"
+    /// The topographic map's pictures as sources, lowest first. `far` (one zoom level, few
+    /// pictures) lies under `near`, so a slow or lost picture shows a coarser map and not an
+    /// empty page. Up to zoom 10 OpenTopoMap has other colours (brown-red mountains): `low`
+    /// ends there, or the flat map stretched those over the ones still loading.
+    /// Tile zooms; a layer starts at the map zoom one below (256-px tiles).
+    static let topoSources: [(id: String, zooms: ClosedRange<Int>, layerZooms: ClosedRange<Double>)] = [
+        ("otm-low", 0...10, 0...10), ("otm-far", 11...11, 10...24), ("otm", 12...17, 11...24)]
     /// The topographic map as a MapLibre style. Glyphs from OpenFreeMap, for the node names.
     static var topoStyleJSON: String {
-        let tiles = topoTiles.map { "\"\($0)\"" }.joined(separator: ",")
-        return ##"{"version":8,"glyphs":"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf","sources":{"otm":{"type":"raster","tiles":["## + tiles
-            + ##"],"tileSize":256,"maxzoom":17,"attribution":""## + topoAttribution
-            + ##""}},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#eceff1"}},{"id":"otm","type":"raster","source":"otm"}]}"##
+        let src = topoSources.map { s -> (String, [String: Any]) in
+            (s.id, ["type": "raster", "tiles": topoTiles, "tileSize": 256, "minzoom": s.zooms.lowerBound,
+                    "maxzoom": s.zooms.upperBound, "attribution": topoAttribution])
+        }
+        let layers: [[String: Any]] = [["id": "bg", "type": "background", "paint": ["background-color": "#eceff1"]]]
+            + topoSources.map { ["id": $0.id, "type": "raster", "source": $0.id, "minzoom": $0.layerZooms.lowerBound, "maxzoom": $0.layerZooms.upperBound] }
+        let style: [String: Any] = ["version": 8, "glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+                                    "sources": Dictionary(uniqueKeysWithValues: src), "layers": layers]
+        return (try? JSONSerialization.data(withJSONObject: style)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
     }
+    /// Seconds until lost topographic pictures are asked for again: 4, 8, 16 … at most two
+    /// minutes, so a server in trouble is not pressed.
+    static func topoRetryWait(_ round: Int) -> Double { min(120, 4 * pow(2, Double(max(0, min(round, 10))))) }
 }
 
 /// Which parts of the base map are drawn (both maps). Peaks are HexHound's own layer

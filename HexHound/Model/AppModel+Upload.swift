@@ -271,6 +271,10 @@ extension AppModel {
     func drainPass() async throws -> Int {
         // The failure counts live across passes; DrainSerializer keeps passes one at a
         // time, so the local copy written back after the pass cannot race another one.
+        // Still held for this companion, as the last pass found: do not read and parse the
+        // whole queue again every 5 s of the drive only to send nothing.
+        if lastDrainHeld, heldFor == companionPubkey, account?.shouldHold(companionPubkey) ?? false,
+           publisher?.connected() ?? false, ((try? queue.count()) ?? 0) > 0 { return 0 }
         var failures = pubFailures
         defer { pubFailures = failures }
         let r = try await Drain.drainOnce(queue: queue, publisher: publisher, pubkey: companionPubkey, name: companionName,
@@ -278,6 +282,7 @@ extension AppModel {
                                           hold: { [weak self] pk in self?.account?.shouldHold(pk) ?? false })
         if r.stopped != .link {
             lastDrainHeld = r.stopped == .held
+            heldFor = companionPubkey
             if lastDrainHeld != holdLogged {
                 holdLogged = lastDrainHeld
                 dbg(lastDrainHeld

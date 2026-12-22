@@ -239,6 +239,35 @@ struct LiveMapTests {
         #expect((src?["tiles"] as? [String])?.first == "https://a.tile.opentopomap.org/{z}/{x}/{y}.png")
         #expect((src?["attribution"] as? String)?.contains("OpenTopoMap") == true)
         #expect((j?["glyphs"] as? String)?.contains("{fontstack}") == true)
+        // a coarser picture under the map from zoom 11 on; the brown-red ones end at 10
+        let order = (j?["layers"] as? [[String: Any]])?.compactMap { $0["id"] as? String }
+        #expect(order == ["bg", "otm-low", "otm-far", "otm"])
+        #expect(((j?["sources"] as? [String: Any])?["otm-low"] as? [String: Any])?["maxzoom"] as? Int == 10)
+    }
+
+    /// Lost topographic pictures are asked for again, with a longer wait each round.
+    @Test func lostTopographicPicturesAreAskedForAgain() {
+        #expect([0, 1, 2, 9].map(MapStyle.topoRetryWait) == [4, 8, 16, 120])
+        var r = TopoRetry()
+        let t = Date()
+        let other = r.failed("openmaptiles", now: t), first = r.failed("otm", now: t), second = r.failed("otm-far", now: t)
+        #expect(!other && first && !second)                // one wait for all of them
+        let lost = r.next(now: t)
+        #expect(lost == ["otm", "otm-far"] && r.round == 1)
+        r.live["otm"] = "otm~1-1"
+        let replaced = r.failed("otm", now: t), current = r.failed("otm~1-1", now: t)
+        #expect(!replaced && current && r.round == 1)
+        _ = r.next(now: t)
+        let later = r.failed("otm~1-1", now: t.addingTimeInterval(200))   // went well for a while
+        #expect(later && r.round == 0)
+    }
+
+    /// A stored position from earlier never stamps a reception.
+    @Test func aStoredPositionIsNotCurrent() {
+        let now = Date()
+        #expect(LocationService.isCurrent(now.addingTimeInterval(-2), now: now))
+        #expect(!LocationService.isCurrent(now.addingTimeInterval(-60), now: now))
+        #expect(LocationService().captureFix == nil)
     }
 
     /// An update keeps the map's look: the old dark/light switch becomes the style.
@@ -863,6 +892,10 @@ struct Map3DNetworkTests {
         func fb(_ m: String, styled: Bool, offline: Bool = false) -> Bool {
             n.invokeMethod("fallBack", withArguments: [m, styled, offline]).toBool()
         }
+        func again(_ m: String) -> Bool { n.invokeMethod("retryTile", withArguments: [m]).toBool() }
+        #expect(again("Load failed") && again("AJAXError: Service Unavailable (503): https://a/1.png"))
+        #expect(!again("AJAXError: Not Found (404): https://a/1.png"))
+        #expect(n.invokeMethod("topoWait", withArguments: [1]).toDouble() == 8000)
         #expect(fb("Failed to fetch", styled: false))                  // the style could not be fetched
         #expect(!fb("Failed to fetch", styled: true))                  // a tile, after the style loaded
         #expect(!fb("Failed to fetch", styled: false, offline: true))  // already on the plain page

@@ -512,6 +512,9 @@ final class WebMap: NSObject {
         switch t {
         case "ready":
             ready = true
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "topoTiles") != nil { run("hh.topoTiles(['\(MapStyle.topoTiles[0])'])") }
+            #endif
             if !lookJSON.isEmpty { run(lookJSON) }
             if !showJSON.isEmpty { run(showJSON) }
             dirty = ["live", "server", "gaps", "trail", "me", "nodes", "links", "sel", "pred", "predImg"]

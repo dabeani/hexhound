@@ -47,10 +47,14 @@
   const styleURL = dark => 'https://tiles.openfreemap.org/styles/' + (dark ? 'dark' : 'liberty');
   // OpenTopoMap's topographic map (contours, hill shading, paths), draped over the terrain.
   const TOPO = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    sources: { otm: { type: 'raster', tileSize: 256, maxzoom: 17,
-      tiles: ['a', 'b', 'c'].map(x => `https://${x}.tile.opentopomap.org/{z}/{x}/{y}.png`),
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' } },
-    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eceff1' } }, { id: 'otm', type: 'raster', source: 'otm' }] };
+    // 'otm-far', a single zoom level (few pictures), lies under the map: a slow or lost
+    // picture shows a coarser map and not an empty page.
+    sources: Object.fromEntries([['otm-far', 11, 11], ['otm', 0, 17]].map(([id, minzoom, maxzoom]) =>
+      [id, { type: 'raster', tileSize: 256, minzoom, maxzoom,
+        tiles: ['a', 'b', 'c'].map(x => `https://${x}.tile.opentopomap.org/{z}/{x}/{y}.png`),
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' }])),
+    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eceff1' } },
+      { id: 'otm-far', type: 'raster', source: 'otm-far', minzoom: 11 }, { id: 'otm', type: 'raster', source: 'otm' }] };
   const baseStyle = () => S.topo ? TOPO : styleURL(S.dark);
   const offlineStyle = dark => ({ version: 8, sources: {},
     layers: [{ id: 'bg', type: 'background', paint: { 'background-color': dark ? '#05080a' : '#eceff1' } }] });
@@ -120,7 +124,7 @@
   // offline: the plain page is up because the base map's style could not be fetched.
   // styled: the style asked for last has loaded (its 'style.load' came).
   let offline = false, readySent = false, styled = false;
-  function setBase(style) { styled = false; map.setStyle(style, { diff: false }); }
+  function setBase(style) { styled = false; topoReset(); map.setStyle(style, { diff: false }); }
   // Back to the real map: now and then while offline, and as soon as the network is back.
   let retry = null;
   function tryOnline() {
@@ -139,12 +143,31 @@
     const wait = Math.max(15000, demLast + 120000 - Date.now());
     demRetry = setTimeout(() => { demRetry = null; demLast = Date.now(); map.getSource('hh-dem')?.setTiles(DEM.tiles); }, wait);
   }
+  // A topographic picture that failed stays a hole for MapLibre: ask for just those again,
+  // after 4 s, 8 s … (at most two minutes; from the start once it went well for a while).
+  let topoLost = new Map(), topoTimer = null, topoRound = 0, topoLast = 0;
+  function topoReset() { clearTimeout(topoTimer); topoTimer = null; topoLost = new Map(); topoRound = 0; }
+  function retryTopo(source, tile, msg) {
+    if (!tile || !HHNet.retryTile(msg)) return;
+    const { x, y, z } = tile.tileID.canonical;
+    topoLost.set([source, z, x, y].join('/'), { source, id: { x, y, z } });
+    if (topoTimer) return;
+    if (Date.now() - topoLast > 120000) topoRound = 0;
+    topoTimer = setTimeout(() => {
+      const lost = [...topoLost.values()];
+      topoTimer = null; topoLost = new Map(); topoRound++; topoLast = Date.now();
+      for (const s of new Set(lost.map(l => l.source))) {
+        if (map.getSource(s)) map.refreshTiles(s, lost.filter(l => l.source === s).map(l => l.id));
+      }
+    }, HHNet.topoWait(topoRound));
+  }
   map.on('error', e => {
     post({ t: 'log', m: String(e?.error?.message || e) });   // shows in the app's log
     // A patch the source could not take (hh.patch): send that layer whole instead.
     const um = String(e?.error?.message || '').match(/update existing geojson data in (\S+)/i);
     if (um) { const src = map.getSource(um[1].replace(/[^\w-]/g, '')); const n = um[1].replace(/^\W*hh-|\W+$/g, ''); if (src && S.data[n]) src.setData(S.data[n]); return; }
     if (e?.sourceId === 'hh-dem') { retryTerrain(String(e?.error?.message || '')); return; }
+    if (/^otm/.test(e?.sourceId || '')) { retryTopo(e.sourceId, e.tile, String(e?.error?.message || '')); return; }
     // No network for the style itself: a plain page, so the hexes still show, and the real
     // map again once it can be fetched. Only before the style has loaded: a tile failing
     // later (isStyleLoaded() is false while tiles load) threw away the base map and the 3D
@@ -1086,6 +1109,10 @@
     post({ t: 'region', zoom: map.getZoom(), lat: c.lat, lon: c.lng, bearing: map.getBearing(), pitch: map.getPitch(),
            south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() });
   }
+  // MapLibre 5.24 holds the ground's height during an animated camera move and lets go only
+  // for some of them. Still held at the next style change, the height fell to 0 and the view
+  // showed another valley (following in the mountains, then another map style).
+  map.on('moveend', () => { if (!map.isMoving()) map._elevationFreeze = false; });
   map.on('moveend', report);
   // Only a finger on the map stops following (camera moves from the app do not fire these).
   map.on('dragstart', () => post({ t: 'drag' }));
@@ -1128,6 +1155,8 @@
 
   const IDS = {};   // name -> Map(feature id -> index in S.data[name]) for hh.patch
   window.hh = {
+    // Another topographic tile server (debug builds: the test's unreliable one).
+    topoTiles(tiles) { for (const s of Object.values(TOPO.sources)) s.tiles = tiles; },
     setLook(l) {
       const styleChange = l.dark !== S.dark || !!l.topo !== S.topo;
       S.dark = l.dark; S.topo = !!l.topo; S.buildings = l.buildings; S.columns = l.columns;

@@ -45,5 +45,9 @@ globalThis.HHNet = {
   // tile failing later must not cost the base map and the terrain.
   fallBack(msg, styled, offline) { return !offline && !styled && /style|fetch|network|load/i.test(msg); },
   // A terrain tile fetched again only when the network failed it (not a missing tile).
-  retryTerrain(msg) { return /fetch|network|timed out|offline|connection/i.test(msg); },
+  // ("Load failed" is WebKit's wording; 5xx and 429 are a server that is busy.)
+  retryTerrain(msg) { return HHNet.retryTile(msg); },
+  retryTile(msg) { return /fetch|network|timed out|offline|connection|load failed|\((5\d\d|429)\)/i.test(msg); },
+  // Milliseconds until lost topographic pictures are asked for again (MapStyle.topoRetryWait).
+  topoWait(round) { return Math.min(120000, 4000 * 2 ** Math.min(round, 10)); },
 };

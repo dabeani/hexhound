@@ -27348,6 +27348,47 @@
         }
       }
     },
+    "queue.memoryOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problém s úložištěm: příjmy, které ještě nebyly odeslány, se po ukončení HexHoundu ztratí. Uvolněte místo a poté HexHound restartujte. Klepnutím skryjete."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicherproblem: Noch nicht hochgeladene Empfänge gehen verloren, wenn HexHound beendet wird. Speicherplatz freigeben, dann HexHound neu starten. Zum Ausblenden tippen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage problem: receptions not uploaded yet are lost when HexHound closes. Free some space, then restart HexHound. Tap to dismiss."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tárhelyprobléma: a még fel nem töltött vételek elvesznek, ha a HexHound bezárul. Szabadíts fel helyet, majd indítsd újra a HexHoundot. Koppints az elrejtéshez."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opslagprobleem: ontvangsten die nog niet zijn geüpload gaan verloren als HexHound sluit. Maak ruimte vrij en start HexHound opnieuw. Tik om te sluiten."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problém s úložiskom: príjmy, ktoré ešte neboli odoslané, sa po ukončení HexHoundu stratia. Uvoľnite miesto a potom HexHound reštartujte. Ťuknutím skryjete."
+          }
+        }
+      }
+    },
     "r.col.hear": {
       "extractionState": "manual",
       "localizations": {

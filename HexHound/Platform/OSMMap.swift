@@ -81,10 +81,48 @@ final class OSMMap: NSObject {
             guard mapStyle != oldValue else { return }
             fallbackStyle = false
             style = nil
+            topoRetry.reset()
             Self.load(mapStyle, into: view)
             applyMaxZoom()
         }
     }
+    private var topoRetry = TopoRetry()
+    /// A topographic picture that could not be fetched: MapLibre leaves it out for good, so
+    /// its source is put in anew after a while (what it already has comes from its store).
+    private func topoTileFailed(_ sourceID: String) {
+        guard mapStyle == .topo, topoRetry.failed(sourceID) else { return }
+        topoRetry.task = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(MapStyle.topoRetryWait(self?.topoRetry.round ?? 0) * 1e9))
+            guard !Task.isCancelled, let self else { return }
+            self.renewTopo()
+        }
+    }
+
+    private func renewTopo() {
+        let bases = topoRetry.next()
+        guard let style, mapStyle == .topo else { return }
+        for b in bases {
+            guard let s = MapStyle.topoSources.first(where: { $0.id == b }) else { continue }
+            let old = topoRetry.live[b] ?? b, new = b + "~\(topoRetry.round)-\(topoRetry.serial)"
+            guard let oldLayer = style.layer(withIdentifier: old), style.source(withIdentifier: new) == nil else { continue }
+            let src = MLNRasterTileSource(identifier: new, tileURLTemplates: MapStyle.topoTiles, options: [
+                .tileSize: 256, .minimumZoomLevel: s.zooms.lowerBound, .maximumZoomLevel: s.zooms.upperBound,
+                .attributionInfos: [MLNAttributionInfo(title: NSAttributedString(string: MapStyle.topoAttribution), url: nil)]])
+            style.addSource(src)
+            let layer = MLNRasterStyleLayer(identifier: new, source: src)
+            layer.minimumZoomLevel = Float(s.layerZooms.lowerBound)
+            layer.maximumZoomLevel = Float(s.layerZooms.upperBound)
+            style.insertLayer(layer, above: oldLayer)
+            topoRetry.live[b] = new
+            // the one before stays under it until the new one has its pictures: no flash
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+                guard let self, let now = self.style, now === style else { return }
+                if let l = now.layer(withIdentifier: old) { now.removeLayer(l) }
+                if let o = now.source(withIdentifier: old) { now.removeSource(o) }
+            }
+        }
+    }
+
     /// The topographic map's pictures end at zoom 17 (MapLibre's numbers): no closer, where
     /// it would only get blurry; the other styles go in as far as MapLibre does.
     static func maxZoom(_ s: MapStyle) -> Double { s == .topo ? 17 : 22 }
@@ -1204,6 +1242,13 @@ extension OSMMap: @preconcurrency MLNMapViewDelegate {
         install(style)
     }
 
+    /// Not on the main thread. Only errors matter, and only the topographic map's.
+    nonisolated func mapView(_ mapView: MLNMapView, tileDidTriggerAction operation: MLNTileOperation, x: Int, y: Int, z: Int,
+                             wrap: Int, overscaledZ: Int, sourceID: String) {
+        guard operation == .error, sourceID.hasPrefix("otm") else { return }
+        Task { @MainActor [weak self] in self?.topoTileFailed(sourceID) }
+    }
+
     func mapViewDidFailLoadingMap(_ mapView: MLNMapView, withError error: Error) {
         guard !fallbackStyle else { return }
         fallbackStyle = true
@@ -1215,6 +1260,7 @@ extension OSMMap: @preconcurrency MLNMapViewDelegate {
             guard let self, self.fallbackStyle else { return }
             self.fallbackStyle = false
             self.style = nil
+            self.topoRetry.reset()
             Self.load(self.mapStyle, into: self.view)
         }
     }
@@ -1241,6 +1287,37 @@ extension OSMMap: @preconcurrency MLNMapViewDelegate {
         if nr != res { res = nr; rebuild() }
         onRegionChange?(visibleBBox(), z)
     }
+}
+
+/// The topographic map's lost pictures: which sources lost some, and the wait before the
+/// next try, longer each round until one goes well for a while.
+@MainActor
+struct TopoRetry {
+    var task: Task<Void, Never>?
+    private(set) var round = 0
+    /// Counts the sources made, so each gets its own name.
+    private(set) var serial = 0
+    /// The source shown now for each of MapStyle.topoSources (none: the style's own).
+    var live: [String: String] = [:]
+    private var lost: Set<String> = []
+    private var lastRenewed = Date.distantPast
+
+    /// A picture of this source failed. True: start the wait (none runs yet).
+    mutating func failed(_ source: String, now: Date = Date()) -> Bool {
+        let base = source.split(separator: "~").first.map(String.init) ?? source
+        // (a source already replaced still finishing is no news)
+        guard base.hasPrefix("otm"), (live[base] ?? base) == source else { return false }
+        let first = lost.isEmpty
+        lost.insert(base)
+        if first, now.timeIntervalSince(lastRenewed) > 120 { round = 0 }
+        return first
+    }
+    /// The wait is over: the sources to renew.
+    mutating func next(now: Date = Date()) -> [String] {
+        defer { lost = []; round += 1; serial += 1; lastRenewed = now; task = nil }
+        return lost.sorted()
+    }
+    mutating func reset() { task?.cancel(); self = TopoRetry() }
 }
 
 /// What the mouse is doing to the flat map.

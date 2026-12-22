@@ -36,7 +36,7 @@ struct DriveModeView: View {
             }
         }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true; model.driveGate.markUsed() }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = model.connected } // the drive goes on: so does the screen
         .onChange(of: model.connected) { c in if !c && !model.demoRunning { dismiss() } }
         .confirmationDialog(tr("home.stopConfirm.title"), isPresented: $confirmStop, titleVisibility: .visible) {
             Button(tr("home.stopConfirm.button"), role: .destructive) {

@@ -56,7 +56,24 @@ extension AppModel {
     func stopCapture() async {
         dbg("Stop pressed", .st)
         holdAutoConnect()
+        await sendLastRecords()
         await disconnectAll()
+    }
+
+    /// The receptions since the last upload go out before the connection closes: at Stop they
+    /// used to wait for the next drive, and were dropped when that was over 12 h away.
+    /// At most 5 s, also with the phone locked; what does not make it stays queued.
+    private func sendLastRecords() async {
+        guard connected, let p = publisher, p.connected(), let q = queue, ((try? q.count()) ?? 0) > 0 else { return }
+        var bg = UIBackgroundTaskIdentifier.invalid
+        let end = { if bg != .invalid { UIApplication.shared.endBackgroundTask(bg); bg = .invalid } }
+        bg = UIApplication.shared.beginBackgroundTask(withName: "last records") { end() }
+        var done = false
+        Task { await drainAndRefresh(); done = true }
+        let until = nowMs() + 5000
+        while !done, nowMs() < until { await sleepMs(50) }
+        dbg(done ? "last records sent before the stop" : "the last records did not all go out in 5 s; they stay queued", done ? .ok : .st)
+        end()
     }
 
     /// Stopped by hand: auto-connect must not start the drive again at once.

@@ -97,4 +97,19 @@ struct RecordQueueTests {
         #expect(try q.clear() == 2)
         #expect(try q.count() == 0)
     }
+
+    /// A damaged file is put aside and a new queue started; before, every launch fell back
+    /// to memory and lost what was not uploaded.
+    @Test func aDamagedQueueIsPutAside() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("hh-queue-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let path = dir.appendingPathComponent("queue.sqlite").path
+        try Data(repeating: 0x41, count: 8192).write(to: URL(fileURLWithPath: path))
+        let q = try RecordQueue.openOrReplace(path: path)
+        #expect(q.setAside == "queue.sqlite.damaged")
+        try q.queue.add(JSONObject([("raw", "aa")]))
+        #expect(try RecordQueue.openOrReplace(path: path).queue.count() == 1)   // and it lasts
+        #expect(FileManager.default.fileExists(atPath: path + ".damaged"))
+    }
 }

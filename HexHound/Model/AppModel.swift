@@ -299,6 +299,7 @@ final class AppModel: ObservableObject {
     var frameListeners: [ListenerToken] = []
     var signing = false
     var lastDrainHeld = false
+    var heldFor = ""   // the companion that was held
     var holdLogged = false
     var waitingLogged = 0
     var bleEpoch = 0
@@ -408,10 +409,14 @@ final class AppModel: ObservableObject {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         do {
-            queue = try RecordQueue(path: dir.appendingPathComponent("queue.sqlite").path)
+            let q = try RecordQueue.openOrReplace(path: dir.appendingPathComponent("queue.sqlite").path)
+            queue = q.queue
+            if let bad = q.setAside { dbg("the upload queue was damaged: put aside as " + bad + ", a new one started", .no) }
         } catch {
-            // Never expected; an in-memory queue keeps capture working for this run.
+            // Capture keeps working for this run, but what is not uploaded is lost with it: say so.
             queue = try? RecordQueue(path: ":memory:")
+            dbg("the upload queue could not be opened, kept in memory only: \(error)", .no)
+            infoChip = tr("queue.memoryOnly")
         }
         ping.cells = loadPingCells()
         ble.log = { [weak self] m, l in self?.dbg(m, l) }
@@ -682,10 +687,10 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// A fix may stamp a reception only while fresh when the app is in the background
-    /// (src/background.js). With background location the fixes keep coming, so this
-    /// only bites when iOS stopped delivering them.
-    func currentFix() -> Fix? { Background.usableFix(gps.latest(), now: nowMs(), hidden: inBackground) }
+    /// A fix may stamp a reception only while fresh (30 s) and from this drive. In front as
+    /// well as in the background: GPS reports every second, also when parked, so an older
+    /// one means iOS stopped delivering them and the phone may be far away by now.
+    func currentFix() -> Fix? { Background.usableFix(gps.captureFix, now: nowMs(), hidden: true) }
 
     // MARK: Settings toggles
 

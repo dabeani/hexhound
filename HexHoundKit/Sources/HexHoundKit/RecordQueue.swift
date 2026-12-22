@@ -15,7 +15,11 @@ import SQLite3
 
 public struct RecordQueueError: Error, CustomStringConvertible {
     public let message: String
-    public init(_ m: String) { message = m }
+    /// SQLite's result code (0: not from SQLite).
+    public let code: Int32
+    public init(_ m: String, code: Int32 = 0) { message = m; self.code = code }
+    /// The file itself is broken: opening it again fails the same way every time.
+    public var damaged: Bool { [SQLITE_CORRUPT, SQLITE_NOTADB].contains(code & 0xff) }
     public var description: String { message }
 }
 
@@ -39,8 +43,9 @@ public final class RecordQueue: QueueLike {
         let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX
         guard sqlite3_open_v2(path, &h, flags, nil) == SQLITE_OK, let h else {
             let msg = h.map { String(cString: sqlite3_errmsg($0)) } ?? "open failed"
+            let code = h.map { sqlite3_errcode($0) } ?? 0
             sqlite3_close(h)
-            throw RecordQueueError("queue: cannot open \(path): \(msg)")
+            throw RecordQueueError("queue: cannot open \(path): \(msg)", code: code)
         }
         db = h
         sqlite3_busy_timeout(h, 2000)
@@ -60,10 +65,23 @@ public final class RecordQueue: QueueLike {
         #endif
     }
 
+    /// Opens the queue; a damaged file is put aside (kept, not deleted) and a new one started.
+    /// Any other failure throws: the file may be fine and open next time.
+    public static func openOrReplace(path: String) throws -> (queue: RecordQueue, setAside: String?) {
+        do { return (try RecordQueue(path: path), nil) } catch let e as RecordQueueError where e.damaged {
+            let bad = path + ".damaged"
+            for ext in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(atPath: bad + ext)
+                if FileManager.default.fileExists(atPath: path + ext) { try FileManager.default.moveItem(atPath: path + ext, toPath: bad + ext) }
+            }
+            return (try RecordQueue(path: path), (bad as NSString).lastPathComponent)
+        }
+    }
+
     deinit { sqlite3_close(db) }
 
     private func err(_ what: String) -> RecordQueueError {
-        RecordQueueError("queue: \(what): " + (db.map { String(cString: sqlite3_errmsg($0)) } ?? "closed"))
+        RecordQueueError("queue: \(what): " + (db.map { String(cString: sqlite3_errmsg($0)) } ?? "closed"), code: db.map { sqlite3_errcode($0) } ?? 0)
     }
 
     private func exec(_ sql: String) throws {

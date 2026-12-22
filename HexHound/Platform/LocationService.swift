@@ -17,6 +17,12 @@ import Foundation
 final class LocationService: NSObject, ObservableObject {
     @Published private(set) var authorization: CLAuthorizationStatus = .notDetermined
     @Published private(set) var lastFix: Fix?
+    /// The fix a reception may be stamped with: only one from this run of GPS. After Stop, or
+    /// before the first fix of a new drive, `lastFix` is a place from earlier.
+    private(set) var captureFix: Fix?
+    /// A fix measured longer ago than this is one iOS had stored, not where the phone is.
+    nonisolated static let maxFixAge: TimeInterval = 10
+    nonisolated static func isCurrent(_ taken: Date, now: Date = Date()) -> Bool { now.timeIntervalSince(taken) <= maxFixAge }
     /// The full CoreLocation reading (speed, course, altitude) for the Nerd tab.
     @Published private(set) var lastLocation: CLLocation?
     private(set) var fixCount = 0
@@ -65,6 +71,7 @@ final class LocationService: NSObject, ObservableObject {
 
     func start(_ onFix: @escaping (Fix) -> Void) {
         self.onFix = onFix
+        captureFix = nil
         running = true
         switch manager.authorizationStatus {
         case .notDetermined:
@@ -87,6 +94,7 @@ final class LocationService: NSObject, ObservableObject {
     func stop() {
         running = false
         isRunning = false
+        captureFix = nil
         manager.stopUpdatingLocation()
         manager.allowsBackgroundLocationUpdates = false
         onFix = nil
@@ -140,7 +148,7 @@ extension LocationService: CLLocationManagerDelegate {
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let loc = locations.last, loc.horizontalAccuracy >= 0 else { return }
+        guard let loc = locations.last, loc.horizontalAccuracy >= 0, Self.isCurrent(loc.timestamp) else { return }
         let loc2 = loc
         let lat = loc.coordinate.latitude, lon = loc.coordinate.longitude, acc = loc.horizontalAccuracy
         let speed = loc.speed, course = loc.course, courseAcc = loc.courseAccuracy
@@ -151,6 +159,7 @@ extension LocationService: CLLocationManagerDelegate {
                         speedMps: speed >= 0 ? speed : nil, course: course >= 0 ? course : nil,
                         courseAccDeg: courseAcc >= 0 ? courseAcc : nil)
             lastFix = f
+            if running { captureFix = f }
             lastLocation = loc2
             fixCount += 1
             onFix?(f)

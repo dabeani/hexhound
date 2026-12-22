@@ -88,7 +88,12 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
     var log: ((String, LogLevel) -> Void)?
 
     // Continuations of the connect/setup steps in flight.
-    private var poweredOnWaiters: [CheckedContinuation<Void, Error>] = []
+    private var poweredOnWaiters: [(id: Int, cont: CheckedContinuation<Void, Error>)] = []
+    /// Numbers each write, connect, setup and wait, so a timeout only ends its own: a timer
+    /// left over from an earlier one that went well used to fail the next.
+    private var opSeq = 0
+    private var writeOp = 0, connectOp = 0, setupOp = 0
+    private func newOp() -> Int { opSeq += 1; return opSeq }
     private var connectCont: CheckedContinuation<Void, Error>?
     private var setupCont: CheckedContinuation<Void, Error>?
     private var writeCont: CheckedContinuation<Void, Error>?
@@ -140,10 +145,11 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
         if c.properties.contains(.write) {
             try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
                 writeCont = cont
+                let op = newOp(); writeOp = op
                 p.writeValue(data, for: c, type: .withResponse)
                 Task { @MainActor in
                     await sleepMs(5000)
-                    if let w = self.writeCont { self.writeCont = nil; w.resume(throwing: LinkError("write timeout")) }
+                    if self.writeOp == op, let w = self.writeCont { self.writeCont = nil; w.resume(throwing: LinkError("write timeout")) }
                 }
             }
         } else {
@@ -222,13 +228,14 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
         case .poweredOff: throw BLEError(tr("ble.err.off"))
         default:
             try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
-                poweredOnWaiters.append(c)
+                let op = newOp()
+                poweredOnWaiters.append((op, c))
                 // 60 s: on the first Connect this wait spans iOS's Bluetooth permission
                 // prompt, and nobody should be rushed through reading it.
                 Task { @MainActor in
                     await sleepMs(60000)
-                    if let i = self.poweredOnWaiters.firstIndex(where: { _ in true }) {
-                        let w = self.poweredOnWaiters.remove(at: i)
+                    if let i = self.poweredOnWaiters.firstIndex(where: { $0.id == op }) {
+                        let w = self.poweredOnWaiters.remove(at: i).cont
                         w.resume(throwing: BLEError(tr("ble.err.notReady")))
                     }
                 }
@@ -238,13 +245,17 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
 
     private func connectPeripheral(_ p: CBPeripheral, timeoutMs: Double?) async throws {
         if p.state == .connected { return }
+        // iOS drops a connect asked for while Bluetooth is off: the caller tries again.
+        guard central.state == .poweredOn else { throw BLEError(tr("ble.err.off")) }
+        if let old = connectCont { connectCont = nil; old.resume(throwing: BLEError("replaced by a newer connect")) }
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
             connectCont = c
+            let op = newOp(); connectOp = op
             central.connect(p, options: nil)
             if let t = timeoutMs {
                 Task { @MainActor in
                     await sleepMs(t)
-                    if let cc = self.connectCont {
+                    if self.connectOp == op, let cc = self.connectCont {
                         self.connectCont = nil
                         self.central.cancelPeripheralConnection(p)
                         cc.resume(throwing: BLEError(tr("ble.err.noAnswer")))
@@ -261,10 +272,11 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
         notifyChar = nil
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
             setupCont = c
+            let op = newOp(); setupOp = op
             p.discoverServices([nusService])
             Task { @MainActor in
                 await sleepMs(10000)
-                if let s = self.setupCont { self.setupCont = nil; s.resume(throwing: BLEError(tr("ble.err.noService"))) }
+                if self.setupOp == op, let s = self.setupCont { self.setupCont = nil; s.resume(throwing: BLEError(tr("ble.err.noService"))) }
             }
         }
         ready = true
@@ -295,6 +307,10 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
         if intentional || p != peripheral { return }
         reconnects += 1
         onStatus?(.reconnecting)
+        reconnect(p)
+    }
+
+    private func reconnect(_ p: CBPeripheral) {
         reconnectTask?.cancel()
         reconnectTask = Task { @MainActor in
             var delay = 1500.0
@@ -304,6 +320,7 @@ final class BLETransport: NSObject, ObservableObject, FrameLink {
                     // back in range, foreground or background.
                     try await self.connectPeripheral(p, timeoutMs: nil)
                     try await self.setup(p)
+                    self.reconnectTask = nil
                     self.onStatus?(.connected)
                     return
                 } catch {
@@ -333,12 +350,18 @@ extension BLETransport: CBCentralManagerDelegate, CBPeripheralDelegate {
             if central.state == .poweredOn {
                 let w = poweredOnWaiters
                 poweredOnWaiters = []
-                w.forEach { $0.resume() }
+                w.forEach { $0.cont.resume() }
+                // Bluetooth was off meanwhile, which ended the waiting connect: ask again.
+                if reconnectTask != nil, !intentional, let p = peripheral { reconnect(p) }
             } else if central.state == .poweredOff || central.state == .unauthorized {
                 let w = poweredOnWaiters
                 poweredOnWaiters = []
                 let msg = central.state == .poweredOff ? tr("ble.err.off") : tr("ble.err.unauthorized")
-                w.forEach { $0.resume(throwing: BLEError(msg)) }
+                w.forEach { $0.cont.resume(throwing: BLEError(msg)) }
+                // iOS ends every link and waiting connect, not always with a callback each.
+                if let c = connectCont { connectCont = nil; c.resume(throwing: BLEError(msg)) }
+                if let s = setupCont { setupCont = nil; s.resume(throwing: BLEError(msg)) }
+                if ready, let p = peripheral { handleDisconnect(p) }
             }
         }
     }
