@@ -25,9 +25,15 @@ extension AppModel {
     // MARK: processFrame
 
     func processFrame(_ bytes: Bytes) {
+        if let t = MultiSF.parseTag(bytes) { sfTag = t; return }
         guard case .rxLog(let snr, let rssi, let raw)? = Frames.parse(bytes) else { return }
+        // The SF it came in on, when the radio says so, and whether that SF is to be uploaded.
+        // Only the upload is held back: lists, counters, map and sound show all that is heard.
+        let sf = sfTag.flatMap { $0.matches(raw) ? $0.sf : nil }
+        sfTag = nil
+        let upload = multiSF?.uploads(sf, settings.mqttSF) ?? true
         let rawHex = Hex.encode(raw)
-        let sig = " snr=" + js(snr) + " rssi=\(rssi)"
+        let sig = " snr=" + js(snr) + " rssi=\(rssi)" + (sf.map { " sf=\($0)" } ?? "") + (upload ? "" : " (SF not uploaded)")
         if verbose { dbg("0x88 raw=" + rawHex + sig, .st) }
         let pkt = MeshPacket.parse(raw)
         let now = nowMs()
@@ -43,7 +49,7 @@ extension AppModel {
         // still recorded.
         // Adverts as an observer (opt-in): every advert heard while connected, parked or not,
         // with or without a fix; it does not touch the coverage counters or the map.
-        if connected, let cfg = config, cfg.observerActive, Observer.isAdvert(pkt) {
+        if upload, connected, let cfg = config, cfg.observerActive, Observer.isAdvert(pkt) {
             enqueue(Observer.advertRecord(rawHex: rawHex, snr: snr, rssi: rssi, fix: currentFix(),
                                           region: cfg.observerRegion, nowISO: isoString(nowMs())))
             observerSent += 1
@@ -71,7 +77,7 @@ extension AppModel {
                 setPaused(d.motion.paused)
                 rfCapture = d.capture
             }
-            guard let rec = Capture.buildRfLogRecord(hk: nil, fullRfLog: logged, rawHex: rawHex, snr: snr, rssi: rssi,
+            guard upload, let rec = Capture.buildRfLogRecord(hk: nil, fullRfLog: logged, rawHex: rawHex, snr: snr, rssi: rssi,
                                                      fix: rfFix, captureAllowed: rfCapture, nowISO: isoString(nowMs())) else { return }
             rfLogged += 1
             enqueue(rec)
@@ -139,10 +145,12 @@ extension AppModel {
         dbg("heard " + hk.heardKey + " (\(hk.heardKeyLen)B, " + hk.src.rawValue + ")" + sig, .ok)
         let newHex = hexCells.insert(HexGrid.hexCellAt(lat: fix.lat, lon: fix.lon, res: Self.hexCountRes)).inserted
         renderCounters()
-        enqueue(Capture.buildReceptionRecord(rawHex: rawHex, snr: snr, rssi: rssi, fix: fix, nowISO: isoString(nowMs())))
-        bgSpell?.saved += 1
+        if upload {
+            enqueue(Capture.buildReceptionRecord(rawHex: rawHex, snr: snr, rssi: rssi, fix: fix, nowISO: isoString(nowMs())))
+            bgSpell?.saved += 1
+        }
         // A discover answer just became a coverage record: Home shows how many did.
-        if hk.src == .discover, discover.noteRecorded(tag: pkt?.discoverTag, at: nowMs()) { renderDiscover(nowMs()) }
+        if upload, hk.src == .discover, discover.noteRecorded(tag: pkt?.discoverTag, at: nowMs()) { renderDiscover(nowMs()) }
         if soundEnabled { beeper.beep() }
         liveMap.addPoint(lat: fix.lat, lon: fix.lon, snr: snr)
         sessionReception(lat: fix.lat, lon: fix.lon, snr: snr, node: hk.heardKey)

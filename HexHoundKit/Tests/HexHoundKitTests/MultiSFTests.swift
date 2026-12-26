@@ -1,0 +1,64 @@
+import Testing
+@testable import HexHoundKit
+
+@Suite("several SFs (LR2021)")
+@MainActor
+struct MultiSFTests {
+    @Test func boards() {
+        for m in ["Seeed SenseCAP MeshTracker X1", "MeshTracker X1", "Meshnology W12", "LilyGo T-Beam 1W2", "Wio-LR2021 Dev Kit", "ProMicro LR2021"] {
+            #expect(MultiSF.isCapable(model: m), "\(m)")
+        }
+        for m in ["Heltec V3", "LilyGo T-Beam 1W", "Seeed SenseCAP Indicator", ""] { #expect(!MultiSF.isCapable(model: m), "\(m)") }
+        #expect(!MultiSF.isCapable(model: nil))
+    }
+
+    @Test func choiceDefaultsToMain() {
+        for s in [nil, "", "main", "x", "4", "13"] as [String?] { #expect(SFChoice(stored: s) == .main) }
+        for c in [SFChoice.main, .all, .only(9)] { #expect(SFChoice(stored: c.stored) == c) }
+    }
+
+    @Test func answers() {
+        #expect(MultiSF.parseList("> 8,9,10") == [8, 9, 10])
+        #expect(MultiSF.parseList("> 9, 7") == [9, 7])          // the main SF need not be the lowest
+        for bad in ["Unknown command", "OK", ">", "> 8,x", "> 8,8", "> 8,13", "> 5,6,7,8,9", "8,9"] { #expect(MultiSF.parseList(bad) == nil, "\(bad)") }
+        #expect(MultiSF.mainSF(radio: "869.618,62.5,8,8") == 8)
+        #expect(MultiSF.mainSF(radio: nil) == nil)
+    }
+
+    @Test func asksTheCompanion() async {
+        let yes = FakeLink { f in
+            #expect(f == [0x42] + Bytes("set rx.sf on".utf8))
+            return [[0x1d] + Bytes("> 8,10".utf8)]
+        }
+        #expect(await MultiSF.requestReports(yes) == [8, 10])
+        #expect(yes.listenerCount == 0)
+        #expect(await MultiSF.requestReports(FakeLink { _ in [[0x1d] + Bytes("Unknown command".utf8)] }) == nil)
+        #expect(await MultiSF.requestReports(FakeLink { _ in [[0x01, 0x01]] }) == nil)   // no such command
+        #expect(await MultiSF.requestReports(FakeLink(), timeoutMs: 20) == nil)
+    }
+
+    @Test func tagBelongsToItsPacket() throws {
+        let raw = Bytes([1, 2, 3, 4, 5, 6])
+        let t = try #require(MultiSF.parseTag([0xb8, 9, 6, 3, 4, 5, 6]))
+        #expect(t.sf == 9 && t.matches(raw))
+        #expect(!t.matches(raw + [7]) && !t.matches([1, 2, 3, 4, 5, 7]))
+        #expect(MultiSF.parseTag([0xb8, 4, 6, 3, 4, 5, 6]) == nil)
+        #expect(MultiSF.parseTag([0x88, 9, 6, 3, 4, 5, 6]) == nil)
+        #expect(MultiSF.parseTag([0xb8, 9]) == nil)
+    }
+
+    @Test func whatIsUploaded() {
+        let r = MultiSF.Radio(radio: "869.618,62.5,8,8", list: [8, 9, 10])
+        #expect(r.uploads(8, .main) && !r.uploads(9, .main))
+        #expect(r.uploads(8, .all) && r.uploads(10, .all))
+        #expect(r.uploads(9, .only(9)) && !r.uploads(8, .only(9)))
+        // the SF is not known: never dropped
+        for c in [SFChoice.main, .all, .only(9)] { #expect(r.uploads(nil, c)) }
+        #expect(r.options(.main) == [8, 9, 10] && r.missing(.only(9)) == nil)
+        #expect(r.options(.only(12)) == [8, 9, 10, 12] && r.missing(.only(12)) == 12)
+        // firmware that does not report: what the chip could receive, and no warning made up
+        let q = MultiSF.Radio(radio: "869.618,62.5,10,8", list: nil)
+        #expect(q.main == 10 && q.heard == nil && q.options(.main) == [10, 11, 12] && q.missing(.only(9)) == nil)
+        #expect(MultiSF.Radio(radio: nil, list: nil).options(.main).isEmpty)
+    }
+}

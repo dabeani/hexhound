@@ -37,6 +37,9 @@ struct ConnectionSettings: Equatable {
     // Adverts as an observer (Observer.swift): off by default, and only with a region code.
     var observerAdverts = false
     var observerRegion = ""
+    // Which receptions of a radio with several SFs (LR2021) are uploaded: the main SF, all, or
+    // one. Stored next to the config keys, not part of the config object.
+    var mqttSF = SFChoice.main
 
     static let storeKey = "hexhound.settings"
     static let passwordKey = "hexhound.mqttPassword"
@@ -61,7 +64,7 @@ struct ConnectionSettings: Equatable {
     mutating func takeFeatures(from d: ConnectionSettings, typing: Bool) {
         fullRfLog = d.fullRfLog; rfSampler = d.rfSampler; regionDiscovery = d.regionDiscovery
         nodeNames = d.nodeNames; verifyAdverts = d.verifyAdverts; autoDiscover = d.autoDiscover
-        observerAdverts = d.observerAdverts
+        observerAdverts = d.observerAdverts; mqttSF = d.mqttSF
         if !typing {
             let region = Observer.normalizeRegion(d.observerRegion)
             if region.isEmpty || Observer.regionValid(region) { observerRegion = region }
@@ -143,6 +146,7 @@ struct ConnectionSettings: Equatable {
         s.autoDiscover = bool("autoDiscover", s.autoDiscover)
         s.observerAdverts = bool("observerAdverts", s.observerAdverts)
         s.observerRegion = str("observerRegion", s.observerRegion)
+        s.mqttSF = SFChoice(stored: o["mqttSF"]?.string)
         // A stored value out of range (hand-edited, older build) falls back to the default.
         if let m = o["discoverEveryM"]?.int, DiscoverPlan.everyMValid(m) { s.discoverEveryM = m }
         if let g = o["discoverGapS"]?.int, DiscoverPlan.gapSValid(g) { s.discoverGapS = g }
@@ -157,6 +161,7 @@ struct ConnectionSettings: Equatable {
         o["autoDiscover"] = .bool(autoDiscover)
         o["discoverEveryM"] = .number(Double(discoverEveryM))
         o["discoverGapS"] = .number(Double(discoverGapS))
+        o["mqttSF"] = .string(mqttSF.stored)
         store.setItem(Self.storeKey, JSONValue.object(o).stringify())
         if mqttPassword.isEmpty { store.removeItem(Self.passwordKey) } else { store.setItem(Self.passwordKey, mqttPassword) }
     }

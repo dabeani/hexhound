@@ -444,6 +444,24 @@ struct DiscoverSettingsTests {
         #expect(c.sameConnection(form) && c.uplinkChannel == saved.uplinkChannel)
     }
 
+    /// The SF choice: main unless chosen (also after an update), saved at once, never in the config.
+    @Test func sfChoiceSavedOutsideTheConfig() throws {
+        let suite = "hexhound.test.sf"
+        let d = try #require(UserDefaults(suiteName: suite))
+        d.removePersistentDomain(forName: suite)
+        let store = AppStore(defaults: d)
+        store.setItem(ConnectionSettings.storeKey, #"{"mqttUrl":"mqtts://mq.example:8883"}"#)   // before this version
+        var s = ConnectionSettings.load(store)
+        #expect(s.mqttSF == .main)
+        var form = s
+        form.mqttSF = .only(9)
+        #expect(form.sameConnection(s))
+        s.takeFeatures(from: form, typing: true)
+        s.save(store)
+        #expect(ConnectionSettings.load(store).mqttSF == .only(9))
+        #expect(s.asConfigObject()["mqttSF"] == nil)
+    }
+
     @Test func savedAndLoadedOutsideTheConfig() throws {
         let suite = "hexhound.test.discover"
         let d = try #require(UserDefaults(suiteName: suite))

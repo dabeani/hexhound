@@ -269,6 +269,10 @@ extension AppModel {
         companionName = "Demo T1000"
         fwVer = 12
         pathHashMode = 1
+        // -demoSF 8,9,10 (what an LR2021 radio reports), -demoSF none (firmware without it)
+        if let l = UserDefaults.standard.string(forKey: "demoSF") {
+            multiSF = MultiSF.Radio(radio: "869.618,62.5,8,8", list: MultiSF.parseList("> " + l))
+        }
         device = DeviceStatus(battery: DeviceHealth.battery(mv: 3760), uptimeS: 11_520, noiseFloor: -104, rssi: -66,
                               linkUpSince: Date().addingTimeInterval(-2520), reconnects: 2, updatedAt: Date())
         let now = nowMs()
@@ -281,8 +285,8 @@ extension AppModel {
         renderDiscoverStatus(.moved(240, 500))
         cFresh = 3
         renderDiscover(now)
-        let demoTab = UserDefaults.standard.string(forKey: "demoTab") ?? ""   // -demoTab settings|discover|corescope
-        tab = ["settings", "discover", "corescope"].contains(demoTab) ? .settings : .home
+        let demoTab = UserDefaults.standard.string(forKey: "demoTab") ?? ""   // -demoTab settings|discover|corescope|broker
+        tab = ["settings", "discover", "corescope", "broker"].contains(demoTab) ? .settings : .home
         if UserDefaults.standard.bool(forKey: "demoSummary") {
             // A 45-minute loop around the city centre with receptions from nine nodes.
             connected = false

@@ -76,7 +76,7 @@ struct SettingsView: View {
             #if DEBUG
             // -demoTab discover (simulator screenshots): open at the Discover rows.
             .onAppear {
-                if let id = UserDefaults.standard.string(forKey: "demoTab"), ["discover", "corescope"].contains(id) {
+                if let id = UserDefaults.standard.string(forKey: "demoTab"), ["discover", "corescope", "broker"].contains(id) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(id, anchor: .top) }
                 }
             }
@@ -161,6 +161,7 @@ struct SettingsView: View {
             // Never disabled: a greyed-out switch with no reason read as broken. A URL without
             // TLS gets a note instead (footer below).
             Toggle(tr("set.verifyTLS"), isOn: $model.settingsDraft.mqttVerifyTLS).helpButton(.verifyTLS)
+            if let r = model.multiSF { sfRows(r) }
             LabeledContent(tr("set.status"), value: model.brokerStatus).font(.footnote)
         } header: {
             HelpHeader(tr("set.step2"), .broker)
@@ -178,6 +179,26 @@ struct SettingsView: View {
                     Text(tr("set.tlsOffWarning")).foregroundStyle(Theme.amber)
                 }
             }
+        }
+    }
+
+    /// Only with a radio that hears several SFs at once (LR2021): which of them are uploaded.
+    @ViewBuilder private func sfRows(_ r: MultiSF.Radio) -> some View {
+        let choice = model.settingsDraft.mqttSF
+        Picker(tr("set.mqttSF"), selection: $model.settingsDraft.mqttSF) {
+            Text(r.main.map { tr("set.mqttSF.mainSF.fmt", $0) } ?? tr("set.mqttSF.main")).tag(SFChoice.main)
+            Text(tr("set.mqttSF.all")).tag(SFChoice.all)
+            ForEach(r.options(choice), id: \.self) { Text(tr("set.mqttSF.only.fmt", $0)).tag(SFChoice.only($0)) }
+        }
+        .frame(maxWidth: .infinity)
+        .helpButton(.mqttSF)
+        if let h = r.heard {
+            Text(tr("set.mqttSF.heard.fmt", h.map { "SF\($0)" }.joined(separator: ", "))).font(.footnote).foregroundStyle(Theme.muted)
+            if let n = r.missing(choice) {
+                Label(tr("set.mqttSF.missing.fmt", n), systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(Theme.amber)
+            }
+        } else {
+            Label(tr("set.mqttSF.unknown"), systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(Theme.amber)
         }
     }
 

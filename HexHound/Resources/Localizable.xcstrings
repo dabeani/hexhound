@@ -11317,6 +11317,47 @@
         }
       }
     },
+    "help.mqttSF": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádia s čipem LR2021, například SenseCAP X1, přijímají až na čtyřech faktorech rozprostření (SF) najednou: na hlavním SF nastaveném v rádiu a až na třech dalších. Zde vyberete, který příjem jde na mapovací server. Hlavní: jen ten na SF vaší sítě, výchozí. Všechny: každý SF, na kterém rádio přijímá. Jen SF…: právě ten jeden. Mapa a seznamy v aplikaci dál ukazují vše zachycené. Na kterých SF rádio poslouchá, se nastavuje v samotném rádiu a jeho firmware musí hlásit SF každého paketu; jinak se nahrává vše. Mapovací server SF nevidí, při volbě Všechny se tedy pokrytí více SF míchá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funkgeräte mit LR2021-Chip, etwa der SenseCAP X1, empfangen auf bis zu vier Spreizfaktoren (SF) gleichzeitig: dem am Gerät eingestellten Haupt-SF und bis zu drei weiteren. Hier wählst du, welcher Empfang an den Kartierungs-Server geht. Haupt-SF: nur der auf dem SF deines Mesh, der Standard. Alle: jeder SF, auf dem das Gerät empfängt. Nur SF…: genau dieser eine. Karte und Listen in der App zeigen weiterhin alles Gehörte. Auf welchen SFs das Gerät hört, wird am Gerät selbst eingestellt, und seine Firmware muss den SF jedes Pakets melden; sonst wird alles hochgeladen. Der Kartierungs-Server sieht den SF nicht, bei Alle mischt sich also die Abdeckung mehrerer SFs."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radios with an LR2021 chip, such as the SenseCAP X1, can receive on up to four spreading factors (SF) at once: the main SF set on the radio, and up to three more. Here you choose which receptions go to the mapping server. Main: only those on your mesh's own SF, the default. All: every SF the radio receives on. Only SF…: just that one. The map and the lists in the app still show everything heard. Which SFs the radio listens on is set on the radio itself, and its firmware must report the SF of each packet; if it does not, everything is uploaded. The mapping server does not see the SF, so with All the coverage of several SFs is mixed."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az LR2021 chipes rádiók, például a SenseCAP X1, egyszerre akár négy szórási tényezőn (SF) vesznek: a rádión beállított fő SF-en és legfeljebb három továbbin. Itt választod ki, melyik vétel megy a térképező szerverre. Fő: csak a hálózatod saját SF-jén vett csomagok, ez az alapértelmezett. Minden: minden SF, amelyen a rádió vesz. Csak SF…: pontosan az az egy. A térkép és a listák az alkalmazásban továbbra is mindent mutatnak. Hogy a rádió mely SF-eken figyel, azt magán a rádión kell beállítani, és a firmware-ének jelentenie kell minden csomag SF-jét; ha nem teszi, minden feltöltődik. A térképező szerver nem látja az SF-et, ezért a Minden választásakor több SF lefedettsége keveredik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio's met een LR2021-chip, zoals de SenseCAP X1, ontvangen op maximaal vier spreading factors (SF) tegelijk: de hoofd-SF die op de radio is ingesteld en maximaal drie andere. Hier kies je welke ontvangst naar de karteringsserver gaat. Hoofd-SF: alleen die op de SF van je mesh, de standaard. Alle: elke SF waarop de radio ontvangt. Alleen SF…: precies die ene. De kaart en de lijsten in de app tonen nog steeds alles wat is gehoord. Op welke SF's de radio luistert, stel je op de radio zelf in, en de firmware moet de SF van elk pakket melden; anders wordt alles geüpload. De karteringsserver ziet de SF niet, dus bij Alle loopt de dekking van meerdere SF's door elkaar."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rádiá s čipom LR2021, napríklad SenseCAP X1, prijímajú až na štyroch faktoroch rozprestretia (SF) naraz: na hlavnom SF nastavenom v rádiu a až na troch ďalších. Tu vyberiete, ktorý príjem ide na mapovací server. Hlavný: len ten na SF vašej siete, predvolené. Všetky: každý SF, na ktorom rádio prijíma. Iba SF…: práve ten jeden. Mapa a zoznamy v aplikácii naďalej ukazujú všetko zachytené. Na ktorých SF rádio počúva, sa nastavuje v samotnom rádiu a jeho firmvér musí hlásiť SF každého paketu; inak sa nahráva všetko. Mapovací server SF nevidí, pri voľbe Všetky sa teda pokrytie viacerých SF mieša."
+          }
+        }
+      }
+    },
     "help.msgNotify": {
       "extractionState": "manual",
       "localizations": {
@@ -32264,6 +32305,334 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vzhľad"
+          }
+        }
+      }
+    },
+    "set.mqttSF": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahrávat SF"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SF-Upload"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SF to upload"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feltöltött SF"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SF uploaden"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nahrávať SF"
+          }
+        }
+      }
+    },
+    "set.mqttSF.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všechny SF"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle SFs"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All SFs"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden SF"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle SF's"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všetky SF"
+          }
+        }
+      }
+    },
+    "set.mqttSF.heard.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše rádio přijímá na: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Funkgerät empfängt auf: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your radio receives on: %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rádiód ezeken vesz: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je radio ontvangt op: %@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše rádio prijíma na: %@"
+          }
+        }
+      }
+    },
+    "set.mqttSF.main": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlavní SF"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haupt-SF"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main SF"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fő SF"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoofd-SF"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlavný SF"
+          }
+        }
+      }
+    },
+    "set.mqttSF.mainSF.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlavní (SF%d)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haupt-SF (SF%d)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main (SF%d)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fő (SF%d)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoofd-SF (SF%d)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlavný (SF%d)"
+          }
+        }
+      }
+    },
+    "set.mqttSF.missing.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše rádio nepřijímá na SF%d, proto se nic nenahrává."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Funkgerät empfängt nicht auf SF%d, daher wird nichts hochgeladen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your radio does not receive on SF%d, so nothing is uploaded."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rádiód nem vesz SF%d-n, ezért semmi sem töltődik fel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je radio ontvangt niet op SF%d, dus er wordt niets geüpload."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše rádio neprijíma na SF%d, preto sa nič nenahráva."
+          }
+        }
+      }
+    },
+    "set.mqttSF.only.fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jen SF%d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur SF%d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only SF%d"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csak SF%d"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen SF%d"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iba SF%d"
+          }
+        }
+      }
+    },
+    "set.mqttSF.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmware vašeho rádia neuvádí, na kterém SF paket přišel. Do té doby se nahrává vše přijaté."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Firmware deines Funkgeräts sagt nicht, auf welchem SF ein Paket ankam. Bis dahin wird alles Empfangene hochgeladen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your radio's firmware does not say on which SF a packet came in. Until it does, everything received is uploaded."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rádiód firmware-e nem közli, melyik SF-en érkezett a csomag. Addig minden vett csomag feltöltődik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De firmware van je radio zegt niet op welke SF een pakket binnenkwam. Tot die tijd wordt alles wat is ontvangen geüpload."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmvér vášho rádia neuvádza, na ktorom SF paket prišiel. Dovtedy sa nahráva všetko prijaté."
           }
         }
       }

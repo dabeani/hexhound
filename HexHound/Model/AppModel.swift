@@ -254,6 +254,11 @@ final class AppModel: ObservableObject {
     var rfLogged = 0
     /// Adverts queued for the observer topic this session (Settings › Advanced shows it).
     @Published var observerSent = 0
+    /// Set while a radio with an LR2021 chip is connected (MultiSF.swift): what it says about its
+    /// SFs. Settings then offers which of them are uploaded.
+    @Published var multiSF: MultiSF.Radio?
+    /// The SF note the radio sent for the packet that follows it.
+    var sfTag: MultiSF.Tag?
     var nodeKeys: [String] = []
     var hexCells = Set<String>() {
         didSet {

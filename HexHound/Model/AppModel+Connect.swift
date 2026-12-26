@@ -122,6 +122,8 @@ extension AppModel {
                 self.dbg("BLE: " + s.rawValue)
                 if self.connected { self.statusLine = s == .connected ? tr("status.capturing") : tr("status.bleReconnecting") }
                 if s == .connected { self.linkCurrentCompanion() } // a link that dropped mid-sign retries here
+                // The radio stops its SF notes when the link drops: ask again.
+                if s == .connected, self.connected, self.multiSF != nil { Task { await self.askMultiSF() } }
                 // Default: the moment the Bluetooth link drops, the session ends, so GPS never
                 // runs without a connected companion.
                 if s == .reconnecting, self.connected, self.linkLossStopMin == 0 {
@@ -153,6 +155,7 @@ extension AppModel {
             if let r = info.radio, !r.isEmpty { UserDefaults.standard.set(r, forKey: PredictionModel.radioKey) } // the prediction's radio
             predict.radioChanged()
             lastObserverStatusAt = 0
+            multiSF = nil; sfTag = nil
             setStep(s2, tr("step.companion.fmt", info.name.isEmpty ? tr("step.unnamed") : info.name), .done)
             companionInfo = (info.name.isEmpty ? "" : info.name + " · ") + String(companionPubkey.prefix(20)) + "…"
             dbg("SELF_INFO → " + (info.name.isEmpty ? "(unnamed)" : info.name) + " " + companionPubkey)
@@ -180,6 +183,7 @@ extension AppModel {
                 pathHashMode = (di.pathHashMode == nil || di.pathHashMode == 0) ? 1 : di.pathHashMode
                 regions.supported = di.fwVer >= Uplink.regionDiscoveryMinFw
                 ping.maxChannels = di.maxChannels
+                await askMultiSF()
             } catch {
                 dbg("hash-mode check skipped: \(error)")
             }
@@ -216,6 +220,17 @@ extension AppModel {
         }
         connecting = false
         await refreshCounters()
+    }
+
+    /// An LR2021 radio (SenseCAP X1, ...) hears several SFs at once: ask it to say which one each
+    /// packet came in on. Firmware that cannot leaves everything as on any other radio.
+    func askMultiSF() async {
+        guard MultiSF.isCapable(model: observerDevice.model) else { return }
+        let list = (fwVer ?? 0) >= MultiSF.minFw ? await MultiSF.requestReports(ble) : nil
+        guard transport != nil else { return }   // disconnected meanwhile
+        multiSF = MultiSF.Radio(radio: observerDevice.radio, list: list)
+        dbg(list.map { "LR2021 radio, receives on SF " + $0.map(String.init).joined(separator: ", ") + "; uploading: " + settings.mqttSF.stored }
+            ?? "LR2021 radio, but its firmware does not report the SF of a packet: everything is uploaded", .st)
     }
 
     // MARK: disconnectAll
@@ -257,6 +272,7 @@ extension AppModel {
         gpsResumeAsked = false
         for t in frameListeners { ble.removeFrameListener(t) }
         frameListeners = []
+        multiSF = nil; sfTag = nil
         if transport != nil { await ble.disconnect(); transport = nil }
         companionInfo = tr("set.notConnected")
         hashInfo = ""
