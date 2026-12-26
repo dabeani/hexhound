@@ -6,8 +6,10 @@ import Foundation
 // The companion protocol's 0x88 frame has no SF. A firmware that knows it says so when asked:
 //   CMD_RUN_CLI_COMMAND "set rx.sf on"  ->  "> 8,9,10"   the SFs in use, main SF first
 //   then, right before the 0x88 of each packet: [0xB8][sf][raw length][last 4 raw bytes]
-// Any other answer means the firmware does not report it. An SF is never guessed: a reception
-// whose SF is not known is uploaded as before.
+// Any other answer means the firmware does not report it; such a radio is taken to receive on
+// its main SF only and everything is uploaded as before. An SF is never guessed, and SFs are
+// never mixed: from a radio that does report, a reception without its SF note (a note lost, the
+// seconds after a Bluetooth reconnect) is uploaded only when the choice is "all".
 
 /// Which receptions are uploaded, by the SF they came in on.
 public enum SFChoice: Hashable, Sendable {
@@ -123,9 +125,10 @@ public enum MultiSF {
             return o.sorted()
         }
 
-        /// Whether a reception on `sf` (nil = not known) is uploaded.
+        /// Whether a reception on `sf` (nil = not known) is uploaded. Not known on a radio that
+        /// reports its SFs: only with "all", so that no other SF slips in under a choice.
         public func uploads(_ sf: Int?, _ choice: SFChoice) -> Bool {
-            guard let sf else { return true }
+            guard let sf else { return heard == nil || choice == .all }
             switch choice {
             case .all: return true
             case .main: return main == nil || sf == main

@@ -72,13 +72,15 @@ struct MultiSFTests {
         #expect(r.uploads(8, .main) && !r.uploads(9, .main))
         #expect(r.uploads(8, .all) && r.uploads(10, .all))
         #expect(r.uploads(9, .only(9)) && !r.uploads(8, .only(9)))
-        // the SF is not known: never dropped
-        for c in [SFChoice.main, .all, .only(9)] { #expect(r.uploads(nil, c)) }
+        // the SF is not known on a radio that reports it: never mixed in, only "all" takes it
+        #expect(!r.uploads(nil, .main) && !r.uploads(nil, .only(9)) && r.uploads(nil, .all))
         #expect(r.options(.main) == [8, 9, 10] && r.missing(.only(9)) == nil)
         #expect(r.options(.only(12)) == [8, 9, 10, 12] && r.missing(.only(12)) == 12)
         // firmware that does not report: what the chip could receive, and no warning made up
         let q = MultiSF.Radio(radio: "869.618,62.5,10,8", list: nil)
         #expect(q.main == 10 && q.heard == nil && q.options(.main) == [10, 11, 12] && q.missing(.only(9)) == nil)
         #expect(MultiSF.Radio(radio: nil, list: nil).options(.main).isEmpty)
+        // ... and nothing held back: it has no way to say, so it counts as main only
+        for c in [SFChoice.main, .all, .only(9)] { #expect(q.uploads(nil, c)) }
     }
 }

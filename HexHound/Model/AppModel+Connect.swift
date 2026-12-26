@@ -227,6 +227,7 @@ extension AppModel {
     func askMultiSF() async {
         sfAsk += 1
         let ask = sfAsk
+        sfAskedAt = nowMs()
         guard MultiSF.isCapable(model: observerDevice.model) else { return }
         // Asked again after a Bluetooth reconnect: one lost answer must not end the choice, so
         // it is tried three times and, without a clear answer, the SFs known before stay.

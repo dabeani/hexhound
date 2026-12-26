@@ -261,6 +261,7 @@ final class AppModel: ObservableObject {
     var sfTag: MultiSF.Tag?
     /// Counts the SF requests, so that an answer to an older one (another radio since) is dropped.
     var sfAsk = 0
+    var sfAskedAt = 0.0
     var nodeKeys: [String] = []
     var hexCells = Set<String>() {
         didSet {

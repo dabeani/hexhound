@@ -32,8 +32,11 @@ extension AppModel {
         let sf = sfTag.flatMap { $0.matches(raw) ? $0.sf : nil }
         sfTag = nil
         let upload = multiSF?.uploads(sf, settings.mqttSF) ?? true
+        // A radio that reports its SFs sent this one without a note: its notes are off (they
+        // stop when the link drops). Ask for them again, at most every 30 s.
+        if sf == nil, multiSF?.heard != nil, nowMs() - sfAskedAt > 30_000 { Task { await askMultiSF() } }
         let rawHex = Hex.encode(raw)
-        let sig = " snr=" + js(snr) + " rssi=\(rssi)" + (sf.map { " sf=\($0)" } ?? "") + (upload ? "" : " (SF not uploaded)")
+        let sig = " snr=" + js(snr) + " rssi=\(rssi)" + (sf.map { " sf=\($0)" } ?? "") + (upload ? "" : sf == nil ? " (SF not known, not uploaded)" : " (SF not uploaded)")
         if verbose { dbg("0x88 raw=" + rawHex + sig, .st) }
         let pkt = MeshPacket.parse(raw)
         let now = nowMs()
