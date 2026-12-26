@@ -60,12 +60,32 @@ public enum MultiSF {
         return sfs
     }
 
-    /// Asks the companion to report the SF of each packet; nil when it cannot.
+    /// The radio's answer to the request: its SFs, a clear no ("Unknown command"), or nothing
+    /// that can be told apart from a lost answer (a timeout, a bare error code).
+    public enum Reply: Equatable, Sendable {
+        case list([Int]), no, unclear
+
+        /// The SFs to go on with. No clear answer keeps what the radio said before: after a
+        /// Bluetooth reconnect one lost answer must not switch the choice off for the drive.
+        public func list(known: [Int]?) -> [Int]? {
+            switch self {
+            case .list(let l): return l
+            case .no: return nil
+            case .unclear: return known
+            }
+        }
+    }
+
+    /// Asks the companion to report the SF of each packet, again (up to `tries`) while there
+    /// is no clear answer.
     @MainActor
-    public static func requestReports(_ link: FrameLink?, timeoutMs: Double = 3000) async -> [Int]? {
-        let b = await Exchange.replyCode(link, [cmdRunCli] + Bytes(askCommand.utf8), codes: [respCliReply, 0x01], timeoutMs: timeoutMs)
-        guard let b, b.first == respCliReply else { return nil }
-        return parseList(utf8Decode(b.sliced(1)))
+    public static func requestReports(_ link: FrameLink?, tries: Int = 1, timeoutMs: Double = 3000, pauseMs: Double = 500) async -> Reply {
+        for n in 1...max(1, tries) {
+            let b = await Exchange.replyCode(link, [cmdRunCli] + Bytes(askCommand.utf8), codes: [respCliReply, 0x01], timeoutMs: timeoutMs)
+            if let b, b.first == respCliReply { return parseList(utf8Decode(b.sliced(1))).map(Reply.list) ?? .no }
+            if n < tries { await sleepMs(pauseMs) }
+        }
+        return .unclear
     }
 
     /// The SF of the packet that follows.

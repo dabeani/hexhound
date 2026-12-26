@@ -30,11 +30,31 @@ struct MultiSFTests {
             #expect(f == [0x42] + Bytes("set rx.sf on".utf8))
             return [[0x1d] + Bytes("> 8,10".utf8)]
         }
-        #expect(await MultiSF.requestReports(yes) == [8, 10])
+        #expect(await MultiSF.requestReports(yes) == .list([8, 10]))
         #expect(yes.listenerCount == 0)
-        #expect(await MultiSF.requestReports(FakeLink { _ in [[0x1d] + Bytes("Unknown command".utf8)] }) == nil)
-        #expect(await MultiSF.requestReports(FakeLink { _ in [[0x01, 0x01]] }) == nil)   // no such command
-        #expect(await MultiSF.requestReports(FakeLink(), timeoutMs: 20) == nil)
+        #expect(await MultiSF.requestReports(FakeLink { _ in [[0x1d] + Bytes("Unknown command".utf8)] }) == .no)
+        #expect(await MultiSF.requestReports(FakeLink { _ in [[0x01, 0x01]] }) == .unclear)   // an error code, maybe another request's
+        #expect(await MultiSF.requestReports(FakeLink(), timeoutMs: 20) == .unclear)
+    }
+
+    /// After a reconnect: a lost answer is asked again, and without any answer the SFs known
+    /// before stay; only a clear no ends them.
+    @Test func asksAgainAndKeepsWhatItKnew() async {
+        var asked = 0
+        let second = FakeLink { _ in
+            asked += 1
+            return asked < 2 ? [] : [[0x1d] + Bytes("> 8,9".utf8)]
+        }
+        #expect(await MultiSF.requestReports(second, tries: 3, timeoutMs: 20, pauseMs: 1) == .list([8, 9]))
+        #expect(asked == 2 && second.listenerCount == 0)
+        var silent = 0
+        #expect(await MultiSF.requestReports(FakeLink { _ in silent += 1; return [] }, tries: 3, timeoutMs: 20, pauseMs: 1) == .unclear)
+        #expect(silent == 3)
+        var once = 0
+        #expect(await MultiSF.requestReports(FakeLink { _ in once += 1; return [[0x1d] + Bytes("Unknown command".utf8)] }, tries: 3, timeoutMs: 20, pauseMs: 1) == .no)
+        #expect(once == 1)
+        #expect(MultiSF.Reply.unclear.list(known: [8, 9]) == [8, 9] && MultiSF.Reply.unclear.list(known: nil) == nil)
+        #expect(MultiSF.Reply.no.list(known: [8, 9]) == nil && MultiSF.Reply.list([7]).list(known: [8, 9]) == [7])
     }
 
     @Test func tagBelongsToItsPacket() throws {

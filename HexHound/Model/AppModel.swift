@@ -259,6 +259,8 @@ final class AppModel: ObservableObject {
     @Published var multiSF: MultiSF.Radio?
     /// The SF note the radio sent for the packet that follows it.
     var sfTag: MultiSF.Tag?
+    /// Counts the SF requests, so that an answer to an older one (another radio since) is dropped.
+    var sfAsk = 0
     var nodeKeys: [String] = []
     var hexCells = Set<String>() {
         didSet {

@@ -155,7 +155,7 @@ extension AppModel {
             if let r = info.radio, !r.isEmpty { UserDefaults.standard.set(r, forKey: PredictionModel.radioKey) } // the prediction's radio
             predict.radioChanged()
             lastObserverStatusAt = 0
-            multiSF = nil; sfTag = nil
+            multiSF = nil; sfTag = nil; sfAsk += 1
             setStep(s2, tr("step.companion.fmt", info.name.isEmpty ? tr("step.unnamed") : info.name), .done)
             companionInfo = (info.name.isEmpty ? "" : info.name + " · ") + String(companionPubkey.prefix(20)) + "…"
             dbg("SELF_INFO → " + (info.name.isEmpty ? "(unnamed)" : info.name) + " " + companionPubkey)
@@ -225,12 +225,20 @@ extension AppModel {
     /// An LR2021 radio (SenseCAP X1, ...) hears several SFs at once: ask it to say which one each
     /// packet came in on. Firmware that cannot leaves everything as on any other radio.
     func askMultiSF() async {
+        sfAsk += 1
+        let ask = sfAsk
         guard MultiSF.isCapable(model: observerDevice.model) else { return }
-        let list = (fwVer ?? 0) >= MultiSF.minFw ? await MultiSF.requestReports(ble) : nil
-        guard transport != nil else { return }   // disconnected meanwhile
+        // Asked again after a Bluetooth reconnect: one lost answer must not end the choice, so
+        // it is tried three times and, without a clear answer, the SFs known before stay.
+        let known = multiSF?.heard
+        let reply = (fwVer ?? 0) >= MultiSF.minFw ? await MultiSF.requestReports(ble, tries: known == nil ? 1 : 3) : .no
+        guard ask == sfAsk, transport != nil else { return }   // disconnected or asked again meanwhile
+        let list = reply.list(known: known)
         multiSF = MultiSF.Radio(radio: observerDevice.radio, list: list)
-        dbg(list.map { "LR2021 radio, receives on SF " + $0.map(String.init).joined(separator: ", ") + "; uploading: " + settings.mqttSF.stored }
-            ?? "LR2021 radio, but its firmware does not report the SF of a packet: everything is uploaded", .st)
+        let sfs = list.map { $0.map(String.init).joined(separator: ", ") }
+        if let sfs, reply == .unclear { dbg("LR2021 radio gave no clear answer; going on with SF " + sfs, .no) }
+        else if let sfs { dbg("LR2021 radio, receives on SF " + sfs + "; uploading: " + settings.mqttSF.stored, .st) }
+        else { dbg("LR2021 radio, but its firmware does not report the SF of a packet: everything is uploaded", .st) }
     }
 
     // MARK: disconnectAll
@@ -272,7 +280,7 @@ extension AppModel {
         gpsResumeAsked = false
         for t in frameListeners { ble.removeFrameListener(t) }
         frameListeners = []
-        multiSF = nil; sfTag = nil
+        multiSF = nil; sfTag = nil; sfAsk += 1
         if transport != nil { await ble.disconnect(); transport = nil }
         companionInfo = tr("set.notConnected")
         hashInfo = ""
